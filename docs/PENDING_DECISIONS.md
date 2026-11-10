@@ -1,6 +1,6 @@
 # DECISIONES — GalacticIndustry
 
-**Última actualización:** 2026-11-09T23:25:21-06:00  
+**Última actualización:** 2026-11-09T23:58:00-06:00  
 **Fuente canónica:** `docs/IMPLEMENTATION_TRACKER.json`  
 **Detalle narrativo:** `docs/DECISIONS.md`
 
@@ -18,13 +18,16 @@ sus 11 tareas continúan `PENDIENTE` y no deben implementarse.
 (reconstrucción visual) están **COMPLETADAS** en el tracker. Las decisiones
 `D-031`…`D-039` están aprobadas o aplicadas; no queda ninguna propuesta de
 diseño pendiente de esas actualizaciones. `UPD-011` (indicadores derivados
-canónicos y verificación comprobable del panel) fue **APROBADA** por el usuario
-y no abre decisiones nuevas: las cinco dudas del planteamiento se cerraron con
-evidencia del repositorio (`UPD-005` §6.3-6.4, `dashboard/README.md`,
-`sync-dashboard.py` y `AGENTS.md`), no como preferencias de producto. Ver
+canónicos y verificación comprobable del panel) está **COMPLETADA** y no abre
+decisiones nuevas: las cinco dudas del planteamiento se cerraron con evidencia
+del repositorio (`UPD-005` §6.3-6.4, `dashboard/README.md`,
+`sync-dashboard.py` y `AGENTS.md`), no como preferencias de producto. `UPD-012`
+(homogeneización del harness y estado operativo único) no añade decisiones de
+producto: aplica la solicitud directa de homogeneizar el harness. Ver
 [`updates/UPD-007.md`](updates/UPD-007.md) §11,
-[`updates/UPD-010.md`](updates/UPD-010.md) y
-[`updates/UPD-011.md`](updates/UPD-011.md) §10.
+[`updates/UPD-010.md`](updates/UPD-010.md),
+[`updates/UPD-011.md`](updates/UPD-011.md) y
+[`updates/UPD-012.md`](updates/UPD-012.md).
 
 Las decisiones de diseño `D-018` a `D-023` de
 `UPD-006` fueron respondidas y aprobadas por el usuario el 2026-11-08. `D-024`
@@ -76,7 +79,7 @@ no dependen de decisiones `PENDIENTE`. Las 11 tareas de `UPD-007`
 (`UPD-007-T01`…`T11`) siguen `PENDIENTE`: sus decisiones ya están respondidas,
 pero no pueden iniciarse hasta la aprobación global de esa actualización.
 
-Las 6 tareas de `UPD-011` (`UPD-011-T01`…`T06`) están aprobadas y no requieren
-decisión del usuario; su avance operativo se registra en el tracker y en
-`docs/STATUS.md`. `D-024` (tutorial y campaña) sigue aplazada por decisión
-histórica, no bloquea ninguna tarea de estas actualizaciones.
+Las 6 tareas de `UPD-011` (`UPD-011-T01`…`T06`) están completadas. La tarea de
+`UPD-012` aplica la solicitud directa del usuario y no requiere una decisión
+nueva. `D-024` (tutorial y campaña) sigue aplazada por decisión histórica, no
+bloquea ninguna tarea de estas actualizaciones.

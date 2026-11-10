@@ -25,6 +25,7 @@ PROJECT = Path(__file__).resolve().parents[2]
 COPY_FILES = [
     "tools/continuity.py",
     "tools/continuity_io.py",
+    "tools/continuity_model.py",
     "tools/sync-dashboard.py",
     "docs/IMPLEMENTATION_TRACKER.json",
     "docs/INDEX.md",
@@ -451,8 +452,77 @@ class ContinuityTest(unittest.TestCase):
         self.assertEqual(closed.returncode, 0, closed.stderr)
         tracker = self.tracker()
         session = next(s for s in tracker["sessions"] if s["id"] == session_id)
-        self.assertEqual(session["outcome"], "Completado")
+        self.assertEqual(session["outcome"], "COMPLETADO")
         self.assertEqual(tracker["meta"]["lastSessionId"], session_id)
+
+    # L2. Estado operativo unico entre status y STATUS.md -----------------
+    def test_l2_status_and_status_md_share_next_action(self) -> None:
+        result = self.run_continuity("status", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        accion = data["nextAction"]
+        self.assertIn(accion["tipo"], {"tarea", "aprobacion", "bloqueo", "ninguna"})
+        status = (self.root / "docs" / "STATUS.md").read_text(encoding="utf-8")
+        self.assertIn("| Próxima acción |", status)
+        if accion.get("id"):
+            self.assertIn(accion["id"], status)
+
+    # L3. Un resultado de sesion desconocido falla la validacion ----------
+    def test_l3_invalid_session_outcome_is_rejected(self) -> None:
+        tracker = self.tracker()
+        tracker["sessions"][-1]["outcome"] = "Completado"
+        (self.root / "docs" / "IMPLEMENTATION_TRACKER.json").write_text(
+            json.dumps(tracker, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        result = self.run_tool("sync-dashboard.py", "--check")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("resultado inválido", result.stderr)
+
+    # L4. Proxima accion: tarea ejecutable, propuesta o ninguna -----------
+    def test_l4_next_action_priority(self) -> None:
+        sys.path.insert(0, str(PROJECT / "tools"))
+        import continuity_model as cm
+
+        vacio = {"meta": {}, "tasks": [], "updates": [], "decisions": []}
+        self.assertEqual(cm.siguiente_accion(vacio)["tipo"], "ninguna")
+
+        propuesta = {
+            "meta": {},
+            "tasks": [],
+            "updates": [
+                {"id": "UPD-100", "name": "Propuesta", "status": "PENDIENTE_APROBACION", "tasks": []}
+            ],
+            "decisions": [],
+        }
+        accion = cm.siguiente_accion(propuesta)
+        self.assertEqual(accion["tipo"], "aprobacion")
+        self.assertEqual(accion["id"], "UPD-100")
+
+        autorizada = {
+            "meta": {},
+            "tasks": [],
+            "updates": [
+                {
+                    "id": "UPD-101",
+                    "name": "Aprobada",
+                    "status": "APROBADA",
+                    "tasks": [
+                        {
+                            "id": "UPD-101-T01",
+                            "title": "Tarea",
+                            "status": "PENDIENTE",
+                            "category": "implementation",
+                            "dependencies": [],
+                            "decisionIds": [],
+                        }
+                    ],
+                }
+            ],
+            "decisions": [],
+        }
+        accion = cm.siguiente_accion(autorizada)
+        self.assertEqual(accion["tipo"], "tarea")
+        self.assertEqual(accion["id"], "UPD-101-T01")
 
 
     # M. Catálogo de revisión ----------------------------------------------
@@ -691,15 +761,17 @@ class ContinuityTest(unittest.TestCase):
         base = self.tracker()
 
         def estado_actualizacion(t: dict) -> None:
-            # Reversible: funciona tanto con la UPD en curso como completada.
-            actual = t["updates"][-1]["status"]
-            t["updates"][-1]["status"] = "APROBADA" if actual == "COMPLETADA" else "COMPLETADA"
+            # Usa una actualizacion historica completada, no la que este activa.
+            upd = next(u for u in t["updates"] if u["id"] == "UPD-001")
+            actual = upd["status"]
+            upd["status"] = "APROBADA" if actual == "COMPLETADA" else "COMPLETADA"
 
         def actual_explicita(t: dict) -> None:
             t["meta"]["currentUpdateId"] = "UPD-010"
 
         def version_display(t: dict) -> None:
-            t["updates"][-1]["displayVersion"] = "0.13"
+            upd = next(u for u in t["updates"] if u["id"] == "UPD-001")
+            upd["displayVersion"] = "0.99"
 
         mutaciones = [
             ("estado de actualización", estado_actualizacion),

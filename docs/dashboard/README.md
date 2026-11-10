@@ -9,7 +9,7 @@ Panel visual autocontenido de GalacticIndustry. Se abre con doble clic en
 |---|---|
 | `index.html` | Estructura del panel, plantilla única de versión, bloque `tracker-data` con los datos embebidos para `file://` y bloque `derived-data` con los indicadores derivados |
 | `dashboard.css` | Tema oscuro/claro, selector, línea de tiempo, tarjetas, tablas, badges y responsive |
-| `dashboard.js` | Modelo de versiones, selector compacto/descriptivo, línea de tiempo, contenido dinámico, filtros, propuestas, expedientes, temas y refresco por HTTP. Lee los indicadores de `derived-data`; si el bloque falta, usa el cálculo local de respaldo |
+| `dashboard.js` | Modelo de versiones, selector compacto/descriptivo, línea de tiempo, contenido dinámico, filtros, propuestas, expedientes, temas y refresco por HTTP. Lee los indicadores y la próxima acción de `derived-data`; si el bloque falta, usa el cálculo local de respaldo |
 
 `docs/PROJECT_DASHBOARD.html` se conserva como redirección de compatibilidad
 para enlaces antiguos.
@@ -33,6 +33,7 @@ La implementación inicial es la versión visual **0.1**. Cada actualización
 | 0.10 | `UPD-009` | Scroll interno en listas largas y pulido del panel |
 | 0.11 | `UPD-010` | Reconstrucción visual del panel: carta náutica técnica |
 | 0.12 | `UPD-011` | Indicadores derivados canónicos y verificación comprobable |
+| 0.13 | `UPD-012` | Homogeneización del harness y estado operativo único |
 
 La numeración es solo de presentación. Los identificadores internos (`BASE`,
 `UPD-XXX`, `T-XXX`, `S-XXX`) no cambian. `displayVersion` se guarda en el
@@ -85,6 +86,12 @@ La información global (resumen, estado actual, propuestas pendientes de
 aprobación, decisiones, problemas, tareas bloqueadas de otras versiones,
 actividad reciente y reglas) vive después del contenido de la versión y no
 cambia al seleccionar otra.
+
+La tarjeta **Próximo paso** consume `derived-data.siguienteAccion`, el mismo
+modelo que `continuity.py status` y `STATUS.md`. Si no hay tarea ejecutable pero
+sí una propuesta pendiente, muestra la propuesta y su aviso de aprobación en
+lugar de un vacío. Los badges de estado y las etiquetas de sesión usan el
+vocabulario canónico del tracker (`En progreso` / `Completado`).
 
 ### Listas largas con scroll interno
 

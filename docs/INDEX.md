@@ -34,7 +34,7 @@ No leas todas las fichas ni todo `MASTER_PLAN.md` para una sola tarea.
 
 | Sistema | Estado | Ficha | Código principal | Documentación | Decisiones | Tareas | Pruebas |
 |---|---|---|---|---|---|---|---|
-| Continuidad y panel | Implementado | [continuity](systems/continuity.md) | `tools/sync-dashboard.py`, `tools/continuity.py`, `docs/dashboard/*` | `dashboard/README.md`, `CONCURRENCY.md` | D-013, D-014, D-016, D-017, D-031, D-032, D-036, D-037, D-038, D-039 | T-003, T-006, T-007, UPD-001, UPD-002, UPD-005, UPD-006, UPD-008, UPD-009, UPD-010, UPD-011 | `sync-dashboard.py --check`, `continuity_test.py` (20), `dashboard_versions_test.js/.py`, `run-tests.sh --tools` |
+| Continuidad y panel | Implementado | [continuity](systems/continuity.md) | `tools/sync-dashboard.py`, `tools/continuity.py`, `tools/continuity_model.py`, `docs/dashboard/*` | `dashboard/README.md`, `CONCURRENCY.md` | D-013, D-014, D-016, D-017, D-031…D-039 | T-003, T-006, T-007, UPD-001, UPD-002, UPD-005, UPD-006, UPD-008…UPD-012 | `sync-dashboard.py --check`, `continuity_test.py` (23), `dashboard_versions_test.js/.py`, `run-tests.sh --tools` |
 | Piloto y supervivencia | Implementado | [survival](systems/survival.md) | `Pilot.java`, `LifeSupport.java`, `GameSession.java`, `GameWorld.java` | `MASTER_PLAN.md` §4.1, §4.5, §7, §13.2 | D-001, D-002 | T-102, T-201…T-210 | `01_logic`, `10_survival`, `05_death` |
 | Nave, componentes y carga | Implementado | [ship](systems/ship.md) | `Ship.java`, `ShipLoadout.java`, `ShipModuleDef.java`, `ShipSlotDef.java`, `ShipSpec.java`, `Upgrades.java`, `CargoHold.java` | `MASTER_PLAN.md` §4.2–4.4, §6.4; UPD-006 §9 | D-010, D-025 | T-103, T-301…T-306, T-1101, T-1109, UPD-004, UPD-006 | `01_logic`, `11_cargo`, `23_ship_modules`, `33_equipment` |
 | Movimiento y combustible | Implementado | [flight](systems/flight.md) | `Ship.java`, `MassModel.java`, `FuelPickup.java`, `Controls.java` | `MASTER_PLAN.md` §4.2, §13.1 | — | T-303, T-304, T-404, T-502 | `01_logic`, `02_navigation`, `03_controls` |
@@ -55,45 +55,31 @@ No leas todas las fichas ni todo `MASTER_PLAN.md` para una sola tarea.
 | Accesibilidad y localización | Parcial | [accessibility](systems/accessibility.md) | `MyGame.java`, `UiKit.java` | `arquitectura.md` §Accesibilidad; `convenciones.md` | — | T-1106 | `20_accessibility`, `22_ui_polish` |
 | Facciones, combate y online | Aplazado | [deferred](systems/deferred.md) | — (no implementado) | `MASTER_PLAN.md` §11.6 | D-012 | T-107, T-1103 | — |
 
-## Propuestas en preparación
+## Actualizaciones
 
-`UPD-007` (v0.8, **PENDIENTE_APROBACION**, propiedad de `S-101`/Qoder) propone el
-pulido gráfico del mundo: naves existentes diferenciadas con personalización
-visible, asteroides por tipo con vetas, corrección de sectores apagados,
-variantes de estación, partículas con pool, glows coherentes (sin bloom) y
-pasada completa a interiores. Solo render; no cambia mecánicas ni agrega
-contenido. Su documento [`updates/UPD-007.md`](updates/UPD-007.md) contiene la
-auditoría contrastada y las tareas `UPD-007-T01…T11`. `D-026`…`D-030` ya están
-respondidas por el usuario; falta la aprobación global explícita.
+El estado vigente (aprobación, progreso y sesiones) está en [`STATUS.md`](STATUS.md)
+y en el tracker; aquí solo se enlaza el plan de cada actualización.
 
-`UPD-008` (v0.9, **COMPLETADA**, propuesta de `S-102`/Qoder e implementada por
-`S-103`) rediseñó y organizó el dashboard de continuidad con dirección de carta
-estelar: KPIs en primera vista, cabecera command-bar, iconografía SVG, dataviz
-accesible y bloque global en dos columnas. Solo `docs/dashboard/*`; no toca
-`src/`. Su documento [`updates/UPD-008.md`](updates/UPD-008.md) contiene la
-auditoría, la dirección visual y el registro de `UPD-008-T01…T06`
-(`D-031`…`D-035`).
-
-`UPD-009` (v0.10, **COMPLETADA**, `S-104`) añadió scroll interno con altura
-máxima, fundidos y foco de teclado a las listas largas del panel (decisiones,
-problemas, bloqueadas, aprobaciones, tareas e historiales), y pasó las tarjetas
-de resumen a dos columnas en móvil. Solo `docs/dashboard/*`; detalle en
-[`updates/UPD-009.md`](updates/UPD-009.md) (`D-036`).
-
-`UPD-010` (v0.11, **COMPLETADA**, `S-105`) reconstruyó la ejecución visual de la
-carta estelar: retícula, tipografía sans/mono, superficies, densidad, cabecera de
-242 px, selector 5/2/1, regla de rumbos, bloque global deduplicado y estados de
-componente completos con modales accesibles. Solo `docs/dashboard/*`; detalle en
-[`updates/UPD-010.md`](updates/UPD-010.md) (`D-037`…`D-039`).
-
-`UPD-006` está **COMPLETADA** (40/40 tareas de implementación; `T34` pospuesto
-por `D-024`) y su detalle vive en [`updates/UPD-006.md`](updates/UPD-006.md).
+| Actualización | Versión | Contenido | Documento |
+|---|---|---|---|
+| `UPD-001` | 0.2 | Actualizaciones, revisiones y planes complementarios. | [`UPD-001.md`](updates/UPD-001.md) |
+| `UPD-002` | 0.3 | Contexto por sistema y coordinación concurrente. | [`UPD-002.md`](updates/UPD-002.md) |
+| `UPD-003` | 0.4 | Identidad visual de simulador espacial industrial. | [`UPD-003.md`](updates/UPD-003.md) |
+| `UPD-004` | 0.5 | Compra e instalación de módulos de nave. | [`UPD-004.md`](updates/UPD-004.md) |
+| `UPD-005` | 0.6 | Dashboard por versiones, selector y línea de tiempo. | [`UPD-005.md`](updates/UPD-005.md) |
+| `UPD-006` | 0.7 | Exploración, navegación, personaje y comienzo de partida. | [`UPD-006.md`](updates/UPD-006.md) |
+| `UPD-007` | 0.8 | Renovación gráfica del mundo (solo render). | [`UPD-007.md`](updates/UPD-007.md) |
+| `UPD-008` | 0.9 | Rediseño y organización del dashboard. | [`UPD-008.md`](updates/UPD-008.md) |
+| `UPD-009` | 0.10 | Scroll interno en listas largas y pulido del panel. | [`UPD-009.md`](updates/UPD-009.md) |
+| `UPD-010` | 0.11 | Reconstrucción visual del panel de continuidad. | [`UPD-010.md`](updates/UPD-010.md) |
+| `UPD-011` | 0.12 | Indicadores derivados canónicos y verificación comprobable. | [`UPD-011.md`](updates/UPD-011.md) |
+| `UPD-012` | 0.13 | Homogeneización del harness y estado operativo único. | [`UPD-012.md`](updates/UPD-012.md) |
 
 ## Documentos de referencia
 
 | Documento | Para qué |
 |---|---|
-| [`STATUS.md`](STATUS.md) | Etapa, tarea actual, próxima tarea, conteos y sesiones. |
+| [`STATUS.md`](STATUS.md) | Etapa, tarea actual, próxima acción, conteos y sesiones. |
 | [`IMPLEMENTATION_TRACKER.json`](IMPLEMENTATION_TRACKER.json) | Estado canónico de tareas, decisiones y sesiones. |
 | [`MASTER_PLAN.md`](MASTER_PLAN.md) | Diseño histórico y fórmulas. No estado de ejecución. |
 | [`DECISIONS.md`](DECISIONS.md) | Contexto y respuesta de cada decisión. |
@@ -105,7 +91,8 @@ por `D-024`) y su detalle vive en [`updates/UPD-006.md`](updates/UPD-006.md).
 | [`updates/UPD-008.md`](updates/UPD-008.md) | Rediseño y organización del dashboard (COMPLETADA, S-102 → S-103). |
 | [`updates/UPD-009.md`](updates/UPD-009.md) | Scroll interno en listas largas y pulido del panel (COMPLETADA, S-104). |
 | [`updates/UPD-010.md`](updates/UPD-010.md) | Reconstrucción visual del panel de continuidad (COMPLETADA, S-105). |
-| [`updates/UPD-011.md`](updates/UPD-011.md) | Indicadores derivados canónicos y verificación comprobable del panel (APROBADA, S-106). |
+| [`updates/UPD-011.md`](updates/UPD-011.md) | Indicadores derivados canónicos y verificación comprobable del panel (COMPLETADA). |
+| [`updates/UPD-012.md`](updates/UPD-012.md) | Homogeneización del harness y estado operativo único. |
 | [`CONCURRENCY.md`](CONCURRENCY.md) | Bloqueos, escrituras atómicas y coordinación. |
 | [`pruebas.md`](pruebas.md) | Pruebas de dispositivo y telemetría. |
 

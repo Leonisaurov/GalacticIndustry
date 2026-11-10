@@ -22,6 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import continuity_io as cio  # noqa: E402
+import continuity_model as cm  # noqa: E402
 
 ROOT = cio.project_root()
 TRACKER = ROOT / "docs" / "IMPLEMENTATION_TRACKER.json"
@@ -645,6 +646,12 @@ def validate(tracker: dict) -> None:
         for tid in session.get("tasks", []):
             if tid not in all_by_id:
                 err(f"Sesión {sid} referencia tarea inexistente: {tid}")
+        outcome = session.get("outcome")
+        if outcome not in cm.SESSION_OUTCOMES:
+            err(
+                f"Sesión {sid} con resultado inválido: {outcome!r}; "
+                f"usa {' o '.join(cm.SESSION_OUTCOMES)}."
+            )
         document = session.get("document")
         if document:
             doc_path = (ROOT / document).resolve()
@@ -935,6 +942,7 @@ def vista_derivada(tracker: dict) -> dict:
         "conteosPorEstado": conteos,
         "progresoPorActualizacion": por_actualizacion,
         "actualizacionActual": actual,
+        "siguienteAccion": cm.siguiente_accion(tracker),
         "versionPorDefecto": _version_por_defecto(tracker, mapa),
         "aprobacionesPendientes": sum(1 for u in updates if u.get("status") in ESTADOS_PROPUESTA),
         "actualizacionesAprobadas": sum(
@@ -1036,6 +1044,7 @@ def status_markdown(tracker: dict) -> str:
     current_update_id = _actualizacion_actual(tracker, _mapa_versiones(updates))
     if current_update_id:
         current_update = next((u for u in updates if u.get("id") == current_update_id), None)
+    accion = cm.siguiente_accion(tracker)
     if current_update:
         upd_done = sum(
             1 for t in current_update.get("tasks", [])
@@ -1072,7 +1081,10 @@ def status_markdown(tracker: dict) -> str:
     else:
         session_lines = "- No hay sesiones registradas."
 
-    active_sessions = [s for s in sessions if s.get("outcome") == "EN_PROGRESO"]
+    active_sessions = [
+        s for s in sessions
+        if cm.normalizar_outcome(s.get("outcome")) == cm.SESSION_EN_PROGRESO
+    ]
     if active_sessions:
         active_lines = "\n".join(
             f"- `{_md(s.get('id'))}` · {_md(s.get('title'))}"
@@ -1124,10 +1136,11 @@ def status_markdown(tracker: dict) -> str:
 | Campo | Valor |
 |---|---|
 | Última actualización | {_md(meta.get('lastUpdated'))} |
-| Última sesión cerrada | {_md(meta.get('lastSessionId'))} |
+| Última sesión registrada | {_md(meta.get('lastSessionId'))} |
 | Etapa actual | {stage_text} |
 | Tarea actual | {_task_ref(current_task)} |
 | Próxima tarea disponible | {_task_ref(next_task)} |
+| Próxima acción | {_md(cm.formatear_accion(accion))} |
 | Progreso de implementación | {done}/{total} ({pct} %) |
 | Tareas completadas | {counts.get('COMPLETADO', 0)} |
 | Tareas pendientes | {counts.get('PENDIENTE', 0)} |

@@ -496,6 +496,23 @@ check(
   plain(derivedRealEnv, "top-update").indexOf(BASE_DERIVED.actualizacionActual) !== -1,
   "top-update muestra la actualización derivada"
 );
+const accionDerivada = BASE_DERIVED.siguienteAccion;
+check(
+  accionDerivada && ["tarea", "aprobacion", "bloqueo", "ninguna"].indexOf(accionDerivada.tipo) !== -1,
+  "derived-data incluye la próxima acción canónica"
+);
+if (accionDerivada && accionDerivada.tipo === "aprobacion") {
+  check(
+    text(derivedRealEnv, "next-main").indexOf(accionDerivada.id) !== -1 &&
+      text(derivedRealEnv, "next-main").indexOf("Aprobación pendiente") !== -1,
+    "el panel muestra la aprobación pendiente como próximo paso"
+  );
+} else if (accionDerivada && accionDerivada.tipo === "tarea") {
+  check(
+    text(derivedRealEnv, "next-main").indexOf(accionDerivada.id) !== -1,
+    "el panel muestra la tarea derivada como próximo paso"
+  );
+}
 
 // Si los derivados cambian y el tracker no, los KPIs deben cambiar: prueba de
 // que el JS consume DERIVED en vez de recalcular por su cuenta.

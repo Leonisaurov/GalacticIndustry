@@ -279,7 +279,12 @@ python3 tools/continuity.py apply plan.json
 python3 tools/sync-dashboard.py          # valida, sincroniza el panel y genera STATUS.md
 python3 tools/sync-dashboard.py --check  # solo valida y comprueba HTML y STATUS.md
 python3 tools/tests/continuity_test.py   # pruebas de concurrencia
+tools/run-tests.sh --tools                # harness completo, sin dispositivo
 ```
+
+La próxima acción operativa y el resultado de sesión se calculan en
+`tools/continuity_model.py`; `continuity.py status`, `STATUS.md` y el panel
+consumen el mismo modelo.
 
 `docs/STATUS.md` es derivado: no lo edites a mano. Si `docs/INDEX.md` no cubre un
 sistema nuevo, añade la entrada correspondiente y enlázala con las tareas y

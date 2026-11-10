@@ -174,6 +174,13 @@
     });
     (reviewCatalog.systems || []).forEach(function (s) { systemById[s.id] = s; });
     (reviewCatalog.features || []).forEach(function (f) { featureById[f.id] = f; });
+    // El tracker sigue siendo la unica fuente de las etiquetas de estado.
+    Object.keys(STATUS).forEach(function (k) {
+      if (statusDefs[k] && statusDefs[k].label) STATUS[k].label = statusDefs[k].label;
+    });
+    Object.keys(UPDATE_STATUS).forEach(function (k) {
+      if (updateStatusDefs[k] && updateStatusDefs[k].label) UPDATE_STATUS[k].label = updateStatusDefs[k].label;
+    });
   }
 
   applyTrackerData(DATA);
@@ -688,13 +695,17 @@
     return '<span class="badge ' + cls + '">' + badgeGlyph(cls) + esc(label) + "</span>";
   }
 
-  function outcomeBadge(value) {
+  function outcomeInfo(value) {
     var s = String(value || "").toUpperCase();
-    var cls = s.indexOf("COMPLET") === 0 ? "s-COMPLETADO"
-      : s.indexOf("BLOQUE") === 0 ? "s-BLOQUEADO"
-      : s.indexOf("PROGRES") === 0 ? "s-EN_PROGRESO"
-      : "s-LISTO";
-    return '<span class="badge ' + cls + '">' + badgeGlyph(cls) + esc(value || "—") + "</span>";
+    if (s.indexOf("COMPLET") !== -1) return { label: "Completado", cls: "s-COMPLETADO" };
+    if (s.indexOf("BLOQUE") !== -1) return { label: "Bloqueado", cls: "s-BLOQUEADO" };
+    if (s.indexOf("PROGRES") !== -1) return { label: "En progreso", cls: "s-EN_PROGRESO" };
+    return { label: value || "—", cls: "s-LISTO" };
+  }
+
+  function outcomeBadge(value) {
+    var info = outcomeInfo(value);
+    return '<span class="badge ' + info.cls + '">' + badgeGlyph(info.cls) + esc(info.label) + "</span>";
   }
 
   function issueStatusBadge(status) {
@@ -882,6 +893,10 @@
       if (inProgress.length) { currentTask = inProgress[0]; detected = true; }
     }
     var nextTask = meta.nextTaskId ? taskById[meta.nextTaskId] : null;
+    var nextAction = DERIVED && DERIVED.siguienteAccion ? DERIVED.siguienteAccion : null;
+    if (!nextTask && nextAction && nextAction.tipo === "tarea" && taskById[nextAction.id]) {
+      nextTask = taskById[nextAction.id];
+    }
     var currentEl = document.getElementById("current-main");
     var nextEl = document.getElementById("next-main");
 
@@ -925,7 +940,7 @@
             "</p>"
           : "") +
         '<div style="margin-top:10px"><button type="button" class="btn ghost small" data-focus-task="' + esc(currentTask.id) + '">Abrir en la lista</button></div>'
-      : '<h3>Ninguna tarea en progreso</h3><p>La siguiente tarea disponible está lista para ejecutarse. Una sesión debe empezar por ella y detenerse al terminarla.</p>';
+      : '<h3>Ninguna tarea en progreso</h3><p>Consulta el próximo paso derivado del tracker. Una sesión debe empezar por él y detenerse al terminarlo.</p>';
 
     currentEl.innerHTML = stageHtml + taskHtml + progressHtml +
       (currentTaskVersion
@@ -942,9 +957,27 @@
       })();
 
     if (!nextTask) {
-      nextEl.innerHTML = '<h3 style="margin:0 0 6px">Próxima tarea</h3><div class="empty">No hay tarea siguiente registrada.</div>';
+      if (nextAction && nextAction.tipo === "aprobacion" && updateById[nextAction.id]) {
+        var proposal = updateById[nextAction.id];
+        nextEl.innerHTML = '<h3 style="margin:0 0 6px">Próximo paso</h3>' +
+          '<div class="task-id">' + esc(proposal.id) + "</div>" +
+          '<h3 style="margin:4px 0 6px">' + esc(proposal.name || "") + "</h3>" +
+          '<p style="color:var(--muted);margin:0 0 10px">' + esc(nextAction.detalle || "") + "</p>" +
+          '<div class="chips" style="margin-bottom:10px">' + updateStatusBadge(proposal.status) +
+          '<span class="chip mono">v' + esc(proposal.displayVersion || fallbackDisplayVersion(proposal)) + "</span></div>" +
+          '<div style="margin-bottom:10px"><button type="button" class="btn ghost small" data-select-version="' +
+          esc(proposal.id) + '">Abrir propuesta</button></div>' +
+          '<div class="next-box alert"><h4>Aprobación pendiente</h4><p>No se implementa hasta que el usuario la apruebe explícitamente.</p></div>';
+        return;
+      }
+      var actionLabel = nextAction && nextAction.tipo === "ninguna"
+        ? "No hay trabajo pendiente ni propuestas registradas."
+        : "No hay tarea siguiente registrada.";
+      nextEl.innerHTML = '<h3 style="margin:0 0 6px">Próximo paso</h3><div class="empty">' + esc(actionLabel) + "</div>";
       return;
     }
+
+    var nextVersion = nextTask.updateId ? versionById(nextTask.updateId) : initialVersion();
 
     var deps = nextTask.dependencies || [];
     var depItems = deps.map(function (id) {
@@ -959,12 +992,12 @@
     var pending = pendingDecisionIds(nextTask);
 
     nextEl.innerHTML =
-      '<h3 style="margin:0 0 6px">Próxima tarea disponible</h3>' +
+      '<h3 style="margin:0 0 6px">Próximo paso</h3>' +
       '<div class="task-id">' + esc(nextTask.id) + "</div>" +
       '<h3 style="margin:4px 0 6px">' + esc(nextTask.title) + "</h3>" +
       '<p style="color:var(--muted);margin:0 0 10px">' + esc(nextTask.description) + "</p>" +
       '<div class="chips" style="margin-bottom:10px">' + statusBadge(nextTask.status) + priorityChip(nextTask.priority) +
-      '<span class="chip">' + esc(taskContextLabel(nextTask, initialVersion())) + "</span>" +
+      '<span class="chip">' + esc(taskContextLabel(nextTask, nextVersion)) + "</span>" +
       '<span class="chip">' + (nextTask.acceptanceCriteria || []).length + " criterios</span>" +
       '<span class="chip">' + (nextTask.tests || []).length + " pruebas</span></div>" +
       '<div style="margin-bottom:10px"><button type="button" class="btn ghost small" data-focus-task="' + esc(nextTask.id) + '">Abrir en la lista</button></div>' +
@@ -1263,7 +1296,7 @@
         return '<button type="button" class="chip mono" data-focus-task="' + esc(id) + '" title="Abrir ' + esc(id) + '">' + esc(id) + "</button>";
       }).join("") + "</div>" +
       "<p>" + esc(s.summary || "") + "</p>" +
-      '<div class="files">Agente: ' + esc(s.agent || "—") + " · Resultado: " + esc(s.outcome || "—") + "</div>" +
+      '<div class="files">Agente: ' + esc(s.agent || "—") + " · Resultado: " + esc(outcomeInfo(s.outcome).label) + "</div>" +
       ((files || tests || s.notes)
         ? '<details><summary>Archivos, pruebas y notas</summary>' +
           (files ? "<h4 style=\"margin:8px 0 0;font-size:12px;color:var(--muted)\">Archivos</h4><ul>" + files + "</ul>" : "") +

@@ -5,11 +5,11 @@
 | Campo | Valor |
 |---|---|
 | Estado | **Implementado** |
-| Código | `tools/sync-dashboard.py`, `tools/continuity.py`, `tools/continuity_io.py`, `docs/dashboard/index.html`, `dashboard.css`, `dashboard.js` |
+| Código | `tools/sync-dashboard.py`, `tools/continuity.py`, `tools/continuity_model.py`, `tools/continuity_io.py`, `docs/dashboard/index.html`, `dashboard.css`, `dashboard.js` |
 | Documentación | `docs/dashboard/README.md`, `docs/updates/README.md`, `docs/CONCURRENCY.md`, `docs/sessions/README.md`, `docs/MASTER_PLAN.md` §18 |
-| Decisiones | D-013 (actualizaciones y revisiones), D-014 (coordinación concurrente), D-016 (versiones de presentación y dashboard dinámico), D-017 (contraste obligatorio con el código real), D-037…D-039 (reconstrucción visual, tipografía y deduplicación) |
-| Tareas | T-003, T-006, T-007, UPD-001-T01…T06, UPD-002-T01…T06, UPD-005-T01, UPD-006, UPD-008, UPD-009, UPD-010 |
-| Pruebas | `python3 tools/sync-dashboard.py --check`, `python3 tools/tests/continuity_test.py`, `node tools/tests/dashboard_versions_test.js`, `python3 tools/tests/dashboard_versions_test.py`, apertura del panel con `file://` |
+| Decisiones | D-013 (actualizaciones y revisiones), D-014 (coordinación concurrente), D-016 (versiones de presentación y dashboard dinámico), D-017 (contraste obligatorio), D-031…D-039 (dashboard: organización, accesibilidad, scroll y reconstrucción visual) |
+| Tareas | T-003, T-006, T-007, UPD-001-T01…T06, UPD-002-T01…T06, UPD-005-T01, UPD-006, UPD-008, UPD-009, UPD-010, UPD-011, UPD-012 |
+| Pruebas | `python3 tools/sync-dashboard.py --check`, `python3 tools/tests/continuity_test.py` (23), `node tools/tests/dashboard_versions_test.js`, `python3 tools/tests/dashboard_versions_test.py`, apertura del panel con `file://` |
 
 ## 1. Descripción
 
@@ -31,6 +31,7 @@ tracker JSON es la fuente canónica; el panel y `STATUS.md` son derivados.
 | Escrituras atómicas | Implementado | Temporal + `fsync` + `os.replace` en `tools/continuity_io.py`. |
 | Bloqueo entre sesiones | Implementado | `flock` sobre `docs/.continuity.lock`; se libera al morir el proceso. |
 | Reserva de tareas | Implementado | `tools/continuity.py claim` con `assignedSessionId`. |
+| Modelo de estado | Implementado | `tools/continuity_model.py` concentra la próxima acción y la normalización de sesiones; lo consumen `continuity.py`, `STATUS.md` y los derivados del panel. |
 | Sesiones por archivo | Implementado | `docs/sessions/S-XXX.md`; la sesión se registra al abrirse con `outcome: EN_PROGRESO` y se cierra con `session.update` o `closeSession`. |
 | Catálogo de revisión | Implementado | `catalog.update` vincula una actualización nueva a sus sistemas y funcionalidades. |
 | Contraste obligatorio | Implementado (documentación) | `AGENTS.md` y `docs/updates/README.md` exigen auditar el código real y clasificar la brecha antes de crear tareas. |
@@ -40,6 +41,7 @@ tracker JSON es la fuente canónica; el panel y `STATUS.md` son derivados.
 | Componente | Responsabilidad |
 |---|---|
 | `tools/continuity_io.py` | Bloqueo `flock`, escritura atómica, lectura JSON, raíz configurable. |
+| `tools/continuity_model.py` | Modelo único de estado: `siguiente_accion()`, `normalizar_outcome()` y etiquetas; sin estado propio. |
 | `tools/continuity.py` | `status`, `new-session`, `claim`, `apply`, `append`, `replace`, `lock-status`. |
 | `tools/sync-dashboard.py` | Valida el tracker, calcula `vista_derivada()`, regenera `STATUS.md` y los bloques `tracker-data` / `derived-data` del panel bajo bloqueo. |
 | `docs/dashboard/dashboard.js` | Modelo de versiones, selector compacto/descriptivo, línea de tiempo, plantilla dinámica, filtros, búsqueda, propuestas, expedientes y contenedores de scroll interno con fundidos. Consume `derived-data` con respaldo local. |
@@ -50,12 +52,14 @@ tracker JSON es la fuente canónica; el panel y `STATUS.md` son derivados.
 
 1. El agente lee `AGENTS.md`, `STATUS.md` e `INDEX.md`.
 2. Abre su sesión con `continuity.py new-session` (queda activa en el tracker).
-3. Reserva la tarea con `continuity.py claim`.
-4. Aplica cambios al tracker con un plan JSON y `expectUpdatedAt`.
-5. Ejecuta `sync-dashboard.py` (o deja que `apply` lo haga).
-6. Cierra la sesión con `session.update` o `closeSession` y escribe su resumen en
+3. Consulta `continuity.py status`: imprime la próxima acción derivada del
+   modelo único, no solo `meta.nextTaskId`.
+4. Reserva la tarea con `continuity.py claim`.
+5. Aplica cambios al tracker con un plan JSON y `expectUpdatedAt`.
+6. Ejecuta `sync-dashboard.py` (o deja que `apply` lo haga).
+7. Cierra la sesión con `session.update` o `closeSession` y escribe su resumen en
    `docs/sessions/S-XXX.md`.
-7. No hay un agente permanente de mantenimiento.
+8. No hay un agente permanente de mantenimiento.
 
 ## 5. Decisiones aplicables
 
@@ -81,8 +85,9 @@ tracker JSON es la fuente canónica; el panel y `STATUS.md` son derivados.
 
 T-003 (tracker), T-006 (panel), T-007 (validación), UPD-001 (actualizaciones y
 revisiones), UPD-002 (contexto y concurrencia), UPD-005 (dashboard por
-versiones), UPD-008 (rediseño del panel), UPD-009 (scroll interno) y UPD-010
-(reconstrucción visual y accesibilidad).
+versiones), UPD-008 (rediseño del panel), UPD-009 (scroll interno), UPD-010
+(reconstrucción visual y accesibilidad), UPD-011 (derivados canónicos) y
+UPD-012 (modelo de estado y homogeneización).
 
 ## 7. Pruebas existentes
 
@@ -93,7 +98,8 @@ versiones), UPD-008 (rediseño del panel), UPD-009 (scroll interno) y UPD-010
 - `continuity_test.py`: modificaciones independientes, conflicto en la misma
   tarea, interrupción, bloqueos, sincronización concurrente, conservación de
   trabajo ajeno, dependencias entre tareas de actualización, sesiones activas,
-  cierre de sesión, versiones/grupos y mutaciones de derivados (20 pruebas).
+  cierre de sesión, versiones/grupos, mutaciones de derivados, próxima acción
+  compartida y rechazo de resultados de sesión no canónicos (23 pruebas).
 - `dashboard_versions_test.js` / `.py`: renderizado en DOM mínimo de Node;
   selector, línea de tiempo, modos, contenido por versión, progreso aislado,
   ausencia de etapas inventadas, pendientes globales, propuesta pendiente y
@@ -122,7 +128,26 @@ versiones), UPD-008 (rediseño del panel), UPD-009 (scroll interno) y UPD-010
 Depende de Python 3 y `fcntl` (Linux/macOS). No usa red, servidores, bases de
 datos ni dependencias externas.
 
-## 10. Indicadores derivados (UPD-011)
+## 10. Modelo de estado y sesiones (UPD-012)
+
+`tools/continuity_model.py` es la única implementación de dos reglas que antes
+vivían en varias capas:
+
+- `siguiente_accion(tracker)` decide el próximo paso operativo con una
+  prioridad explícita: tarea `EN_PROGRESO`, `meta.nextTaskId` ejecutable, tarea
+  base lista, tarea de actualización autorizada, propuesta pendiente de
+  aprobación, bloqueo o `ninguna`. `continuity.py status`, `STATUS.md` y
+  `vista_derivada().siguienteAccion` consumen el mismo resultado; el panel lo
+  muestra como «Próximo paso».
+- `normalizar_outcome()` acepta los valores históricos (`Completado`,
+  `En progreso`) y los reduce a `COMPLETADO` o `EN_PROGRESO`. El validador
+  rechaza cualquier otro resultado y `closeSession` escribe ya el valor
+  canónico.
+
+El panel conserva su cálculo local solo como respaldo cuando el HTML no tiene
+`derived-data`; no es una segunda fuente de verdad.
+
+## 11. Indicadores derivados (UPD-011)
 
 Antes de UPD-011 el panel recalculaba en JavaScript los KPIs que Python ya
 calculaba para `STATUS.md`, y existían tres reglas distintas para decidir qué

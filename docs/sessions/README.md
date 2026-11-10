@@ -29,7 +29,12 @@ El comando reserva el siguiente ID bajo bloqueo, crea el archivo con la
 plantilla y registra la sesión en el tracker con `outcome: "EN_PROGRESO"` y
 `document`. Así `STATUS.md` y el panel muestran sesiones activas y una sesión
 interrumpida se puede detectar. Al terminar, envía un plan con
-`session.update` (o `closeSession: true`) para cerrarla.
+`session.update` (o `closeSession: true`) para cerrarla; el resultado canónico
+es `COMPLETADO`.
+
+Los únicos resultados válidos son `EN_PROGRESO` y `COMPLETADO`. El validador
+rechaza cualquier otro valor, y los históricos `Completado`/`En progreso` se
+normalizan al migrarlos.
 
 ## Relación con el tracker y el log
 

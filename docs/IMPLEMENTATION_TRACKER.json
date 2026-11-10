@@ -4,19 +4,17 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T12:43:32+08:00",
-    "lastSessionId": "S-112",
+    "lastUpdated": "2026-11-09T23:58:00-06:00",
+    "lastSessionId": "S-113",
     "lastVerification": {
-      "date": "2026-11-08T22:30:00-06:00",
+      "date": "2026-11-09T23:58:00-06:00",
       "result": "OK",
       "checks": [
         "sync-dashboard.py --check: OK",
-        "continuity_test.py: 17/17 OK",
+        "continuity_test.py: 23/23 OK",
         "dashboard_versions_test.js: OK",
         "dashboard_versions_test.py: OK",
-        "Firefox headless 1440/1024/768/390 con tema oscuro y claro: overflow 0",
-        "Cabecera: 242 px a 1440 (criterio <= 260)",
-        "Modales: foco inicial, inert, Tab/Shift+Tab, Escape y restauracion de foco"
+        "tools/run-tests.sh --tools: OK"
       ]
     },
     "currentStageId": "S11",
@@ -32,13 +30,14 @@
       "No marcar COMPLETADO sin verificar criterios y pruebas.",
       "No cambiar IDs existentes.",
       "No eliminar tareas o etapas silenciosamente.",
-      "Actualizar JSON, log, decisiones y HTML al terminar.",
       "Si una tarea queda EN_PROGRESO, la siguiente sesión debe recuperarla antes de empezar otra.",
       "Al añadir tareas, actualizar taskCount e implementationTaskCount de la etapa.",
       "El plan maestro es histórico: los cambios posteriores se registran como actualizaciones UPD-XXX.",
       "Una actualización no aprobada no puede tener tareas EN_PROGRESO ni COMPLETADO.",
       "Las tareas de actualización usan IDs UPD-XXX-TNN y viven en updates[].tasks.",
-      "No se reutilizan ni renumeran IDs históricos."
+      "No se reutilizan ni renumeran IDs históricos.",
+      "Actualizar tracker, sesión, decisiones, ficha y sincronizar el panel al terminar.",
+      "El estado operativo y los resultados de sesión se calculan solo en tools/continuity_model.py."
     ],
     "currentUpdateId": null,
     "nextUpdateId": null,
@@ -7368,7 +7367,7 @@
         "21_music",
         "22_ui_polish"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "82/82 tareas de progreso (100 %). No quedan tareas en progreso."
     },
     {
@@ -7390,7 +7389,7 @@
       "tests": [
         "tools/run-tests.sh --no-build 01_logic 03_controls 04_autopilot 05_death 12_mining 13_station 14_market 15_agents 16_universe 17_player_station 18_interiors"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Plan de progreso completado; T-1103 y T-1007 quedan pospuestas."
     },
     {
@@ -7414,7 +7413,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 04_autopilot 11_cargo 12_mining 13_station"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-1107 (regresion final y cierre del proyecto)."
     },
     {
@@ -7438,7 +7437,7 @@
         "tools/run-tests.sh 21_music",
         "tools/run-tests.sh 19_audio"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-1109 (catalogo de modulos de nave)."
     },
     {
@@ -7464,7 +7463,7 @@
         "tools/run-tests.sh 20_accessibility",
         "tools/run-tests.sh 01_logic"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-1108 (musica y ambientes)."
     },
     {
@@ -7486,7 +7485,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 16_universe"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-1106 (accesibilidad y localizacion)."
     },
     {
@@ -7510,7 +7509,7 @@
         "tools/run-tests.sh 19_audio",
         "tools/run-tests.sh 01_logic"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-1105 (balance, telemetria y rendimiento)."
     },
     {
@@ -7533,7 +7532,7 @@
       "tests": [
         "tools/run-tests.sh 01_logic"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-1104 (audio y efectos)."
     },
     {
@@ -7559,7 +7558,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 16_universe"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-1102 (contratos y misiones)."
     },
     {
@@ -7580,7 +7579,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 18_interiors 03_controls 12_mining 13_station"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente etapa: S11, primera tarea T-1101."
     },
     {
@@ -7606,7 +7605,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 17_player_station 18_interiors"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-1006 (verificacion de interiores)."
     },
     {
@@ -7631,7 +7630,7 @@
         "tools/run-tests.sh 18_interiors",
         "tools/run-tests.sh 01_logic"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-1005 (entrada, salida y guardado del interior)."
     },
     {
@@ -7654,7 +7653,7 @@
         "tools/run-tests.sh 18_interiors",
         "tools/run-tests.sh 01_logic"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-1004 (interaccion con modulos)."
     },
     {
@@ -7677,7 +7676,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 18_interiors"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-1003 (InteriorRenderer y camara)."
     },
     {
@@ -7704,7 +7703,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 18_interiors"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-1002 (Avatar y movimiento)."
     },
     {
@@ -7725,7 +7724,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 17_player_station 14_market"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente etapa: S10, primera tarea T-1001."
     },
     {
@@ -7753,7 +7752,7 @@
         "tools/run-tests.sh 17_player_station",
         "tools/run-tests.sh 14_market"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-906 (verificacion de la estacion personal)."
     },
     {
@@ -7778,7 +7777,7 @@
         "tools/run-tests.sh 17_player_station",
         "tools/run-tests.sh 01_logic"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-908 (refineria y mercado)."
     },
     {
@@ -7803,7 +7802,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 17_player_station"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-904 (pantalla de gestión modular)."
     },
     {
@@ -7826,7 +7825,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 17_player_station"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-907 (modulos de almacenamiento y reparacion)."
     },
     {
@@ -7851,7 +7850,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 17_player_station"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-905 (persistir la estación personal)."
     },
     {
@@ -7882,7 +7881,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 17_player_station"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-903 (sistema modular de estación)."
     },
     {
@@ -7907,7 +7906,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 17_player_station"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-902 (construir/colocar la plataforma vacía)."
     },
     {
@@ -7928,7 +7927,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 16_universe 18_map"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente etapa: S9, primera tarea T-901."
     },
     {
@@ -7956,7 +7955,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 16_universe"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-807 (verificacion del universo)."
     },
     {
@@ -7985,7 +7984,7 @@
         "tools/run-tests.sh 18_map",
         "tools/run-tests.sh 16_universe"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-806 (Vía Láctea, galaxias reales y ficticias)."
     },
     {
@@ -8014,7 +8013,7 @@
         "tools/run-tests.sh 17_warp",
         "tools/run-tests.sh 16_universe"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-805 (MapScreen y navegación warp)."
     },
     {
@@ -8041,7 +8040,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 16_universe"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-804 (propulsión warp y TravelService)."
     },
     {
@@ -8065,7 +8064,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 16_universe 13_station 15_agents"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-808 (streaming dinámico de sectores)."
     },
     {
@@ -8090,7 +8089,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 16_universe"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-803 (warp y cambio de sector)."
     },
     {
@@ -8117,7 +8116,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 16_universe"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-802 (SectorRuntime finito)."
     },
     {
@@ -8139,7 +8138,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh --no-build 15_agents"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente etapa: S8, primera tarea T-801."
     },
     {
@@ -8162,7 +8161,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 15_agents"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-707 (verificación de agentes, determinismo y rendimiento)."
     },
     {
@@ -8185,7 +8184,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 15_agents"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-706 (tráfico cosmético cerca de la estación)."
     },
     {
@@ -8209,7 +8208,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 15_agents"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-705 (simulación offline y persistencia de agentes)."
     },
     {
@@ -8233,7 +8232,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 15_agents"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-704 (transacciones de agentes en el mercado)."
     },
     {
@@ -8258,7 +8257,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 15_agents"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-703 (tick y LOD de agentes/economía)."
     },
     {
@@ -8284,7 +8283,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 15_agents"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-702 (AgentBrain y máquina de estados)."
     },
     {
@@ -8306,7 +8305,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh --no-build 14_market 13_station 02_navigation"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente etapa: S7, primera tarea T-701."
     },
     {
@@ -8330,7 +8329,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh --no-build 14_market 13_station"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-606 (verificación de mercado y anti-exploit)."
     },
     {
@@ -8354,7 +8353,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh --no-build 14_market 13_station"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-605 (persistir mercados y almacenes)."
     },
     {
@@ -8379,7 +8378,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh --no-build 14_market 13_station 09_wing_damage 02_navigation 03_controls"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-604 (consumo, producción y deriva de precios)."
     },
     {
@@ -8402,7 +8401,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh --no-build 14_market"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-603 (MarketScreen y flujo de compraventa)."
     },
     {
@@ -8427,7 +8426,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh --no-build 14_market"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-602 (TradeService y transacciones)."
     },
     {
@@ -8448,7 +8447,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh --no-build 13_station 02_navigation 03_controls 09_wing_damage"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente etapa: S6, primera tarea T-601."
     },
     {
@@ -8475,7 +8474,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 13_station"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-507 (verificación y cierre de S5)."
     },
     {
@@ -8499,7 +8498,7 @@
         "tools/run-tests.sh 13_station",
         "tools/run-tests.sh --no-build 02_navigation 03_controls"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-506 (rescate por combustible agotado)."
     },
     {
@@ -8528,7 +8527,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh --no-build 02_navigation 03_controls 07_visual_play 09_wing_damage 13_station"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-505 (persistir estación y acople)."
     },
     {
@@ -8555,7 +8554,7 @@
         "tools/run-tests.sh 13_station",
         "tools/run-tests.sh --no-build 02_navigation 03_controls"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-504 (retirar tienda de pausa)."
     },
     {
@@ -8584,7 +8583,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh --no-build 13_station 04_autopilot 12_mining 07_visual_play"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-503 (StationScreen y servicios)."
     },
     {
@@ -8610,7 +8609,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh --no-build 13_station 12_mining 04_autopilot 03_controls 07_visual_play 13_tractor 16_universe"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-502 (acoplamiento y Autopilot.STATION)."
     },
     {
@@ -8638,7 +8637,7 @@
         "Marionette: 17/17 comprobaciones del panel",
         "HTTP local: recarga del tracker sin recargar la pagina"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "No se modifico ninguna tarea de juego. Los datos del tracker siguen siendo la fuente canonica y el bloque embebido se sincroniza con tools/sync-dashboard.py."
     },
     {
@@ -8659,7 +8658,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh --no-build 12_mining 13_tractor 04_autopilot 11_cargo 19_melt"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente etapa: S5, primera tarea T-501."
     },
     {
@@ -8690,7 +8689,7 @@
         "tools/run-tests.sh --no-build 13_tractor",
         "tools/run-tests.sh --no-build 12_mining 04_autopilot 03_controls 09_wing_damage 19_melt 07_visual_play"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-408 (verificación y cierre de S4)."
     },
     {
@@ -8716,7 +8715,7 @@
         "tools/run-tests.sh --no-build 06_visual_menu 07_visual_play 08_visual_death 09_wing_damage 10_survival 11_cargo 12_mining 19_melt",
         "tools/run-tests.sh --no-build 03_controls 04_autopilot 05_death 16_universe"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "T-410 queda pendiente: TractorBeam y EnergyCapacitor.drain están en un commit WIP."
     },
     {
@@ -8740,7 +8739,7 @@
         "tools/run-tests.sh --no-build 04_autopilot",
         "tools/run-tests.sh --no-build 16_universe"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-410 (rayo tractor y captura)."
     },
     {
@@ -8767,7 +8766,7 @@
         "tools/run-tests.sh --no-build 12_mining",
         "tools/run-tests.sh --no-build 03_controls 04_autopilot 09_wing_damage 19_melt"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea disponible: T-409 (fragmentos persistentes). T-408 queda bloqueada por T-409/T-410."
     },
     {
@@ -8793,7 +8792,7 @@
         "tools/run-tests.sh --no-build 04_autopilot",
         "tools/run-tests.sh --no-build 03_controls"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-407 (mejoras de láser, HUD de energía y efectos)."
     },
     {
@@ -8820,7 +8819,7 @@
         "tools/run-tests.sh --no-build 03_controls",
         "tools/run-tests.sh --no-build 19_melt"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-406 (misiles, fragmentación y dispersión de mineral)."
     },
     {
@@ -8846,7 +8845,7 @@
         "tools/run-tests.sh --no-build 12_mining",
         "tools/run-tests.sh --no-build 03_controls"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-405 (sustituir monedas por mineral y fundición temporal)."
     },
     {
@@ -8871,7 +8870,7 @@
         "Test de persistencia de roca",
         "tools/run-tests.sh --no-build 03_controls 04_autopilot"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-404 (Autopilot.MINE y selección de objetivo)."
     },
     {
@@ -8896,7 +8895,7 @@
         "Test de tiempos C/S/M",
         "tools/run-tests.sh --no-build 03_controls 09_wing_damage"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-403 (extracción, bodega y agotamiento)."
     },
     {
@@ -8922,7 +8921,7 @@
         "Test de composición",
         "tools/run-tests.sh --no-build 03_controls 04_autopilot"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-402 (MiningLaser y EnergyCapacitor)."
     },
     {
@@ -8948,7 +8947,7 @@
         "tools/run-tests.sh --no-build 11_cargo",
         "SelfTest completo"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "S3 COMPLETADO. Siguiente etapa: S4, primera tarea T-401."
     },
     {
@@ -8972,7 +8971,7 @@
         "tools/run-tests.sh 01_logic",
         "tools/run-tests.sh 02_navigation 03_controls 10_survival"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-306 (verificación y cierre de S3)."
     },
     {
@@ -8996,7 +8995,7 @@
         "Bench de viaje",
         "tools/run-tests.sh 03_controls 09_wing_damage"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-305 (mejora Bodega y HUD de masa)."
     },
     {
@@ -9019,7 +9018,7 @@
         "Test de viaje de 800 u",
         "tools/run-tests.sh --no-build 03_controls"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-304 (rebalancear depósito y consumo)."
     },
     {
@@ -9043,7 +9042,7 @@
         "Guardado/carga de carga",
         "tools/run-tests.sh --no-build 03_controls"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-303 (masa en movimiento y consumo)."
     },
     {
@@ -9066,7 +9065,7 @@
         "tools/run-tests.sh 01_logic",
         "Test de capacidad y masa"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-302 (integrar bodega en Ship/GameSession y guardado)."
     },
     {
@@ -9090,7 +9089,7 @@
         "tools/run-tests.sh --no-build 05_death",
         "tools/run-tests.sh --no-build 08_visual_death"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "S2 COMPLETADO. Siguiente etapa: S3, primera tarea T-301."
     },
     {
@@ -9114,7 +9113,7 @@
         "tools/run-tests.sh --no-build 05_death",
         "tools/run-tests.sh --no-build 16_universe"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-210 (modo de recuperación de desarrollo)."
     },
     {
@@ -9143,7 +9142,7 @@
         "tools/run-tests.sh --no-build 08_visual_death 03_controls",
         "Guardado de mundo"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "El modo de recuperación de desarrollo queda en T-210. Siguiente tarea: T-209."
     },
     {
@@ -9163,7 +9162,7 @@
         "Firefox headless por file://: Datos: embebidos (file://)",
         "python3 tools/sync-dashboard.py --check"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Mejora de mantenimiento del panel; no cambia el estado del juego. Siguiente tarea: T-208."
     },
     {
@@ -9187,7 +9186,7 @@
         "tools/run-tests.sh --no-build 10_survival",
         "Prueba de expedición de 10 min"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "La etapa S2 sigue abierta por T-208/T-209/T-210. Siguiente: T-208."
     },
     {
@@ -9210,7 +9209,7 @@
         "tools/run-tests.sh --no-build 02_navigation 03_controls",
         "tools/run-tests.sh --no-build 09_wing_damage"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Este servicio se moverá a la estación en la Etapa 5. Siguiente tarea: T-207."
     },
     {
@@ -9236,7 +9235,7 @@
         "tools/run-tests.sh --no-build 10_survival",
         "Revisión en pantalla vertical"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-206 (reabastecer O2 y reparar soporte vital)."
     },
     {
@@ -9261,7 +9260,7 @@
         "Test de independencia casco/salud",
         "tools/run-tests.sh --no-build 03_controls"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "La política de muerte permanente se implementa en T-208."
     },
     {
@@ -9286,7 +9285,7 @@
         "Test de fuga a 100/50/20 % de casco",
         "tools/run-tests.sh --no-build 03_controls"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-204 (asfixia, salud y estados)."
     },
     {
@@ -9309,7 +9308,7 @@
         "Test de filtro 100/50/0 %",
         "tools/run-tests.sh --no-build 03_controls"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente tarea: T-203 (fugas por casco y brecha)."
     },
     {
@@ -9333,7 +9332,7 @@
         "Guardado/carga de supervivencia",
         "tools/run-tests.sh --no-build 03_controls"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "El consumo, las fugas y la asfixia se conectan en T-202/T-203/T-204."
     },
     {
@@ -9357,7 +9356,7 @@
         "04_autopilot",
         "05_death"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Siguiente etapa: S2 (Supervivencia), primera tarea T-201."
     },
     {
@@ -9381,7 +9380,7 @@
         "Revisión documental",
         "01_logic"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "No se implementó red, multijugador ni combate."
     },
     {
@@ -9405,7 +9404,7 @@
         "04_autopilot",
         "05_death"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "La siguiente tarea es T-107; después T-106 cierra la Etapa 1."
     },
     {
@@ -9432,7 +9431,7 @@
         "Backup y corrupción",
         "Migración run2→v2"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "La integración en MyGame corresponde a T-105. El formato run2 se conserva solo como fuente de migración."
     },
     {
@@ -9454,7 +9453,7 @@
         "Compra de mejoras",
         "Comparación de valores antes/después"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "La siguiente tarea es T-104. El catálogo completo de naves y piezas queda para etapas posteriores."
     },
     {
@@ -9478,7 +9477,7 @@
         "Guardado/carga del piloto en SelfTest",
         "tools/run-tests.sh --no-build 03_controls"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "No se implementó consumo de O2, asfixia, fugas ni HUD; eso corresponde a la Etapa 2. La siguiente tarea es T-103."
     },
     {
@@ -9501,7 +9500,7 @@
         "tools/run-tests.sh --no-build 03_controls",
         "tools/run-tests.sh --no-build 04_autopilot"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "La clase Pilot y el ShipLoadout quedan para T-102/T-103. GameSession mantiene temporalmente la clave run2 y el guardado de GameWorld hasta SaveService v2 (T-104)."
     },
     {
@@ -9519,7 +9518,7 @@
         "Firefox headless con file://",
         "Marionette: 14/14 comprobaciones"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Solo cambio visual. La primera tarea sigue siendo T-101."
     },
     {
@@ -9542,7 +9541,7 @@
         "python3 tools/sync-dashboard.py --check",
         "Validación de IDs y dependencias"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "La primera tarea de implementación sigue siendo T-101. Las decisiones no implementan código."
     },
     {
@@ -9565,7 +9564,7 @@
         "python3 tools/sync-dashboard.py --check",
         "Brave abrió el panel con file:// (proceso activo)"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "No se implementó ninguna mecánica. La primera tarea de implementación sigue siendo T-101."
     },
     {
@@ -9593,7 +9592,7 @@
         "Firefox headless con file://",
         "Marionette: filtros, búsqueda, detalle, recarga manual, auto-recarga (14/14)"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "La infraestructura queda preparada para que la siguiente sesión ejecute T-101."
     },
     {
@@ -9617,7 +9616,7 @@
         "SelfTest x5: 4 TODO OK, 1 fallo esporádico no reproducido",
         "No se ejecutaron tests de dispositivo"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "La flakiness de SelfTest queda registrada como problema abierto."
     },
     {
@@ -9657,7 +9656,7 @@
         "Revisión del panel con file://",
         "Descargas .md/.txt"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Las tareas UPD-001-T01…T06 no cuentan para el progreso del plan base. docs/STATUS.md es derivado y lo genera tools/sync-dashboard.py; docs/INDEX.md se actualizó para enlazar UPD-001 y D-013."
     },
     {
@@ -9703,7 +9702,7 @@
         "Tercera prueba con subagente: 45 operaciones, 29 lecturas, 2.215 líneas",
         "Comprobación de enlaces de INDEX.md y docs/systems/ (0 roto)"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "La prueba B detectó que updatedAt no cambiaba; se corrigió para que el conflicto sea detectable. La tercera prueba reveló la necesidad de rutas mínimas de lectura.",
       "document": "docs/sessions/S-093.md"
     },
@@ -9751,7 +9750,7 @@
         "tools/run-tests.sh --no-build 07_visual_play 08_visual_death 13_station 14_market 18_map",
         "tools/run-tests.sh --no-build 13_station 17_player_station 18_interiors"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "UPD-002 corregida en dependencias de tareas de actualizacion, sesiones activas, cierre de sesion y catalogo. UPD-003 completada. Sin commits automaticos.",
       "document": "docs/sessions/S-094.md"
     },
@@ -9792,7 +9791,7 @@
         "java -cp build/classes:jar/* com.example.codegame.SelfTest",
         "python3 tools/sync-dashboard.py --check"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "UPD-004 completada; 23_ship_modules y regresiones de estación/autopiloto/tractor OK. Sin commits automáticos.",
       "document": "docs/sessions/S-095.md"
     },
@@ -9829,7 +9828,7 @@
         "python3 tools/tests/dashboard_versions_test.py",
         "firefox --headless --screenshot file:///.../docs/dashboard/index.html"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "UPD-005 completada; no se modificó el código del videojuego ni el sistema de continuidad. Sin commit automático.",
       "document": "docs/sessions/S-096.md"
     },
@@ -9860,7 +9859,7 @@
         "python3 tools/tests/continuity_test.py: 17/17 OK",
         "node tools/tests/dashboard_versions_test.js: OK"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "UPD-006 registrada en PENDIENTE_APROBACION. D-018 a D-023 quedan pendientes; D-024 aplazada. No se implemento ninguna funcionalidad ni se modifico codigo Java. Se actualizaron las pruebas del panel para la version 0.7 y se mantuvo compatibilidad con la prueba sintetica UPD-900.",
       "document": "docs/sessions/S-097.md"
     },
@@ -9895,7 +9894,7 @@
         "python3 tools/tests/continuity_test.py: 17/17 OK",
         "node tools/tests/dashboard_versions_test.js: OK"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "UPD-006 sigue en PENDIENTE_APROBACION. D-018 a D-023 aprobadas como criterios de diseño; no autorizan implementación. 43 tareas, 40 de implementación, 0/40. Sin cambios de código Java.",
       "document": "docs/sessions/S-098.md"
     },
@@ -9918,7 +9917,7 @@
       "tests": [
         "python3 tools/sync-dashboard.py --check: OK"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "UPD-006 pasa a APROBADA. Ninguna tarea reclamada ni iniciada. Sin cambios de codigo Java.",
       "document": "docs/sessions/S-099.md"
     },
@@ -10065,7 +10064,7 @@
         "docs/sessions/S-102.md"
       ],
       "tests": [],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Actualizacion prevista: UPD-008. Propiedad de S-102; no interferir con UPD-007 (S-101, src/). Sesion interrumpida por agotamiento de cupo tras aprobar UPD-008; su alcance se transfirio a S-103 (D-035) y quedo COMPLETADO alli.",
       "document": "docs/sessions/S-102.md",
       "updateId": "UPD-008"
@@ -10106,7 +10105,7 @@
         "python3 tools/tests/continuity_test.py: 17/17 OK",
         "Verificacion visual Firefox headless 375/768/1024/1440 px, tema claro y oscuro"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "UPD-008 cerrada. UPD-007 (graficos del mundo) sigue en PENDIENTE_APROBACION y no se toco src/. Sin commits.",
       "document": "docs/sessions/S-103.md"
     },
@@ -10138,7 +10137,7 @@
         "python3 tools/tests/continuity_test.py: 17/17 OK",
         "Verificacion visual 375/768/1024/1440 px, tema claro y oscuro"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "UPD-009 cerrada. UPD-007 sigue en PENDIENTE_APROBACION; no se toco src/. Sin commits.",
       "document": "docs/sessions/S-104.md"
     },
@@ -10177,7 +10176,7 @@
         "Firefox headless 1440/1024/768/390 px, tema oscuro y claro: overflow 0",
         "Modal: foco inicial, inert, Tab/Shift+Tab, Escape y restauracion"
       ],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Continuacion de S-105 por OpenCode/DeepSeek V4.1 Flash. UPD-010 cerrada 6/6. UPD-007 sigue en PENDIENTE_APROBACION; no se toco src/. Sin commits.",
       "document": "docs/sessions/S-105.md"
     },
@@ -10190,8 +10189,8 @@
       "tasks": [],
       "files": [],
       "tests": [],
-      "outcome": "EN_PROGRESO",
-      "notes": "Actualización prevista: UPD-011.",
+      "outcome": "COMPLETADO",
+      "notes": "Actualización prevista: UPD-011. Cierre administrativo S-113: UPD-011 completada por S-112; sesion de propuesta sin trabajo pendiente.",
       "document": "docs/sessions/S-106.md"
     },
     {
@@ -10205,7 +10204,7 @@
       ],
       "files": [],
       "tests": [],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Actualización prevista: UPD-011.",
       "document": "docs/sessions/S-107.md"
     },
@@ -10220,7 +10219,7 @@
       ],
       "files": [],
       "tests": [],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Actualización prevista: UPD-011.",
       "document": "docs/sessions/S-108.md"
     },
@@ -10235,7 +10234,7 @@
       ],
       "files": [],
       "tests": [],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Actualización prevista: UPD-011.",
       "document": "docs/sessions/S-109.md"
     },
@@ -10250,7 +10249,7 @@
       ],
       "files": [],
       "tests": [],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Actualización prevista: UPD-011.",
       "document": "docs/sessions/S-110.md"
     },
@@ -10265,7 +10264,7 @@
       ],
       "files": [],
       "tests": [],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Actualización prevista: UPD-011.",
       "document": "docs/sessions/S-111.md"
     },
@@ -10280,9 +10279,48 @@
       ],
       "files": [],
       "tests": [],
-      "outcome": "Completado",
+      "outcome": "COMPLETADO",
       "notes": "Actualización prevista: UPD-011.",
       "document": "docs/sessions/S-112.md"
+    },
+    {
+      "id": "S-113",
+      "date": "2026-11-09T23:49:26-06:00",
+      "agent": "Freebuff / DeepSeek V4.1 Flash",
+      "title": "UPD-012 homogeneizacion del harness y estado operativo unico",
+      "summary": "UPD-012-T01 completada: un modelo unico de estado operativo compartido por continuity.py, STATUS.md y el panel, sesiones normalizadas y documentacion del harness alineada.",
+      "tasks": [
+        "UPD-012-T01"
+      ],
+      "files": [
+        "tools/continuity_model.py",
+        "tools/continuity.py",
+        "tools/sync-dashboard.py",
+        "tools/tests/continuity_test.py",
+        "tools/tests/dashboard_versions_test.js",
+        "docs/dashboard/dashboard.js",
+        "docs/dashboard/index.html",
+        "docs/dashboard/README.md",
+        "docs/STATUS.md",
+        "docs/INDEX.md",
+        "docs/systems/continuity.md",
+        "docs/sessions/README.md",
+        "docs/CONCURRENCY.md",
+        "docs/updates/README.md",
+        "docs/PENDING_DECISIONS.md",
+        "docs/updates/UPD-012.md",
+        "AGENTS.md"
+      ],
+      "tests": [
+        "python3 tools/sync-dashboard.py --check",
+        "tools/run-tests.sh --tools",
+        "python3 tools/tests/continuity_test.py (23)",
+        "node tools/tests/dashboard_versions_test.js",
+        "python3 tools/tests/dashboard_versions_test.py"
+      ],
+      "outcome": "COMPLETADO",
+      "notes": "Proxima accion tras el cierre: aprobacion pendiente de UPD-007; no hay tareas ejecutables.",
+      "document": "docs/sessions/S-113.md"
     }
   ],
   "issues": [
@@ -17271,6 +17309,153 @@
       "observations": [],
       "implementationLog": [],
       "reviewExports": []
+    },
+    {
+      "id": "UPD-012",
+      "displayVersion": "0.13",
+      "name": "Homogeneizacion del harness y estado operativo unico",
+      "objective": "Un unico modelo de estado operativo compartido por las herramientas, el resumen y el panel, con vocabulario y documentacion alineados.",
+      "status": "COMPLETADA",
+      "changeType": "MEJORA",
+      "priority": "P1",
+      "createdAt": "2026-11-09T23:49:26-06:00",
+      "updatedAt": "2026-11-10T00:08:35-06:00",
+      "description": "Extrae el calculo de proxima accion y la normalizacion de sesiones a tools/continuity_model.py, lo consume continuity.py, STATUS.md y el panel, normaliza los resultados de sesion y corrige las divergencias documentales del harness.",
+      "motivation": "El mismo estado operativo se calculaba de tres formas: STATUS.md y el panel solo miraban meta.nextTaskId, continuity.py imprimia otro resumen y las sesiones mezclaban Completado con COMPLETADO. El indice ademas presentaba UPD-011 como APROBADA y agrupaba actualizaciones completadas bajo Propuestas en preparacion.",
+      "affectedSystems": [
+        "SYS-CONTINUIDAD"
+      ],
+      "affectedFeatures": [
+        "F-CONTINUIDAD"
+      ],
+      "relatedStages": [],
+      "relatedTasks": [],
+      "relatedUpdates": [
+        "UPD-001",
+        "UPD-002",
+        "UPD-005",
+        "UPD-011"
+      ],
+      "dependencies": [],
+      "document": "docs/updates/UPD-012.md",
+      "approval": {
+        "required": true,
+        "status": "APROBADA",
+        "approvedBy": "Usuario",
+        "approvedAt": "2026-11-09T23:49:26-06:00",
+        "basis": "Solicitud directa del usuario en S-113: optimizar todo el sistema harness, el de planes, la interaccion y el dashboard para que sea mas homogeneo."
+      },
+      "acceptanceCriteria": [
+        "Una sola implementacion de proxima accion y normalizacion de sesiones, consumida por continuity.py, STATUS.md y el panel.",
+        "Resultados de sesion canonicos EN_PROGRESO y COMPLETADO; un valor desconocido falla la validacion.",
+        "Documentacion alineada con el comportamiento real y sin afirmaciones obsoletas.",
+        "Sin cambios en src/, assets/, res/ ni en IDs y estados historicos.",
+        "sync-dashboard.py --check y tools/run-tests.sh --tools en verde."
+      ],
+      "groups": [],
+      "observations": [],
+      "implementationLog": [
+        {
+          "sessionId": "S-113",
+          "date": "2026-11-09T23:58:00-06:00",
+          "agent": "Freebuff / DeepSeek V4.1 Flash",
+          "status": "COMPLETADO",
+          "summary": "UPD-012 completada: continuity_model.py comparte proxima accion y resultados de sesion entre continuity.py, STATUS.md y el panel; documentacion homogeneizada."
+        }
+      ],
+      "reviewExports": [],
+      "tasks": [
+        {
+          "id": "UPD-012-T01",
+          "updateId": "UPD-012",
+          "title": "Modelo unico de estado, vocabulario y documentacion",
+          "description": "Crear tools/continuity_model.py con siguiente_accion() y normalizar_outcome(); integrarlo en continuity.py status, STATUS.md, vista_derivada y dashboard.js; normalizar sesiones; alinear AGENTS.md, INDEX, ficha de continuidad y README de sesiones, actualizaciones y panel; anadir pruebas.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [],
+          "contextFiles": [
+            "tools/continuity.py",
+            "tools/sync-dashboard.py",
+            "docs/dashboard/dashboard.js",
+            "tools/tests/continuity_test.py",
+            "tools/tests/dashboard_versions_test.js"
+          ],
+          "contextDocs": [
+            "AGENTS.md",
+            "docs/INDEX.md",
+            "docs/systems/continuity.md",
+            "docs/sessions/README.md",
+            "docs/updates/README.md",
+            "docs/dashboard/README.md"
+          ],
+          "artifacts": [
+            "tools/continuity_model.py",
+            "tools/continuity.py",
+            "tools/sync-dashboard.py",
+            "tools/tests/continuity_test.py",
+            "tools/tests/dashboard_versions_test.js",
+            "docs/dashboard/dashboard.js",
+            "docs/dashboard/index.html",
+            "docs/dashboard/README.md",
+            "docs/STATUS.md",
+            "docs/INDEX.md",
+            "docs/systems/continuity.md",
+            "docs/sessions/README.md",
+            "docs/CONCURRENCY.md",
+            "docs/updates/README.md",
+            "docs/PENDING_DECISIONS.md",
+            "docs/updates/UPD-012.md",
+            "AGENTS.md"
+          ],
+          "acceptanceCriteria": [
+            "continuity.py status, STATUS.md y el panel muestran la misma proxima accion para el mismo tracker.",
+            "Con el tracker actual la accion es la aprobacion pendiente de UPD-007.",
+            "Los resultados de sesion del tracker quedan normalizados y el validador rechaza valores desconocidos.",
+            "La documentacion no presenta UPD-011 como pendiente y distingue actualizaciones completadas de propuestas.",
+            "tools/run-tests.sh --tools en verde."
+          ],
+          "tests": [
+            "python3 tools/tests/continuity_test.py",
+            "node tools/tests/dashboard_versions_test.js",
+            "python3 tools/tests/dashboard_versions_test.py",
+            "python3 tools/sync-dashboard.py --check"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-113",
+              "date": "2026-11-09T23:52:44-06:00",
+              "agent": "Freebuff / DeepSeek V4.1 Flash",
+              "status": "EN_PROGRESO",
+              "summary": "Inicio de UPD-012-T01: modelo unico de estado y homogeneizacion del harness."
+            },
+            {
+              "sessionId": "S-113",
+              "date": "2026-11-09T23:58:00-06:00",
+              "agent": "Freebuff / DeepSeek V4.1 Flash",
+              "status": "COMPLETADO",
+              "summary": "Modelo unico de estado, normalizacion de sesiones, panel y documentacion alineados; pruebas del harness en verde."
+            }
+          ],
+          "evidence": [
+            "tools/continuity_model.py: siguiente_accion() y normalizar_outcome() como unica implementacion.",
+            "continuity.py status imprime Proxima accion y closeSession escribe COMPLETADO.",
+            "STATUS.md incluye Proxima accion y el panel la consume via derived-data.siguienteAccion.",
+            "111 resultados de sesion historicos normalizados; el validador rechaza valores no canonicos.",
+            "python3 tools/sync-dashboard.py --check -> exit 0.",
+            "tools/run-tests.sh --tools -> 23 pruebas de continuidad, dashboard en Node y dashboard_versions_test.py en verde."
+          ],
+          "createdAt": "2026-11-09T23:49:26-06:00",
+          "updatedAt": "2026-11-10T00:08:35-06:00",
+          "assignedSessionId": "S-113",
+          "assignedAt": "2026-11-09T23:52:44-06:00"
+        }
+      ]
     }
   ],
   "reviewCatalog": {

@@ -52,6 +52,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import continuity_io as cio  # noqa: E402
+import continuity_model as cm  # noqa: E402
 
 EXIT_OK = 0
 EXIT_ERROR = 1
@@ -400,8 +401,8 @@ def apply_operations(tracker: dict, plan: dict) -> None:
     if plan.get("closeSession") and session_id:
         meta["lastSessionId"] = session_id
         session = _find_session(tracker, session_id)
-        if session is not None and session.get("outcome") == "EN_PROGRESO":
-            session["outcome"] = "Completado"
+        if session is not None and cm.normalizar_outcome(session.get("outcome")) == cm.SESSION_EN_PROGRESO:
+            session["outcome"] = cm.SESSION_COMPLETADO
 
 
 def write_tracker(tracker: dict, base: Path | None = None) -> list[str]:
@@ -713,8 +714,10 @@ def status(base: Path | None = None, as_json: bool = False) -> dict:
     update_tasks = [t for u in tracker.get("updates", []) for t in u.get("tasks", [])]
     active = [t for t in base_tasks + update_tasks if t.get("status") == "EN_PROGRESO"]
     active_sessions = [
-        s for s in tracker.get("sessions", []) if s.get("outcome") == "EN_PROGRESO"
+        s for s in tracker.get("sessions", [])
+        if cm.normalizar_outcome(s.get("outcome")) == cm.SESSION_EN_PROGRESO
     ]
+    accion = cm.siguiente_accion(tracker)
     data = {
         "project": tracker.get("meta", {}).get("displayName"),
         "lastUpdated": tracker.get("meta", {}).get("lastUpdated"),
@@ -733,6 +736,7 @@ def status(base: Path | None = None, as_json: bool = False) -> dict:
             for t in active
         ],
         "activeSessions": [s.get("id") for s in active_sessions],
+        "nextAction": accion,
         "updates": [
             {"id": u.get("id"), "status": u.get("status")}
             for u in tracker.get("updates", [])
@@ -744,7 +748,7 @@ def status(base: Path | None = None, as_json: bool = False) -> dict:
         print(f"Proyecto: {data['project']}")
         print(f"Última actualización: {data['lastUpdated']} · última sesión: {data['lastSessionId']}")
         print(f"Etapa: {data['currentStageId']} · tarea: {data['currentTaskId']} · actualización: {data['currentUpdateId']}")
-        print(f"Próxima tarea: {data['nextTaskId']}")
+        print(f"Próxima acción: {cm.formatear_accion(accion)}")
         if data["activeTasks"]:
             for task in data["activeTasks"]:
                 print(

@@ -25,10 +25,11 @@ responsable de su tarea, de sus registros y de sincronizar lo que cambió.
 1. Lee `AGENTS.md`, `docs/STATUS.md` y `docs/INDEX.md`.
 2. Ejecuta `git status --short` y guarda una lista de los archivos que ya estaban
    modificados o sin seguimiento. No son tuyos.
-3. Ejecuta `python3 tools/continuity.py status` para ver tareas y sesiones
-   abiertas.
+3. Ejecuta `python3 tools/continuity.py status` para ver tareas, sesiones
+   abiertas y la próxima acción operativa.
 4. Localiza tu sistema en `docs/INDEX.md` y abre solo su ficha.
-5. Reserva la tarea con `claim` antes de modificarla.
+5. Abre tu sesión con `new-session` y reserva la tarea con `claim` antes de
+   modificarla.
 
 ```sh
 python3 tools/continuity.py status
@@ -122,7 +123,7 @@ No se mantiene durante la implementación, las pruebas ni la edición de código
         "tasks": ["T-XXX"],
         "files": ["..."],
         "tests": ["..."],
-        "outcome": "Completado",
+        "outcome": "COMPLETADO",
         "notes": "Notas",
         "document": "docs/sessions/S-093.md"
       }
@@ -155,7 +156,8 @@ Operaciones disponibles:
 Al abrir una sesión con `new-session`, la herramienta la registra en el tracker
 con `outcome: "EN_PROGRESO"` y `document`. Para cerrarla, actualiza su `outcome`
 con `session.update` o añade `"closeSession": true` al plan: el plan marca
-`lastSessionId` y cambia `EN_PROGRESO` por `Completado`.
+`lastSessionId` y lo cambia a `COMPLETADO`. El validador solo admite
+`EN_PROGRESO` y `COMPLETADO`.
 
 `claim` resuelve dependencias tanto del plan base como de otras tareas de
 actualización, y rechaza reclamar tareas de una actualización que no esté

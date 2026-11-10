@@ -5,7 +5,8 @@ Juego Android en **Java + libGDX 1.14.2**. Build canónico: **apkc + apkc-deps**
 
 - **Código del juego:** `src/com/example/codegame/`
 - **Recursos:** `assets/`, `res/`, `lib/<abi>/`
-- **Herramientas:** `tools/` (`run-tests.sh`, `tests/`, `sync-dashboard.py`)
+- **Herramientas:** `tools/` (`run-tests.sh`, `tests/`, `sync-dashboard.py`,
+  `continuity.py`, `continuity_model.py`)
 
 ## Cómo continuar el proyecto (obligatorio)
 
@@ -34,7 +35,9 @@ Al empezar cualquier sesión, en este orden:
 9. Consulta las decisiones aplicables en `docs/DECISIONS.md`.
 10. Comprueba que las dependencias están `COMPLETADO` y que no hay decisiones
     pendientes que bloqueen la tarea.
-11. Reserva la tarea con `python3 tools/continuity.py claim ...`. No empieces una
+11. Abre tu sesión con `python3 tools/continuity.py new-session ...` si aún no
+    existe. Queda registrada como `EN_PROGRESO` y con su archivo propio.
+12. Reserva la tarea con `python3 tools/continuity.py claim ...`. No empieces una
     tarea que ya esté `EN_PROGRESO` con otra sesión.
 
 Después, implementa **una sola tarea**, ejecuta sus pruebas, verifica sus
@@ -162,6 +165,10 @@ Los demás documentos deben enlazar a estas fuentes en lugar de reproducir
 bloques extensos. No se añaden nuevas fuentes de verdad.
 
 ## Estados de tarea
+
+Las definiciones canónicas y sus etiquetas viven en `statusDefinitions` y
+`updateStatusDefinitions` del tracker; esta tabla solo resume el uso operativo.
+Los resultados de sesión usan únicamente `EN_PROGRESO` o `COMPLETADO`.
 
 | Estado | Uso |
 |---|---|
