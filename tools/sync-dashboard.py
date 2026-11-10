@@ -894,6 +894,15 @@ def _version_por_defecto(tracker: dict, mapa: dict[str, str]) -> str:
     return "BASE" if _clave_version(mejor, mapa)[:2] < (0, 1) else mejor.get("id")
 
 
+def _open_sessions(tracker: dict) -> list[dict]:
+    """Sesiones abiertas con los avisos que puede mostrar el panel."""
+    sessions = cm.sesiones_abiertas(tracker)
+    for session in sessions:
+        document = session.get("documento")
+        session["sinDocumento"] = bool(document and not (ROOT / document).exists())
+    return sessions
+
+
 def vista_derivada(tracker: dict) -> dict:
     """Única fuente de los indicadores que muestra el panel.
 
@@ -943,6 +952,7 @@ def vista_derivada(tracker: dict) -> dict:
         "progresoPorActualizacion": por_actualizacion,
         "actualizacionActual": actual,
         "siguienteAccion": cm.siguiente_accion(tracker),
+        "sesionesAbiertas": _open_sessions(tracker),
         "versionPorDefecto": _version_por_defecto(tracker, mapa),
         "aprobacionesPendientes": sum(1 for u in updates if u.get("status") in ESTADOS_PROPUESTA),
         "actualizacionesAprobadas": sum(
@@ -1093,14 +1103,20 @@ def status_markdown(tracker: dict) -> str:
     else:
         session_lines = "- No hay sesiones registradas."
 
-    active_sessions = [
-        s for s in sessions
-        if cm.normalizar_outcome(s.get("outcome")) == cm.SESSION_EN_PROGRESO
-    ]
+    active_sessions = _open_sessions(tracker)
     if active_sessions:
+        def session_flags(session: dict) -> str:
+            flags = []
+            if session.get("sinTarea"):
+                flags.append("sin tarea activa")
+            if session.get("sinDocumento"):
+                flags.append("sin documento")
+            return " · " + ", ".join(flags) if flags else ""
+
         active_lines = "\n".join(
-            f"- `{_md(s.get('id'))}` · {_md(s.get('title'))}"
-            + (f" · {_md(s.get('agent'))}" if s.get("agent") else "")
+            f"- `{_md(s.get('id'))}` · {_md(s.get('titulo'))}"
+            + (f" · {_md(s.get('agente'))}" if s.get("agente") else "")
+            + session_flags(s)
             for s in active_sessions
         )
     else:

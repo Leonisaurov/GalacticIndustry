@@ -728,6 +728,9 @@ class ContinuityTest(unittest.TestCase):
         self.assertEqual(derivados["conteosPorEstado"], conteos)
         self.assertEqual(set(derivados["mapaVersiones"]), {u["id"] for u in tracker["updates"]})
 
+        self.assertIn("sesionesAbiertas", derivados)
+        self.assertIsInstance(derivados["sesionesAbiertas"], list)
+
         actual = derivados["actualizacionActual"]
         estado_actual = next((u.get("status") for u in tracker["updates"] if u["id"] == actual), None)
         self.assertNotIn(estado_actual, {"PROPUESTA", "EN_REVISION", "PENDIENTE_APROBACION"},

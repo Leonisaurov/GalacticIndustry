@@ -496,6 +496,21 @@ check(
   plain(derivedRealEnv, "top-update").indexOf(BASE_DERIVED.actualizacionActual) !== -1,
   "top-update muestra la actualización derivada"
 );
+check(Array.isArray(BASE_DERIVED.sesionesAbiertas), "derived-data incluye las sesiones abiertas");
+if (BASE_DERIVED.sesionesAbiertas.length) {
+  check(
+    text(derivedRealEnv, "current-main").indexOf(BASE_DERIVED.sesionesAbiertas[0].id) !== -1,
+    "el panel muestra las sesiones abiertas"
+  );
+  const sinTarea = BASE_DERIVED.sesionesAbiertas.filter(function (s) { return s.sinTarea; });
+  if (sinTarea.length) {
+    check(
+      text(derivedRealEnv, "current-main").indexOf("sin tarea activa") !== -1,
+      "el panel avisa de una sesión abierta sin tarea"
+    );
+  }
+}
+
 const accionDerivada = BASE_DERIVED.siguienteAccion;
 check(
   accionDerivada && ["tarea", "aprobacion", "bloqueo", "ninguna"].indexOf(accionDerivada.tipo) !== -1,

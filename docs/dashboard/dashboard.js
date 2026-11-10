@@ -658,6 +658,27 @@
     return candidatas[candidatas.length - 1];
   }
 
+  function openSessions() {
+    if (DERIVED && Array.isArray(DERIVED.sesionesAbiertas)) return DERIVED.sesionesAbiertas;
+    var owners = {};
+    allProjectTasks().forEach(function (t) {
+      if (t.status === "EN_PROGRESO" && t.assignedSessionId) owners[t.assignedSessionId] = true;
+    });
+    return sessions.filter(function (s) {
+      return outcomeInfo(s.outcome).cls === "s-EN_PROGRESO";
+    }).map(function (s) {
+      return {
+        id: s.id,
+        titulo: s.title || "",
+        agente: s.agent || "",
+        fecha: s.date || "",
+        documento: s.document || "",
+        sinTarea: !owners[s.id],
+        sinDocumento: false
+      };
+    });
+  }
+
   function nextUpdateId() {
     var max = 0;
     updates.forEach(function (u) {
@@ -954,6 +975,22 @@
         return '<div class="next-box"><h4>Actualización actual</h4><p><strong>' + esc(cu.id) + " · " + esc(cu.name) + "</strong> · " +
           esc(updateStatusInfo(cu.status).label) + " · " + up.done + "/" + up.total + " tareas completadas.</p>" +
           '<div style="margin-top:8px"><button type="button" class="btn ghost small" data-focus-update="' + esc(cu.id) + '">Abrir actualización</button></div></div>';
+      })() +
+      (function () {
+        var list = openSessions();
+        if (!list.length) return "";
+        var warn = list.some(function (s) { return s.sinTarea || s.sinDocumento; });
+        var chips = list.map(function (s) {
+          var flags = [];
+          if (s.sinTarea) flags.push("sin tarea activa");
+          if (s.sinDocumento) flags.push("sin documento");
+          return '<span class="chip">' + esc(s.id) + (s.titulo ? " · " + esc(s.titulo) : "") +
+            (flags.length ? " · " + esc(flags.join(", ")) : "") + "</span>";
+        }).join("");
+        return '<div class="next-box' + (warn ? " alert" : "") + '"><h4>Sesiones abiertas</h4>' +
+          '<div class="chips">' + chips + "</div>" +
+          (warn ? "<p>Inspecciona las sesiones sin tarea o sin documento antes de continuar.</p>" : "") +
+          "</div>";
       })();
 
     if (!nextTask) {
