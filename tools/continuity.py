@@ -581,6 +581,7 @@ def new_session(
 - **Tarea:** {task_id or "No asignada"}
 - **Actualización:** {update_id or "Ninguna"}
 - **Documento canónico:** `docs/IMPLEMENTATION_TRACKER.json` (la sesión se registra al abrirse)
+- **Commit:** Pendiente de commit.
 
 ## Resumen
 

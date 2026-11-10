@@ -93,6 +93,9 @@ sí una propuesta pendiente, muestra la propuesta y su aviso de aprobación en
 lugar de un vacío. Los badges de estado y las etiquetas de sesión usan el
 vocabulario canónico del tracker (`En progreso` / `Completado`).
 
+**Sesiones abiertas** se lee de `derived-data.sesionesAbiertas`: muestra las
+sesiones `EN_PROGRESO` y advierte si alguna no tiene tarea activa o documento.
+
 ### Listas largas con scroll interno
 
 Las listas que crecen con los datos no alargan la página: cada una tiene una

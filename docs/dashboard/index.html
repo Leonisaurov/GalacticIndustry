@@ -435,7 +435,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T01:02:00-06:00",
+    "lastUpdated": "2026-11-10T01:12:00-06:00",
     "lastSessionId": "S-114",
     "lastVerification": {
       "date": "2026-11-09T23:58:00-06:00",
@@ -7762,6 +7762,23 @@
         "UPD-010-T05"
       ],
       "updatedAt": "2026-11-08T20:19:55-06:00"
+    },
+    {
+      "id": "D-040",
+      "title": "Commit por tarea o plan aprobado",
+      "status": "APROBADA",
+      "decidedBy": "Usuario",
+      "decidedAt": "2026-11-10T01:05:00-06:00",
+      "summary": "El trabajo terminado se commitea: cada tarea o el plan aprobado cuando su trabajo esta completo. Si quedan tareas pendientes no se hace un commit de cierre ni se presenta el plan como terminado. Las propuestas futuras las define el usuario y no se implementan ni se commitean sin aprobacion explicita.",
+      "context": "La politica anterior decia que los commits no eran automaticos; el usuario pidio commitear siempre el trabajo realizado y despues preciso que el cierre solo aplica a planes aprobados y completos, no a propuestas futuras.",
+      "consequences": "Cada tarea deja un commit trazable. Un plan con tareas pendientes conserva commits por tarea pero no se marca como cerrado. Las propuestas futuras quedan fuera del alcance hasta que el usuario las delimite y apruebe.",
+      "relatedUpdates": [
+        "UPD-013"
+      ],
+      "relatedTasks": [
+        "UPD-013-T05"
+      ],
+      "updatedAt": "2026-11-10T01:05:00-06:00"
     }
   ],
   "sessions": [
@@ -17910,7 +17927,7 @@
       "changeType": "MEJORA",
       "priority": "P1",
       "createdAt": "2026-11-10T00:30:55-06:00",
-      "updatedAt": "2026-11-10T00:38:49-06:00",
+      "updatedAt": "2026-11-10T00:41:10-06:00",
       "description": "Anade continuity.py doctor, check-docs.py, cifras base y de actualizaciones en STATUS.md, sesiones abiertas en el panel y la decision D-040 sobre commits.",
       "motivation": "UPD-012 unifico el modelo de estado pero quedaron sin cubrir el diagnostico operativo, la validacion de enlaces, los conteos de actualizaciones, la visibilidad de sesiones abiertas y la coherencia de la politica de commits.",
       "affectedSystems": [
@@ -18216,7 +18233,7 @@
           "description": "Registrar D-040 (commit por tarea/plan aprobado), actualizar AGENTS, DECISIONS, sessions README, INDEX y ficha de continuidad con doctor y check-docs.",
           "category": "implementation",
           "priority": "P1",
-          "status": "PENDIENTE",
+          "status": "COMPLETADO",
           "countsForProgress": true,
           "dependencies": [
             "UPD-013-T04"
@@ -18234,7 +18251,16 @@
           "contextDocs": [
             "docs/CONCURRENCY.md"
           ],
-          "artifacts": [],
+          "artifacts": [
+            "AGENTS.md",
+            "docs/DECISIONS.md",
+            "docs/sessions/README.md",
+            "docs/INDEX.md",
+            "docs/systems/continuity.md",
+            "docs/PENDING_DECISIONS.md",
+            "docs/dashboard/README.md",
+            "docs/updates/README.md"
+          ],
           "acceptanceCriteria": [
             "D-040 registrada en tracker y DECISIONS",
             "AGENTS lista doctor y check-docs",
@@ -18245,10 +18271,32 @@
             "python3 tools/sync-dashboard.py --check"
           ],
           "technicalNotes": "",
-          "executionLog": [],
-          "evidence": [],
+          "executionLog": [
+            {
+              "sessionId": "S-114",
+              "date": "2026-11-10T00:38:50-06:00",
+              "agent": "Freebuff / DeepSeek V4.1 Flash",
+              "status": "EN_PROGRESO",
+              "summary": "Inicio UPD-013-T05: D-040 y referencias."
+            },
+            {
+              "sessionId": "S-114",
+              "date": "2026-11-10T01:12:00-06:00",
+              "agent": "Freebuff / DeepSeek V4.1 Flash",
+              "status": "COMPLETADO",
+              "summary": "D-040 registrada; AGENTS, DECISIONS, sessions README, INDEX y ficha alineados con doctor y check-docs."
+            }
+          ],
+          "evidence": [
+            "D-040 APROBADA en el tracker y en DECISIONS.md.",
+            "AGENTS.md lista doctor, check-docs y --tools; la definicion de terminado exige commit.",
+            "check-docs.py: 157 enlaces OK.",
+            "continuity_test.py: 26/26 OK; dashboard_versions_test.js OK."
+          ],
           "createdAt": "2026-11-10T00:30:55-06:00",
-          "updatedAt": "2026-11-10T00:30:55-06:00"
+          "updatedAt": "2026-11-10T00:41:10-06:00",
+          "assignedSessionId": "S-114",
+          "assignedAt": "2026-11-10T00:38:50-06:00"
         },
         {
           "id": "UPD-013-T06",
@@ -18896,7 +18944,7 @@
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-10T01:02:00-06:00",
+  "derivadoDe": "2026-11-10T01:12:00-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -19001,8 +19049,8 @@
     },
     "UPD-013": {
       "estado": "EN_PROGRESO",
-      "hechas": 4,
-      "porcentaje": 67,
+      "hechas": 5,
+      "porcentaje": 83,
       "total": 6
     }
   },
@@ -19029,11 +19077,11 @@
   "siguienteAccion": {
     "detalle": "Siguiente tarea ejecutable de la actualizacion.",
     "estado": "PENDIENTE",
-    "id": "UPD-013-T05",
+    "id": "UPD-013-T06",
     "origen": "UPD-013",
     "sessions": [],
     "tipo": "tarea",
-    "titulo": "Politica D-040, comandos y plantilla de sesion"
+    "titulo": "Regresion final y cierre de UPD-013"
   },
   "siguienteTarea": null,
   "verificacion": {
@@ -19043,7 +19091,7 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-10T01:02:00-06:00",
+    "fecha": "2026-11-10T01:12:00-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"

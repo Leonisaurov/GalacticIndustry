@@ -12,9 +12,10 @@ sin insertar líneas en un único archivo grande.
 4. Archivos modificados.
 5. Pruebas ejecutadas y resultados.
 6. Evidencias.
-7. Cambios ajenos detectados.
-8. Problemas encontrados.
-9. Pendiente o siguiente paso.
+7. Commit asociado (hash y asunto), conforme a `D-040`.
+8. Cambios ajenos detectados.
+9. Problemas encontrados.
+10. Pendiente o siguiente paso.
 
 ## Cómo crear una sesión
 
@@ -35,6 +36,10 @@ es `COMPLETADO`.
 Los únicos resultados válidos son `EN_PROGRESO` y `COMPLETADO`. El validador
 rechaza cualquier otro valor, y los históricos `Completado`/`En progreso` se
 normalizan al migrarlos.
+
+Cada tarea terminada se commitea por separado. Si el plan sigue teniendo tareas
+pendientes, no se hace commit de cierre; se anota el hash de la tarea en su
+sesión.
 
 ## Relación con el tracker y el log
 

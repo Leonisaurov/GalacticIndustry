@@ -34,7 +34,7 @@ Este archivo explica el **contexto** y la **respuesta** de cada decisión. El es
 | D-011 | Galaxias reales y ficticias | **APROBADA** | Usar galaxias reales, empezando por la Vía Láctea y añadiendo otras galaxias conocidas; también se pueden incorporar galaxias ficticias cuando conv... |
 | D-012 | Facciones, combate y online futuro | **APLAZADA** | Mantener la prioridad en minería, exploración, supervivencia, economía y desarrollo de naves/estaciones. No implementar ahora IA hostil ni un siste... |
 | D-013 | Actualizaciones y revisiones | **APROBADA** | El plan maestro queda como histórico. Los cambios posteriores se registran como actualizaciones `UPD-XXX` en `docs/updates/` y en la clave `updates` del tracker. Cada actualización requiere aprobación explícita antes de implementarse. Las tareas `UPD-XXX-TNN` no alteran el progreso base. |
-| D-014 | Coordinación concurrente y escrituras seguras | **APROBADA** | Varias sesiones pueden trabajar a la vez sin coordinador permanente. Cada una reserva su tarea (`assignedSessionId`), actualiza el tracker con un plan validado y `expectUpdatedAt`, y usa un bloqueo `flock` breve con escritura atómica. Las sesiones nuevas viven en `docs/sessions/S-XXX.md`. Los commits no son automáticos. |
+| D-014 | Coordinación concurrente y escrituras seguras | **APROBADA** | Varias sesiones pueden trabajar a la vez sin coordinador permanente. Cada una reserva su tarea (`assignedSessionId`), actualiza el tracker con un plan validado y `expectUpdatedAt`, y usa un bloqueo `flock` breve con escritura atómica. Las sesiones nuevas viven en `docs/sessions/S-XXX.md`. Los commits se rigen por `D-040`. |
 | D-015 | Identidad visual de simulador espacial industrial | **APROBADA** | Interfaz de simulador espacial industrial: grafito y acero, ámbar de seguridad, cian de instrumentación, marcos de consola, botones con bisel e iconos geométricos. Sin cambios de mecánicas ni recursos nuevos. |
 | D-016 | Versiones de presentación y dashboard dinámico | **APROBADA** | La implementación inicial es la versión visual `0.1`; cada actualización `UPD-XXX` tiene una etiqueta `displayVersion` estable. Una única plantilla dinámica con selector y línea de tiempo comparte la selección; el contenido, el progreso, las etapas, las tareas y el historial corresponden solo a la versión seleccionada. La numeración no cambia IDs internos. |
 | D-017 | Contraste obligatorio con el código real | **APROBADA** | Toda propuesta se contrasta con la implementación real antes de convertirse en tareas. Se clasifica como implementada, parcial, ausente, incompleta visualmente, inconsistente, planificada, pospuesta o por verificar, con referencias a archivos y métodos reales. |
@@ -50,6 +50,7 @@ Este archivo explica el **contexto** y la **respuesta** de cada decisión. El es
 | D-028 | Naves y personalización (UPD-007) | **APROBADA** | No agregar contenido: mejorar las naves existentes, diferenciar las que comparten estilo y hacer que la personalización se vea realmente en el casco. |
 | D-029 | Secuenciación con UPD-006 | **TÉCNICA RESUELTA** | UPD-006 quedó COMPLETADA el 2026-11-08; no hay archivos en conflicto. Orden interno: efectos antes que sus consumidores. |
 | D-030 | Interiores en UPD-007 | **APROBADA** | Incluirlos: pasada gráfica a salas, mobiliario, luz, avatar y NPCs, por cómo quedaron tras UPD-006. |
+| D-040 | Commit por tarea o plan aprobado | **APROBADA** | Commitear el trabajo terminado de cada tarea o del plan aprobado ya completo. Si quedan tareas pendientes, no hay commit de cierre ni se presenta el plan como terminado. Las propuestas futuras las define el usuario y no se implementan ni se commitean sin su aprobación. |
 
 ---
 
@@ -547,7 +548,7 @@ coordinador permanente. Cada sesión:
   `os.replace`);
 - documenta su sesión en `docs/sessions/S-XXX.md`;
 - sincroniza el panel con `tools/sync-dashboard.py`;
-- no hace commits automáticos ni revierte cambios ajenos.
+- commitea su trabajo según `D-040` y no revierte cambios ajenos.
 
 El bloqueo no cubre la implementación completa, solo la lectura-modificación-
 escritura de archivos compartidos. Los cambios de tareas distintas se conservan;
@@ -1266,6 +1267,19 @@ pasó de ~15 362 px a ~5 818 px y con la versión base de ~22 686 px a ~6 974 px
 `UPD-010` quedó `COMPLETADA` el 2026-11-08 (`S-105`): 6/6 tareas, cabecera de
 242 px a 1440, sin desbordamiento en 1440/1024/768/390 y pruebas en verde.
 Detalle en [`updates/UPD-010.md`](updates/UPD-010.md).
+
+---
+
+---
+
+## UPD-013 — Política de commits (S-114)
+
+| ID | Pregunta | Estado | Respuesta / recomendación |
+|---|---|---|---|
+| `D-040` | ¿Cuándo se hace commit? | Aprobada (usuario) | Al completar el trabajo de una tarea o de un plan previamente aprobado. Si el plan deja tareas pendientes, se commitea cada tarea terminada pero no se hace un commit de cierre ni se presenta como completado. Las propuestas futuras las sugiere y delimita el usuario; no se implementan ni se commitean sin su aprobación. |
+
+Esta decisión sustituye la frase «los commits no son automáticos» de `D-014` y
+se aplica a `AGENTS.md` y `docs/CONCURRENCY.md`.
 
 ---
 

@@ -1,6 +1,6 @@
 # DECISIONES — GalacticIndustry
 
-**Última actualización:** 2026-11-09T23:58:00-06:00  
+**Última actualización:** 2026-11-10T01:10:00-06:00  
 **Fuente canónica:** `docs/IMPLEMENTATION_TRACKER.json`  
 **Detalle narrativo:** `docs/DECISIONS.md`
 
@@ -36,6 +36,11 @@ Las decisiones de diseño `D-018` a `D-023` de
 La actualización global `UPD-006` fue aprobada por el usuario el 2026-11-08.
 La implementación se inició en la sesión S-100; el estado operativo de cada
 tarea vive en el tracker y en `docs/STATUS.md`.
+
+`D-040` fija la política de commits: se commitea el trabajo terminado de una
+tarea o de un plan aprobado completo; si quedan tareas pendientes no hay commit
+de cierre. Las propuestas futuras las define el usuario y no se implementan ni
+se commitean sin su aprobación.
 
 ## Decisiones cerradas de UPD-006
 

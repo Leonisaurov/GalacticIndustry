@@ -273,6 +273,8 @@ hasta que una sesión empiece una.
 
 ```sh
 python3 tools/continuity.py status
+python3 tools/continuity.py doctor
+python3 tools/check-docs.py
 python3 tools/continuity.py new-session --agent "..." --title "..."
 python3 tools/continuity.py claim UPD-XXX-TNN --session S-XXX --agent "..."
 python3 tools/continuity.py apply plan.json

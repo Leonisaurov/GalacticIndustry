@@ -5,11 +5,11 @@
 | Campo | Valor |
 |---|---|
 | Estado | **Implementado** |
-| Código | `tools/sync-dashboard.py`, `tools/continuity.py`, `tools/continuity_model.py`, `tools/continuity_io.py`, `docs/dashboard/index.html`, `dashboard.css`, `dashboard.js` |
+| Código | `tools/sync-dashboard.py`, `tools/continuity.py`, `tools/continuity_model.py`, `tools/continuity_io.py`, `tools/check-docs.py`, `docs/dashboard/index.html`, `dashboard.css`, `dashboard.js` |
 | Documentación | `docs/dashboard/README.md`, `docs/updates/README.md`, `docs/CONCURRENCY.md`, `docs/sessions/README.md`, `docs/MASTER_PLAN.md` §18 |
-| Decisiones | D-013 (actualizaciones y revisiones), D-014 (coordinación concurrente), D-016 (versiones de presentación y dashboard dinámico), D-017 (contraste obligatorio), D-031…D-039 (dashboard: organización, accesibilidad, scroll y reconstrucción visual) |
-| Tareas | T-003, T-006, T-007, UPD-001-T01…T06, UPD-002-T01…T06, UPD-005-T01, UPD-006, UPD-008, UPD-009, UPD-010, UPD-011, UPD-012 |
-| Pruebas | `python3 tools/sync-dashboard.py --check`, `python3 tools/tests/continuity_test.py` (23), `node tools/tests/dashboard_versions_test.js`, `python3 tools/tests/dashboard_versions_test.py`, apertura del panel con `file://` |
+| Decisiones | D-013 (actualizaciones y revisiones), D-014 (coordinación concurrente), D-016 (versiones de presentación y dashboard dinámico), D-017 (contraste obligatorio), D-031…D-039 (dashboard), D-040 (commit por tarea o plan aprobado) |
+| Tareas | T-003, T-006, T-007, UPD-001-T01…T06, UPD-002-T01…T06, UPD-005-T01, UPD-006, UPD-008…UPD-013 |
+| Pruebas | `python3 tools/sync-dashboard.py --check`, `python3 tools/check-docs.py`, `python3 tools/tests/continuity_test.py` (26), `node tools/tests/dashboard_versions_test.js`, `python3 tools/tests/dashboard_versions_test.py`, `python3 tools/tests/check_docs_test.py`, apertura del panel con `file://` |
 
 ## 1. Descripción
 
@@ -42,7 +42,8 @@ tracker JSON es la fuente canónica; el panel y `STATUS.md` son derivados.
 |---|---|
 | `tools/continuity_io.py` | Bloqueo `flock`, escritura atómica, lectura JSON, raíz configurable. |
 | `tools/continuity_model.py` | Modelo único de estado: `siguiente_accion()`, `normalizar_outcome()` y etiquetas; sin estado propio. |
-| `tools/continuity.py` | `status`, `new-session`, `claim`, `apply`, `append`, `replace`, `lock-status`. |
+| `tools/continuity.py` | `status`, `doctor`, `new-session`, `claim`, `apply`, `append`, `replace`, `lock-status`. |
+| `tools/check-docs.py` | Valida enlaces locales de `AGENTS.md` y `docs/**/*.md`, y que cada ficha de sistema esté referenciada en `docs/INDEX.md`. |
 | `tools/sync-dashboard.py` | Valida el tracker, calcula `vista_derivada()`, regenera `STATUS.md` y los bloques `tracker-data` / `derived-data` del panel bajo bloqueo. |
 | `docs/dashboard/dashboard.js` | Modelo de versiones, selector compacto/descriptivo, línea de tiempo, plantilla dinámica, filtros, búsqueda, propuestas, expedientes y contenedores de scroll interno con fundidos. Consume `derived-data` con respaldo local. |
 | `docs/IMPLEMENTATION_TRACKER.json` | Estado operativo canónico. |
@@ -87,7 +88,8 @@ T-003 (tracker), T-006 (panel), T-007 (validación), UPD-001 (actualizaciones y
 revisiones), UPD-002 (contexto y concurrencia), UPD-005 (dashboard por
 versiones), UPD-008 (rediseño del panel), UPD-009 (scroll interno), UPD-010
 (reconstrucción visual y accesibilidad), UPD-011 (derivados canónicos) y
-UPD-012 (modelo de estado y homogeneización).
+UPD-012 (modelo de estado y homogeneización) y UPD-013 (doctor, enlaces,
+cifras completas y sesiones abiertas).
 
 ## 7. Pruebas existentes
 
@@ -104,7 +106,8 @@ UPD-012 (modelo de estado y homogeneización).
   selector, línea de tiempo, modos, contenido por versión, progreso aislado,
   ausencia de etapas inventadas, pendientes globales, propuesta pendiente y
   consumo de `derived-data` con respaldo local.
-- `tools/run-tests.sh --tools`: ejecuta los cuatro comandos anteriores sin
+- `tools/run-tests.sh --tools`: ejecuta `--check`, `check-docs.py`,
+  `continuity_test.py`, las pruebas del panel y `check_docs_test.py` sin
   dispositivo Android ni build. No forma parte de `--all`.
 - Apertura manual del panel con `file://`.
 
@@ -147,7 +150,19 @@ vivían en varias capas:
 El panel conserva su cálculo local solo como respaldo cuando el HTML no tiene
 `derived-data`; no es una segunda fuente de verdad.
 
-## 11. Indicadores derivados (UPD-011)
+## 11. Diagnóstico y documentación (UPD-013)
+
+- `continuity.py doctor [--json]` valida el tracker, ejecuta `--check`, lista
+  sesiones abiertas (con `sinTarea`), propuestas pendientes y la próxima
+  acción. Sale con 1 solo ante errores; un aviso no bloquea.
+- `tools/check-docs.py` valida enlaces locales de `AGENTS.md` y `docs/**/*.md`
+  y exige que cada ficha de `docs/systems/` esté referenciada en
+  `docs/INDEX.md`.
+- `STATUS.md` separa tareas base y de actualización, y muestra las propuestas
+  pendientes. El panel lista las sesiones abiertas y avisa de las que no tienen
+  tarea activa o documento.
+
+## 12. Indicadores derivados (UPD-011)
 
 Antes de UPD-011 el panel recalculaba en JavaScript los KPIs que Python ya
 calculaba para `STATUS.md`, y existían tres reglas distintas para decidir qué

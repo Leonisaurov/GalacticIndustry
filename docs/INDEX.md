@@ -34,7 +34,7 @@ No leas todas las fichas ni todo `MASTER_PLAN.md` para una sola tarea.
 
 | Sistema | Estado | Ficha | Código principal | Documentación | Decisiones | Tareas | Pruebas |
 |---|---|---|---|---|---|---|---|
-| Continuidad y panel | Implementado | [continuity](systems/continuity.md) | `tools/sync-dashboard.py`, `tools/continuity.py`, `tools/continuity_model.py`, `docs/dashboard/*` | `dashboard/README.md`, `CONCURRENCY.md` | D-013, D-014, D-016, D-017, D-031…D-039 | T-003, T-006, T-007, UPD-001, UPD-002, UPD-005, UPD-006, UPD-008…UPD-012 | `sync-dashboard.py --check`, `continuity_test.py` (23), `dashboard_versions_test.js/.py`, `run-tests.sh --tools` |
+| Continuidad y panel | Implementado | [continuity](systems/continuity.md) | `tools/sync-dashboard.py`, `tools/continuity.py`, `tools/continuity_model.py`, `tools/check-docs.py`, `docs/dashboard/*` | `dashboard/README.md`, `CONCURRENCY.md` | D-013, D-014, D-016, D-017, D-031…D-040 | T-003, T-006, T-007, UPD-001, UPD-002, UPD-005, UPD-006, UPD-008…UPD-013 | `sync-dashboard.py --check`, `check-docs.py`, `continuity_test.py` (26), `dashboard_versions_test.js/.py`, `check_docs_test.py`, `run-tests.sh --tools` |
 | Piloto y supervivencia | Implementado | [survival](systems/survival.md) | `Pilot.java`, `LifeSupport.java`, `GameSession.java`, `GameWorld.java` | `MASTER_PLAN.md` §4.1, §4.5, §7, §13.2 | D-001, D-002 | T-102, T-201…T-210 | `01_logic`, `10_survival`, `05_death` |
 | Nave, componentes y carga | Implementado | [ship](systems/ship.md) | `Ship.java`, `ShipLoadout.java`, `ShipModuleDef.java`, `ShipSlotDef.java`, `ShipSpec.java`, `Upgrades.java`, `CargoHold.java` | `MASTER_PLAN.md` §4.2–4.4, §6.4; UPD-006 §9 | D-010, D-025 | T-103, T-301…T-306, T-1101, T-1109, UPD-004, UPD-006 | `01_logic`, `11_cargo`, `23_ship_modules`, `33_equipment` |
 | Movimiento y combustible | Implementado | [flight](systems/flight.md) | `Ship.java`, `MassModel.java`, `FuelPickup.java`, `Controls.java` | `MASTER_PLAN.md` §4.2, §13.1 | — | T-303, T-304, T-404, T-502 | `01_logic`, `02_navigation`, `03_controls` |
@@ -74,6 +74,7 @@ y en el tracker; aquí solo se enlaza el plan de cada actualización.
 | `UPD-010` | 0.11 | Reconstrucción visual del panel de continuidad. | [`UPD-010.md`](updates/UPD-010.md) |
 | `UPD-011` | 0.12 | Indicadores derivados canónicos y verificación comprobable. | [`UPD-011.md`](updates/UPD-011.md) |
 | `UPD-012` | 0.13 | Homogeneización del harness y estado operativo único. | [`UPD-012.md`](updates/UPD-012.md) |
+| `UPD-013` | 0.14 | Salud, trazabilidad y acabado del harness. | [`UPD-013.md`](updates/UPD-013.md) |
 
 ## Documentos de referencia
 
@@ -93,6 +94,7 @@ y en el tracker; aquí solo se enlaza el plan de cada actualización.
 | [`updates/UPD-010.md`](updates/UPD-010.md) | Reconstrucción visual del panel de continuidad (COMPLETADA, S-105). |
 | [`updates/UPD-011.md`](updates/UPD-011.md) | Indicadores derivados canónicos y verificación comprobable del panel (COMPLETADA). |
 | [`updates/UPD-012.md`](updates/UPD-012.md) | Homogeneización del harness y estado operativo único. |
+| [`updates/UPD-013.md`](updates/UPD-013.md) | Salud, trazabilidad y acabado del harness. |
 | [`CONCURRENCY.md`](CONCURRENCY.md) | Bloqueos, escrituras atómicas y coordinación. |
 | [`pruebas.md`](pruebas.md) | Pruebas de dispositivo y telemetría. |
 

@@ -333,10 +333,14 @@ java -cp "build/classes:jar/*" com.example.codegame.SelfTest
 # Tests
 tools/run-tests.sh --list
 tools/run-tests.sh 01_logic 04_autopilot
+tools/run-tests.sh --tools
 # tools/run-tests.sh --all  solo si el usuario lo pide
 
 # Continuidad
 python3 tools/continuity.py status
+python3 tools/continuity.py doctor
+python3 tools/continuity.py doctor --json
+python3 tools/check-docs.py
 python3 tools/continuity.py new-session --agent "..." --title "..."
 python3 tools/continuity.py claim T-XXX --session S-XXX --agent "..."
 python3 tools/continuity.py apply plan.json
@@ -372,8 +376,8 @@ python3 tools/tests/continuity_test.py
 Una tarea está terminada cuando compila, pasa sus pruebas, cumple sus criterios,
 no rompe lo existente, está registrada en el tracker, tiene sesión documentada en
 `docs/sessions/S-XXX.md`, las decisiones están documentadas, la ficha del sistema
-y `docs/INDEX.md` siguen siendo correctos y el panel y `docs/STATUS.md` están
-sincronizados.
+y `docs/INDEX.md` siguen siendo correctos, el panel y `docs/STATUS.md` están
+sincronizados y el trabajo tiene su commit (D-040).
 
 Una etapa está terminada cuando todas sus tareas de progreso están
 `COMPLETADO` o `POSPUESTO` con justificación, y su gate se ha verificado.
