@@ -435,7 +435,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T02:07:00-06:00",
+    "lastUpdated": "2026-11-10T02:33:00-06:00",
     "lastSessionId": "S-116",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -10847,7 +10847,7 @@
       "date": "2026-11-10T01:42:40-06:00",
       "agent": "Freebuff / DeepSeek V4.1 Flash",
       "title": "UPD-014: anadir refresco del panel a la propuesta",
-      "summary": "El refresco se movio a UPD-014; el plan se dividio en 9 tareas y 4 grupos, sin implementar.",
+      "summary": "UPD-014 se amplio a 11 tareas y 5 grupos; los comentarios R-001..R-004 quedan en el tracker. Sin implementar.",
       "tasks": [],
       "files": [
         "docs/updates/UPD-014.md",
@@ -10861,7 +10861,7 @@
         "python3 tools/check-docs.py"
       ],
       "outcome": "COMPLETADO",
-      "notes": "UPD-014 sigue PENDIENTE_APROBACION. T01/T08 y T07/T09 separadas; grupos G1-G4.",
+      "notes": "T10/T11 convierten el refinamiento conversacional en politica, bitacora y validacion. UPD-014 sigue PENDIENTE_APROBACION.",
       "document": "docs/sessions/S-116.md"
     }
   ],
@@ -18460,7 +18460,7 @@
       "changeType": "MEJORA",
       "priority": "P1",
       "createdAt": "2026-11-10T01:20:00-06:00",
-      "updatedAt": "2026-11-10T01:57:45-06:00",
+      "updatedAt": "2026-11-10T02:11:36-06:00",
       "description": "Registra la propuesta de gobernanza de aprobaciones y division de politicas. Nace pendiente: no se implementa hasta que el usuario confirme el plan final.",
       "motivation": "UPD-012 y UPD-013 se marcaron como aprobadas sin aprobacion explicita. AGENTS.md concentra demasiadas reglas y la documentacion de referencia esta dispersa.",
       "affectedSystems": [
@@ -18558,11 +18558,30 @@
             "UPD-014-T06"
           ],
           "dependencies": [
-            "UPD-014-T09"
+            "UPD-014-T09",
+            "UPD-014-T11"
           ],
           "tests": [
             "tools/run-tests.sh --tools",
             "python3 tools/check-docs.py"
+          ]
+        },
+        {
+          "id": "G5",
+          "name": "Refinamiento continuo",
+          "objective": "Que cada comentario del usuario se convierta en un cambio trazable del plan.",
+          "description": "Politica, bitacora y validacion del refinamiento conversacional.",
+          "status": "PENDIENTE",
+          "taskIds": [
+            "UPD-014-T10",
+            "UPD-014-T11"
+          ],
+          "dependencies": [
+            "UPD-014-T08"
+          ],
+          "tests": [
+            "python3 tools/tests/continuity_test.py",
+            "node tools/tests/dashboard_versions_test.js"
           ]
         }
       ],
@@ -18788,7 +18807,8 @@
           "status": "PENDIENTE",
           "countsForProgress": true,
           "dependencies": [
-            "UPD-014-T09"
+            "UPD-014-T09",
+            "UPD-014-T11"
           ],
           "relatedTaskIds": [],
           "decisionIds": [],
@@ -18812,7 +18832,7 @@
           "executionLog": [],
           "evidence": [],
           "createdAt": "2026-11-10T01:20:00-06:00",
-          "updatedAt": "2026-11-10T01:57:45-06:00",
+          "updatedAt": "2026-11-10T02:10:24-06:00",
           "assignedSessionId": "",
           "assignedAt": ""
         },
@@ -18949,6 +18969,152 @@
           "updatedAt": "2026-11-10T02:05:00-06:00",
           "assignedSessionId": "",
           "assignedAt": ""
+        },
+        {
+          "id": "UPD-014-T10",
+          "updateId": "UPD-014",
+          "title": "Politica y bitacora de refinamientos",
+          "description": "Crear la politica que convierte cada comentario del usuario durante el refinamiento en una entrada de refinamiento con su efecto sobre el plan; anadir refinements[] al esquema y registrar retroactivamente los comentarios de esta conversacion.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-014-T08"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "docs/policies/plan-refinement.md",
+            "docs/updates/README.md",
+            "docs/updates/UPD-014.md",
+            "AGENTS.md"
+          ],
+          "contextFiles": [
+            "docs/updates/UPD-014.md",
+            "docs/updates/README.md"
+          ],
+          "contextDocs": [
+            "docs/policies/plan-refinement.md",
+            "docs/policies/updates.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "Existe docs/policies/plan-refinement.md y AGENTS.md la enlaza.",
+            "Cada comentario de esta conversacion tiene una entrada con cita, efecto y estado.",
+            "El esquema documenta refinements[] y sus campos obligatorios.",
+            "Ninguna respuesta del usuario se queda solo en el chat."
+          ],
+          "tests": [],
+          "technicalNotes": "La politica se aplica desde la propuesta; no se implementa codigo en esta tarea.",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T02:30:00-06:00",
+          "updatedAt": "2026-11-10T02:30:00-06:00",
+          "assignedSessionId": "",
+          "assignedAt": ""
+        },
+        {
+          "id": "UPD-014-T11",
+          "updateId": "UPD-014",
+          "title": "Validacion y panel de refinamientos",
+          "description": "Validar refinements[] en sync-dashboard.py, rechazar la aprobacion con refinamientos pendientes y mostrar en el panel cuantas veces se refino el plan y el ultimo cambio.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-014-T10"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "tools/sync-dashboard.py",
+            "docs/dashboard/dashboard.js",
+            "docs/dashboard/index.html",
+            "tools/tests/continuity_test.py",
+            "tools/tests/dashboard_versions_test.js"
+          ],
+          "contextFiles": [
+            "tools/sync-dashboard.py",
+            "docs/dashboard/dashboard.js"
+          ],
+          "contextDocs": [
+            "docs/updates/README.md",
+            "docs/dashboard/README.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "--check falla si una entrada de refinamiento no tiene cita o efecto.",
+            "Una actualizacion aprobada no puede conservar refinamientos PENDIENTE.",
+            "El panel muestra el numero de refinamientos y el ultimo aplicado.",
+            "Las pruebas cubren entradas validas, invalidas y aprobacion con pendientes."
+          ],
+          "tests": [],
+          "technicalNotes": "La validacion es estructural; no intenta interpretar el texto de la cita.",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T02:30:00-06:00",
+          "updatedAt": "2026-11-10T02:30:00-06:00",
+          "assignedSessionId": "",
+          "assignedAt": ""
+        }
+      ],
+      "refinements": [
+        {
+          "id": "R-001",
+          "date": "2026-11-10",
+          "sessionId": "S-116",
+          "quote": "Era para que tambien lo pusieras en el plan, no para que lo implementaras",
+          "summary": "El arreglo del auto-refresco debia registrarse en el plan, no implementarse.",
+          "impact": [
+            "Se revirtio la implementacion",
+            "UPD-014-T07"
+          ],
+          "status": "APLICADO",
+          "evidence": "commit 9fbca80"
+        },
+        {
+          "id": "R-002",
+          "date": "2026-11-10",
+          "sessionId": "S-116",
+          "quote": "ya sigue con lo que ibas, lo demas ponlo en el plan, y conversemos del plan",
+          "summary": "Mantener el trabajo en la propuesta y discutir el plan antes de programar.",
+          "impact": [
+            "Sin cambios de codigo"
+          ],
+          "status": "APLICADO",
+          "evidence": "commit 9fbca80"
+        },
+        {
+          "id": "R-003",
+          "date": "2026-11-10",
+          "sessionId": "S-116",
+          "quote": "1. Esta bien. 2. mas archivos. 3. si. 4. data.json, 5. siempre que haga falta parte tareas, en mas, no te preocupes, incluso las puedes dividir en grupos creo",
+          "summary": "Siete politicas, reorganizacion de docs, data.json y division en tareas y grupos.",
+          "impact": [
+            "UPD-014-T01",
+            "UPD-014-T08",
+            "UPD-014-T07",
+            "UPD-014-T09",
+            "groups G1-G4"
+          ],
+          "status": "APLICADO",
+          "evidence": "commit 1171f61"
+        },
+        {
+          "id": "R-004",
+          "date": "2026-11-10",
+          "sessionId": "S-116",
+          "quote": "Me gustaria que tal como te estoy hablando, tambien haya esa mejora para que el trato entre tu y yo al refinar el plan sea asi, todos esos comentarios que te he hecho, si puedes hacer que se asimilen en como funciona a nivel de archivos con sus regulaciones o asi.",
+          "summary": "Convertir el refinamiento conversacional en bitacora, politica y validacion permanente.",
+          "impact": [
+            "UPD-014-T10",
+            "UPD-014-T11",
+            "groups G5"
+          ],
+          "status": "APLICADO",
+          "evidence": "S-116 / docs/updates/UPD-014.md"
         }
       ]
     }
@@ -19558,7 +19724,7 @@
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-10T02:07:00-06:00",
+  "derivadoDe": "2026-11-10T02:33:00-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -19672,7 +19838,7 @@
       "estado": "PENDIENTE_APROBACION",
       "hechas": 0,
       "porcentaje": 0,
-      "total": 9
+      "total": 11
     }
   },
   "sesionesAbiertas": [
@@ -19703,7 +19869,7 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-10T02:07:00-06:00",
+    "fecha": "2026-11-10T02:33:00-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"
