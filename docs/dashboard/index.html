@@ -435,7 +435,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T01:49:00-06:00",
+    "lastUpdated": "2026-11-10T02:07:00-06:00",
     "lastSessionId": "S-116",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -10847,7 +10847,7 @@
       "date": "2026-11-10T01:42:40-06:00",
       "agent": "Freebuff / DeepSeek V4.1 Flash",
       "title": "UPD-014: anadir refresco del panel a la propuesta",
-      "summary": "El arreglo del auto-refresco se movio a UPD-014-T07; no se implemento.",
+      "summary": "El refresco se movio a UPD-014; el plan se dividio en 9 tareas y 4 grupos, sin implementar.",
       "tasks": [],
       "files": [
         "docs/updates/UPD-014.md",
@@ -10861,7 +10861,7 @@
         "python3 tools/check-docs.py"
       ],
       "outcome": "COMPLETADO",
-      "notes": "UPD-014 sigue PENDIENTE_APROBACION con 7 tareas; ninguna reclamada.",
+      "notes": "UPD-014 sigue PENDIENTE_APROBACION. T01/T08 y T07/T09 separadas; grupos G1-G4.",
       "document": "docs/sessions/S-116.md"
     }
   ],
@@ -18460,7 +18460,7 @@
       "changeType": "MEJORA",
       "priority": "P1",
       "createdAt": "2026-11-10T01:20:00-06:00",
-      "updatedAt": "2026-11-10T01:43:30-06:00",
+      "updatedAt": "2026-11-10T01:57:45-06:00",
       "description": "Registra la propuesta de gobernanza de aprobaciones y division de politicas. Nace pendiente: no se implementa hasta que el usuario confirme el plan final.",
       "motivation": "UPD-012 y UPD-013 se marcaron como aprobadas sin aprobacion explicita. AGENTS.md concentra demasiadas reglas y la documentacion de referencia esta dispersa.",
       "affectedSystems": [
@@ -18493,7 +18493,79 @@
         "La documentacion de referencia esta agrupada y sin enlaces rotos.",
         "Cada tarea declara contexto minimo y el panel distingue propuesta de plan aprobado."
       ],
-      "groups": [],
+      "groups": [
+        {
+          "id": "G1",
+          "name": "Gobernanza",
+          "objective": "Aprobacion final registrada y aplicada.",
+          "description": "Separacion entre registrar la aprobacion y bloquear el trabajo sin ella.",
+          "status": "PENDIENTE",
+          "taskIds": [
+            "UPD-014-T01",
+            "UPD-014-T08"
+          ],
+          "dependencies": [],
+          "tests": [
+            "python3 tools/tests/continuity_test.py",
+            "python3 tools/sync-dashboard.py --check"
+          ]
+        },
+        {
+          "id": "G2",
+          "name": "Politicas y contexto",
+          "objective": "Router corto, politicas por tema y contexto minimo.",
+          "description": "Reorganizacion documental y tabla de contexto por tipo de tarea.",
+          "status": "PENDIENTE",
+          "taskIds": [
+            "UPD-014-T02",
+            "UPD-014-T03",
+            "UPD-014-T04"
+          ],
+          "dependencies": [
+            "UPD-014-T08"
+          ],
+          "tests": [
+            "python3 tools/check-docs.py",
+            "python3 tools/sync-dashboard.py --check"
+          ]
+        },
+        {
+          "id": "G3",
+          "name": "Panel y refresco",
+          "objective": "Propuestas claras y recarga atomica.",
+          "description": "Estado de propuestas, generacion de data.json y consumo en el panel.",
+          "status": "PENDIENTE",
+          "taskIds": [
+            "UPD-014-T05",
+            "UPD-014-T07",
+            "UPD-014-T09"
+          ],
+          "dependencies": [
+            "UPD-014-T04"
+          ],
+          "tests": [
+            "node tools/tests/dashboard_versions_test.js",
+            "python3 tools/tests/continuity_test.py"
+          ]
+        },
+        {
+          "id": "G4",
+          "name": "Cierre",
+          "objective": "Regresion y cierre sin deuda.",
+          "description": "Solo se ejecuta cuando el resto esta completado.",
+          "status": "PENDIENTE",
+          "taskIds": [
+            "UPD-014-T06"
+          ],
+          "dependencies": [
+            "UPD-014-T09"
+          ],
+          "tests": [
+            "tools/run-tests.sh --tools",
+            "python3 tools/check-docs.py"
+          ]
+        }
+      ],
       "observations": [
         {
           "date": "2026-11-10T01:20:00-06:00",
@@ -18510,8 +18582,8 @@
         {
           "id": "UPD-014-T01",
           "updateId": "UPD-014",
-          "title": "Aprobacion final antes de programar",
-          "description": "Anadir approval.explicit y approval.evidence; bloquear claim sin aprobacion explicita; regularizar UPD-012 y UPD-013; registrar D-041 y aclarar D-040.",
+          "title": "Registro de aprobacion final",
+          "description": "Anadir approval.explicit y approval.evidence al esquema; validar que un plan aprobado tenga evidencia; regularizar UPD-012 y UPD-013; registrar D-041 y aclarar D-040. No incluye el gate de claim, que pasa a T08.",
           "category": "implementation",
           "priority": "P1",
           "status": "PENDIENTE",
@@ -18531,16 +18603,17 @@
           ],
           "artifacts": [],
           "acceptanceCriteria": [
-            "Una propuesta no se puede reclamar.",
-            "Un plan aprobado sin evidencia no pasa la validacion.",
-            "UPD-014 sigue apareciendo como pendiente en el panel."
+            "Una actualizacion aprobada exige approval.explicit=true y evidence no vacia.",
+            "Una propuesta con explicit=false se puede registrar y aparece en el panel, pero no se considera aprobada.",
+            "UPD-012 y UPD-013 conservan su trabajo y quedan marcadas explicit=false con nota.",
+            "D-041 y D-040 quedan registradas."
           ],
           "tests": [],
-          "technicalNotes": "Propuesta registrada en S-115; no implementar sin aprobacion final.",
+          "technicalNotes": "La validacion de esquema se hace aqui; el bloqueo de claim/doctor se hace en T08.",
           "executionLog": [],
           "evidence": [],
           "createdAt": "2026-11-10T01:20:00-06:00",
-          "updatedAt": "2026-11-10T01:20:00-06:00",
+          "updatedAt": "2026-11-10T01:57:45-06:00",
           "assignedSessionId": "",
           "assignedAt": ""
         },
@@ -18554,7 +18627,7 @@
           "status": "PENDIENTE",
           "countsForProgress": true,
           "dependencies": [
-            "UPD-014-T01"
+            "UPD-014-T08"
           ],
           "relatedTaskIds": [],
           "decisionIds": [],
@@ -18580,7 +18653,7 @@
           "executionLog": [],
           "evidence": [],
           "createdAt": "2026-11-10T01:20:00-06:00",
-          "updatedAt": "2026-11-10T01:20:00-06:00",
+          "updatedAt": "2026-11-10T01:57:45-06:00",
           "assignedSessionId": "",
           "assignedAt": ""
         },
@@ -18715,7 +18788,7 @@
           "status": "PENDIENTE",
           "countsForProgress": true,
           "dependencies": [
-            "UPD-014-T07"
+            "UPD-014-T09"
           ],
           "relatedTaskIds": [],
           "decisionIds": [],
@@ -18739,15 +18812,15 @@
           "executionLog": [],
           "evidence": [],
           "createdAt": "2026-11-10T01:20:00-06:00",
-          "updatedAt": "2026-11-10T01:43:30-06:00",
+          "updatedAt": "2026-11-10T01:57:45-06:00",
           "assignedSessionId": "",
           "assignedAt": ""
         },
         {
           "id": "UPD-014-T07",
           "updateId": "UPD-014",
-          "title": "Refresco automatico coherente del panel",
-          "description": "Corregir el auto-refresco HTTP: el panel descarga solo el tracker y lo rechaza cuando sus derivados embebidos son antiguos. Generar un data.json con tracker y derivados juntos, aplicarlo de forma atomica en el panel y mostrar un error claro si falla.",
+          "title": "Generar data.json y validarlo",
+          "description": "Generar docs/dashboard/data.json con tracker y vista_derivada juntos, escribirlo de forma atomica y validarlo en --check. No incluye el consumo en JS, que pasa a T09.",
           "category": "implementation",
           "priority": "P1",
           "status": "PENDIENTE",
@@ -18759,15 +18832,100 @@
           "decisionIds": [],
           "files": [
             "tools/sync-dashboard.py",
-            "docs/dashboard/dashboard.js",
-            "docs/dashboard/index.html",
-            "docs/dashboard/data.json",
-            "docs/dashboard/README.md",
             "tools/tests/continuity_test.py",
-            "tools/tests/dashboard_versions_test.js"
+            "docs/dashboard/README.md",
+            "docs/systems/continuity.md"
           ],
           "contextFiles": [
             "tools/sync-dashboard.py",
+            "tools/tests/continuity_test.py"
+          ],
+          "contextDocs": [
+            "docs/dashboard/README.md",
+            "docs/systems/continuity.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "sync-dashboard.py escribe data.json con tracker y derivados.",
+            "--check falla si data.json falta o no coincide con el tracker y la derivada.",
+            "data.json se escribe bajo el mismo bloqueo y de forma atomica."
+          ],
+          "tests": [],
+          "technicalNotes": "Solo backend y pruebas Python; el panel se adapta en T09.",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T01:45:00-06:00",
+          "updatedAt": "2026-11-10T01:57:45-06:00",
+          "assignedSessionId": "",
+          "assignedAt": ""
+        },
+        {
+          "id": "UPD-014-T08",
+          "updateId": "UPD-014",
+          "title": "Bloqueo de claim y doctor sin aprobacion",
+          "description": "Impedir que claim reclame tareas de una actualizacion sin aprobacion explicita y hacer que doctor lo reporte; separado de T01 para reducir riesgo.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-014-T01"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "tools/continuity.py",
+            "tools/continuity_model.py",
+            "tools/sync-dashboard.py",
+            "tools/tests/continuity_test.py"
+          ],
+          "contextFiles": [
+            "tools/continuity.py",
+            "tools/continuity_model.py",
+            "tools/sync-dashboard.py"
+          ],
+          "contextDocs": [
+            "docs/updates/README.md",
+            "docs/policies/updates.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "claim rechaza tareas si la actualizacion no esta APROBADA o EN_PROGRESO.",
+            "claim rechaza explicit=false o evidence vacia y nombra la actualizacion.",
+            "Un plan aprobado con evidencia permite reclamar su primera tarea.",
+            "doctor muestra las propuestas pendientes sin presentarlas como trabajo ejecutable.",
+            "Las tareas y actualizaciones ya completadas no cambian."
+          ],
+          "tests": [],
+          "technicalNotes": "La validacion de esquema queda en T01; esta tarea solo aplica el gate en claim/doctor.",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T02:05:00-06:00",
+          "updatedAt": "2026-11-10T02:05:00-06:00",
+          "assignedSessionId": "",
+          "assignedAt": ""
+        },
+        {
+          "id": "UPD-014-T09",
+          "updateId": "UPD-014",
+          "title": "Consumir data.json en el panel",
+          "description": "Cambiar refreshData() para descargar data.json, validar tracker y derivada juntos, aplicar ambos y conservar filtros, version y scroll. Mantener file:// con datos embebidos.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-014-T07"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "docs/dashboard/dashboard.js",
+            "docs/dashboard/index.html",
+            "docs/dashboard/README.md",
+            "tools/tests/dashboard_versions_test.js"
+          ],
+          "contextFiles": [
             "docs/dashboard/dashboard.js",
             "tools/tests/dashboard_versions_test.js"
           ],
@@ -18777,18 +18935,18 @@
           ],
           "artifacts": [],
           "acceptanceCriteria": [
-            "sync-dashboard.py genera data.json con tracker y derivados y --check lo valida.",
-            "El panel por HTTP aplica tracker y derivados de la misma sincronizacion en cada refresco.",
-            "El auto-refresco deja de rechazar un tracker nuevo por derivados embebidos antiguos.",
-            "Con file:// el panel sigue usando los bloques embebidos.",
-            "El mensaje de error nombra data.json y no deja al usuario sin saber que JSON fallo."
+            "El panel por HTTP aplica tracker y derivados de la misma sincronizacion.",
+            "Un data.json incoherente se rechaza con aviso y conserva los embebidos.",
+            "Con file:// no se intenta fetch.",
+            "El error nombra data.json y sugiere ejecutar el sincronizador.",
+            "Las pruebas mutan la derivada y comprueban que el render cambia."
           ],
           "tests": [],
-          "technicalNotes": "Propuesta: generar data.json de forma atomica y consumirlo en refreshData(); no reimplementar vista_derivada en JS.",
+          "technicalNotes": "No reimplementar vista_derivada en JS; el backend ya la calcula.",
           "executionLog": [],
           "evidence": [],
-          "createdAt": "2026-11-10T01:45:00-06:00",
-          "updatedAt": "2026-11-10T01:43:30-06:00",
+          "createdAt": "2026-11-10T02:05:00-06:00",
+          "updatedAt": "2026-11-10T02:05:00-06:00",
           "assignedSessionId": "",
           "assignedAt": ""
         }
@@ -19400,7 +19558,7 @@
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-10T01:49:00-06:00",
+  "derivadoDe": "2026-11-10T02:07:00-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -19514,7 +19672,7 @@
       "estado": "PENDIENTE_APROBACION",
       "hechas": 0,
       "porcentaje": 0,
-      "total": 7
+      "total": 9
     }
   },
   "sesionesAbiertas": [
@@ -19545,7 +19703,7 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-10T01:49:00-06:00",
+    "fecha": "2026-11-10T02:07:00-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"

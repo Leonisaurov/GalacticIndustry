@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-10T01:49:00-06:00 |
+| Última actualización | 2026-11-10T02:07:00-06:00 |
 | Última sesión registrada | S-116 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
@@ -20,8 +20,8 @@
 | Tareas base bloqueadas | 0 |
 | Tareas base pospuestas | 2 |
 | Tareas base que requieren decisión | 0 |
-| Tareas de actualización completadas | 81/99 |
-| Tareas de actualización pendientes | 18 |
+| Tareas de actualización completadas | 81/101 |
+| Tareas de actualización pendientes | 20 |
 | Actualizaciones pendientes de aprobación | 2 (`UPD-007`, `UPD-014`) |
 | Decisiones pendientes | 0 (ninguna) |
 | Versión inicial | v0.1 — Implementación inicial |
@@ -46,7 +46,7 @@
 - `UPD-011` · v0.12 · Indicadores derivados canonicos y verificacion comprobable del panel · COMPLETADA · 6/6 (100 %)
 - `UPD-012` · v0.13 · Homogeneizacion del harness y estado operativo unico · COMPLETADA · 1/1 (100 %)
 - `UPD-013` · v0.14 · Salud, trazabilidad y acabado del harness · COMPLETADA · 6/6 (100 %)
-- `UPD-014` · v0.15 · Aprobacion final y politicas especializadas · PENDIENTE_APROBACION · 0/7 (0 %)
+- `UPD-014` · v0.15 · Aprobacion final y politicas especializadas · PENDIENTE_APROBACION · 0/9 (0 %)
 
 ## Últimas sesiones
 
