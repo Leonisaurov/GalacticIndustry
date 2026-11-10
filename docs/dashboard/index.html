@@ -435,8 +435,8 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T01:22:00-06:00",
-    "lastSessionId": "S-115",
+    "lastUpdated": "2026-11-10T01:49:00-06:00",
+    "lastSessionId": "S-116",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
       "result": "OK",
@@ -10841,6 +10841,28 @@
       "outcome": "COMPLETADO",
       "notes": "Espera confirmacion explicita del plan final antes de implementar. UPD-007 sigue pendiente.",
       "document": "docs/sessions/S-115.md"
+    },
+    {
+      "id": "S-116",
+      "date": "2026-11-10T01:42:40-06:00",
+      "agent": "Freebuff / DeepSeek V4.1 Flash",
+      "title": "UPD-014: anadir refresco del panel a la propuesta",
+      "summary": "El arreglo del auto-refresco se movio a UPD-014-T07; no se implemento.",
+      "tasks": [],
+      "files": [
+        "docs/updates/UPD-014.md",
+        "docs/IMPLEMENTATION_TRACKER.json",
+        "docs/STATUS.md",
+        "docs/dashboard/index.html",
+        "docs/sessions/S-116.md"
+      ],
+      "tests": [
+        "python3 tools/sync-dashboard.py --check",
+        "python3 tools/check-docs.py"
+      ],
+      "outcome": "COMPLETADO",
+      "notes": "UPD-014 sigue PENDIENTE_APROBACION con 7 tareas; ninguna reclamada.",
+      "document": "docs/sessions/S-116.md"
     }
   ],
   "issues": [
@@ -18438,7 +18460,7 @@
       "changeType": "MEJORA",
       "priority": "P1",
       "createdAt": "2026-11-10T01:20:00-06:00",
-      "updatedAt": "2026-11-10T01:20:00-06:00",
+      "updatedAt": "2026-11-10T01:43:30-06:00",
       "description": "Registra la propuesta de gobernanza de aprobaciones y division de politicas. Nace pendiente: no se implementa hasta que el usuario confirme el plan final.",
       "motivation": "UPD-012 y UPD-013 se marcaron como aprobadas sin aprobacion explicita. AGENTS.md concentra demasiadas reglas y la documentacion de referencia esta dispersa.",
       "affectedSystems": [
@@ -18476,6 +18498,10 @@
         {
           "date": "2026-11-10T01:20:00-06:00",
           "note": "Registrada desde S-115. Estado PENDIENTE_APROBACION; sin tareas reclamadas."
+        },
+        {
+          "date": "2026-11-10T01:45:00-06:00",
+          "note": "Anadida T07 para el refresco automatico del panel a peticion del usuario; sigue pendiente de aprobacion."
         }
       ],
       "implementationLog": [],
@@ -18689,7 +18715,7 @@
           "status": "PENDIENTE",
           "countsForProgress": true,
           "dependencies": [
-            "UPD-014-T05"
+            "UPD-014-T07"
           ],
           "relatedTaskIds": [],
           "decisionIds": [],
@@ -18713,7 +18739,56 @@
           "executionLog": [],
           "evidence": [],
           "createdAt": "2026-11-10T01:20:00-06:00",
-          "updatedAt": "2026-11-10T01:20:00-06:00",
+          "updatedAt": "2026-11-10T01:43:30-06:00",
+          "assignedSessionId": "",
+          "assignedAt": ""
+        },
+        {
+          "id": "UPD-014-T07",
+          "updateId": "UPD-014",
+          "title": "Refresco automatico coherente del panel",
+          "description": "Corregir el auto-refresco HTTP: el panel descarga solo el tracker y lo rechaza cuando sus derivados embebidos son antiguos. Generar un data.json con tracker y derivados juntos, aplicarlo de forma atomica en el panel y mostrar un error claro si falla.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-014-T05"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "tools/sync-dashboard.py",
+            "docs/dashboard/dashboard.js",
+            "docs/dashboard/index.html",
+            "docs/dashboard/data.json",
+            "docs/dashboard/README.md",
+            "tools/tests/continuity_test.py",
+            "tools/tests/dashboard_versions_test.js"
+          ],
+          "contextFiles": [
+            "tools/sync-dashboard.py",
+            "docs/dashboard/dashboard.js",
+            "tools/tests/dashboard_versions_test.js"
+          ],
+          "contextDocs": [
+            "docs/dashboard/README.md",
+            "docs/systems/continuity.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "sync-dashboard.py genera data.json con tracker y derivados y --check lo valida.",
+            "El panel por HTTP aplica tracker y derivados de la misma sincronizacion en cada refresco.",
+            "El auto-refresco deja de rechazar un tracker nuevo por derivados embebidos antiguos.",
+            "Con file:// el panel sigue usando los bloques embebidos.",
+            "El mensaje de error nombra data.json y no deja al usuario sin saber que JSON fallo."
+          ],
+          "tests": [],
+          "technicalNotes": "Propuesta: generar data.json de forma atomica y consumirlo en refreshData(); no reimplementar vista_derivada en JS.",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T01:45:00-06:00",
+          "updatedAt": "2026-11-10T01:43:30-06:00",
           "assignedSessionId": "",
           "assignedAt": ""
         }
@@ -19325,7 +19400,7 @@
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-10T01:22:00-06:00",
+  "derivadoDe": "2026-11-10T01:49:00-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -19439,7 +19514,7 @@
       "estado": "PENDIENTE_APROBACION",
       "hechas": 0,
       "porcentaje": 0,
-      "total": 6
+      "total": 7
     }
   },
   "sesionesAbiertas": [
@@ -19470,7 +19545,7 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-10T01:22:00-06:00",
+    "fecha": "2026-11-10T01:49:00-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"

@@ -6,8 +6,8 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-10T01:22:00-06:00 |
-| Última sesión registrada | S-115 |
+| Última actualización | 2026-11-10T01:49:00-06:00 |
+| Última sesión registrada | S-116 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
 | Próxima tarea disponible | Ninguna |
@@ -20,8 +20,8 @@
 | Tareas base bloqueadas | 0 |
 | Tareas base pospuestas | 2 |
 | Tareas base que requieren decisión | 0 |
-| Tareas de actualización completadas | 81/98 |
-| Tareas de actualización pendientes | 17 |
+| Tareas de actualización completadas | 81/99 |
+| Tareas de actualización pendientes | 18 |
 | Actualizaciones pendientes de aprobación | 2 (`UPD-007`, `UPD-014`) |
 | Decisiones pendientes | 0 (ninguna) |
 | Versión inicial | v0.1 — Implementación inicial |
@@ -46,13 +46,13 @@
 - `UPD-011` · v0.12 · Indicadores derivados canonicos y verificacion comprobable del panel · COMPLETADA · 6/6 (100 %)
 - `UPD-012` · v0.13 · Homogeneizacion del harness y estado operativo unico · COMPLETADA · 1/1 (100 %)
 - `UPD-013` · v0.14 · Salud, trazabilidad y acabado del harness · COMPLETADA · 6/6 (100 %)
-- `UPD-014` · v0.15 · Aprobacion final y politicas especializadas · PENDIENTE_APROBACION · 0/6 (0 %)
+- `UPD-014` · v0.15 · Aprobacion final y politicas especializadas · PENDIENTE_APROBACION · 0/7 (0 %)
 
 ## Últimas sesiones
 
+- `S-116` · 2026-11-10T01:42:40-06:00 · UPD-014: anadir refresco del panel a la propuesta · [registro](sessions/S-116.md)
 - `S-115` · 2026-11-10T01:06:44-06:00 · Propuesta UPD-014: aprobacion final y politicas especializadas · [registro](sessions/S-115.md)
 - `S-114` · 2026-11-10T00:30:55-06:00 · UPD-013 salud, trazabilidad y acabado del harness · [registro](sessions/S-114.md)
-- `S-113` · 2026-11-09T23:49:26-06:00 · UPD-012 homogeneizacion del harness y estado operativo unico · [registro](sessions/S-113.md)
 
 ## Referencias
 
