@@ -75,6 +75,7 @@ y en el tracker; aquí solo se enlaza el plan de cada actualización.
 | `UPD-011` | 0.12 | Indicadores derivados canónicos y verificación comprobable. | [`UPD-011.md`](updates/UPD-011.md) |
 | `UPD-012` | 0.13 | Homogeneización del harness y estado operativo único. | [`UPD-012.md`](updates/UPD-012.md) |
 | `UPD-013` | 0.14 | Salud, trazabilidad y acabado del harness. | [`UPD-013.md`](updates/UPD-013.md) |
+| `UPD-014` | 0.15 | Aprobacion final y politicas especializadas (propuesta). | [`UPD-014.md`](updates/UPD-014.md) |
 
 ## Documentos de referencia
 
@@ -95,6 +96,7 @@ y en el tracker; aquí solo se enlaza el plan de cada actualización.
 | [`updates/UPD-011.md`](updates/UPD-011.md) | Indicadores derivados canónicos y verificación comprobable del panel (COMPLETADA). |
 | [`updates/UPD-012.md`](updates/UPD-012.md) | Homogeneización del harness y estado operativo único. |
 | [`updates/UPD-013.md`](updates/UPD-013.md) | Salud, trazabilidad y acabado del harness. |
+| [`updates/UPD-014.md`](updates/UPD-014.md) | Aprobacion final y politicas especializadas (propuesta pendiente). |
 | [`CONCURRENCY.md`](CONCURRENCY.md) | Bloqueos, escrituras atómicas y coordinación. |
 | [`pruebas.md`](pruebas.md) | Pruebas de dispositivo y telemetría. |
 

@@ -6,12 +6,12 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-10T01:15:00-06:00 |
-| Última sesión registrada | S-114 |
+| Última actualización | 2026-11-10T01:22:00-06:00 |
+| Última sesión registrada | S-115 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
 | Próxima tarea disponible | Ninguna |
-| Próxima acción | UPD-007 — Renovacion grafica del mundo: naves, asteroides, espacio y efectos (PENDIENTE_APROBACION; Requiere aprobacion explicita del usuario antes de implementar.) |
+| Próxima acción | UPD-014 — Aprobacion final y politicas especializadas (PENDIENTE_APROBACION; Requiere aprobacion explicita del usuario antes de implementar.) |
 | Progreso del plan base | 82/82 (100 %) |
 | Tareas base completadas | 91 |
 | Tareas base pendientes | 0 |
@@ -20,9 +20,9 @@
 | Tareas base bloqueadas | 0 |
 | Tareas base pospuestas | 2 |
 | Tareas base que requieren decisión | 0 |
-| Tareas de actualización completadas | 81/92 |
-| Tareas de actualización pendientes | 11 |
-| Actualizaciones pendientes de aprobación | 1 (`UPD-007`) |
+| Tareas de actualización completadas | 81/98 |
+| Tareas de actualización pendientes | 17 |
+| Actualizaciones pendientes de aprobación | 2 (`UPD-007`, `UPD-014`) |
 | Decisiones pendientes | 0 (ninguna) |
 | Versión inicial | v0.1 — Implementación inicial |
 | Actualización actual | `UPD-013` — Salud, trazabilidad y acabado del harness (COMPLETADA, 6/6) |
@@ -46,12 +46,13 @@
 - `UPD-011` · v0.12 · Indicadores derivados canonicos y verificacion comprobable del panel · COMPLETADA · 6/6 (100 %)
 - `UPD-012` · v0.13 · Homogeneizacion del harness y estado operativo unico · COMPLETADA · 1/1 (100 %)
 - `UPD-013` · v0.14 · Salud, trazabilidad y acabado del harness · COMPLETADA · 6/6 (100 %)
+- `UPD-014` · v0.15 · Aprobacion final y politicas especializadas · PENDIENTE_APROBACION · 0/6 (0 %)
 
 ## Últimas sesiones
 
+- `S-115` · 2026-11-10T01:06:44-06:00 · Propuesta UPD-014: aprobacion final y politicas especializadas · [registro](sessions/S-115.md)
 - `S-114` · 2026-11-10T00:30:55-06:00 · UPD-013 salud, trazabilidad y acabado del harness · [registro](sessions/S-114.md)
 - `S-113` · 2026-11-09T23:49:26-06:00 · UPD-012 homogeneizacion del harness y estado operativo unico · [registro](sessions/S-113.md)
-- `S-112` · 2026-11-10T12:43:32+08:00 · UPD-011-T06 documentacion y cierre del desfase · [registro](sessions/S-112.md)
 
 ## Referencias
 

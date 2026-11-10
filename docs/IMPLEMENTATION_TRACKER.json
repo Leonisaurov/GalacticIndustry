@@ -4,8 +4,8 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T01:15:00-06:00",
-    "lastSessionId": "S-114",
+    "lastUpdated": "2026-11-10T01:22:00-06:00",
+    "lastSessionId": "S-115",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
       "result": "OK",
@@ -10389,6 +10389,27 @@
       "outcome": "COMPLETADO",
       "notes": "Proxima accion: aprobacion pendiente de UPD-007. S-101 sigue abierta sin tarea activa.",
       "document": "docs/sessions/S-114.md"
+    },
+    {
+      "id": "S-115",
+      "date": "2026-11-10T01:06:44-06:00",
+      "agent": "Freebuff / DeepSeek V4.1 Flash",
+      "title": "Propuesta UPD-014: aprobacion final y politicas especializadas",
+      "summary": "Propuesta UPD-014 registrada como PENDIENTE_APROBACION; sin aprobacion ni implementacion.",
+      "tasks": [],
+      "files": [
+        "docs/updates/UPD-014.md",
+        "docs/IMPLEMENTATION_TRACKER.json",
+        "docs/STATUS.md",
+        "docs/dashboard/index.html",
+        "docs/sessions/S-115.md"
+      ],
+      "tests": [
+        "python3 tools/sync-dashboard.py --check"
+      ],
+      "outcome": "COMPLETADO",
+      "notes": "Espera confirmacion explicita del plan final antes de implementar. UPD-007 sigue pendiente.",
+      "document": "docs/sessions/S-115.md"
     }
   ],
   "issues": [
@@ -17974,6 +17995,296 @@
           "updatedAt": "2026-11-10T00:42:11-06:00",
           "assignedSessionId": "S-114",
           "assignedAt": "2026-11-10T00:41:10-06:00"
+        }
+      ]
+    },
+    {
+      "id": "UPD-014",
+      "displayVersion": "0.15",
+      "name": "Aprobacion final y politicas especializadas",
+      "objective": "Asegurar que ningun plan se implementa sin confirmacion explicita del usuario y reducir el contexto necesario para trabajar.",
+      "status": "PENDIENTE_APROBACION",
+      "changeType": "MEJORA",
+      "priority": "P1",
+      "createdAt": "2026-11-10T01:20:00-06:00",
+      "updatedAt": "2026-11-10T01:20:00-06:00",
+      "description": "Registra la propuesta de gobernanza de aprobaciones y division de politicas. Nace pendiente: no se implementa hasta que el usuario confirme el plan final.",
+      "motivation": "UPD-012 y UPD-013 se marcaron como aprobadas sin aprobacion explicita. AGENTS.md concentra demasiadas reglas y la documentacion de referencia esta dispersa.",
+      "affectedSystems": [
+        "SYS-CONTINUIDAD"
+      ],
+      "affectedFeatures": [
+        "F-CONTINUIDAD"
+      ],
+      "relatedStages": [
+        "S11"
+      ],
+      "relatedTasks": [],
+      "relatedUpdates": [
+        "UPD-012",
+        "UPD-013"
+      ],
+      "dependencies": [],
+      "document": "docs/updates/UPD-014.md",
+      "approval": {
+        "required": true,
+        "status": "PENDIENTE",
+        "approvedBy": null,
+        "approvedAt": null,
+        "basis": "Propuesta registrada a peticion del usuario; pendiente de aprobacion final. No implementar."
+      },
+      "acceptanceCriteria": [
+        "Todo plan nuevo se registra como propuesta y aparece en el panel sin marcarse aprobado.",
+        "Ninguna tarea se reclama sin aprobacion final explicita del usuario.",
+        "AGENTS.md queda como router y las politicas viven en docs/policies.",
+        "La documentacion de referencia esta agrupada y sin enlaces rotos.",
+        "Cada tarea declara contexto minimo y el panel distingue propuesta de plan aprobado."
+      ],
+      "groups": [],
+      "observations": [
+        {
+          "date": "2026-11-10T01:20:00-06:00",
+          "note": "Registrada desde S-115. Estado PENDIENTE_APROBACION; sin tareas reclamadas."
+        }
+      ],
+      "implementationLog": [],
+      "reviewExports": [],
+      "tasks": [
+        {
+          "id": "UPD-014-T01",
+          "updateId": "UPD-014",
+          "title": "Aprobacion final antes de programar",
+          "description": "Anadir approval.explicit y approval.evidence; bloquear claim sin aprobacion explicita; regularizar UPD-012 y UPD-013; registrar D-041 y aclarar D-040.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [],
+          "contextFiles": [
+            "tools/continuity.py",
+            "tools/sync-dashboard.py",
+            "tools/continuity_model.py"
+          ],
+          "contextDocs": [
+            "docs/updates/README.md",
+            "docs/policies/updates.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "Una propuesta no se puede reclamar.",
+            "Un plan aprobado sin evidencia no pasa la validacion.",
+            "UPD-014 sigue apareciendo como pendiente en el panel."
+          ],
+          "tests": [],
+          "technicalNotes": "Propuesta registrada en S-115; no implementar sin aprobacion final.",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T01:20:00-06:00",
+          "updatedAt": "2026-11-10T01:20:00-06:00",
+          "assignedSessionId": "",
+          "assignedAt": ""
+        },
+        {
+          "id": "UPD-014-T02",
+          "updateId": "UPD-014",
+          "title": "Politicas especializadas y AGENTS router",
+          "description": "Crear docs/policies con un archivo por tema y reducir AGENTS.md a router, arranque y tabla de contexto.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-014-T01"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "AGENTS.md"
+          ],
+          "contextFiles": [
+            "AGENTS.md",
+            "docs/INDEX.md"
+          ],
+          "contextDocs": [
+            "docs/policies/README.md",
+            "docs/CONCURRENCY.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "AGENTS.md no supera 140 lineas.",
+            "Cada regla vive en una sola politica.",
+            "check-docs.py valida las politicas enlazadas."
+          ],
+          "tests": [],
+          "technicalNotes": "Propuesta registrada en S-115; no implementar sin aprobacion final.",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T01:20:00-06:00",
+          "updatedAt": "2026-11-10T01:20:00-06:00",
+          "assignedSessionId": "",
+          "assignedAt": ""
+        },
+        {
+          "id": "UPD-014-T03",
+          "updateId": "UPD-014",
+          "title": "Reorganizacion de documentos de referencia",
+          "description": "Mover arquitectura, convenciones, pruebas y build a docs/reference; crear docs/start; convertir PENDING_DECISIONS en puntero; actualizar INDEX y enlaces.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-014-T02"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "docs/INDEX.md",
+            "docs/PENDING_DECISIONS.md"
+          ],
+          "contextFiles": [
+            "docs/INDEX.md",
+            "tools/check-docs.py"
+          ],
+          "contextDocs": [
+            "docs/start/README.md",
+            "docs/reference/README.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "No quedan enlaces rotos.",
+            "INDEX.md sigue siendo el hub.",
+            "No se duplica ningun documento."
+          ],
+          "tests": [],
+          "technicalNotes": "Propuesta registrada en S-115; no implementar sin aprobacion final.",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T01:20:00-06:00",
+          "updatedAt": "2026-11-10T01:20:00-06:00",
+          "assignedSessionId": "",
+          "assignedAt": ""
+        },
+        {
+          "id": "UPD-014-T04",
+          "updateId": "UPD-014",
+          "title": "Contexto minimo por tarea",
+          "description": "Documentar la tabla de contexto por tipo de tarea, exigir contextDocs/contextFiles y avisar en doctor si faltan.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-014-T03"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "docs/policies/session-start.md"
+          ],
+          "contextFiles": [
+            "tools/continuity.py",
+            "tools/sync-dashboard.py"
+          ],
+          "contextDocs": [
+            "docs/policies/session-start.md",
+            "docs/policies/documentation.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "Una sesion de docs no necesita abrir src.",
+            "Una tarea de juego no necesita el tracker completo.",
+            "doctor muestra el aviso de contexto."
+          ],
+          "tests": [],
+          "technicalNotes": "Propuesta registrada en S-115; no implementar sin aprobacion final.",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T01:20:00-06:00",
+          "updatedAt": "2026-11-10T01:20:00-06:00",
+          "assignedSessionId": "",
+          "assignedAt": ""
+        },
+        {
+          "id": "UPD-014-T05",
+          "updateId": "UPD-014",
+          "title": "Panel y estado de propuestas",
+          "description": "Distinguir propuesta registrada de plan aprobado; la proxima accion no sugiere implementar sin aprobacion; pruebas de render.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-014-T04"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "docs/dashboard/dashboard.js"
+          ],
+          "contextFiles": [
+            "docs/dashboard/dashboard.js",
+            "tools/sync-dashboard.py"
+          ],
+          "contextDocs": [
+            "docs/dashboard/README.md",
+            "docs/updates/README.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "UPD-014 aparece como pendiente.",
+            "Ninguna propuesta se muestra como tarea ejecutable.",
+            "STATUS.md conserva el bloque de propuestas pendientes."
+          ],
+          "tests": [],
+          "technicalNotes": "Propuesta registrada en S-115; no implementar sin aprobacion final.",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T01:20:00-06:00",
+          "updatedAt": "2026-11-10T01:20:00-06:00",
+          "assignedSessionId": "",
+          "assignedAt": ""
+        },
+        {
+          "id": "UPD-014-T06",
+          "updateId": "UPD-014",
+          "title": "Regresion y cierre de UPD-014",
+          "description": "Ejecutar --tools, check-docs y doctor; revisar enlaces, panel y STATUS; cerrar solo con todas las tareas completadas y aprobacion final.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-014-T05"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [],
+          "contextFiles": [
+            "tools/run-tests.sh",
+            "tools/check-docs.py"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-014.md",
+            "docs/sessions/S-115.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "Todas las pruebas en verde.",
+            "Documentos y panel sincronizados.",
+            "Sin tareas pendientes."
+          ],
+          "tests": [],
+          "technicalNotes": "Propuesta registrada en S-115; no implementar sin aprobacion final.",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T01:20:00-06:00",
+          "updatedAt": "2026-11-10T01:20:00-06:00",
+          "assignedSessionId": "",
+          "assignedAt": ""
         }
       ]
     }
