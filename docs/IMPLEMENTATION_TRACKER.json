@@ -4,7 +4,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T00:40:00-06:00",
+    "lastUpdated": "2026-11-10T00:48:00-06:00",
     "lastSessionId": "S-114",
     "lastVerification": {
       "date": "2026-11-09T23:58:00-06:00",
@@ -17479,7 +17479,7 @@
       "changeType": "MEJORA",
       "priority": "P1",
       "createdAt": "2026-11-10T00:30:55-06:00",
-      "updatedAt": "2026-11-10T00:34:48-06:00",
+      "updatedAt": "2026-11-10T00:36:03-06:00",
       "description": "Anade continuity.py doctor, check-docs.py, cifras base y de actualizaciones en STATUS.md, sesiones abiertas en el panel y la decision D-040 sobre commits.",
       "motivation": "UPD-012 unifico el modelo de estado pero quedaron sin cubrir el diagnostico operativo, la validacion de enlaces, los conteos de actualizaciones, la visibilidad de sesiones abiertas y la coherencia de la politica de commits.",
       "affectedSystems": [
@@ -17590,7 +17590,7 @@
           "description": "Crear tools/check-docs.py: enlaces relativos existentes, sin rutas fuera del proyecto y todas las fichas de docs/systems referenciadas desde INDEX.md. Integrarlo en --tools y probarlo con un enlace roto.",
           "category": "implementation",
           "priority": "P1",
-          "status": "PENDIENTE",
+          "status": "COMPLETADO",
           "countsForProgress": true,
           "dependencies": [
             "UPD-013-T01"
@@ -17607,7 +17607,11 @@
           "contextDocs": [
             "docs/INDEX.md"
           ],
-          "artifacts": [],
+          "artifacts": [
+            "tools/check-docs.py",
+            "tools/tests/check_docs_test.py",
+            "tools/run-tests.sh"
+          ],
           "acceptanceCriteria": [
             "check-docs.py pasa en el repositorio real",
             "falla con enlace relativo roto",
@@ -17619,10 +17623,31 @@
             "tools/run-tests.sh --tools"
           ],
           "technicalNotes": "",
-          "executionLog": [],
-          "evidence": [],
+          "executionLog": [
+            {
+              "sessionId": "S-114",
+              "date": "2026-11-10T00:34:54-06:00",
+              "agent": "Freebuff / DeepSeek V4.1 Flash",
+              "status": "EN_PROGRESO",
+              "summary": "Inicio UPD-013-T02: verificador de documentacion."
+            },
+            {
+              "sessionId": "S-114",
+              "date": "2026-11-10T00:48:00-06:00",
+              "agent": "Freebuff / DeepSeek V4.1 Flash",
+              "status": "COMPLETADO",
+              "summary": "check-docs.py valida enlaces locales y fichas del indice; integrado en --tools con 3 pruebas."
+            }
+          ],
+          "evidence": [
+            "python3 tools/check-docs.py -> OK (155 enlaces locales).",
+            "check_docs_test.py: 3/3 OK.",
+            "tools/run-tests.sh --tools -> OK."
+          ],
           "createdAt": "2026-11-10T00:30:55-06:00",
-          "updatedAt": "2026-11-10T00:30:55-06:00"
+          "updatedAt": "2026-11-10T00:36:03-06:00",
+          "assignedSessionId": "S-114",
+          "assignedAt": "2026-11-10T00:34:54-06:00"
         },
         {
           "id": "UPD-013-T03",

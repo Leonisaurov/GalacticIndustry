@@ -6,12 +6,12 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-10T00:40:00-06:00 |
+| Última actualización | 2026-11-10T00:48:00-06:00 |
 | Última sesión registrada | S-114 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
 | Próxima tarea disponible | Ninguna |
-| Próxima acción | UPD-013-T02 — Verificador de enlaces y fichas de documentacion (PENDIENTE; UPD-013; Siguiente tarea ejecutable de la actualizacion.) |
+| Próxima acción | UPD-013-T03 — STATUS.md con cifras base y de actualizaciones (PENDIENTE; UPD-013; Siguiente tarea ejecutable de la actualizacion.) |
 | Progreso de implementación | 82/82 (100 %) |
 | Tareas completadas | 91 |
 | Tareas pendientes | 0 |
@@ -22,7 +22,7 @@
 | Tareas que requieren decisión | 0 |
 | Decisiones pendientes | 0 (ninguna) |
 | Versión inicial | v0.1 — Implementación inicial |
-| Actualización actual | `UPD-013` — Salud, trazabilidad y acabado del harness (EN_PROGRESO, 1/6) |
+| Actualización actual | `UPD-013` — Salud, trazabilidad y acabado del harness (EN_PROGRESO, 2/6) |
 
 ## Sesiones activas
 
@@ -43,7 +43,7 @@
 - `UPD-010` · v0.11 · Reconstruccion visual del panel de continuidad · COMPLETADA · 6/6 (100 %)
 - `UPD-011` · v0.12 · Indicadores derivados canonicos y verificacion comprobable del panel · COMPLETADA · 6/6 (100 %)
 - `UPD-012` · v0.13 · Homogeneizacion del harness y estado operativo unico · COMPLETADA · 1/1 (100 %)
-- `UPD-013` · v0.14 · Salud, trazabilidad y acabado del harness · EN_PROGRESO · 1/6 (17 %)
+- `UPD-013` · v0.14 · Salud, trazabilidad y acabado del harness · EN_PROGRESO · 2/6 (33 %)
 
 ## Últimas sesiones
 

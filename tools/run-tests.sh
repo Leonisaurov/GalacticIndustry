@@ -70,9 +70,11 @@ done
 if [ "$RUN_TOOLS" = 1 ]; then
     echo "===== herramientas (sin dispositivo ni build) ====="
     python3 tools/sync-dashboard.py --check
+    python3 tools/check-docs.py
     python3 tools/tests/continuity_test.py
     node tools/tests/dashboard_versions_test.js
     python3 tools/tests/dashboard_versions_test.py
+    python3 tools/tests/check_docs_test.py
     echo
     echo "OK runner: grupo --tools superado"
     exit 0
