@@ -243,9 +243,11 @@ Nunca uses para "limpiar" el trabajo ajeno:
 
 ## Git
 
-- No se hacen commits automáticos.
-- Si el usuario pide un commit, selecciona archivos concretos, revisa el diff
-  preparado y comprueba que solo incluye trabajo propio.
+- Cada tarea termina en un commit propio; no se deja trabajo terminado sin
+  commitear.
+- Selecciona archivos concretos, revisa el diff preparado y comprueba que solo
+  incluye trabajo propio.
+- No se mezcla trabajo de otras sesiones en el mismo commit.
 - No se hace `push` salvo petición explícita.
 - La conservación del trabajo de todas las sesiones tiene prioridad sobre la
   limpieza del repositorio.

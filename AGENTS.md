@@ -226,18 +226,19 @@ Los resultados de sesión usan únicamente `EN_PROGRESO` o `COMPLETADO`.
 8. Ejecuta `python3 tools/sync-dashboard.py`; esto regenera `docs/STATUS.md` y
    sincroniza el panel bajo bloqueo. No edites `STATUS.md` a mano.
 9. Revisa `git status --short` y comprueba que no has pisado cambios ajenos.
-10. No hagas commit salvo que el usuario lo pida expresamente. Detente.
+10. Haz un commit propio con los archivos de la tarea. Cada cambio termina en
+    commit; no dejes trabajo terminado sin commitear. Detente.
 
 ## Git: conservación del trabajo
 
-Los commits no son automáticos. El repositorio puede contener cambios de otras
-sesiones.
+Cada tarea termina en un commit propio. El repositorio puede contener cambios
+de otras sesiones, así que selecciona solo tus archivos.
 
 1. Antes de empezar, guarda una lista de los archivos ya modificados.
 2. No uses `git reset --hard`, `git clean`, `git checkout --` sobre archivos
    modificados, `git stash` de cambios ajenos ni `git add .`.
-3. Si el usuario pide un commit, selecciona archivos concretos, inspecciona el
-   diff preparado y comprueba que solo incluye trabajo propio.
+3. Selecciona archivos concretos, inspecciona el diff preparado y comprueba que
+   solo incluye trabajo propio.
 4. Usa un mensaje con el ID y el título (`T-207: ...`, `UPD-002-T03: ...`).
 5. No mezcles varias tareas en el mismo commit.
 6. No commitees archivos generados (`build/`, `jar/`, `res/__deps/`,
@@ -388,7 +389,7 @@ Una etapa está terminada cuando todas sus tareas de progreso están
 - No duplicar en `AGENTS.md` cifras o resúmenes de progreso que ya genera `STATUS.md`.
 - No inventar clases, archivos, pruebas ni rutas en `docs/INDEX.md` ni en las fichas.
 - No empezar la siguiente tarea después de terminar la actual.
-- No hacer commits automáticos ni mezclar trabajo de otras sesiones.
+- No mezclar trabajo de otras sesiones en un commit; cada tarea lleva el suyo.
 - No usar `git reset --hard`, `git clean`, `git checkout --` sobre archivos modificados, `git stash` ajeno ni `git add .`.
 - No reasignar una tarea `EN_PROGRESO` de otra sesión sin inspeccionarla y sin autorización.
 - No escribir el tracker directamente sin releerlo y validarlo; usa `tools/continuity.py`.
