@@ -6,12 +6,12 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-10T01:12:00-06:00 |
+| Última actualización | 2026-11-10T01:15:00-06:00 |
 | Última sesión registrada | S-114 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
 | Próxima tarea disponible | Ninguna |
-| Próxima acción | UPD-013-T06 — Regresion final y cierre de UPD-013 (PENDIENTE; UPD-013; Siguiente tarea ejecutable de la actualizacion.) |
+| Próxima acción | UPD-007 — Renovacion grafica del mundo: naves, asteroides, espacio y efectos (PENDIENTE_APROBACION; Requiere aprobacion explicita del usuario antes de implementar.) |
 | Progreso del plan base | 82/82 (100 %) |
 | Tareas base completadas | 91 |
 | Tareas base pendientes | 0 |
@@ -20,17 +20,16 @@
 | Tareas base bloqueadas | 0 |
 | Tareas base pospuestas | 2 |
 | Tareas base que requieren decisión | 0 |
-| Tareas de actualización completadas | 80/92 |
-| Tareas de actualización pendientes | 12 |
+| Tareas de actualización completadas | 81/92 |
+| Tareas de actualización pendientes | 11 |
 | Actualizaciones pendientes de aprobación | 1 (`UPD-007`) |
 | Decisiones pendientes | 0 (ninguna) |
 | Versión inicial | v0.1 — Implementación inicial |
-| Actualización actual | `UPD-013` — Salud, trazabilidad y acabado del harness (EN_PROGRESO, 5/6) |
+| Actualización actual | `UPD-013` — Salud, trazabilidad y acabado del harness (COMPLETADA, 6/6) |
 
 ## Sesiones activas
 
 - `S-101` · Propuesta UPD-007: renovacion grafica del mundo · Qoder / Claude · sin tarea activa
-- `S-114` · UPD-013 salud, trazabilidad y acabado del harness · Freebuff / DeepSeek V4.1 Flash · sin tarea activa
 
 ## Actualizaciones registradas
 
@@ -46,7 +45,7 @@
 - `UPD-010` · v0.11 · Reconstruccion visual del panel de continuidad · COMPLETADA · 6/6 (100 %)
 - `UPD-011` · v0.12 · Indicadores derivados canonicos y verificacion comprobable del panel · COMPLETADA · 6/6 (100 %)
 - `UPD-012` · v0.13 · Homogeneizacion del harness y estado operativo unico · COMPLETADA · 1/1 (100 %)
-- `UPD-013` · v0.14 · Salud, trazabilidad y acabado del harness · EN_PROGRESO · 5/6 (83 %)
+- `UPD-013` · v0.14 · Salud, trazabilidad y acabado del harness · COMPLETADA · 6/6 (100 %)
 
 ## Últimas sesiones
 
