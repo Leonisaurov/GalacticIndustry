@@ -4,8 +4,8 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-09T23:58:00-06:00",
-    "lastSessionId": "S-113",
+    "lastUpdated": "2026-11-10T00:40:00-06:00",
+    "lastSessionId": "S-114",
     "lastVerification": {
       "date": "2026-11-09T23:58:00-06:00",
       "result": "OK",
@@ -39,7 +39,7 @@
       "Actualizar tracker, sesión, decisiones, ficha y sincronizar el panel al terminar.",
       "El estado operativo y los resultados de sesión se calculan solo en tools/continuity_model.py."
     ],
-    "currentUpdateId": null,
+    "currentUpdateId": "UPD-013",
     "nextUpdateId": null,
     "updatesSchemaVersion": 1,
     "updateProgressDefinition": "El progreso del plan base solo cuenta tracker.tasks con category=implementation y countsForProgress=true. Cada actualización calcula su propio progreso con updates[].tasks y no altera el progreso base.",
@@ -10321,6 +10321,19 @@
       "outcome": "COMPLETADO",
       "notes": "Proxima accion tras el cierre: aprobacion pendiente de UPD-007; no hay tareas ejecutables.",
       "document": "docs/sessions/S-113.md"
+    },
+    {
+      "id": "S-114",
+      "date": "2026-11-10T00:30:55-06:00",
+      "agent": "Freebuff / DeepSeek V4.1 Flash",
+      "title": "UPD-013 salud, trazabilidad y acabado del harness",
+      "summary": "Sesión abierta; pendiente de cierre.",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "outcome": "EN_PROGRESO",
+      "notes": "Actualización prevista: UPD-013.",
+      "document": "docs/sessions/S-114.md"
     }
   ],
   "issues": [
@@ -17454,6 +17467,320 @@
           "updatedAt": "2026-11-10T00:08:35-06:00",
           "assignedSessionId": "S-113",
           "assignedAt": "2026-11-09T23:52:44-06:00"
+        }
+      ]
+    },
+    {
+      "id": "UPD-013",
+      "displayVersion": "0.14",
+      "name": "Salud, trazabilidad y acabado del harness",
+      "objective": "Completar el harness con diagnostico, verificacion documental, cifras completas y visibilidad de sesiones abiertas.",
+      "status": "EN_PROGRESO",
+      "changeType": "MEJORA",
+      "priority": "P1",
+      "createdAt": "2026-11-10T00:30:55-06:00",
+      "updatedAt": "2026-11-10T00:34:48-06:00",
+      "description": "Anade continuity.py doctor, check-docs.py, cifras base y de actualizaciones en STATUS.md, sesiones abiertas en el panel y la decision D-040 sobre commits.",
+      "motivation": "UPD-012 unifico el modelo de estado pero quedaron sin cubrir el diagnostico operativo, la validacion de enlaces, los conteos de actualizaciones, la visibilidad de sesiones abiertas y la coherencia de la politica de commits.",
+      "affectedSystems": [
+        "SYS-CONTINUIDAD"
+      ],
+      "affectedFeatures": [
+        "F-CONTINUIDAD"
+      ],
+      "relatedStages": [],
+      "relatedTasks": [],
+      "relatedUpdates": [
+        "UPD-002",
+        "UPD-011",
+        "UPD-012"
+      ],
+      "dependencies": [],
+      "document": "docs/updates/UPD-013.md",
+      "approval": {
+        "required": true,
+        "status": "APROBADA",
+        "approvedBy": "Usuario",
+        "approvedAt": "2026-11-10T00:30:55-06:00",
+        "basis": "Solicitud directa del usuario en S-114: ampliar el plan anterior con mas mejoras y tareas mas pequenas; las propuestas futuras siguen siendo del usuario."
+      },
+      "acceptanceCriteria": [
+        "doctor diagnostica tracker, derivados, sesiones abiertas y proxima accion.",
+        "check-docs.py detecta enlaces rotos y fichas no referenciadas.",
+        "STATUS.md separa cifras base y de actualizaciones.",
+        "El panel muestra sesiones abiertas y avisa de las que no tienen tarea.",
+        "D-040 coincide en tracker, AGENTS, CONCURRENCY y DECISIONS.",
+        "tools/run-tests.sh --tools en verde; sin cambios en el juego."
+      ],
+      "groups": [],
+      "observations": [],
+      "implementationLog": [],
+      "reviewExports": [],
+      "tasks": [
+        {
+          "id": "UPD-013-T01",
+          "updateId": "UPD-013",
+          "title": "Comando doctor de salud del harness",
+          "description": "Anadir continuity.py doctor con salida texto y JSON: valida tracker, ejecuta sync-dashboard.py --check, lista sesiones abiertas y sin tarea, propuestas pendientes y proxima accion.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [],
+          "contextFiles": [
+            "tools/continuity.py",
+            "tools/continuity_model.py",
+            "tools/tests/continuity_test.py"
+          ],
+          "contextDocs": [
+            "AGENTS.md",
+            "docs/systems/continuity.md"
+          ],
+          "artifacts": [
+            "tools/continuity.py",
+            "tools/continuity_model.py",
+            "tools/tests/continuity_test.py"
+          ],
+          "acceptanceCriteria": [
+            "doctor funciona con --json",
+            "doctor no mantiene el bloqueo durante --check",
+            "doctor sale con 1 solo ante errores",
+            "doctor comparte siguiente_accion con status"
+          ],
+          "tests": [
+            "python3 tools/continuity.py doctor",
+            "python3 tools/continuity.py doctor --json",
+            "python3 tools/tests/continuity_test.py"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-114",
+              "date": "2026-11-10T00:33:23-06:00",
+              "agent": "Freebuff / DeepSeek V4.1 Flash",
+              "status": "EN_PROGRESO",
+              "summary": "Inicio UPD-013-T01: doctor de salud del harness."
+            },
+            {
+              "sessionId": "S-114",
+              "date": "2026-11-10T00:40:00-06:00",
+              "agent": "Freebuff / DeepSeek V4.1 Flash",
+              "status": "COMPLETADO",
+              "summary": "doctor implementado con diagnostico de tracker, derivados, sesiones abiertas, propuestas y proxima accion; pruebas 25/25."
+            }
+          ],
+          "evidence": [
+            "python3 tools/continuity.py doctor -> AVISOS por S-101 sin tarea activa, exit 0.",
+            "python3 tools/continuity.py doctor --json devuelve estado, sesionesAbiertas y siguienteAccion.",
+            "python3 tools/continuity.py doctor falla con exit 1 si --check detecta derivados desincronizados.",
+            "continuity_test.py: 25/25 OK."
+          ],
+          "createdAt": "2026-11-10T00:30:55-06:00",
+          "updatedAt": "2026-11-10T00:34:48-06:00",
+          "assignedSessionId": "S-114",
+          "assignedAt": "2026-11-10T00:33:23-06:00"
+        },
+        {
+          "id": "UPD-013-T02",
+          "updateId": "UPD-013",
+          "title": "Verificador de enlaces y fichas de documentacion",
+          "description": "Crear tools/check-docs.py: enlaces relativos existentes, sin rutas fuera del proyecto y todas las fichas de docs/systems referenciadas desde INDEX.md. Integrarlo en --tools y probarlo con un enlace roto.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-013-T01"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [],
+          "contextFiles": [
+            "tools/check-docs.py",
+            "tools/run-tests.sh",
+            "tools/tests/continuity_test.py",
+            "docs/INDEX.md"
+          ],
+          "contextDocs": [
+            "docs/INDEX.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "check-docs.py pasa en el repositorio real",
+            "falla con enlace relativo roto",
+            "falla si una ficha no esta en INDEX.md",
+            "--tools lo ejecuta"
+          ],
+          "tests": [
+            "python3 tools/check-docs.py",
+            "tools/run-tests.sh --tools"
+          ],
+          "technicalNotes": "",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T00:30:55-06:00",
+          "updatedAt": "2026-11-10T00:30:55-06:00"
+        },
+        {
+          "id": "UPD-013-T03",
+          "updateId": "UPD-013",
+          "title": "STATUS.md con cifras base y de actualizaciones",
+          "description": "Separar en STATUS.md los conteos del plan base y los de actualizaciones, incluyendo pendientes y propuestas pendientes de aprobacion.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-013-T02"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [],
+          "contextFiles": [
+            "tools/sync-dashboard.py",
+            "tools/tests/continuity_test.py"
+          ],
+          "contextDocs": [
+            "docs/STATUS.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "STATUS.md distingue tareas base y de actualizacion",
+            "incluye tareas pendientes de UPD-007",
+            "mantiene sesiones y proxima accion"
+          ],
+          "tests": [
+            "python3 tools/sync-dashboard.py --check",
+            "python3 tools/tests/continuity_test.py"
+          ],
+          "technicalNotes": "",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T00:30:55-06:00",
+          "updatedAt": "2026-11-10T00:30:55-06:00"
+        },
+        {
+          "id": "UPD-013-T04",
+          "updateId": "UPD-013",
+          "title": "Sesiones abiertas en el panel y modelo derivado",
+          "description": "Anadir sesionesAbiertas a vista_derivada y al panel, con aviso para sesiones abiertas sin tarea activa. STATUS.md usa el mismo calculo.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-013-T03"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [],
+          "contextFiles": [
+            "tools/continuity_model.py",
+            "tools/sync-dashboard.py",
+            "docs/dashboard/dashboard.js",
+            "tools/tests/dashboard_versions_test.js"
+          ],
+          "contextDocs": [
+            "docs/dashboard/README.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "derived-data incluye sesionesAbiertas",
+            "el panel lista sesiones abiertas",
+            "avisa si no tienen tarea activa",
+            "STATUS.md usa el mismo calculo"
+          ],
+          "tests": [
+            "node tools/tests/dashboard_versions_test.js",
+            "python3 tools/sync-dashboard.py --check"
+          ],
+          "technicalNotes": "",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T00:30:55-06:00",
+          "updatedAt": "2026-11-10T00:30:55-06:00"
+        },
+        {
+          "id": "UPD-013-T05",
+          "updateId": "UPD-013",
+          "title": "Politica D-040, comandos y plantilla de sesion",
+          "description": "Registrar D-040 (commit por tarea/plan aprobado), actualizar AGENTS, DECISIONS, sessions README, INDEX y ficha de continuidad con doctor y check-docs.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-013-T04"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [],
+          "contextFiles": [
+            "AGENTS.md",
+            "docs/DECISIONS.md",
+            "docs/sessions/README.md",
+            "docs/INDEX.md",
+            "docs/systems/continuity.md"
+          ],
+          "contextDocs": [
+            "docs/CONCURRENCY.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "D-040 registrada en tracker y DECISIONS",
+            "AGENTS lista doctor y check-docs",
+            "plantilla de sesion registra commit",
+            "INDEX y ficha reflejan las nuevas herramientas"
+          ],
+          "tests": [
+            "python3 tools/sync-dashboard.py --check"
+          ],
+          "technicalNotes": "",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T00:30:55-06:00",
+          "updatedAt": "2026-11-10T00:30:55-06:00"
+        },
+        {
+          "id": "UPD-013-T06",
+          "updateId": "UPD-013",
+          "title": "Regresion final y cierre de UPD-013",
+          "description": "Ejecutar --tools, revisar documentacion y cerrar actualizacion, sesion y panel.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-013-T05"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [],
+          "contextFiles": [
+            "docs/updates/UPD-013.md",
+            "docs/sessions/S-114.md"
+          ],
+          "contextDocs": [
+            "docs/STATUS.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "--tools en verde",
+            "UPD-013 y S-114 documentadas",
+            "tracker y panel sincronizados"
+          ],
+          "tests": [
+            "tools/run-tests.sh --tools",
+            "python3 tools/sync-dashboard.py --check"
+          ],
+          "technicalNotes": "",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T00:30:55-06:00",
+          "updatedAt": "2026-11-10T00:30:55-06:00"
         }
       ]
     }

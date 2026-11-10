@@ -764,6 +764,95 @@ def status(base: Path | None = None, as_json: bool = False) -> dict:
     return data
 
 
+def doctor(base: Path | None = None, as_json: bool = False) -> int:
+    """Diagnostico unico del harness: tracker, derivados, sesiones y accion."""
+    base = Path(base or root()).resolve()
+    with cio.project_lock(base, timeout=10.0, shared=True):
+        tracker = cio.read_json(tracker_path(base))
+
+    errors: list[str] = []
+    warnings: list[str] = []
+    env = dict(os.environ)
+    env["GI_PROJECT_ROOT"] = str(base)
+    check = subprocess.run(
+        [sys.executable, str(base / "tools" / "sync-dashboard.py"), "--check", "--quiet"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if check.returncode != 0:
+        detail = (check.stderr or check.stdout).strip()
+        errors.append("derivados: " + (detail or f"--check salio con {check.returncode}"))
+
+    abiertas = cm.sesiones_abiertas(tracker)
+    for session in abiertas:
+        sid = session["id"]
+        if session["sinTarea"]:
+            warnings.append(f"Sesion {sid} abierta sin tarea activa.")
+        match = re.fullmatch(r"S-(\d+)", str(sid))
+        number = int(match.group(1)) if match else 0
+        document = session.get("documento")
+        if number >= 93:
+            if not document:
+                errors.append(f"Sesion {sid} sin documento.")
+            elif not (base / document).exists():
+                errors.append(f"Sesion {sid}: no existe {document}.")
+
+    proposals = [
+        u for u in tracker.get("updates", [])
+        if u.get("status") in {"PROPUESTA", "EN_REVISION", "PENDIENTE_APROBACION"}
+    ]
+    action = cm.siguiente_accion(tracker)
+    tasks = tracker.get("tasks", []) + [
+        task for update in tracker.get("updates", []) for task in update.get("tasks", [])
+    ]
+    data = {
+        "estado": "ERRORES" if errors else ("AVISOS" if warnings else "OK"),
+        "tracker": {
+            "etapas": len(tracker.get("stages", [])),
+            "tareas": len(tasks),
+            "sesiones": len(tracker.get("sessions", [])),
+            "actualizaciones": len(tracker.get("updates", [])),
+        },
+        "derivados": "ERROR" if any(e.startswith("derivados:") for e in errors) else "OK",
+        "sesionesAbiertas": abiertas,
+        "propuestasPendientes": [
+            {"id": u.get("id"), "titulo": u.get("name"), "estado": u.get("status")}
+            for u in proposals
+        ],
+        "siguienteAccion": action,
+        "errores": errors,
+        "avisos": warnings,
+    }
+
+    if as_json:
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+    else:
+        print(f"Harness: {data['estado']}")
+        print(
+            f"Tracker: OK · {data['tracker']['etapas']} etapas · "
+            f"{data['tracker']['tareas']} tareas · {data['tracker']['actualizaciones']} actualizaciones"
+        )
+        print(f"Derivados: {data['derivados']}")
+        if abiertas:
+            for session in abiertas:
+                extra = " (sin tarea activa)" if session["sinTarea"] else ""
+                print(f"Sesion abierta: {session['id']} · {session['titulo']}{extra}")
+        else:
+            print("Sesiones abiertas: ninguna")
+        if proposals:
+            print("Propuestas pendientes: " + ", ".join(str(u.get("id")) for u in proposals))
+        else:
+            print("Propuestas pendientes: ninguna")
+        print(f"Proxima accion: {cm.formatear_accion(action)}")
+        for warning in warnings:
+            print(f"AVISO: {warning}")
+        for error in errors:
+            print(f"ERROR: {error}", file=sys.stderr)
+    return EXIT_ERROR if errors else EXIT_OK
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Coordinación descentralizada y escrituras seguras."
@@ -777,6 +866,9 @@ def main() -> int:
 
     p_status = sub.add_parser("status", help="Resumen de tareas y sesiones activas.")
     p_status.add_argument("--json", action="store_true", help="Salida JSON.")
+
+    p_doctor = sub.add_parser("doctor", help="Diagnostico unico del harness.")
+    p_doctor.add_argument("--json", action="store_true", help="Salida JSON.")
 
     p_lock = sub.add_parser("lock-status", help="Comprueba si el bloqueo está libre.")
 
@@ -826,6 +918,8 @@ def main() -> int:
         if args.command == "status":
             status(base, args.json)
             return EXIT_OK
+        if args.command == "doctor":
+            return doctor(base, args.json)
         if args.command == "lock-status":
             if cio.try_lock(base, shared=False):
                 print("libre")

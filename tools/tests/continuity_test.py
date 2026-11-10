@@ -35,7 +35,7 @@ COPY_FILES = [
     "docs/dashboard/dashboard.js",
     "docs/sessions/README.md",
 ]
-COPY_GLOBS = ["docs/updates/*.md", "docs/systems/*.md"]
+COPY_GLOBS = ["docs/updates/*.md", "docs/systems/*.md", "docs/sessions/*.md"]
 
 
 class ContinuityTest(unittest.TestCase):
@@ -790,6 +790,35 @@ class ContinuityTest(unittest.TestCase):
                 resultado = self.run_tool("sync-dashboard.py", "--check")
                 self.assertNotEqual(resultado.returncode, 0, nombre)
                 self.assertIn("derived-data", resultado.stderr, nombre)
+
+
+    # S. Doctor resume el harness y reutiliza el modelo de estado ----------
+    def test_s_doctor_reports_health(self) -> None:
+        result = self.run_continuity("doctor", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertIn(data["estado"], {"OK", "AVISOS"})
+        self.assertIn("tracker", data)
+        self.assertIn("sesionesAbiertas", data)
+        self.assertIn("siguienteAccion", data)
+        self.assertTrue(any(s["id"] == "S-101" and s["sinTarea"] for s in data["sesionesAbiertas"]))
+        text = self.run_continuity("doctor")
+        self.assertEqual(text.returncode, 0, text.stderr)
+        self.assertIn("Harness:", text.stdout)
+        self.assertIn("Proxima accion:", text.stdout)
+
+    # T. Doctor falla si los derivados no coinciden ------------------------
+    def test_t_doctor_fails_on_stale_derived(self) -> None:
+        tracker = self.tracker()
+        tracker["meta"]["lastUpdated"] = "2000-01-01T00:00:00Z"
+        (self.root / "docs" / "IMPLEMENTATION_TRACKER.json").write_text(
+            json.dumps(tracker, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        result = self.run_continuity("doctor", "--json")
+        self.assertEqual(result.returncode, 1)
+        data = json.loads(result.stdout)
+        self.assertEqual(data["estado"], "ERRORES")
+        self.assertEqual(data["derivados"], "ERROR")
 
 
 if __name__ == "__main__":

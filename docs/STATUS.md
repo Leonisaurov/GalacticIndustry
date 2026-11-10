@@ -6,12 +6,12 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-09T23:58:00-06:00 |
-| Última sesión registrada | S-113 |
+| Última actualización | 2026-11-10T00:40:00-06:00 |
+| Última sesión registrada | S-114 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
 | Próxima tarea disponible | Ninguna |
-| Próxima acción | UPD-007 — Renovacion grafica del mundo: naves, asteroides, espacio y efectos (PENDIENTE_APROBACION; Requiere aprobacion explicita del usuario antes de implementar.) |
+| Próxima acción | UPD-013-T02 — Verificador de enlaces y fichas de documentacion (PENDIENTE; UPD-013; Siguiente tarea ejecutable de la actualizacion.) |
 | Progreso de implementación | 82/82 (100 %) |
 | Tareas completadas | 91 |
 | Tareas pendientes | 0 |
@@ -22,11 +22,12 @@
 | Tareas que requieren decisión | 0 |
 | Decisiones pendientes | 0 (ninguna) |
 | Versión inicial | v0.1 — Implementación inicial |
-| Actualización actual | `UPD-012` — Homogeneizacion del harness y estado operativo unico (COMPLETADA, 1/1) |
+| Actualización actual | `UPD-013` — Salud, trazabilidad y acabado del harness (EN_PROGRESO, 1/6) |
 
 ## Sesiones activas
 
 - `S-101` · Propuesta UPD-007: renovacion grafica del mundo · Qoder / Claude
+- `S-114` · UPD-013 salud, trazabilidad y acabado del harness · Freebuff / DeepSeek V4.1 Flash
 
 ## Actualizaciones registradas
 
@@ -42,12 +43,13 @@
 - `UPD-010` · v0.11 · Reconstruccion visual del panel de continuidad · COMPLETADA · 6/6 (100 %)
 - `UPD-011` · v0.12 · Indicadores derivados canonicos y verificacion comprobable del panel · COMPLETADA · 6/6 (100 %)
 - `UPD-012` · v0.13 · Homogeneizacion del harness y estado operativo unico · COMPLETADA · 1/1 (100 %)
+- `UPD-013` · v0.14 · Salud, trazabilidad y acabado del harness · EN_PROGRESO · 1/6 (17 %)
 
 ## Últimas sesiones
 
+- `S-114` · 2026-11-10T00:30:55-06:00 · UPD-013 salud, trazabilidad y acabado del harness · [registro](sessions/S-114.md)
 - `S-113` · 2026-11-09T23:49:26-06:00 · UPD-012 homogeneizacion del harness y estado operativo unico · [registro](sessions/S-113.md)
 - `S-112` · 2026-11-10T12:43:32+08:00 · UPD-011-T06 documentacion y cierre del desfase · [registro](sessions/S-112.md)
-- `S-111` · 2026-11-10T12:43:32+08:00 · UPD-011-T05 pruebas de regresion y grupo tools · [registro](sessions/S-111.md)
 
 ## Referencias
 

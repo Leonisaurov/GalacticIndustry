@@ -45,6 +45,36 @@ def etiqueta_outcome(value: object) -> str:
     return SESSION_OUTCOME_LABEL[canonico]
 
 
+def sesiones_abiertas(tracker: dict) -> list[dict]:
+    """Sesiones con outcome EN_PROGRESO y si tienen una tarea activa.
+
+    Es determinista: no usa relojes ni antigüedad. `sinTarea` indica que ninguna
+    tarea EN_PROGRESO esta asignada a esa sesion.
+    """
+    owners = set()
+    for task in tracker.get("tasks", []):
+        if task.get("status") == "EN_PROGRESO" and task.get("assignedSessionId"):
+            owners.add(task["assignedSessionId"])
+    for update in tracker.get("updates", []):
+        for task in update.get("tasks", []):
+            if task.get("status") == "EN_PROGRESO" and task.get("assignedSessionId"):
+                owners.add(task["assignedSessionId"])
+    abiertas = []
+    for session in tracker.get("sessions", []):
+        if normalizar_outcome(session.get("outcome")) != SESSION_EN_PROGRESO:
+            continue
+        sid = session.get("id")
+        abiertas.append({
+            "id": sid,
+            "titulo": session.get("title") or "",
+            "agente": session.get("agent") or "",
+            "fecha": session.get("date") or "",
+            "documento": session.get("document") or "",
+            "sinTarea": sid not in owners,
+        })
+    return abiertas
+
+
 def _task_index(tracker: dict) -> dict[str, dict]:
     by_id: dict[str, dict] = {}
     for task in tracker.get("tasks", []):
