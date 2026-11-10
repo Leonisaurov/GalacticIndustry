@@ -6,7 +6,7 @@
 |---|---|
 | Estado | **Implementado** |
 | Código | `Market.java`, `PriceModel.java`, `TradeService.java`, `MarketScreen.java`, `EconomySim.java`, `StationStorage.java`, `Upgrades.java` |
-| Documentación | `MASTER_PLAN.md` §9, §13.4; `arquitectura.md` §Mercado y precios, §Comercio, §Simulación económica, §Venta en estación; `pruebas.md` §Gate de la Etapa 6 |
+| Documentación | `MASTER_PLAN.md` §9, §13.4; `reference/arquitectura.md` §Mercado y precios, §Comercio, §Simulación económica, §Venta en estación; `reference/pruebas.md` §Gate de la Etapa 6 |
 | Decisiones | D-002 (economía en estación), D-005 (estación personal con mercado) |
 | Tareas | T-601…T-606 |
 | Pruebas | `01_logic`, `14_market` |

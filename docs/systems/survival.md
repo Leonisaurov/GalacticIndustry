@@ -6,7 +6,7 @@
 |---|---|
 | Estado | **Implementado** (con dos limitaciones documentadas abajo) |
 | Código | `Pilot.java`, `LifeSupport.java`, `GameSession.java`, `GameWorld.java`, `Ship.java`, `MyGame.java`, `PlayHud.java`, `StationScreen.java`, `Upgrades.java` |
-| Documentación | `MASTER_PLAN.md` §4.1, §4.5, §7, §13.2; `arquitectura.md` §Clases, §Daño y reparaciones, §Secuencia de muerte; `pruebas.md` §Balance de supervivencia |
+| Documentación | `MASTER_PLAN.md` §4.1, §4.5, §7, §13.2; `reference/arquitectura.md` §Clases, §Daño y reparaciones, §Secuencia de muerte; `reference/pruebas.md` §Balance de supervivencia |
 | Decisiones | D-001 (muerte permanente), D-002 (servicios en estación) |
 | Tareas | T-102, T-201, T-202, T-203, T-204, T-205, T-206, T-207, T-208, T-209, T-210 |
 | Pruebas | `01_logic` (SelfTest), `10_survival`, `05_death`, `08_visual_death` |

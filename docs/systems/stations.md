@@ -6,7 +6,7 @@
 |---|---|
 | Estado | **Implementado** |
 | Código | `Station.java`, `StationDef.java`, `DockingSystem.java`, `StationScreen.java`, `RescueService.java`, `StationTraffic.java` |
-| Documentación | `MASTER_PLAN.md` §4.7, §8; `arquitectura.md` §Estación nodriza, §Acoplamiento, §Servicios de estación, §Rescate por combustible |
+| Documentación | `MASTER_PLAN.md` §4.7, §8; `reference/arquitectura.md` §Estación nodriza, §Acoplamiento, §Servicios de estación, §Rescate por combustible |
 | Decisiones | D-001 (mundo persistente), D-002 (servicios en estación) |
 | Tareas | T-501…T-507, UPD-004-T01 |
 | Pruebas | `13_station`, `02_navigation`, `03_controls`, `23_ship_modules` |

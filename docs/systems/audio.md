@@ -6,7 +6,7 @@
 |---|---|
 | Estado | **Implementado** (audio local) |
 | Código | `AudioService.java`, `assets/audio/`, `MyGame.java` |
-| Documentación | `MASTER_PLAN.md` §11.5; `arquitectura.md` §Audio y efectos (T-1104), §Música y ambientes dinámicos (T-1108) |
+| Documentación | `MASTER_PLAN.md` §11.5; `reference/arquitectura.md` §Audio y efectos (T-1104), §Música y ambientes dinámicos (T-1108) |
 | Decisiones | D-009 (audio, música y ambientación) |
 | Tareas | T-1104, T-1108 |
 | Pruebas | `19_audio`, `21_music` |

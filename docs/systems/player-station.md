@@ -6,7 +6,7 @@
 |---|---|
 | Estado | **Implementado** |
 | Código | `PlayerStation.java`, `ModuleDef.java`, `StationModule.java`, `ConstructionService.java`, `StationManagementScreen.java`, `StationStorage.java`, `Market.java` |
-| Documentación | `MASTER_PLAN.md` §8.5; `arquitectura.md` §Estación personal (datos), §Sistema modular, §Almacén y taller, §Refinería y mercado, §Pantalla de gestión |
+| Documentación | `MASTER_PLAN.md` §8.5; `reference/arquitectura.md` §Estación personal (datos), §Sistema modular, §Almacén y taller, §Refinería y mercado, §Pantalla de gestión |
 | Decisiones | D-005 (estación personal vacía y modular) |
 | Tareas | T-901…T-908 |
 | Pruebas | `01_logic`, `17_player_station`, `14_market` |

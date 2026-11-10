@@ -337,6 +337,7 @@ pendingData.meta.currentUpdateId = "UPD-001";
 const pendingEnv = makeEnv(pendingData);
 check(text(pendingEnv, "version-alert").indexOf("propuesta") !== -1, "una propuesta pendiente muestra un aviso claro");
 check(text(pendingEnv, "pending-approvals").indexOf("UPD-001") !== -1, "la propuesta pendiente aparece en la sección global");
+check(text(pendingEnv, "version-details").indexOf("Propuesta registrada") !== -1, "la ficha distingue propuesta registrada de plan aprobado");
 check(
   text(pendingEnv, "version-progress").indexOf('<div class="label">Progreso de implementación</div><div class="value">0%</div>') !== -1,
   "una propuesta no se presenta con progreso ficticio de completada"
@@ -557,32 +558,41 @@ function thenableRechazado(error) {
     catch: function (fn) { fn(error); return thenableSincrono(null); }
   };
 }
-function envConFetch(trackerRemoto) {
+function envConFetch(payload) {
   return makeEnv(BASE_DATA, {
     protocol: "https:",
     derived: BASE_DERIVED,
     fetch: function () {
       return thenableSincrono({
         ok: true,
-        text: function () { return JSON.stringify(trackerRemoto); }
+        text: function () { return JSON.stringify(payload); }
       });
     }
   });
 }
 
 const jsonInvalido = { meta: { lastUpdated: BASE_DERIVED.derivadoDe }, tasks: [], stages: [], updates: "no-es-un-array" };
-const envRechazo = envConFetch(jsonInvalido);
-check(plain(envRechazo, "data-source").indexOf("JSON rechazado") !== -1, "un JSON vivo con forma inválida se rechaza con warn");
-check(plain(envRechazo, "data-source").indexOf("JSON en vivo") === -1, "nunca se marca ok ante un JSON rechazado");
+const envRechazo = envConFetch({ version: 1, tracker: jsonInvalido, derivada: BASE_DERIVED });
+check(plain(envRechazo, "data-source").indexOf("data.json rechazado") !== -1, "un data.json con forma inválida se rechaza con warn");
+check(plain(envRechazo, "data-source").indexOf("data.json en vivo") === -1, "nunca se marca ok ante un data.json rechazado");
 check(text(envRechazo, "summary-cards").indexOf(BASE_DERIVED.progresoBase.porcentaje + "%") !== -1, "se conservan los KPIs de los embebidos");
 
 const desincronizado = clone(BASE_DATA);
 desincronizado.meta.lastUpdated = "2000-01-01T00:00:00Z";
-const envDesfase = envConFetch(desincronizado);
-check(plain(envDesfase, "data-source").indexOf("JSON rechazado") !== -1, "un tracker desincronizado con derived-data no se aplica");
+const envDesfase = envConFetch({ version: 1, tracker: desincronizado, derivada: BASE_DERIVED });
+check(plain(envDesfase, "data-source").indexOf("data.json rechazado") !== -1, "un tracker desincronizado con su derivada no se aplica");
 
-const envVivo = envConFetch(BASE_DATA);
-check(plain(envVivo, "data-source").indexOf("JSON en vivo") !== -1, "un JSON coherente se aplica y marca ok");
+const derivadaViva = clone(BASE_DERIVED);
+derivadaViva.progresoBase = { hechas: 8, total: 10, porcentaje: 80 };
+const trackerVivo = clone(BASE_DATA);
+trackerVivo.meta.lastUpdated = "2026-11-10T03:30:00-06:00";
+derivadaViva.derivadoDe = trackerVivo.meta.lastUpdated;
+const envVivo = envConFetch({ version: 1, tracker: trackerVivo, derivada: derivadaViva });
+check(plain(envVivo, "data-source").indexOf("data.json en vivo") !== -1, "un data.json coherente se aplica y marca ok");
+check(text(envVivo, "summary-cards").indexOf("80%") !== -1, "el auto-refresco aplica tracker y derivada juntos");
+
+const refinementsEnv = makeEnv(BASE_DATA);
+check(text(refinementsEnv, "version-details").indexOf("Refinamientos del plan") !== -1, "el panel muestra la bitacora de refinamientos");
 
 if (failures) {
   console.error("\n" + failures + " comprobaciones fallaron.");

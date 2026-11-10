@@ -6,12 +6,12 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-10T03:00:00-06:00 |
-| Última sesión registrada | S-116 |
+| Última actualización | 2026-11-10T03:45:00-06:00 |
+| Última sesión registrada | S-118 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
 | Próxima tarea disponible | Ninguna |
-| Próxima acción | UPD-014-T01 — Registro de aprobacion final (PENDIENTE; UPD-014; Siguiente tarea ejecutable de la actualizacion.) |
+| Próxima acción | UPD-007 — Renovacion grafica del mundo: naves, asteroides, espacio y efectos (PENDIENTE_APROBACION; Requiere aprobacion explicita del usuario antes de implementar.) |
 | Progreso del plan base | 82/82 (100 %) |
 | Tareas base completadas | 91 |
 | Tareas base pendientes | 0 |
@@ -20,12 +20,12 @@
 | Tareas base bloqueadas | 0 |
 | Tareas base pospuestas | 2 |
 | Tareas base que requieren decisión | 0 |
-| Tareas de actualización completadas | 81/103 |
-| Tareas de actualización pendientes | 22 |
+| Tareas de actualización completadas | 92/103 |
+| Tareas de actualización pendientes | 11 |
 | Actualizaciones pendientes de aprobación | 1 (`UPD-007`) |
 | Decisiones pendientes | 0 (ninguna) |
 | Versión inicial | v0.1 — Implementación inicial |
-| Actualización actual | `UPD-014` — Aprobacion final y politicas especializadas (APROBADA, 0/11) |
+| Actualización actual | `UPD-014` — Aprobacion final y politicas especializadas (COMPLETADA, 11/11) |
 
 ## Sesiones activas
 
@@ -46,13 +46,13 @@
 - `UPD-011` · v0.12 · Indicadores derivados canonicos y verificacion comprobable del panel · COMPLETADA · 6/6 (100 %)
 - `UPD-012` · v0.13 · Homogeneizacion del harness y estado operativo unico · COMPLETADA · 1/1 (100 %)
 - `UPD-013` · v0.14 · Salud, trazabilidad y acabado del harness · COMPLETADA · 6/6 (100 %)
-- `UPD-014` · v0.15 · Aprobacion final y politicas especializadas · APROBADA · 0/11 (0 %)
+- `UPD-014` · v0.15 · Aprobacion final y politicas especializadas · COMPLETADA · 11/11 (100 %)
 
 ## Últimas sesiones
 
+- `S-118` · 2026-11-10T03:17:58-06:00 · UPD-014: cierre completo del plan · [registro](sessions/S-118.md)
+- `S-117` · 2026-11-10T02:24:18-06:00 · UPD-014-T01: registro de aprobacion final · [registro](sessions/S-117.md)
 - `S-116` · 2026-11-10T01:42:40-06:00 · UPD-014: anadir refresco del panel a la propuesta · [registro](sessions/S-116.md)
-- `S-115` · 2026-11-10T01:06:44-06:00 · Propuesta UPD-014: aprobacion final y politicas especializadas · [registro](sessions/S-115.md)
-- `S-114` · 2026-11-10T00:30:55-06:00 · UPD-013 salud, trazabilidad y acabado del harness · [registro](sessions/S-114.md)
 
 ## Referencias
 

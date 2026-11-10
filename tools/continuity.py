@@ -457,11 +457,22 @@ def claim_task(
         task, update, update_id = _find_task(tracker, task_id)
         if task is None:
             raise PlanError(f"No existe la tarea {task_id}.")
-        if update is not None and update.get("status") not in {"APROBADA", "EN_PROGRESO"}:
-            raise PlanError(
-                f"{task_id} pertenece a {update_id}, que está "
-                f"{update.get('status')}; no se puede reclamar sin aprobación."
-            )
+        if update is not None:
+            if update.get("status") not in {"APROBADA", "EN_PROGRESO"}:
+                raise PlanError(
+                    f"{task_id} pertenece a {update_id}, que está "
+                    f"{update.get('status')}; no se puede reclamar sin aprobación."
+                )
+            approval = update.get("approval") or {}
+            evidence = approval.get("evidence")
+            if approval.get("explicit") is not True or not (
+                isinstance(evidence, str) and evidence.strip()
+            ):
+                raise PlanError(
+                    f"{task_id} pertenece a {update_id}, que no tiene aprobacion "
+                    "final explicita (approval.explicit=true y approval.evidence). "
+                    "El usuario debe confirmar el plan antes de reclamar tareas."
+                )
         status = task.get("status")
         assigned = task.get("assignedSessionId")
         if status == "COMPLETADO":
@@ -786,6 +797,12 @@ def doctor(base: Path | None = None, as_json: bool = False) -> int:
         detail = (check.stderr or check.stdout).strip()
         errors.append("derivados: " + (detail or f"--check salio con {check.returncode}"))
 
+    # Incluye los avisos del validador (por ejemplo, tareas completadas sin
+    # contexto declarado) aunque --check haya pasado: no bloquean, pero doctor
+    # debe mostrarlos.
+    _, validation_warnings = validate_tracker(tracker, base)
+    warnings.extend(validation_warnings)
+
     abiertas = cm.sesiones_abiertas(tracker)
     for session in abiertas:
         sid = session["id"]
@@ -819,7 +836,13 @@ def doctor(base: Path | None = None, as_json: bool = False) -> int:
         "derivados": "ERROR" if any(e.startswith("derivados:") for e in errors) else "OK",
         "sesionesAbiertas": abiertas,
         "propuestasPendientes": [
-            {"id": u.get("id"), "titulo": u.get("name"), "estado": u.get("status")}
+            {
+                "id": u.get("id"),
+                "titulo": u.get("name"),
+                "estado": u.get("status"),
+                "aprobacionExplicita": (u.get("approval") or {}).get("explicit") is True,
+                "ejecutable": False,
+            }
             for u in proposals
         ],
         "siguienteAccion": action,

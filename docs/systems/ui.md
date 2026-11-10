@@ -6,7 +6,7 @@
 |---|---|
 | Estado | **Implementado** |
 | Código | `MyGame.java`, `UiKit.java`, `PlayHud.java`, `OverlayRenderer.java`, `SpaceBackground.java`, `HudView.java`, `Visuals.java`, `Effects.java` |
-| Documentación | `arquitectura.md` §Estructura de la interfaz, §Render y aspecto visual; `convenciones.md`; `MASTER_PLAN.md` §11.5 |
+| Documentación | `reference/arquitectura.md` §Estructura de la interfaz, §Render y aspecto visual; `reference/convenciones.md`; `MASTER_PLAN.md` §11.5 |
 | Decisiones | D-002 (pausa sin tienda), D-015 (identidad visual industrial) |
 | Tareas | T-007, T-504, T-1110, UPD-003-T01 |
 | Pruebas | `06_visual_menu`, `07_visual_play`, `08_visual_death`, `13_station`, `14_market`, `17_player_station`, `18_interiors`, `18_map`, `22_ui_polish` |

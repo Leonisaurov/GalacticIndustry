@@ -6,7 +6,7 @@
 |---|---|
 | Estado | **Implementado** |
 | Código | `Ship.java`, `GameWorld.java`, `StationScreen.java`, `Upgrades.java`, `LifeSupport.java` |
-| Documentación | `MASTER_PLAN.md` §4.3, §7.3; `arquitectura.md` §Daño y reparaciones, §Secuencia de muerte |
+| Documentación | `MASTER_PLAN.md` §4.3, §7.3; `reference/arquitectura.md` §Daño y reparaciones, §Secuencia de muerte |
 | Decisiones | D-001 (muerte permanente), D-002 (reparaciones en estación) |
 | Tareas | T-205, T-206, T-504 |
 | Pruebas | `09_wing_damage`, `05_death`, `13_station`, `01_logic` |

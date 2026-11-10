@@ -6,7 +6,7 @@
 |---|---|
 | Estado | **Implementado** |
 | Código | `Ship.java`, `ShipClassDef.java`, `ShipModuleDef.java`, `ShipLoadout.java`, `Upgrades.java`, `CargoHold.java`, `Commodity.java`, `Cargo.java`, `StationStorage.java` |
-| Documentación | `MASTER_PLAN.md` §4.2–4.4, §6.4; `arquitectura.md` §Clases de nave (T-1101), §Módulos de nave (T-1109), §Carga y bodega |
+| Documentación | `MASTER_PLAN.md` §4.2–4.4, §6.4; `reference/arquitectura.md` §Clases de nave (T-1101), §Módulos de nave (T-1109), §Carga y bodega |
 | Decisiones | D-010 (naves y personalización) |
 | Tareas | T-103, T-301…T-306, T-1101, T-1109, UPD-004-T01 |
 | Pruebas | `01_logic`, `11_cargo`, `12_mining`, `23_ship_modules` |

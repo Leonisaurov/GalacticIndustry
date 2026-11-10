@@ -6,7 +6,7 @@
 |---|---|
 | Estado | **Implementado** |
 | Código | `UniverseState.java`, `GalaxyDef.java`, `SystemDef.java`, `SectorDef.java`, `SectorRuntime.java`, `SectorStreamer.java`, `TravelService.java`, `JumpGate.java`, `MapScreen.java` |
-| Documentación | `MASTER_PLAN.md` §5, §11.3; `arquitectura.md` §Universo y galaxias (datos), §Sector finito (runtime), §Streaming de sectores y regiones, §Viaje warp y TravelService, §Mapa de sectores |
+| Documentación | `MASTER_PLAN.md` §5, §11.3; `reference/arquitectura.md` §Universo y galaxias (datos), §Sector finito (runtime), §Streaming de sectores y regiones, §Viaje warp y TravelService, §Mapa de sectores |
 | Decisiones | D-004 (warp libre y streaming), D-008 (guardado), D-011 (galaxias reales y ficticias) |
 | Tareas | T-801…T-808 |
 | Pruebas | `01_logic`, `16_universe`, `17_warp`, `18_map` |

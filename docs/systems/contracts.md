@@ -6,7 +6,7 @@
 |---|---|
 | Estado | **Implementado (básico)** |
 | Código | `Mission.java`, `MissionService.java`, `Station.java`, `MyGame.java` |
-| Documentación | `MASTER_PLAN.md` §8.3; `arquitectura.md` §Contratos de estación (T-1102) |
+| Documentación | `MASTER_PLAN.md` §8.3; `reference/arquitectura.md` §Contratos de estación (T-1102) |
 | Decisiones | Ninguna específica; D-012 aplaza facciones y narrativa. |
 | Tareas | T-1102 |
 | Pruebas | `01_logic`, `13_station`, `14_market` |

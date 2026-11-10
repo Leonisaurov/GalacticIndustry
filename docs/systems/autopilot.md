@@ -6,7 +6,7 @@
 |---|---|
 | Estado | **Implementado** |
 | Código | `Autopilot.java`, `MyGame.java`, `ShipModuleDef.java`, `ShipLoadout.java` |
-| Documentación | `MASTER_PLAN.md` §4.6, §12; `arquitectura.md` §Piloto automático; `pruebas.md` §Extras de arranque |
+| Documentación | `MASTER_PLAN.md` §4.6, §12; `reference/arquitectura.md` §Piloto automático; `reference/pruebas.md` §Extras de arranque |
 | Decisiones | D-010 (módulos instalables) |
 | Tareas | T-404, T-502, T-1109, UPD-004-T01 |
 | Pruebas | `04_autopilot`, `12_mining`, `13_station`, `23_ship_modules` |

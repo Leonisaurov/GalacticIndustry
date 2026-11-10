@@ -23,8 +23,25 @@ class CheckDocsTest(unittest.TestCase):
         (self.root / "docs" / "systems" / "sistema.md").write_text(
             "# Sistema\n", encoding="utf-8"
         )
+        policies = self.root / "docs" / "policies"
+        policies.mkdir(parents=True)
+        names = (
+            "session-start.md",
+            "continuity.md",
+            "commits.md",
+            "updates.md",
+            "documentation.md",
+            "testing.md",
+            "game-rules.md",
+            "plan-refinement.md",
+        )
+        for name in names:
+            (policies / name).write_text(f"# {name}\n", encoding="utf-8")
         (self.root / "AGENTS.md").write_text(
-            "[Indice](docs/INDEX.md)\n", encoding="utf-8"
+            "[Indice](docs/INDEX.md)\n"
+            + "\n".join(f"[Politica](docs/policies/{name})" for name in names)
+            + "\n",
+            encoding="utf-8",
         )
 
     def tearDown(self) -> None:
@@ -50,6 +67,12 @@ class CheckDocsTest(unittest.TestCase):
         result = self.run_tool()
         self.assertEqual(result.returncode, 1)
         self.assertIn("no existe", result.stderr)
+
+    def test_missing_policy_fails(self) -> None:
+        (self.root / "docs" / "policies" / "testing.md").unlink()
+        result = self.run_tool()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("politica obligatoria", result.stderr)
 
     def test_system_fiche_missing_from_index_fails(self) -> None:
         (self.root / "docs" / "systems" / "otra.md").write_text(

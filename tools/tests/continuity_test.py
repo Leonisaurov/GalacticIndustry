@@ -378,12 +378,15 @@ class ContinuityTest(unittest.TestCase):
     # J. Dependencias entre tareas de actualización ------------------------
     def test_j_claim_resolves_update_task_dependencies(self) -> None:
         tracker = self.tracker()
-        upd = next(u for u in tracker["updates"] if u["id"] == "UPD-002")
+        upd = next(u for u in tracker["updates"] if u["id"] == "UPD-014")
         upd["status"] = "EN_PROGRESO"
-        first = next(t for t in upd["tasks"] if t["id"] == "UPD-002-T01")
-        second = next(t for t in upd["tasks"] if t["id"] == "UPD-002-T02")
+        first = next(t for t in upd["tasks"] if t["id"] == "UPD-014-T01")
+        second = next(t for t in upd["tasks"] if t["id"] == "UPD-014-T02")
+        first["status"] = "COMPLETADO"
+        first["tests"] = ["test"]
+        first["evidence"] = ["test"]
         second["status"] = "LISTO"
-        second["dependencies"] = ["UPD-002-T01"]
+        second["dependencies"] = ["UPD-014-T01"]
         second.pop("assignedSessionId", None)
         second.pop("assignedAt", None)
         (self.root / "docs" / "IMPLEMENTATION_TRACKER.json").write_text(
@@ -392,26 +395,26 @@ class ContinuityTest(unittest.TestCase):
 
         # Con la dependencia completada, la tarea de actualización se reclama.
         ok = self.run_continuity(
-            "claim", "UPD-002-T02", "--session", "S-900", "--agent", "test", "--no-sync"
+            "claim", "UPD-014-T02", "--session", "S-900", "--agent", "test", "--no-sync"
         )
         self.assertEqual(ok.returncode, 0, ok.stderr)
-        claimed_upd = next(u for u in self.tracker()["updates"] if u["id"] == "UPD-002")
-        claimed = next(t for t in claimed_upd["tasks"] if t["id"] == "UPD-002-T02")
+        claimed_upd = next(u for u in self.tracker()["updates"] if u["id"] == "UPD-014")
+        claimed = next(t for t in claimed_upd["tasks"] if t["id"] == "UPD-014-T02")
         self.assertEqual(claimed["assignedSessionId"], "S-900")
 
         # Si la dependencia vuelve a estar pendiente, el claim se rechaza.
         tracker = self.tracker()
-        upd = next(u for u in tracker["updates"] if u["id"] == "UPD-002")
-        first = next(t for t in upd["tasks"] if t["id"] == "UPD-002-T01")
+        upd = next(u for u in tracker["updates"] if u["id"] == "UPD-014")
+        first = next(t for t in upd["tasks"] if t["id"] == "UPD-014-T01")
         first["status"] = "PENDIENTE"
-        second = next(t for t in upd["tasks"] if t["id"] == "UPD-002-T02")
+        second = next(t for t in upd["tasks"] if t["id"] == "UPD-014-T02")
         second["status"] = "LISTO"
         second.pop("assignedSessionId", None)
         (self.root / "docs" / "IMPLEMENTATION_TRACKER.json").write_text(
             json.dumps(tracker, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
         blocked = self.run_continuity(
-            "claim", "UPD-002-T02", "--session", "S-901", "--agent", "test", "--no-sync"
+            "claim", "UPD-014-T02", "--session", "S-901", "--agent", "test", "--no-sync"
         )
         self.assertEqual(blocked.returncode, 1, blocked.stderr)
         self.assertIn("dependencias sin completar", blocked.stderr)
@@ -768,6 +771,10 @@ class ContinuityTest(unittest.TestCase):
             upd = next(u for u in t["updates"] if u["id"] == "UPD-001")
             actual = upd["status"]
             upd["status"] = "APROBADA" if actual == "COMPLETADA" else "COMPLETADA"
+            # El cambio de estado no debe introducir un fallo de aprobacion ajeno.
+            upd["approval"].update(
+                explicit=True, evidence="Prueba de derivados.", legacy=False
+            )
 
         def actual_explicita(t: dict) -> None:
             t["meta"]["currentUpdateId"] = "UPD-010"
@@ -794,6 +801,117 @@ class ContinuityTest(unittest.TestCase):
                 self.assertNotEqual(resultado.returncode, 0, nombre)
                 self.assertIn("derived-data", resultado.stderr, nombre)
 
+
+    # V. Aprobacion explicita y legado --------------------------------------
+    def test_v_approval_requires_explicit_evidence_or_legacy(self) -> None:
+        """Una aprobacion nueva exige explicit+evidence; el legado no se falsea."""
+        razon = lambda texto: texto.lower()
+        original = self.tracker()
+
+        def comprobar(mutar, esperado: str) -> None:
+            tracker = json.loads(json.dumps(original))
+            mutar(tracker)
+            (self.root / "docs" / "IMPLEMENTATION_TRACKER.json").write_text(
+                json.dumps(tracker, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            result = self.run_tool("sync-dashboard.py", "--check")
+            self.assertNotEqual(result.returncode, 0, result.stdout)
+            self.assertIn(razon(esperado), razon(result.stderr))
+
+        def sin_explicit(t: dict) -> None:
+            next(u for u in t["updates"] if u["id"] == "UPD-014")["approval"]["explicit"] = False
+
+        def sin_evidence(t: dict) -> None:
+            next(u for u in t["updates"] if u["id"] == "UPD-014")["approval"]["evidence"] = ""
+
+        def legado_aprobado(t: dict) -> None:
+            upd = next(u for u in t["updates"] if u["id"] == "UPD-012")
+            upd["status"] = "APROBADA"
+
+        comprobar(sin_explicit, "sin approval.explicit=true")
+        comprobar(sin_evidence, "sin approval.evidence")
+        comprobar(legado_aprobado, "legadas ya COMPLETADAS")
+
+        (self.root / "docs" / "IMPLEMENTATION_TRACKER.json").write_text(
+            json.dumps(original, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        # El legado valido sigue pasando y conserva su estado.
+        self.assertEqual(
+            self.run_tool("sync-dashboard.py", "--check", "--quiet").returncode,
+            0,
+        )
+
+    # W. Gate de claim, refinamientos y data.json --------------------------
+    def test_w_claim_requires_explicit_approval(self) -> None:
+        original = self.tracker()
+        tracker = json.loads(json.dumps(original))
+        upd = next(u for u in tracker["updates"] if u["id"] == "UPD-014")
+        upd["status"] = "EN_PROGRESO"
+        upd["approval"]["explicit"] = False
+        (self.root / "docs" / "IMPLEMENTATION_TRACKER.json").write_text(
+            json.dumps(tracker, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        blocked = self.run_continuity(
+            "claim", "UPD-014-T08", "--session", "S-900", "--agent", "test", "--no-sync"
+        )
+        self.assertNotEqual(blocked.returncode, 0, blocked.stdout)
+        self.assertIn("aprobacion final explicita", blocked.stderr)
+
+        (self.root / "docs" / "IMPLEMENTATION_TRACKER.json").write_text(
+            json.dumps(original, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+
+    def test_x_refinements_and_data_json_validation(self) -> None:
+        original = self.tracker()
+        tracker = json.loads(json.dumps(original))
+        upd = next(u for u in tracker["updates"] if u["id"] == "UPD-014")
+        upd["refinements"][0]["quote"] = ""
+        (self.root / "docs" / "IMPLEMENTATION_TRACKER.json").write_text(
+            json.dumps(tracker, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        missing_quote = self.run_tool("sync-dashboard.py", "--check")
+        self.assertNotEqual(missing_quote.returncode, 0, missing_quote.stdout)
+        self.assertIn("sin quote", missing_quote.stderr)
+
+        tracker = json.loads(json.dumps(original))
+        upd = next(u for u in tracker["updates"] if u["id"] == "UPD-014")
+        upd["refinements"][0]["status"] = "PENDIENTE"
+        (self.root / "docs" / "IMPLEMENTATION_TRACKER.json").write_text(
+            json.dumps(tracker, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        pending = self.run_tool("sync-dashboard.py", "--check")
+        self.assertNotEqual(pending.returncode, 0, pending.stdout)
+        self.assertIn("refinamiento PENDIENTE", pending.stderr)
+
+        (self.root / "docs" / "IMPLEMENTATION_TRACKER.json").write_text(
+            json.dumps(original, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        self.assertEqual(self.run_tool("sync-dashboard.py", "--quiet").returncode, 0)
+        data_path = self.root / "docs" / "dashboard" / "data.json"
+        self.assertTrue(data_path.exists())
+        data = json.loads(data_path.read_text(encoding="utf-8"))
+        self.assertEqual(data["tracker"]["meta"]["lastUpdated"], data["derivada"]["derivadoDe"])
+        data["derivada"]["progresoBase"] = {"hechas": 0, "total": 1, "porcentaje": 0}
+        data_path.write_text(json.dumps(data), encoding="utf-8")
+        stale = self.run_tool("sync-dashboard.py", "--check")
+        self.assertNotEqual(stale.returncode, 0, stale.stdout)
+        self.assertIn("data.json", stale.stderr)
+
+    def test_y_doctor_reports_missing_context(self) -> None:
+        original = self.tracker()
+        tracker = json.loads(json.dumps(original))
+        upd = next(u for u in tracker["updates"] if u["id"] == "UPD-014")
+        task = next(t for t in upd["tasks"] if t["id"] == "UPD-014-T01")
+        task["contextFiles"] = []
+        task["contextDocs"] = []
+        (self.root / "docs" / "IMPLEMENTATION_TRACKER.json").write_text(
+            json.dumps(tracker, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        result = self.run_continuity("doctor")
+        self.assertIn("sin contexto declarado", result.stdout + result.stderr)
+        (self.root / "docs" / "IMPLEMENTATION_TRACKER.json").write_text(
+            json.dumps(original, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
 
     # U. STATUS.md separa plan base y actualizaciones ----------------------
     def test_u_status_separates_base_and_update_counts(self) -> None:

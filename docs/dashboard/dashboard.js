@@ -1447,6 +1447,20 @@
     }).join("") || '<span class="chip ok">Sin dependencias</span>';
     var acceptance = (u.acceptanceCriteria || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("");
     var observations = (u.observations || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("");
+    var refinements = u.refinements || [];
+    var appliedRefinements = refinements.filter(function (r) { return r.status === "APLICADO"; });
+    var lastRefinement = appliedRefinements.length ? appliedRefinements[appliedRefinements.length - 1] : null;
+    var refinementsHtml = refinements.length
+      ? '<div class="meta-block" style="grid-column:1/-1"><h4>Refinamientos del plan · ' +
+        esc(String(refinements.length)) + '</h4><p style="margin:0 0 6px;color:var(--muted);font-size:13px">' +
+        (lastRefinement
+          ? "Último cambio aplicado: " + esc(lastRefinement.id) + " · " + esc(lastRefinement.summary || "")
+          : "Sin cambios aplicados todavía.") + "</p>" +
+        '<ul>' + refinements.map(function (r) {
+          return "<li><strong>" + esc(r.id) + "</strong> · " + esc(r.status || "") +
+            (r.quote ? " · «" + esc(r.quote) + "»" : "") + "</li>";
+        }).join("") + "</ul></div>"
+      : "";
     var exports = (u.reviewExports || []).map(function (x) {
       return '<span class="chip">' + esc(x.name || x.id || "Expediente") + " · " + esc(fmtDateShort(x.date)) + "</span>";
     }).join("") || '<span class="chip">Ninguno persistido. La exportación se descarga desde el navegador.</span>';
@@ -1456,9 +1470,15 @@
       '<div class="version-details-body">' +
         '<div class="meta-grid">' +
           '<div class="meta-block"><h4>Aprobación</h4><p style="margin:0;color:var(--muted);font-size:13px">' +
-            (approval.status === "APROBADA"
-              ? "Aprobada por " + esc(approval.approvedBy || "—") + " · " + esc(fmtDate(approval.approvedAt)) + (approval.basis ? " · " + esc(approval.basis) : "")
-              : "Aprobación pendiente. No se implementa hasta que el usuario la autorice.") + "</p></div>" +
+            (approval.status === "APROBADA" && approval.explicit === true
+              ? "Aprobación explícita de " + esc(approval.approvedBy || "—") + " · " + esc(fmtDate(approval.approvedAt)) +
+                (approval.basis ? " · " + esc(approval.basis) : "") +
+                (approval.evidence ? " · Evidencia: «" + esc(approval.evidence) + "»" : "")
+              : (approval.status !== "APROBADA"
+                ? "Propuesta registrada · aprobación pendiente. No se implementa hasta que el usuario la autorice explícitamente."
+                : (approval.legacy
+                  ? "Actualización histórica regularizada como legado; no se reescribe su aprobación."
+                  : "Aprobación registrada sin evidencia explícita; revisa el tracker."))) + "</p></div>" +
           '<div class="meta-block"><h4>Tipo, prioridad y fechas</h4><p style="margin:0;color:var(--muted);font-size:13px">' +
             esc(updateTypeLabel(u.changeType)) + " · " + esc(PRIORITY_LABEL[u.priority] || u.priority || "—") +
             " · Creada " + esc(fmtDate(u.createdAt)) + " · Actualizada " + esc(fmtDate(u.updatedAt)) + "</p></div>" +
@@ -1475,6 +1495,7 @@
           '<div class="meta-block"><h4>Criterios de aceptación</h4><ul>' + (acceptance || "<li>Sin criterios registrados.</li>") + "</ul></div>" +
           '<div class="meta-block"><h4>Observaciones</h4><ul>' + (observations || "<li>Sin observaciones.</li>") + "</ul></div>" +
         "</div>" +
+        refinementsHtml +
         '<div class="meta-block" style="margin-top:12px"><h4>Expedientes de revisión</h4><div class="chips">' + exports + "</div></div>" +
       "</div>" +
     "</details>";
@@ -3071,7 +3092,7 @@
   }
 
 
-  var TRACKER_URL = "../IMPLEMENTATION_TRACKER.json";
+  var DATA_URL = "data.json";
   var refreshing = false;
 
   // Validación de forma mínima y de coherencia con los derivados embebidos.
@@ -3085,9 +3106,13 @@
     return next.updates.every(function (u) { return !!u && typeof u.id === "string" && u.id.length > 0; });
   }
 
-  function derivadosCoherentes(next) {
-    var esperado = DERIVED ? DERIVED.derivadoDe : (DATA && DATA.meta ? DATA.meta.lastUpdated : null);
-    return !!esperado && !!next.meta.lastUpdated && next.meta.lastUpdated === esperado;
+  function formaDataValida(payload) {
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
+    if (!formaTrackerValida(payload.tracker)) return false;
+    var derivada = payload.derivada;
+    if (!derivada || typeof derivada !== "object" || Array.isArray(derivada)) return false;
+    if (derivada.origen !== "tools/sync-dashboard.py:vista_derivada") return false;
+    return !!derivada.derivadoDe && derivada.derivadoDe === payload.tracker.meta.lastUpdated;
   }
 
   function refreshData(showToast) {
@@ -3095,14 +3120,14 @@
     if (window.location.protocol === "file:") {
       setDataSource("embebidos (file://)", "ok");
       if (showToast) {
-        toast("Con file:// no se puede releer el JSON. Abre el panel por HTTP para actualizar sin recargar.");
+        toast("Con file:// no se puede releer data.json. Abre el panel por HTTP para actualizar sin recargar.");
       }
       return;
     }
     var btn = document.getElementById("reload-btn");
     refreshing = true;
     if (btn) btn.disabled = true;
-    var url = TRACKER_URL + "?t=" + Date.now();
+    var url = DATA_URL + "?t=" + Date.now();
     fetch(url, { cache: "no-store" })
       .then(function (response) {
         if (!response.ok) throw new Error("HTTP " + response.status);
@@ -3110,21 +3135,25 @@
       })
       .then(function (text) {
         var next = JSON.parse(text);
-        if (!formaTrackerValida(next)) throw new Error("forma de tracker no válida");
-        if (!derivadosCoherentes(next)) throw new Error("tracker desincronizado con los derivados del panel");
+        if (!formaDataValida(next)) {
+          throw new Error("data.json inválido o desfasado respecto a su derivada");
+        }
         var scrollY = window.scrollY;
         var keepVersion = state.versionId;
-        applyTrackerData(next);
+        DERIVED = next.derivada;
+        applyTrackerData(next.tracker);
         state.versionId = keepVersion && versionById(keepVersion) ? keepVersion : null;
         renderAll();
         if (window.scrollTo) window.scrollTo(0, scrollY);
-        setDataSource("JSON en vivo", "ok");
+        setDataSource("data.json en vivo", "ok");
         if (showToast) toast("Datos actualizados sin recargar");
       })
       .catch(function (error) {
         // Nunca se marca "ok": se conservan los embebidos y sus derivados.
-        setDataSource("embebidos (JSON rechazado)", "warn");
-        if (showToast) toast("No se aplicó el JSON: " + error.message);
+        setDataSource("embebidos (data.json rechazado)", "warn");
+        if (showToast) {
+          toast("No se aplicó data.json: " + error.message + ". Ejecuta tools/sync-dashboard.py.");
+        }
       })
       .then(function () {
         refreshing = false;

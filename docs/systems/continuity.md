@@ -7,9 +7,9 @@
 | Estado | **Implementado** |
 | Código | `tools/sync-dashboard.py`, `tools/continuity.py`, `tools/continuity_model.py`, `tools/continuity_io.py`, `tools/check-docs.py`, `docs/dashboard/index.html`, `dashboard.css`, `dashboard.js` |
 | Documentación | `docs/dashboard/README.md`, `docs/updates/README.md`, `docs/CONCURRENCY.md`, `docs/sessions/README.md`, `docs/MASTER_PLAN.md` §18 |
-| Decisiones | D-013 (actualizaciones y revisiones), D-014 (coordinación concurrente), D-016 (versiones de presentación y dashboard dinámico), D-017 (contraste obligatorio), D-031…D-039 (dashboard), D-040 (commit por tarea o plan aprobado) |
-| Tareas | T-003, T-006, T-007, UPD-001-T01…T06, UPD-002-T01…T06, UPD-005-T01, UPD-006, UPD-008…UPD-013 |
-| Pruebas | `python3 tools/sync-dashboard.py --check`, `python3 tools/check-docs.py`, `python3 tools/tests/continuity_test.py` (26), `node tools/tests/dashboard_versions_test.js`, `python3 tools/tests/dashboard_versions_test.py`, `python3 tools/tests/check_docs_test.py`, apertura del panel con `file://` |
+| Decisiones | D-013 (actualizaciones y revisiones), D-014 (coordinación concurrente), D-016 (versiones de presentación y dashboard dinámico), D-017 (contraste obligatorio), D-031…D-039 (dashboard), D-040 (commit por tarea o plan aprobado), D-041 (aprobación final explícita) |
+| Tareas | T-003, T-006, T-007, UPD-001-T01…T06, UPD-002-T01…T06, UPD-005-T01, UPD-006, UPD-008…UPD-014 |
+| Pruebas | `python3 tools/sync-dashboard.py --check`, `python3 tools/check-docs.py`, `python3 tools/tests/continuity_test.py` (30), `node tools/tests/dashboard_versions_test.js`, `python3 tools/tests/dashboard_versions_test.py`, `python3 tools/tests/check_docs_test.py`, apertura del panel con `file://` |
 
 ## 1. Descripción
 
@@ -22,12 +22,14 @@ tracker JSON es la fuente canónica; el panel y `STATUS.md` son derivados.
 | Pieza | Estado | Detalle |
 |---|---|---|
 | Tracker canónico | Implementado | Etapas, tareas base, decisiones, sesiones, incidencias, actualizaciones y catálogo de revisión. |
-| Validador | Implementado | IDs, estados, dependencias, ciclos, documentos, aprobaciones, referencias y concurrencia. |
+| Validador | Implementado | IDs, estados, dependencias, ciclos, documentos, aprobaciones explícitas y legado, referencias y concurrencia. |
 | `STATUS.md` | Implementado | Generado desde el tracker; incluye conteos, sesiones activas, contexto de la tarea y referencias. |
 | Panel `file://` | Implementado | Datos embebidos; sin servidor, CDN ni red. Por HTTP puede releer el JSON. |
 | Panel por versiones | Implementado | Selector compacto/descriptivo, línea de tiempo y plantilla dinámica; solo se renderiza la versión seleccionada. |
 | Componentes y accesibilidad | Implementado | Estados hover/foco/activo/deshabilitado, breakpoints ordenados, modales con foco atrapado y devuelto, fondo `inert` y regiones `aria-live`. |
-| Actualizaciones `UPD-XXX` | Implementado | Propuesta, revisión, aprobación, tareas propias, `displayVersion` y `groups` opcionales. |
+| Actualizaciones `UPD-XXX` | Implementado | Propuesta, aprobación explícita, tareas propias, `displayVersion`, `groups`, `refinements` y estado de propuesta en el panel. |
+| `data.json` | Implementado | Tracker y derivada juntos para el auto-refresco HTTP; generado bajo el mismo bloqueo. |
+| Políticas y contexto | Implementado | `AGENTS.md` es router; `docs/policies/` reparte reglas; cada tarea declara contexto. |
 | Escrituras atómicas | Implementado | Temporal + `fsync` + `os.replace` en `tools/continuity_io.py`. |
 | Bloqueo entre sesiones | Implementado | `flock` sobre `docs/.continuity.lock`; se libera al morir el proceso. |
 | Reserva de tareas | Implementado | `tools/continuity.py claim` con `assignedSessionId`. |
@@ -45,7 +47,8 @@ tracker JSON es la fuente canónica; el panel y `STATUS.md` son derivados.
 | `tools/continuity.py` | `status`, `doctor`, `new-session`, `claim`, `apply`, `append`, `replace`, `lock-status`. |
 | `tools/check-docs.py` | Valida enlaces locales de `AGENTS.md` y `docs/**/*.md`, y que cada ficha de sistema esté referenciada en `docs/INDEX.md`. |
 | `tools/sync-dashboard.py` | Valida el tracker, calcula `vista_derivada()`, regenera `STATUS.md` y los bloques `tracker-data` / `derived-data` del panel bajo bloqueo. |
-| `docs/dashboard/dashboard.js` | Modelo de versiones, selector compacto/descriptivo, línea de tiempo, plantilla dinámica, filtros, búsqueda, propuestas, expedientes y contenedores de scroll interno con fundidos. Consume `derived-data` con respaldo local. |
+| `docs/dashboard/dashboard.js` | Modelo de versiones, selector compacto/descriptivo, línea de tiempo, plantilla dinámica, filtros, búsqueda, propuestas, expedientes, refinamientos y scroll interno. Consume `derived-data` con respaldo local y `data.json` por HTTP. |
+| `docs/dashboard/data.json` | Artefacto generado con `tracker` y `derivada`; se descarga completo para no mezclar versiones. |
 | `docs/IMPLEMENTATION_TRACKER.json` | Estado operativo canónico. |
 | `docs/STATUS.md` | Resumen derivado; nunca se edita a mano. |
 
@@ -57,7 +60,8 @@ tracker JSON es la fuente canónica; el panel y `STATUS.md` son derivados.
    modelo único, no solo `meta.nextTaskId`.
 4. Reserva la tarea con `continuity.py claim`.
 5. Aplica cambios al tracker con un plan JSON y `expectUpdatedAt`.
-6. Ejecuta `sync-dashboard.py` (o deja que `apply` lo haga).
+6. Ejecuta `sync-dashboard.py` (o deja que `apply` lo haga); genera
+   `tracker-data`, `derived-data`, `STATUS.md` y `data.json`.
 7. Cierra la sesión con `session.update` o `closeSession` y escribe su resumen en
    `docs/sessions/S-XXX.md`.
 8. No hay un agente permanente de mantenimiento.
@@ -81,6 +85,10 @@ tracker JSON es la fuente canónica; el panel y `STATUS.md` son derivados.
   fechas; sin serif.
 - **D-039:** una sola fuente de verdad por cifra; cabecera comprimida, readout
   rail, resumen global denso y distribución única en el bloque global.
+- **D-041:** una actualización aprobada exige `approval.explicit=true` y
+  `approval.evidence` con la cita del usuario. `explicit=false` solo se admite
+  en legado histórico ya `COMPLETADA` con `legacy=true`; el gate de `claim` y
+  `doctor` se aplica en UPD-014-T08.
 
 ## 6. Tareas relacionadas
 
@@ -93,15 +101,16 @@ cifras completas y sesiones abiertas).
 
 ## 7. Pruebas existentes
 
-- `sync-dashboard.py --check`: tracker válido y los tres artefactos coherentes
-  (`tracker-data`, `derived-data` y `STATUS.md`); valida `displayVersion`,
+- `sync-dashboard.py --check`: tracker válido y los cuatro artefactos coherentes
+  (`tracker-data`, `derived-data`, `STATUS.md` y `data.json`); valida `displayVersion`,
   `objective`, `meta.initialVersion` y `groups`. Falla con `exit 1` ante
   cualquier divergencia.
 - `continuity_test.py`: modificaciones independientes, conflicto en la misma
   tarea, interrupción, bloqueos, sincronización concurrente, conservación de
   trabajo ajeno, dependencias entre tareas de actualización, sesiones activas,
   cierre de sesión, versiones/grupos, mutaciones de derivados, próxima acción
-  compartida y rechazo de resultados de sesión no canónicos (23 pruebas).
+  compartida, aprobación explícita/legado, gate de `claim`, refinamientos,
+  `data.json` y rechazo de resultados de sesión no canónicos (30 pruebas).
 - `dashboard_versions_test.js` / `.py`: renderizado en DOM mínimo de Node;
   selector, línea de tiempo, modos, contenido por versión, progreso aislado,
   ausencia de etapas inventadas, pendientes globales, propuesta pendiente y
@@ -111,7 +120,22 @@ cifras completas y sesiones abiertas).
   dispositivo Android ni build. No forma parte de `--all`.
 - Apertura manual del panel con `file://`.
 
-## 8. Problemas conocidos
+## 8. Aprobación, políticas y refresco (UPD-014)
+
+- `approval.explicit=true` y `approval.evidence` son obligatorios para aprobar;
+  `claim` aplica el mismo gate. El legado histórico ya `COMPLETADA` conserva
+  `explicit=false` y `legacy=true`.
+- `AGENTS.md` es un router de 111 líneas; las reglas viven en ocho políticas de
+  `docs/policies/` y `check-docs.py` exige que existan y estén enlazadas.
+- Los documentos de referencia están en `docs/reference/`; el recorrido mínimo,
+  en `docs/start/README.md`.
+- `data.json` se escribe de forma atómica y `--check` falla si falta o diverge.
+  El panel lo descarga entero y aplica tracker y derivada juntos; con `file://`
+  conserva los bloques embebidos y no hace `fetch`.
+- Los `refinements[]` registran cita, resumen, impacto, estado y evidencia; una
+  actualización aprobada no puede conservar uno `PENDIENTE`.
+
+## 9. Problemas conocidos
 
 - El panel no puede escribir en el proyecto desde `file://`; las propuestas y
   expedientes se descargan, no se guardan solos.
@@ -126,12 +150,12 @@ cifras completas y sesiones abiertas).
 - `IMPLEMENTATION_LOG.md` conserva el historial anterior a S-093; las sesiones
   nuevas viven en `docs/sessions/`.
 
-## 9. Dependencias
+## 10. Dependencias
 
 Depende de Python 3 y `fcntl` (Linux/macOS). No usa red, servidores, bases de
 datos ni dependencias externas.
 
-## 10. Modelo de estado y sesiones (UPD-012)
+## 11. Modelo de estado y sesiones (UPD-012)
 
 `tools/continuity_model.py` es la única implementación de dos reglas que antes
 vivían en varias capas:
@@ -150,7 +174,7 @@ vivían en varias capas:
 El panel conserva su cálculo local solo como respaldo cuando el HTML no tiene
 `derived-data`; no es una segunda fuente de verdad.
 
-## 11. Diagnóstico y documentación (UPD-013)
+## 12. Diagnóstico y documentación (UPD-013)
 
 - `continuity.py doctor [--json]` valida el tracker, ejecuta `--check`, lista
   sesiones abiertas (con `sinTarea`), propuestas pendientes y la próxima
@@ -162,7 +186,7 @@ El panel conserva su cálculo local solo como respaldo cuando el HTML no tiene
   pendientes. El panel lista las sesiones abiertas y avisa de las que no tienen
   tarea activa o documento.
 
-## 12. Indicadores derivados (UPD-011)
+## 13. Indicadores derivados (UPD-011)
 
 Antes de UPD-011 el panel recalculaba en JavaScript los KPIs que Python ya
 calculaba para `STATUS.md`, y existían tres reglas distintas para decidir qué

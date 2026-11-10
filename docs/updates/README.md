@@ -11,6 +11,7 @@ plan maestro original. No sustituyen ni reescriben `docs/MASTER_PLAN.md`.
 | `docs/updates/UPD-XXX.md` | Plan detallado de una actualización complementaria | Sí, mientras la actualización esté viva |
 | `docs/IMPLEMENTATION_TRACKER.json` | Estado canónico de etapas, tareas base, actualizaciones y tareas de actualización | Sí, al trabajar en cada tarea |
 | `docs/STATUS.md` | Resumen generado del estado; no se edita a mano | Lo regenera `tools/sync-dashboard.py` |
+| `docs/dashboard/data.json` | Tracker y derivada juntos para el auto-refresco HTTP | Lo regenera `tools/sync-dashboard.py` |
 | `docs/INDEX.md` | Mapa de sistemas, código, diseño, tareas y pruebas | Sí, cuando cambia un sistema o una ruta |
 | `docs/systems/*.md` | Ficha de referencia del sistema afectado | La actualiza el agente que cambia ese sistema |
 | `docs/IMPLEMENTATION_LOG.md` | Historial narrativo hasta S-092 | No; las sesiones nuevas van a `docs/sessions/` |
@@ -69,8 +70,10 @@ desde el panel.
 Una propuesta **nunca** pasa a `APROBADA` automáticamente. El validador
 `tools/sync-dashboard.py` comprueba que una actualización en `PROPUESTA`,
 `EN_REVISION` o `PENDIENTE_APROBACION` no tenga tareas `EN_PROGRESO` ni
-`COMPLETADO`, y que las actualizaciones aprobadas registren quién aprobó y
-cuándo.
+`COMPLETADO`, que las aprobadas registren quién aprobó y cuándo, y que tengan
+`approval.explicit=true` con `evidence` (salvo legado histórico completado).
+También valida `refinements[]`: cita, resumen, impacto y estado, y que no quede
+ninguno `PENDIENTE` en una actualización aprobada.
 
 ## Estructura de `UPD-XXX.md`
 
@@ -125,8 +128,12 @@ Una actualización tiene esta forma (resumida):
     "status": "PENDIENTE",
     "approvedBy": null,
     "approvedAt": null,
-    "basis": "…"
+    "basis": "…",
+    "explicit": false,
+    "evidence": null,
+    "legacy": false
   },
+  "refinements": [],
   "acceptanceCriteria": ["…"],
   "groups": [],
   "tasks": [
@@ -158,6 +165,31 @@ Una actualización tiene esta forma (resumida):
 Las tareas de actualización viven dentro de su actualización para no mezclar el
 progreso del plan base. El panel calcula el progreso base solo con `tasks` y el
 progreso de cada actualización con `updates[].tasks`.
+
+## Refinamientos
+
+Cada comentario del usuario durante la revisión se registra en
+`updates[].refinements[]`. La política permanente está en
+[`policies/plan-refinement.md`](../policies/plan-refinement.md).
+
+```json
+{
+  "id": "R-001",
+  "date": "2026-11-10",
+  "sessionId": "S-116",
+  "quote": "Cita literal del usuario",
+  "summary": "Qué pidió, en una frase",
+  "impact": ["UPD-014-T07"],
+  "status": "APLICADO",
+  "evidence": "commit o sesión que lo demuestra"
+}
+```
+
+`quote`, `summary`, `impact` y `status` son obligatorios. `status` admite
+`PENDIENTE`, `APLICADO`, `RECHAZADO` y `APLAZADO`; un `APLICADO` exige
+`evidence`. Una actualización `APROBADA`, `EN_PROGRESO` o `COMPLETADA` no puede
+conservar refinamientos `PENDIENTE`. El panel muestra el total y el último
+cambio aplicado.
 
 ## Versiones de presentación
 
@@ -262,12 +294,21 @@ La aprobación es una acción del usuario registrada por un agente en el tracker
   "status": "APROBADA",
   "approvedBy": "Usuario",
   "approvedAt": "2026-11-08T12:00:00-06:00",
-  "basis": "Respuesta del usuario en la sesión"
+  "basis": "Respuesta del usuario en la sesión",
+  "explicit": true,
+  "evidence": "Cita literal de la aprobación del usuario",
+  "legacy": false
 }
 ```
 
 El estado de la actualización pasa a `APROBADA`. Las tareas siguen `PENDIENTE`
 hasta que una sesión empiece una.
+
+`approval.explicit=true` exige `approval.evidence` con la cita del usuario; una
+aprobación nueva sin ambos no pasa `--check`. Las actualizaciones anteriores a
+`D-041` se conservan con `explicit=false`, `legacy=true` y su estado original;
+`legacy` solo se admite en actualizaciones ya `COMPLETADA` y no se usa para
+aprobar trabajo nuevo.
 
 ## Comandos
 
@@ -288,9 +329,9 @@ La próxima acción operativa y el resultado de sesión se calculan en
 `tools/continuity_model.py`; `continuity.py status`, `STATUS.md` y el panel
 consumen el mismo modelo.
 
-`docs/STATUS.md` es derivado: no lo edites a mano. Si `docs/INDEX.md` no cubre un
-sistema nuevo, añade la entrada correspondiente y enlázala con las tareas y
-pruebas reales.
+`docs/STATUS.md` y `docs/dashboard/data.json` son derivados: no los edites a
+mano. Si `docs/INDEX.md` no cubre un sistema nuevo, añade la entrada
+correspondiente y enlázala con las tareas y pruebas reales.
 
 ## Restricciones
 

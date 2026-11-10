@@ -6,7 +6,7 @@
 |---|---|
 | Estado | **Implementado** |
 | Código | `SaveService.java`, `SaveCodec.java`, `GameSession.java`, `PlayerProfile.java`, `SectorRuntime.java` |
-| Documentación | `MASTER_PLAN.md` §11.3; `arquitectura.md` §Persistencia y descarga de sectores |
+| Documentación | `MASTER_PLAN.md` §11.3; `reference/arquitectura.md` §Persistencia y descarga de sectores |
 | Decisiones | D-008 (formato y ubicación del guardado) |
 | Tareas | T-104, T-505, T-605, T-803, T-905 |
 | Pruebas | `01_logic`, `13_station`, `14_market`, `16_universe` |

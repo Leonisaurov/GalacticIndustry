@@ -133,9 +133,10 @@ implementación, se muestra `—`, no un porcentaje ficticio. Las versiones
 
 ## Datos
 
-`index.html` es la única parte que contiene el tracker integrado, porque
-`file://` no permite leer `IMPLEMENTATION_TRACKER.json` con `fetch()`. Hay
-**dos bloques generados**, ambos con marcadores propios:
+`index.html` contiene el tracker integrado, porque `file://` no permite leer
+`IMPLEMENTATION_TRACKER.json` con `fetch()`. Hay **dos bloques generados** en el
+HTML y un tercer artefacto para HTTP: `docs/dashboard/data.json`, que reúne
+`tracker` y `derivada` bajo el mismo bloqueo y se escribe de forma atómica.
 
 | Bloque | Marcadores | Contenido |
 |---|---|---|
@@ -157,9 +158,11 @@ python3 tools/sync-dashboard.py          # panel + docs/STATUS.md + ambos bloque
 python3 tools/sync-dashboard.py --check  # falla con exit 1 si algo diverge
 ```
 
-`--check` compara los tres artefactos: `tracker-data` contra el JSON canónico,
-`derived-data` contra `vista_derivada(tracker)` y `STATUS.md` contra
-`status_markdown(tracker)`. No edites ninguno a mano.
+`--check` compara cuatro artefactos: `tracker-data` contra el JSON canónico,
+`derived-data` contra `vista_derivada(tracker)`, `STATUS.md` contra
+`status_markdown(tracker)` y `data.json` contra
+`{"tracker": tracker, "derivada": vista_derivada(tracker)}`. Si `data.json`
+falta o está desfasado, falla con `exit 1`. No edites ninguno a mano.
 
 **Una sola regla de «Actual».** `actualizacionActual` (para `top-update` y
 `STATUS.md`) siempre es trabajo autorizado: `meta.currentUpdateId` si el tracker
@@ -175,15 +178,16 @@ autodeclarado sin escritor): muestra `DERIVED.verificacion`, emitido solo tras
 `validate()` sin errores y con la lista de comprobaciones que `--check`
 ejecuta de verdad.
 
-Si el panel se sirve por HTTP, el botón **Actualizar** relee
-`../IMPLEMENTATION_TRACKER.json` sin recargar la página. El `fetch` valida forma
-mínima y que `meta.lastUpdated` coincida con `derivadoDe`; si no pasa, conserva
-los embebidos y sus derivados con indicador `warn`, nunca `ok`. Así el panel no
-mezcla KPIs de dos versiones distintas del tracker. No se reimplementa
-`validate()` de Python en JS.
+Si el panel se sirve por HTTP, el botón **Actualizar** descarga `data.json` y
+aplica `tracker` y `derivada` juntos antes de renderizar. Valida que
+`derivada.derivadoDe` coincida con `tracker.meta.lastUpdated`; si falla, conserva
+los embebidos con indicador `warn`, nunca `ok`, y el aviso nombra `data.json` y
+sugiere ejecutar `tools/sync-dashboard.py`. Con `file://` no se intenta `fetch`.
+No se reimplementa `validate()` de Python en JS.
 
 La sincronización usa `tools/continuity_io.py`: toma un bloqueo `flock` breve,
-relee el tracker, valida y escribe `STATUS.md` y el HTML de forma atómica. Dos
+relee el tracker, valida y escribe `STATUS.md`, el HTML y `data.json` de forma
+atómica. Dos
 sesiones pueden sincronizar a la vez; el resultado refleja el tracker más
 reciente. Si el proceso muere entre las dos escrituras, los derivados pueden
 quedar desfasados hasta la siguiente sincronización. Ver

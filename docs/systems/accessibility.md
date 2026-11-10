@@ -5,8 +5,8 @@
 | Campo | Valor |
 |---|---|
 | Estado | **Parcial** |
-| Código | `MyGame.java`, `UiKit.java`, `docs/convenciones.md` |
-| Documentación | `arquitectura.md` §Accesibilidad y localización (T-1106); `convenciones.md` §Accesibilidad |
+| Código | `MyGame.java`, `UiKit.java`, `docs/reference/convenciones.md` |
+| Documentación | `reference/arquitectura.md` §Accesibilidad y localización (T-1106); `reference/convenciones.md` §Accesibilidad |
 | Decisiones | Ninguna específica |
 | Tareas | T-1106 |
 | Pruebas | `20_accessibility`, `22_ui_polish` |
@@ -35,7 +35,7 @@ idiomas queda pendiente.
 |---|---|
 | `MyGame` | Manejo de Atrás, avisos y navegación. |
 | `UiKit` | Botones, tamaños y ajuste de texto. |
-| `convenciones.md` | Reglas de estilo y accesibilidad. |
+| `reference/convenciones.md` | Reglas de estilo y accesibilidad. |
 
 ## 4. Flujo
 

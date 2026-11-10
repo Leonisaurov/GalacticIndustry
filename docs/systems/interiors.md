@@ -6,7 +6,7 @@
 |---|---|
 | Estado | **Parcial** (estación personal; naves y estaciones ajenas aplazadas) |
 | Código | `InteriorScene.java`, `Room.java`, `Door.java`, `Interactable.java`, `Avatar.java`, `InteriorInput.java`, `InteriorRenderer.java` |
-| Documentación | `MASTER_PLAN.md` §8.5; `arquitectura.md` §Marco de interiores, §Avatar y movimiento interior, §Render de interiores, §Interacción por proximidad, §Entrada, salida y guardado del interior |
+| Documentación | `MASTER_PLAN.md` §8.5; `reference/arquitectura.md` §Marco de interiores, §Avatar y movimiento interior, §Render de interiores, §Interacción por proximidad, §Entrada, salida y guardado del interior |
 | Decisiones | D-006 (interiores de estaciones y naves) |
 | Tareas | T-1001…T-1007 |
 | Pruebas | `01_logic`, `18_interiors` |

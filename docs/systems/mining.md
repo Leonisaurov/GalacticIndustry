@@ -6,7 +6,7 @@
 |---|---|
 | Estado | **Implementado** |
 | Código | `MiningLaser.java`, `EnergyCapacitor.java`, `Asteroid.java`, `AsteroidType.java`, `Missile.java`, `OreFragment.java`, `TractorBeam.java`, `GameWorld.java`, `Upgrades.java` |
-| Documentación | `MASTER_PLAN.md` §6.1–6.3, §13.3; `arquitectura.md` §Asteroides y composición, §Minería láser y energía, §Extracción y agotamiento, §Fragmentos por misiles, §Rayo tractor; `pruebas.md` §Gate de la Etapa 4 |
+| Documentación | `MASTER_PLAN.md` §6.1–6.3, §13.3; `reference/arquitectura.md` §Asteroides y composición, §Minería láser y energía, §Extracción y agotamiento, §Fragmentos por misiles, §Rayo tractor; `reference/pruebas.md` §Gate de la Etapa 4 |
 | Decisiones | D-003 (láser, misiles y tractor) |
 | Tareas | T-401…T-410 |
 | Pruebas | `01_logic`, `12_mining`, `13_tractor`, `04_autopilot` |

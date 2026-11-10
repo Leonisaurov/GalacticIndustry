@@ -6,7 +6,7 @@
 |---|---|
 | Estado | **Aplazado** (D-012). No hay código implementado. |
 | Código previsto | `Faction.java`, `Reputation.java`, `CombatSystem.java` (no existen todavía) |
-| Documentación | `MASTER_PLAN.md` §11.6; `arquitectura.md` §Extensión futura: identidad, facciones y online; `DECISIONS.md` D-012 |
+| Documentación | `MASTER_PLAN.md` §11.6; `reference/arquitectura.md` §Extensión futura: identidad, facciones y online; `DECISIONS.md` D-012 |
 | Decisiones | D-012 |
 | Tareas | T-107, T-1103 (pospuesta) |
 | Pruebas | No hay pruebas porque no hay implementación. |

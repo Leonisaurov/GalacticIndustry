@@ -6,7 +6,7 @@
 |---|---|
 | Estado | **Parcial** (simulación económica abstracta) |
 | Código | `PilotAgent.java`, `AgentRoster.java`, `AgentBrain.java`, `EconomySim.java`, `SimClock.java` |
-| Documentación | `MASTER_PLAN.md` §10, §13.5; `arquitectura.md` §Pilotos autónomos (datos), §Tráfico cosmético; `pruebas.md` §Gate de la Etapa 7 |
+| Documentación | `MASTER_PLAN.md` §10, §13.5; `reference/arquitectura.md` §Pilotos autónomos (datos), §Tráfico cosmético; `reference/pruebas.md` §Gate de la Etapa 7 |
 | Decisiones | D-007 (cantidad de agentes y simulación offline) |
 | Tareas | T-701…T-707 |
 | Pruebas | `01_logic`, `15_agents` |

@@ -6,7 +6,7 @@
 |---|---|
 | Estado | **Implementado** |
 | Código | `Ship.java`, `MassModel.java`, `FuelPickup.java`, `Controls.java`, `Autopilot.java` |
-| Documentación | `MASTER_PLAN.md` §4.2, §13.1; `arquitectura.md` §Masa y movimiento, §Piloto automático |
+| Documentación | `MASTER_PLAN.md` §4.2, §13.1; `reference/arquitectura.md` §Masa y movimiento, §Piloto automático |
 | Decisiones | Ninguna específica; D-001 y D-002 afectan a la muerte y los servicios. |
 | Tareas | T-303, T-304, T-404, T-502 |
 | Pruebas | `01_logic`, `02_navigation`, `03_controls`, `04_autopilot` |

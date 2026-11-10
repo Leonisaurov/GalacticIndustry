@@ -6,7 +6,8 @@ Comprueba que:
 - los enlaces Markdown relativos de `AGENTS.md` y `docs/**/*.md` existen;
 - ningun enlace relativo sale del proyecto;
 - todas las fichas de `docs/systems/*.md` aparecen referenciadas en
-  `docs/INDEX.md`.
+  `docs/INDEX.md`;
+- las ocho politicas obligatorias existen y estan enlazadas desde `AGENTS.md`.
 
 No usa red ni valida anclas `#seccion`.
 
@@ -23,6 +24,17 @@ from pathlib import Path
 
 LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 SYSTEM_REF_RE = re.compile(r"systems/([A-Za-z0-9_.-]+\.md)")
+
+REQUIRED_POLICIES = (
+    "session-start.md",
+    "continuity.md",
+    "commits.md",
+    "updates.md",
+    "documentation.md",
+    "testing.md",
+    "game-rules.md",
+    "plan-refinement.md",
+)
 
 
 def project_root(value: str | None) -> Path:
@@ -71,6 +83,16 @@ def check(root: Path, quiet: bool = False) -> list[str]:
                 continue
             rel = source.relative_to(root)
             errors.append(f"{rel}: enlace {raw!r} {problem}")
+
+    policies_dir = root / "docs" / "policies"
+    agents = root / "AGENTS.md"
+    agents_text = agents.read_text(encoding="utf-8") if agents.exists() else ""
+    for name in REQUIRED_POLICIES:
+        policy = policies_dir / name
+        if not policy.exists():
+            errors.append(f"docs/policies/{name}: falta la politica obligatoria")
+        elif f"docs/policies/{name}" not in agents_text:
+            errors.append(f"docs/policies/{name}: no esta enlazada desde AGENTS.md")
 
     index = root / "docs" / "INDEX.md"
     systems_dir = root / "docs" / "systems"

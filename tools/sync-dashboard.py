@@ -31,6 +31,7 @@ INDEX = ROOT / "docs" / "INDEX.md"
 DASHBOARD = ROOT / "docs" / "dashboard" / "index.html"
 DASHBOARD_CSS = ROOT / "docs" / "dashboard" / "dashboard.css"
 DASHBOARD_JS = ROOT / "docs" / "dashboard" / "dashboard.js"
+DATA_JSON = ROOT / "docs" / "dashboard" / "data.json"
 START = "<!-- TRACKER_DATA_START -->"
 END = "<!-- TRACKER_DATA_END -->"
 DERIVED_START = "<!-- DERIVED_DATA_START -->"
@@ -77,6 +78,8 @@ VALID_CHANGE_TYPES = {
 }
 
 VALID_PRIORITIES = {"P0", "P1", "P2", "P3"}
+
+VALID_REFINEMENT_STATUS = {"PENDIENTE", "APLICADO", "RECHAZADO", "APLAZADO"}
 
 VERSION_RE = re.compile(r"^\d+\.\d+$")
 
@@ -390,6 +393,17 @@ def validate(tracker: dict) -> None:
             approval = {}
         if not isinstance(approval.get("required"), bool):
             err(f"Actualización {uid}: approval.required debe ser booleano.")
+        explicit = approval.get("explicit")
+        legacy = approval.get("legacy", False)
+        evidence = approval.get("evidence")
+        if "explicit" in approval and not isinstance(explicit, bool):
+            err(f"Actualización {uid}: approval.explicit debe ser booleano.")
+        if not isinstance(legacy, bool):
+            err(f"Actualización {uid}: approval.legacy debe ser booleano.")
+        if "evidence" in approval and (
+            not isinstance(evidence, str) or not evidence.strip()
+        ):
+            err(f"Actualización {uid}: approval.evidence debe ser texto no vacío.")
         if upd.get("status") in APPROVED_UPDATE_STATUS:
             if approval.get("status") != "APROBADA":
                 err(f"Actualización {uid} en {upd.get('status')} sin approval.status=APROBADA.")
@@ -397,6 +411,59 @@ def validate(tracker: dict) -> None:
                 err(f"Actualización {uid} aprobada sin approvedBy.")
             if not approval.get("approvedAt"):
                 err(f"Actualización {uid} aprobada sin approvedAt.")
+            if explicit is not True:
+                if not (
+                    legacy is True
+                    and explicit is False
+                    and upd.get("status") == "COMPLETADA"
+                ):
+                    err(
+                        f"Actualización {uid} aprobada sin approval.explicit=true; "
+                        "solo se admite explicit=false en actualizaciones legadas ya COMPLETADAS."
+                    )
+            elif not (isinstance(evidence, str) and evidence.strip()):
+                err(f"Actualización {uid} aprobada con explicit=true sin approval.evidence.")
+            if legacy is True and explicit is not False:
+                err(f"Actualización {uid}: approval.legacy exige explicit=false.")
+
+        refinements = upd.get("refinements")
+        if refinements is not None:
+            if not isinstance(refinements, list):
+                err(f"Actualización {uid}: refinements debe ser una lista.")
+            else:
+                seen_refinements: set[str] = set()
+                for refinement in refinements:
+                    if not isinstance(refinement, dict):
+                        err(f"Actualización {uid}: cada refinamiento debe ser un objeto.")
+                        continue
+                    rid = refinement.get("id")
+                    if not rid or not isinstance(rid, str):
+                        err(f"Actualización {uid}: refinamiento sin id.")
+                        continue
+                    if rid in seen_refinements:
+                        err(f"Actualización {uid}: refinamiento duplicado {rid}.")
+                    seen_refinements.add(rid)
+                    for field in ("quote", "summary", "impact", "status"):
+                        value = refinement.get(field)
+                        if not value:
+                            err(f"Actualización {uid}: refinamiento {rid} sin {field}.")
+                    if refinement.get("status") and refinement.get("status") not in VALID_REFINEMENT_STATUS:
+                        err(
+                            f"Actualización {uid}: refinamiento {rid} con estado inválido: "
+                            f"{refinement.get('status')}"
+                        )
+                    impact = refinement.get("impact")
+                    if isinstance(impact, list):
+                        if any(not isinstance(item, str) or not item.strip() for item in impact):
+                            err(f"Actualización {uid}: refinamiento {rid} tiene impact vacío o no textual.")
+                    elif not isinstance(impact, str) or not impact.strip():
+                        err(f"Actualización {uid}: refinamiento {rid}: impact debe ser texto o lista.")
+                    if refinement.get("status") == "APLICADO" and not refinement.get("evidence"):
+                        err(f"Actualización {uid}: refinamiento {rid} APLICADO sin evidence.")
+                    if upd.get("status") in APPROVED_UPDATE_STATUS and refinement.get("status") == "PENDIENTE":
+                        err(
+                            f"Actualización {uid} aprobada con refinamiento PENDIENTE: {rid}."
+                        )
 
         for sid in upd.get("relatedStages", []):
             if sid not in stage_ids:
@@ -440,6 +507,13 @@ def validate(tracker: dict) -> None:
                     err(f"Tarea {tid} COMPLETADO sin pruebas.")
                 if not task.get("evidence"):
                     warn(f"Tarea {tid} COMPLETADO sin evidencias registradas.")
+                if (
+                    task.get("category") == "implementation"
+                    and legacy is not True
+                    and not task.get("contextFiles")
+                    and not task.get("contextDocs")
+                ):
+                    warn(f"Tarea {tid} COMPLETADO sin contexto declarado (contextFiles/contextDocs).")
             for did in task.get("decisionIds", []):
                 if did not in decision_ids:
                     err(f"Tarea {tid} referencia decisión inexistente: {did}")
@@ -1247,6 +1321,11 @@ def derived_block(tracker: dict) -> str:
     )
 
 
+def data_payload(tracker: dict) -> dict:
+    """Tracker y derivada en un unico artefacto atomico para el auto-refresco."""
+    return {"version": 1, "tracker": tracker, "derivada": vista_derivada(tracker)}
+
+
 def embedded_derived(html: str) -> dict | None:
     pattern = re.compile(
         re.escape(DERIVED_START) + r"\s*<script id=\"derived-data\" type=\"application/json\">\s*(.*?)\s*</script>\s*" + re.escape(DERIVED_END),
@@ -1311,9 +1390,27 @@ def sync(tracker: dict, check_only: bool) -> bool:
         if STATUS.read_text(encoding="utf-8") != status_text:
             err("docs/STATUS.md no coincide con el tracker; ejecuta el sincronizador sin --check.")
             return False
+        if not DATA_JSON.exists():
+            err(
+                "No existe docs/dashboard/data.json; ejecuta el sincronizador "
+                "sin --check para generarlo."
+            )
+            return False
+        try:
+            data = json.loads(DATA_JSON.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            err(f"JSON inválido en docs/dashboard/data.json: {exc}")
+            return False
+        if data != data_payload(tracker):
+            err(
+                "docs/dashboard/data.json no coincide con el tracker y su derivada; "
+                "ejecuta el sincronizador sin --check."
+            )
+            return False
         return True
     write_text_atomic(DASHBOARD, new_html)
     write_text_atomic(STATUS, status_text)
+    cio.atomic_write_json(DATA_JSON, data_payload(tracker))
     return True
 
 

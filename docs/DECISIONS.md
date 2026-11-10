@@ -50,7 +50,8 @@ Este archivo explica el **contexto** y la **respuesta** de cada decisión. El es
 | D-028 | Naves y personalización (UPD-007) | **APROBADA** | No agregar contenido: mejorar las naves existentes, diferenciar las que comparten estilo y hacer que la personalización se vea realmente en el casco. |
 | D-029 | Secuenciación con UPD-006 | **TÉCNICA RESUELTA** | UPD-006 quedó COMPLETADA el 2026-11-08; no hay archivos en conflicto. Orden interno: efectos antes que sus consumidores. |
 | D-030 | Interiores en UPD-007 | **APROBADA** | Incluirlos: pasada gráfica a salas, mobiliario, luz, avatar y NPCs, por cómo quedaron tras UPD-006. |
-| D-040 | Commit por tarea o plan aprobado | **APROBADA** | Commitear el trabajo terminado de cada tarea o del plan aprobado ya completo. Si quedan tareas pendientes, no hay commit de cierre ni se presenta el plan como terminado. Las propuestas futuras las define el usuario y no se implementan ni se commitean sin su aprobación. |
+| D-040 | Commit por tarea o plan aprobado | **APROBADA** | Commitear el trabajo terminado de cada tarea o del plan aprobado ya completo. Si quedan tareas pendientes, no hay commit de cierre ni se presenta el plan como terminado. Las propuestas las define el usuario; pueden registrarse y commitearse como documentación, pero no se aprueban ni se implementan sin su confirmación explícita. |
+| D-041 | Aprobación final explícita y evidencia | **APROBADA** | Ningún plan se implementa sin `approval.explicit=true` y `approval.evidence` con la cita del usuario. Las propuestas nacen con `explicit=false`; las actualizaciones anteriores a D-041 quedan como legado (`legacy=true`, `explicit=false`, `COMPLETADA`) sin falsear su historial. `claim` y `doctor` aplican el gate en T08. |
 
 ---
 
@@ -1276,7 +1277,8 @@ Detalle en [`updates/UPD-010.md`](updates/UPD-010.md).
 
 | ID | Pregunta | Estado | Respuesta / recomendación |
 |---|---|---|---|
-| `D-040` | ¿Cuándo se hace commit? | Aprobada (usuario) | Al completar el trabajo de una tarea o de un plan previamente aprobado. Si el plan deja tareas pendientes, se commitea cada tarea terminada pero no se hace un commit de cierre ni se presenta como completado. Las propuestas futuras las sugiere y delimita el usuario; no se implementan ni se commitean sin su aprobación. |
+| `D-040` | ¿Cuándo se hace commit? | Aprobada (usuario) | Al completar el trabajo de una tarea o de un plan previamente aprobado. Si el plan deja tareas pendientes, se commitea cada tarea terminada pero no se hace un commit de cierre ni se presenta como completado. Las propuestas las delimita el usuario; pueden registrarse y commitearse como documentación, pero no se implementan ni se marcan aprobadas sin su confirmación. |
+| `D-041` | ¿Cómo se registra la aprobación? | Aprobada (usuario) | Con `approval.explicit=true` y `approval.evidence` citando al usuario. Sin ambos, el plan no se implementa. Las actualizaciones históricas quedan como legado y no se reescriben. |
 
 Esta decisión sustituye la frase «los commits no son automáticos» de `D-014` y
 se aplica a `AGENTS.md` y `docs/CONCURRENCY.md`.
