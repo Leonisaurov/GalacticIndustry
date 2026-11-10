@@ -792,6 +792,17 @@ class ContinuityTest(unittest.TestCase):
                 self.assertIn("derived-data", resultado.stderr, nombre)
 
 
+    # U. STATUS.md separa plan base y actualizaciones ----------------------
+    def test_u_status_separates_base_and_update_counts(self) -> None:
+        self.assertEqual(self.run_tool("sync-dashboard.py", "--quiet").returncode, 0)
+        status = (self.root / "docs" / "STATUS.md").read_text(encoding="utf-8")
+        self.assertIn("| Tareas base completadas |", status)
+        self.assertIn("| Tareas de actualización completadas |", status)
+        self.assertIn("| Tareas de actualización pendientes |", status)
+        approvals = [line for line in status.splitlines() if "Actualizaciones pendientes de aprobación" in line]
+        self.assertTrue(approvals)
+        self.assertIn("UPD-007", approvals[0])
+
     # S. Doctor resume el harness y reutiliza el modelo de estado ----------
     def test_s_doctor_reports_health(self) -> None:
         result = self.run_continuity("doctor", "--json")

@@ -1038,6 +1038,18 @@ def status_markdown(tracker: dict) -> str:
     pending_decisions = [d for d in decisions if d.get("status") == "PENDIENTE"]
     pending_ids = ", ".join(f"`{_md(d.get('id'))}`" for d in pending_decisions) or "ninguna"
 
+    update_tasks = [task for upd in updates for task in upd.get("tasks", [])]
+    update_impl = [
+        task for task in update_tasks
+        if task.get("category") == "implementation" and task.get("countsForProgress") is True
+    ]
+    update_done = sum(1 for task in update_impl if task.get("status") == "COMPLETADO")
+    pending_updates = [
+        upd for upd in updates
+        if upd.get("status") in {"PROPUESTA", "EN_REVISION", "PENDIENTE_APROBACION"}
+    ]
+    pending_update_ids = ", ".join(f"`{_md(upd.get('id'))}`" for upd in pending_updates) or "ninguna"
+
     # Una sola regla compartida con vista_derivada() y con el panel. Antes se
     # tomaba updates[-1], que podía ser una propuesta sin aprobar.
     current_update = None
@@ -1141,14 +1153,17 @@ def status_markdown(tracker: dict) -> str:
 | Tarea actual | {_task_ref(current_task)} |
 | Próxima tarea disponible | {_task_ref(next_task)} |
 | Próxima acción | {_md(cm.formatear_accion(accion))} |
-| Progreso de implementación | {done}/{total} ({pct} %) |
-| Tareas completadas | {counts.get('COMPLETADO', 0)} |
-| Tareas pendientes | {counts.get('PENDIENTE', 0)} |
-| Tareas listas para empezar | {counts.get('LISTO', 0)} |
-| Tareas en progreso | {counts.get('EN_PROGRESO', 0)} |
-| Tareas bloqueadas | {counts.get('BLOQUEADO', 0)} |
-| Tareas pospuestas | {counts.get('POSPUESTO', 0)} |
-| Tareas que requieren decisión | {counts.get('REQUIERE_DECISION', 0)} |
+| Progreso del plan base | {done}/{total} ({pct} %) |
+| Tareas base completadas | {counts.get('COMPLETADO', 0)} |
+| Tareas base pendientes | {counts.get('PENDIENTE', 0)} |
+| Tareas base listas para empezar | {counts.get('LISTO', 0)} |
+| Tareas base en progreso | {counts.get('EN_PROGRESO', 0)} |
+| Tareas base bloqueadas | {counts.get('BLOQUEADO', 0)} |
+| Tareas base pospuestas | {counts.get('POSPUESTO', 0)} |
+| Tareas base que requieren decisión | {counts.get('REQUIERE_DECISION', 0)} |
+| Tareas de actualización completadas | {update_done}/{len(update_impl)} |
+| Tareas de actualización pendientes | {len(update_impl) - update_done} |
+| Actualizaciones pendientes de aprobación | {len(pending_updates)} ({pending_update_ids}) |
 | Decisiones pendientes | {len(pending_decisions)} ({pending_ids}) |
 | Versión inicial | v{_md((meta.get('initialVersion') or {}).get('displayVersion', '0.1'))} — {_md((meta.get('initialVersion') or {}).get('name', 'Implementación inicial'))} |
 | Actualización actual | {update_text} |

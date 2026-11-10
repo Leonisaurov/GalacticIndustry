@@ -4,7 +4,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T00:48:00-06:00",
+    "lastUpdated": "2026-11-10T00:55:00-06:00",
     "lastSessionId": "S-114",
     "lastVerification": {
       "date": "2026-11-09T23:58:00-06:00",
@@ -17479,7 +17479,7 @@
       "changeType": "MEJORA",
       "priority": "P1",
       "createdAt": "2026-11-10T00:30:55-06:00",
-      "updatedAt": "2026-11-10T00:36:03-06:00",
+      "updatedAt": "2026-11-10T00:37:01-06:00",
       "description": "Anade continuity.py doctor, check-docs.py, cifras base y de actualizaciones en STATUS.md, sesiones abiertas en el panel y la decision D-040 sobre commits.",
       "motivation": "UPD-012 unifico el modelo de estado pero quedaron sin cubrir el diagnostico operativo, la validacion de enlaces, los conteos de actualizaciones, la visibilidad de sesiones abiertas y la coherencia de la politica de commits.",
       "affectedSystems": [
@@ -17656,7 +17656,7 @@
           "description": "Separar en STATUS.md los conteos del plan base y los de actualizaciones, incluyendo pendientes y propuestas pendientes de aprobacion.",
           "category": "implementation",
           "priority": "P1",
-          "status": "PENDIENTE",
+          "status": "COMPLETADO",
           "countsForProgress": true,
           "dependencies": [
             "UPD-013-T02"
@@ -17671,7 +17671,10 @@
           "contextDocs": [
             "docs/STATUS.md"
           ],
-          "artifacts": [],
+          "artifacts": [
+            "tools/sync-dashboard.py",
+            "tools/tests/continuity_test.py"
+          ],
           "acceptanceCriteria": [
             "STATUS.md distingue tareas base y de actualizacion",
             "incluye tareas pendientes de UPD-007",
@@ -17682,10 +17685,30 @@
             "python3 tools/tests/continuity_test.py"
           ],
           "technicalNotes": "",
-          "executionLog": [],
-          "evidence": [],
+          "executionLog": [
+            {
+              "sessionId": "S-114",
+              "date": "2026-11-10T00:36:03-06:00",
+              "agent": "Freebuff / DeepSeek V4.1 Flash",
+              "status": "EN_PROGRESO",
+              "summary": "Inicio UPD-013-T03: STATUS completo."
+            },
+            {
+              "sessionId": "S-114",
+              "date": "2026-11-10T00:55:00-06:00",
+              "agent": "Freebuff / DeepSeek V4.1 Flash",
+              "status": "COMPLETADO",
+              "summary": "STATUS.md separa tareas base y de actualizacion; anade pendientes y propuestas pendientes."
+            }
+          ],
+          "evidence": [
+            "STATUS.md muestra Tareas base completadas, Tareas de actualizacion pendientes (15) y UPD-007 pendiente.",
+            "continuity_test.py: 26/26 OK."
+          ],
           "createdAt": "2026-11-10T00:30:55-06:00",
-          "updatedAt": "2026-11-10T00:30:55-06:00"
+          "updatedAt": "2026-11-10T00:37:01-06:00",
+          "assignedSessionId": "S-114",
+          "assignedAt": "2026-11-10T00:36:03-06:00"
         },
         {
           "id": "UPD-013-T04",
