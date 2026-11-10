@@ -243,10 +243,14 @@ Nunca uses para "limpiar" el trabajo ajeno:
 
 ## Git
 
-- Cada tarea termina en un commit propio; no se deja trabajo terminado sin
-  commitear.
+- El trabajo terminado se commitea: cada tarea, o el plan aprobado cuando su
+  trabajo está completo.
+- Si al plan le quedan tareas pendientes, se commitea cada tarea terminada pero
+  no se hace un commit de cierre ni se presenta el plan como terminado.
 - Selecciona archivos concretos, revisa el diff preparado y comprueba que solo
-  incluye trabajo propio.
+  incluye trabajo propio y aprobado.
+- Las propuestas futuras las define el usuario; no se implementan ni se
+  commitean sin aprobación explícita.
 - No se mezcla trabajo de otras sesiones en el mismo commit.
 - No se hace `push` salvo petición explícita.
 - La conservación del trabajo de todas las sesiones tiene prioridad sobre la
