@@ -4,7 +4,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T02:33:00-06:00",
+    "lastUpdated": "2026-11-10T03:00:00-06:00",
     "lastSessionId": "S-116",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -18025,11 +18025,11 @@
       "displayVersion": "0.15",
       "name": "Aprobacion final y politicas especializadas",
       "objective": "Asegurar que ningun plan se implementa sin confirmacion explicita del usuario y reducir el contexto necesario para trabajar.",
-      "status": "PENDIENTE_APROBACION",
+      "status": "APROBADA",
       "changeType": "MEJORA",
       "priority": "P1",
       "createdAt": "2026-11-10T01:20:00-06:00",
-      "updatedAt": "2026-11-10T02:11:36-06:00",
+      "updatedAt": "2026-11-10T02:19:28-06:00",
       "description": "Registra la propuesta de gobernanza de aprobaciones y division de politicas. Nace pendiente: no se implementa hasta que el usuario confirme el plan final.",
       "motivation": "UPD-012 y UPD-013 se marcaron como aprobadas sin aprobacion explicita. AGENTS.md concentra demasiadas reglas y la documentacion de referencia esta dispersa.",
       "affectedSystems": [
@@ -18050,10 +18050,13 @@
       "document": "docs/updates/UPD-014.md",
       "approval": {
         "required": true,
-        "status": "PENDIENTE",
-        "approvedBy": null,
-        "approvedAt": null,
-        "basis": "Propuesta registrada a peticion del usuario; pendiente de aprobacion final. No implementar."
+        "status": "APROBADA",
+        "approvedBy": "Usuario",
+        "approvedAt": "2026-11-10T03:00:00-06:00",
+        "basis": "Aprobacion explicita en S-116 tras el repaso final: el usuario pidio dar una pasada al plan y, si no hay contratiempos, implementarlo.",
+        "explicit": true,
+        "evidence": "Asi esta bien, dale una repasada a tu plan (esto tambien ponlo en las anotaciones, me gustaria que al final le dieras una pasada al plan), y si no hay contratiempos, adelante, implementalo",
+        "legacy": false
       },
       "acceptanceCriteria": [
         "Todo plan nuevo se registra como propuesta y aparece en el panel sin marcarse aprobado.",
@@ -18171,7 +18174,7 @@
           "id": "UPD-014-T01",
           "updateId": "UPD-014",
           "title": "Registro de aprobacion final",
-          "description": "Anadir approval.explicit y approval.evidence al esquema; validar que un plan aprobado tenga evidencia; regularizar UPD-012 y UPD-013; registrar D-041 y aclarar D-040. No incluye el gate de claim, que pasa a T08.",
+          "description": "Anadir approval.explicit y approval.evidence al esquema; validar que un plan aprobado tenga evidencia; admitir como legado UPD-012 y UPD-013 (explicit=false, legacy=true, COMPLETADA) sin romper el validador; registrar D-041 y aclarar D-040. No incluye el gate de claim, que pasa a T08.",
           "category": "implementation",
           "priority": "P1",
           "status": "PENDIENTE",
@@ -18191,17 +18194,18 @@
           ],
           "artifacts": [],
           "acceptanceCriteria": [
-            "Una actualizacion aprobada exige approval.explicit=true y evidence no vacia.",
-            "Una propuesta con explicit=false se puede registrar y aparece en el panel, pero no se considera aprobada.",
-            "UPD-012 y UPD-013 conservan su trabajo y quedan marcadas explicit=false con nota.",
+            "Una actualizacion aprobada nueva exige approval.explicit=true y evidence no vacia.",
+            "UPD-012 y UPD-013 quedan explicit=false, legacy=true y conservan COMPLETADA.",
+            "El validador solo admite explicit=false en actualizaciones legadas ya completadas.",
+            "Una propuesta con explicit=false se registra y aparece en el panel, pero no se considera aprobada.",
             "D-041 y D-040 quedan registradas."
           ],
           "tests": [],
-          "technicalNotes": "La validacion de esquema se hace aqui; el bloqueo de claim/doctor se hace en T08.",
+          "technicalNotes": "La excepcion legacy evita falsear la aprobacion historica sin romper el esquema; el gate de claim se implementa en T08.",
           "executionLog": [],
           "evidence": [],
           "createdAt": "2026-11-10T01:20:00-06:00",
-          "updatedAt": "2026-11-10T01:57:45-06:00",
+          "updatedAt": "2026-11-10T02:19:28-06:00",
           "assignedSessionId": "",
           "assignedAt": ""
         },
@@ -18370,7 +18374,7 @@
           "id": "UPD-014-T06",
           "updateId": "UPD-014",
           "title": "Regresion y cierre de UPD-014",
-          "description": "Ejecutar --tools, check-docs y doctor; revisar enlaces, panel y STATUS; cerrar solo con todas las tareas completadas y aprobacion final.",
+          "description": "Ejecutar --tools, check-docs y doctor; revisar enlaces, panel y STATUS; hacer un repaso final del plan (dependencias, grupos, criterios, contradicciones y contexto) antes de cerrar.",
           "category": "implementation",
           "priority": "P1",
           "status": "PENDIENTE",
@@ -18394,6 +18398,7 @@
           "acceptanceCriteria": [
             "Todas las pruebas en verde.",
             "Documentos y panel sincronizados.",
+            "El repaso final no encuentra dependencias rotas, contradicciones ni tareas sin contexto.",
             "Sin tareas pendientes."
           ],
           "tests": [],
@@ -18401,7 +18406,7 @@
           "executionLog": [],
           "evidence": [],
           "createdAt": "2026-11-10T01:20:00-06:00",
-          "updatedAt": "2026-11-10T02:10:24-06:00",
+          "updatedAt": "2026-11-10T02:19:28-06:00",
           "assignedSessionId": "",
           "assignedAt": ""
         },
@@ -18681,6 +18686,20 @@
             "UPD-014-T10",
             "UPD-014-T11",
             "groups G5"
+          ],
+          "status": "APLICADO",
+          "evidence": "S-116 / docs/updates/UPD-014.md"
+        },
+        {
+          "id": "R-005",
+          "date": "2026-11-10",
+          "sessionId": "S-116",
+          "quote": "Asi esta bien, dale una repasada a tu plan (esto tambien ponlo en las anotaciones, me gustaria que al final le dieras una pasada al plan), y si no hay contratiempos, adelante, implementalo",
+          "summary": "Aprobacion condicionada a un repaso final del plan; si no hay contradicciones, iniciar la implementacion.",
+          "impact": [
+            "UPD-014 aprobada",
+            "T06 incluye repaso final",
+            "inicio por T01"
           ],
           "status": "APLICADO",
           "evidence": "S-116 / docs/updates/UPD-014.md"
