@@ -179,57 +179,51 @@ final class Station {
 
         drawContainmentRing(shapes, time);
 
-        // Sombra y anillo exterior.
-        shapes.setColor(0f, 0f, 0f, 0.45f);
-        shapes.circle(pos.x, pos.y - 8f + bob, r * 1.06f, 48);
-        shapes.setColor(HULL_DARK);
-        shapes.circle(pos.x, pos.y + bob, r, 48);
-        shapes.setColor(HULL_MID);
-        shapes.circle(pos.x, pos.y + bob, r * 0.92f, 48);
-        shapes.setColor(HULL_DARK);
-        shapes.circle(pos.x, pos.y + bob, r * 0.78f, 48);
-
-        // Variante estructural por tamano: capital (>=180) 16 paneles + antena;
-        // intermedia (<180) 12 paneles, mas ligera.
-        int panels = r >= 180f ? 16 : 12;
-        float panelStep = 360f / panels;
+        // Sombra y casco exterior poligonal industrial (coherente con el casco de interiores).
         boolean forgeCore = def.upgrades;
-        // Paneles del anillo.
+        octagon(shapes, pos.x, pos.y - 8f + bob, r * 1.12f, r * 1.06f, r * 0.34f, 0f, 0f, 0f, 0.45f);
+        octagon(shapes, pos.x, pos.y + bob, r, r * 0.88f, r * 0.30f, HULL_DARK);
+        octagon(shapes, pos.x, pos.y + bob, r * 0.90f, r * 0.78f, r * 0.26f, HULL_MID);
+        octagon(shapes, pos.x, pos.y + bob, r * 0.72f, r * 0.62f, r * 0.20f, HULL_DARK);
+
+        // Placas de casco alrededor del octágono con remaches.
+        int panels = r >= 180f ? 8 : 6;
         for (int i = 0; i < panels; i++) {
-            float a = i * panelStep + rotation;
-            float px = pos.x + MathUtils.cosDeg(a) * r * 0.85f;
-            float py = pos.y + bob + MathUtils.sinDeg(a) * r * 0.85f;
-            shapes.setColor(i % 4 == 0 ? HULL_LIGHT : HULL_MID);
-            shapes.circle(px, py, r * 0.055f, 8);
-            if (def.market && i % 4 == 2) {
-                // Luces de comercio entre paneles: el anillo de la estacion mercado.
+            float a = i * (360f / panels) + rotation;
+            float px = pos.x + MathUtils.cosDeg(a) * r * 0.82f;
+            float py = pos.y + bob + MathUtils.sinDeg(a) * r * 0.70f;
+            shapes.setColor(i % 2 == 0 ? HULL_LIGHT : HULL_MID);
+            shapes.circle(px, py, r * 0.060f, 8);
+            if (def.market && i % 2 == 1) {
                 shapes.setColor(LIGHT_WARM.r, LIGHT_WARM.g, LIGHT_WARM.b,
                         0.55f + 0.35f * MathUtils.sin(time * 2.6f + i));
                 shapes.circle(px, py, r * 0.022f, 6);
             }
         }
 
-        // Brazos y núcleo.
+        // Arriostramientos angulares y nucleo poligonal.
         for (int i = 0; i < 4; i++) {
-            float a = i * 90f + rotation * 0.35f;
-            float ex = pos.x + MathUtils.cosDeg(a) * r * 0.74f;
-            float ey = pos.y + bob + MathUtils.sinDeg(a) * r * 0.74f;
+            float a = 45f + i * 90f + rotation * 0.30f;
+            float ex = pos.x + MathUtils.cosDeg(a) * r * 0.60f;
+            float ey = pos.y + bob + MathUtils.sinDeg(a) * r * 0.52f;
             shapes.setColor(HULL_LIGHT);
-            shapes.rectLine(pos.x, pos.y + bob, ex, ey, r * 0.045f);
+            shapes.rectLine(pos.x, pos.y + bob, ex, ey, r * 0.030f);
+            shapes.setColor(HULL_DARK);
+            shapes.rectLine(pos.x + MathUtils.cosDeg(a + 6f) * r * 0.18f,
+                    pos.y + bob + MathUtils.sinDeg(a + 6f) * r * 0.16f,
+                    ex, ey, r * 0.014f);
         }
-        shapes.setColor(HULL_MID);
-        shapes.circle(pos.x, pos.y + bob, r * 0.30f, 32);
-        shapes.setColor(HULL_DARK);
-        shapes.circle(pos.x, pos.y + bob, r * 0.22f, 32);
+        octagon(shapes, pos.x, pos.y + bob, r * 0.34f, r * 0.30f, r * 0.10f, HULL_MID);
+        octagon(shapes, pos.x, pos.y + bob, r * 0.26f, r * 0.22f, r * 0.08f, HULL_DARK);
         if (forgeCore) {
             // Nucleo ambar: la estacion tiene talleres (capacidad de mejora/forja).
             shapes.setColor(LIGHT_WARM);
         } else {
             shapes.setColor(LIGHT);
         }
-        shapes.circle(pos.x, pos.y + bob, r * 0.10f, 24);
+        shapes.circle(pos.x, pos.y + bob, r * 0.115f, 24);
         shapes.setColor(1f, 1f, 1f, 0.9f);
-        shapes.circle(pos.x, pos.y + bob, r * 0.05f, 18);
+        shapes.circle(pos.x, pos.y + bob, r * 0.055f, 18);
         // Antena de capital: mastil con punta parpadeante y cruceta.
         if (r >= 180f) {
             float spireBase = pos.y + bob + r * 0.88f;
@@ -262,6 +256,28 @@ final class Station {
         drawDockGuides(shapes, time, blink);
     }
 
+
+    /** Octágono relleno por abanico de triangulos sobre los vertices (shape renderer). */
+    private void octagon(ShapeRenderer shapes, float cx, float cy, float halfW, float halfH,
+                         float chamfer, Color color) {
+        octagon(shapes, cx, cy, halfW, halfH, chamfer, color.r, color.g, color.b, color.a);
+    }
+
+    private void octagon(ShapeRenderer shapes, float cx, float cy, float halfW, float halfH,
+                         float chamfer, float r, float g, float b, float a) {
+        float l = cx - halfW;
+        float rgt = cx + halfW;
+        float bot = cy - halfH;
+        float top = cy + halfH;
+        float k = Math.min(chamfer, Math.min(halfW, halfH) * 0.8f);
+        float[] vx = { l + k, rgt - k, rgt, rgt, rgt - k, l + k, l, l };
+        float[] vy = { top, top, top - k, bot + k, bot, bot, bot + k, top - k };
+        shapes.setColor(r, g, b, a);
+        for (int i = 0; i < 8; i++) {
+            int j = (i + 1) % 8;
+            shapes.triangle(cx, cy, vx[i], vy[i], vx[j], vy[j]);
+        }
+    }
     /** Anillo de contención con pulsos y marcas cada 45 grados (UPD-006-T04). */
     private void drawContainmentRing(ShapeRenderer shapes, float time) {
         float ring = def.safeRadius;
