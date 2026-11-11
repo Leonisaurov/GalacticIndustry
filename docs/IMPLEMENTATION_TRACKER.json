@@ -4,7 +4,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T23:02:26-06:00",
+    "lastUpdated": "2026-11-10T23:15:00-06:00",
     "lastSessionId": "S-118",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -15533,7 +15533,7 @@
       "changeType": "DISENO",
       "priority": "P1",
       "createdAt": "2026-11-08T17:36:22-06:00",
-      "updatedAt": "2026-11-10T23:02:15-06:00",
+      "updatedAt": "2026-11-10T23:15:00-06:00",
       "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte). Segunda ampliacion (2026-11-10): T15 interfaz adaptativa (u responsivo en todas las pantallas + espejo U100 en testlib), T16 interiores organicos de nave, T17 personajes articulados (avatar y NPCs).",
       "motivation": "UPD-003 renovo la interfaz pero excluyo el mundo 2D. Todas las naves comparten silueta, los tipos de asteroide son identicos, el fondo de partida esta casi vacio y las particulas son circulos planos. El usuario pide que naves, espacios, meteoritos y todos los elementos se vean mas bonitos.",
       "affectedSystems": [
@@ -15735,6 +15735,25 @@
             "22_ui_polish",
             "07_visual_play",
             "02_navigation"
+          ]
+        },
+        {
+          "id": "G9",
+          "name": "Pulido de interiores y HUD a peticion del usuario",
+          "objective": "Pasillos reales, HUD sin solapes, corredor dificil y nodriza coherente",
+          "status": "PENDIENTE",
+          "taskIds": [
+            "UPD-007-T18",
+            "UPD-007-T19",
+            "UPD-007-T20",
+            "UPD-007-T21"
+          ],
+          "dependencies": [],
+          "tests": [
+            "18_interiors",
+            "07_visual_play",
+            "30_docking_physical",
+            "13_station"
           ]
         }
       ],
@@ -17064,6 +17083,164 @@
           ],
           "createdAt": "2026-11-10T22:35:00-06:00",
           "updatedAt": "2026-11-10T22:20:25-06:00"
+        },
+        {
+          "id": "UPD-007-T18",
+          "updateId": "UPD-007",
+          "title": "Pasillos que conecten las salas de forma real (nodriza y estacion personal)",
+          "description": "Salas actualmente cortadas/separadas por un vacio; dibujar corredores reales entre cada par de salas por puerta (puente de suelo + vigas laterales con remaches, determinsta por puerta, ritmo coherente con T16), cubriendo la pared en el vano. Prioridad a la estacion personal: modulos colocables donde sea, el corredor debe adaptarse. Movimiento ya es libre; la correccion es visual y coherente.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-007-T16"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "src/com/example/codegame/InteriorRenderer.java"
+          ],
+          "contextFiles": [
+            "docs/systems/interiors.md"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-007.md",
+            "docs/policies/game-rules.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "Cada puerta tiene un corredor continuo que toca ambas salas",
+            "Vano sin pared que corte el paso visualmente",
+            "Estacion personal: corredor se adapta a cualquier combinacion de modulos",
+            "18_interiors 3/2/3 intacto; sin cambios de topologia"
+          ],
+          "tests": [
+            "18_interiors",
+            "30_docking_physical"
+          ],
+          "technicalNotes": "Calcular el vano desde Room A/B en cada Door; dibujar el puente tras las salas; las guarniciones remaches por tramo.",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T23:15:00-06:00",
+          "updatedAt": "2026-11-10T23:15:00-06:00"
+        },
+        {
+          "id": "UPD-007-T19",
+          "updateId": "UPD-007",
+          "title": "HUD: reorganizar solapes (brujula, MAPA/RADAR, joystick, acelerador)",
+          "description": "La brujula queda tapada por el joystick y por el acelerador; MAPA ligeramente tapada por el joystick. Reorganizar: brujula a la banda libre superior (bajo los chips lodata), MAPA/RADAR reescalados y centrados en la franja libre central; joystick y acelerador sin solapes; revisar el 03_play en dispositivo.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "src/com/example/codegame/PlayHud.java",
+            "src/com/example/codegame/MyGame.java"
+          ],
+          "contextFiles": [
+            "docs/systems/ui.md"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-007.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "La brujula no queda tapada por joystick ni acelerador",
+            "MAPA y RADAR libres del joystick",
+            "Joystick y acelerador sin solaparse con otros controles",
+            "Capturas 03_play revisadas; 22_ui_polish y tests de HUD verdes"
+          ],
+          "tests": [
+            "07_visual_play",
+            "22_ui_polish",
+            "03_controls",
+            "02_navigation"
+          ],
+          "technicalNotes": "Brújula: anclaje desde el borde superior (h - 152u) sobre la banda libre; MAPA/RADAR en la franja libre central (entre joystick visual y acelerador), width navBtnW ajustado.",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T23:15:00-06:00",
+          "updatedAt": "2026-11-10T23:15:00-06:00"
+        },
+        {
+          "id": "UPD-007-T20",
+          "updateId": "UPD-007",
+          "title": "Corredor de acople mas estrecho y aterrizaje mas dificil",
+          "description": "El puente/corredor de aterrizaje es muy grande; haslo mas pequeño y mas dificil: approachHalfWidth 100 -> 62 y dockMaxSpeed 30 -> 26 (Battle of Shoulder), manteniendo el corredor tenue y las luces de guia coherentes; sin cambios de posicion de boca/offset.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "src/com/example/codegame/StationDef.java"
+          ],
+          "contextFiles": [
+            "docs/systems/stations.md"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-007.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "Corredor de acople ~38% mas estrecho",
+            "Velocidad maxima de acople menor (mas exigente)",
+            "30_docking_physical verde; geometria de boca sin cambios"
+          ],
+          "tests": [
+            "30_docking_physical"
+          ],
+          "technicalNotes": "StationDef.DEFAULT_APPROACH_HALF_WIDTH 100->62; dockMaxSpeed 30->26. inDockCorridor acepta halfWidth desde def; el dibujo usa el mismo half, coherente.",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T23:15:00-06:00",
+          "updatedAt": "2026-11-10T23:15:00-06:00"
+        },
+        {
+          "id": "UPD-007-T21",
+          "updateId": "UPD-007",
+          "title": "Exterior de la nodriza coherente con el interior (estructura poligonal industrial)",
+          "description": "El interior es de casco poligonal industrial (T16) pero el exterior sigue siendo un disco circular. Hacer el exterior coherente: hull poliédrico/octagonal con placas y paneles remachados (familia T16), columna/espina central, antenas/trusses en angulos, Bahia de acople rectangular; el anillo de contención sigue siendo circular (campo de energia, no estructura).",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-007-T16"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "src/com/example/codegame/Station.java"
+          ],
+          "contextFiles": [
+            "docs/systems/stations.md"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-007.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "Nodriza exterior poligonal industrial coherente con el casco interior",
+            "Bahia de acople rectangular coherente con boca/corredor",
+            "El anillo de contención se mantiene circular (campo, no casco)",
+            "13_station y 30_docking_physical verdes; capturas 25_station/27_docked revisadas"
+          ],
+          "tests": [
+            "13_station",
+            "30_docking_physical"
+          ],
+          "technicalNotes": "StationDef sin cambios (boca/offset/corredor); solo el dibujo del casco; bay rectangle coherente con dockPoint.",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T23:15:00-06:00",
+          "updatedAt": "2026-11-10T23:15:00-06:00"
         }
       ],
       "observations": [
@@ -17077,7 +17254,8 @@
         "2026-11-10: hallazgo escalado y NO incluido en UPD-007: el worldgen de asteroides (GameWorld.java:950) ignora SectorDef.seed y produce layout identico entre sectores; cambiarlo altera el mundo y requiere propuesta aparte con aprobacion explicita.",
         "2026-11-10: otra inconsistencia ajena detectada (no corregida): D-041 figura en DECISIONS.md/PENDING_DECISIONS.md pero no en tracker.decisions (misma clase que D-025). Los IDs nuevos empiezan en D-042.",
         "2026-11-10 (segunda ampliacion, R-008..R-015): el usuario reporto que en el SM-G781U (1080x2400@480, density 3.0 -> u=3.0 fijo) la UI queda pegada a los bordes; causa raiz: u = density sin normalizar (MyGame.java:992). Añadidos T15 (interfaz adaptativa, G8) y T16/T17 (interiores organicos y personajes articulados, G7). Encuadre: dentro de UPD-007. Prioridad: menus ya. Ajuste de macros de tests con espejo U100.",
-        "2026-11-10 T15 COMPLETADA: los 3 fallos device llamados preexistentes (33_equipment, 35_service_ship, 29_first_ship) resultaron ser solapes/macros desfasadas; corregidos y en verde. Nota: las observaciones y evidencias T05 anteriores quedan como historial (correctas en el momento); T15 las supersede."
+        "2026-11-10 T15 COMPLETADA: los 3 fallos device llamados preexistentes (33_equipment, 35_service_ship, 29_first_ship) resultaron ser solapes/macros desfasadas; corregidos y en verde. Nota: las observaciones y evidencias T05 anteriores quedan como historial (correctas en el momento); T15 las supersede.",
+        "2026-11-10 (tercera ampliacion R-016..R-019): pasillos reales entre salas (nodriza y estacion personal, prioridad personal), HUD sin solapes (brujula/MAPA/RADAR vs joystick y acelerador), corredor de acople mas estrecho y dificil (62u/26u), nodriza exterior coherente con el interior (hull poligonal)."
       ],
       "implementationLog": [
         {
@@ -17114,6 +17292,11 @@
           "date": "2026-11-10T22:35:00-06:00",
           "sessionId": "S-119",
           "text": "Segunda ampliacion: T15/T16/T17 registradas (G8 interfaz adaptativa; G7 interiores y personajes); refinamientos R-008..R-015 con cita literal; ola 1 completa; EN_PROGRESO."
+        },
+        {
+          "date": "2026-11-10T23:15:00-06:00",
+          "sessionId": "S-119",
+          "text": "Tercera ampliacion: T18 pasillos reales, T19 HUD sin solapes, T20 corredor dificil, T21 nodriza exterior poligonal; refinamientos R-016..R-019."
         }
       ],
       "reviewExports": [],
@@ -17316,6 +17499,58 @@
           ],
           "status": "APLICADO",
           "evidence": "S-119; UPD-007-T15 tests"
+        },
+        {
+          "id": "R-016",
+          "date": "2026-11-10",
+          "sessionId": "S-119",
+          "quote": "Sigo con que las naves deben de tener pasillos que literalmente conecten las salas, por que actualmente siguen cortadas, debes de ambas partes juntarse.",
+          "summary": "Pasillos que literalmente conecten las salas; la nodriza y la personal; prioridad personal.",
+          "impact": [
+            "UPD-007-T18",
+            "G9"
+          ],
+          "status": "APLICADO",
+          "evidence": "S-119; UPD-007.md §7 (T18)"
+        },
+        {
+          "id": "R-017",
+          "date": "2026-11-10",
+          "sessionId": "S-119",
+          "quote": "En la interfaz principal, noto que hay cosas que estan encimadas, por ejemplo la brujula es tapada por el joystick y el acelerador, el boton Mapa esta ligeramente tapado por el joystick tambien.",
+          "summary": "HUD solapado: brújula tapada por joystick y acelerador; MAPA tapada por el joystick; reorganizar.",
+          "impact": [
+            "UPD-007-T19",
+            "G9"
+          ],
+          "status": "APLICADO",
+          "evidence": "S-119; UPD-007.md §7 (T19)"
+        },
+        {
+          "id": "R-018",
+          "date": "2026-11-10",
+          "sessionId": "S-119",
+          "quote": "El puente de aterrizaje de la nave es muy grande, haslo mas pequeño, mas dificil.",
+          "summary": "Puente/corredor de aterrizaje mas pequeño y dificil.",
+          "impact": [
+            "UPD-007-T20",
+            "G9"
+          ],
+          "status": "APLICADO",
+          "evidence": "S-119; UPD-007-T20 (approachHalfWidth 62, dockMaxSpeed 26)"
+        },
+        {
+          "id": "R-019",
+          "date": "2026-11-10",
+          "sessionId": "S-119",
+          "quote": "Aparte, dentro de la nave nodrisa la estructura es como cuadrada, pero por fuera es circular, o por dentro lo hace circular, o por fuera rectangular.",
+          "summary": "Nodriza cuadrada por dentro y circular por fuera; hacerla coherente (exterior poligonal industrial o interior circular).",
+          "impact": [
+            "UPD-007-T21",
+            "G9"
+          ],
+          "status": "APLICADO",
+          "evidence": "S-119; UPD-007-T21 (exterior poligonal, interior poligonal existente)"
         }
       ]
     },
