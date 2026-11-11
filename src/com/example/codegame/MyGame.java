@@ -2839,6 +2839,11 @@ public class MyGame implements ApplicationListener {
         pullStart.set(world.ship.pos);
         pullTo.set(world.station.dockPoint.x + world.station.dockAxis.x * 175f,
                 world.station.dockPoint.y + world.station.dockAxis.y * 175f);
+        // Al salir la nariz apunta hacia afuera; el giro queda oculto
+        // dentro de la bahía oscura al inicio de la animación.
+        world.ship.heading = world.station.exitHeading();
+        world.ship.dir.set(MathUtils.cosDeg(world.ship.heading),
+                MathUtils.sinDeg(world.ship.heading));
         state = PULL_OUT;
         interiorService = false;
         resetControls();
@@ -2855,7 +2860,7 @@ public class MyGame implements ApplicationListener {
         world.ship.pos.set(
                 pullStart.x + (pullTo.x - pullStart.x) * t,
                 pullStart.y + (pullTo.y - pullStart.y) * t);
-        world.ship.heading = lerpAngle(world.ship.heading, world.station.dockHeading(), dt * 4f);
+        world.ship.heading = lerpAngle(world.ship.heading, world.station.exitHeading(), dt * 6f);
         world.ship.dir.set(MathUtils.cosDeg(world.ship.heading), MathUtils.sinDeg(world.ship.heading));
         world.ship.vel.setZero();
         world.ship.thrusting = false;

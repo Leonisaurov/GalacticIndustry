@@ -101,6 +101,12 @@ final class Station {
                 : def.dockAngleDeg + 180f);
     }
 
+    /** Ángulo que debe mirar la nave al salir: nariz hacia afuera (eje de atraque). */
+    float exitHeading() {
+        return wrapDeg(def == null ? StationDef.DEFAULT_DOCK_ANGLE
+                : def.dockAngleDeg);
+    }
+
     /** Error de rumbo respecto al eje de entrada, en grados [0, 180]. */
     float headingError(float headingDeg) {
         float error = Math.abs(wrapDeg(headingDeg - dockHeading()));
