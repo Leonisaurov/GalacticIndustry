@@ -43,6 +43,11 @@ class Asteroid {
     private final float[] craterAng;
     private final float[] craterDist;
     private final float[] craterRad;
+    /** Numero de vetas emisivas precalculadas. */
+    private static final int VEINS = 3;
+    private static final int VEIN_STEPS = 4;
+    private final float[] veinA = new float[VEINS * VEIN_STEPS];
+    private final float[] veinR = new float[VEINS * VEIN_STEPS];
 
     Asteroid(float x, float y, int size) {
         this(x, y, size, AsteroidType.C, -1, -1,
@@ -70,8 +75,12 @@ class Asteroid {
         vel.set(random.nextFloat() * 2f - 1f, random.nextFloat() * 2f - 1f)
                 .nor().scl(15f + random.nextFloat() * 65f);
         spin = -60f + random.nextFloat() * 120f;
+        float minOff = this.type == AsteroidType.C ? 0.80f
+                : this.type == AsteroidType.M ? 0.62f : 0.74f;
+        float rangeOff = this.type == AsteroidType.C ? 0.20f
+                : this.type == AsteroidType.M ? 0.46f : 0.26f;
         for (int i = 0; i < SIDES; i++) {
-            offsets[i] = 0.74f + random.nextFloat() * 0.26f;
+            offsets[i] = minOff + random.nextFloat() * rangeOff;
         }
         craterCount = 1 + (size == LARGE ? 3 : size == MEDIUM ? 1 : 0);
         craterAng = new float[craterCount];
@@ -81,6 +90,38 @@ class Asteroid {
             craterAng[i] = random.nextFloat() * 360f;
             craterDist[i] = 0.12f + random.nextFloat() * 0.43f;
             craterRad[i] = 0.13f + random.nextFloat() * 0.13f;
+        }
+        for (int v = 0; v < VEINS; v++) {
+            float ang = random.nextFloat() * 360f;
+            float rad = 0.10f + random.nextFloat() * 0.20f;
+            for (int k = 0; k < VEIN_STEPS; k++) {
+                veinA[v * VEIN_STEPS + k] = ang;
+                veinR[v * VEIN_STEPS + k] = rad;
+                rad = Math.min(0.92f, rad + 0.16f + random.nextFloat() * 0.10f);
+                ang += random.nextFloat() * 40f - 20f;
+            }
+        }
+    }
+
+    /** Color base de las vetas segun el tipo de roca. */
+    private static Color veinColor(AsteroidType type) {
+        if (type == AsteroidType.S) {
+            return VEIN_S;
+        }
+        if (type == AsteroidType.M) {
+            return VEIN_M;
+        }
+        return VEIN_C;
+    }
+
+    /** Multiplicador de matiz por tipo (c frio, s calido, m ambar). */
+    private static void typeTint(AsteroidType type, float[] tint) {
+        if (type == AsteroidType.S) {
+            tint[0] = 1.06f; tint[1] = 0.97f; tint[2] = 0.82f;
+        } else if (type == AsteroidType.M) {
+            tint[0] = 1.02f; tint[1] = 0.94f; tint[2] = 0.74f;
+        } else {
+            tint[0] = 0.72f; tint[1] = 0.83f; tint[2] = 1.05f;
         }
     }
 
@@ -211,7 +252,14 @@ class Asteroid {
         float flashT = MathUtils.clamp(flash / 0.08f, 0f, 1f);
 
         // Silueta exterior algo mayor, para separar la roca del fondo.
-        shapes.setColor(0.20f, 0.17f, 0.16f, 0.95f);
+        float sil = 0.95f;
+        if (type == AsteroidType.C) {
+            shapes.setColor(0.16f, 0.19f, 0.24f, sil);
+        } else if (type == AsteroidType.M) {
+            shapes.setColor(0.21f, 0.18f, 0.13f, sil);
+        } else {
+            shapes.setColor(0.22f, 0.19f, 0.16f, sil);
+        }
         for (int i = 0; i < SIDES; i++) {
             int next = (i + 1) % SIDES;
             float ax = pos.x + (poly[i * 2] - pos.x) * 1.06f;
@@ -221,15 +269,17 @@ class Asteroid {
             shapes.triangle(pos.x, pos.y, ax, ay, bx, by);
         }
 
+        float[] tint = new float[3];
+        typeTint(type, tint);
         // Caras con sombreado por facetas.
         for (int i = 0; i < SIDES; i++) {
             int next = (i + 1) % SIDES;
             float mid = rot + (i + 0.5f) * 360f / SIDES;
             float lit = 0.50f + 0.50f * Math.max(0f, MathUtils.cosDeg(mid - LIGHT_DEG));
-            float r = 0.72f * lit;
-            float g = 0.66f * lit;
-            float b = 0.62f * lit;
-            // Un tono azulado frío en las zonas en sombra.
+            float r = 0.72f * lit * tint[0];
+            float g = 0.66f * lit * tint[1];
+            float b = 0.62f * lit * tint[2];
+            // Un tono frío en las zonas en sombra.
             r += 0.04f * (1f - lit);
             g += 0.05f * (1f - lit);
             b += 0.08f * (1f - lit);
@@ -249,6 +299,26 @@ class Asteroid {
             }
         }
 
+        // Vetas de mineral: el brillo se agota con la reserva.
+        float vf = maxReserve > 0 ? MathUtils.clamp(reserve / (float) maxReserve, 0f, 1f) : 0f;
+        if (vf > 0.04f) {
+            Color vc = veinColor(type);
+            float vAlpha = (0.25f + 0.75f * vf) * (0.75f + 0.55f * flashT);
+            shapes.setColor(vc.r, vc.g, vc.b, Math.min(1f, vAlpha));
+            for (int v = 0; v < VEINS; v++) {
+                for (int k = 0; k < VEIN_STEPS - 1; k++) {
+                    float a0 = rot + veinA[v * VEIN_STEPS + k];
+                    float r0 = radius * veinR[v * VEIN_STEPS + k];
+                    float a1 = rot + veinA[v * VEIN_STEPS + k + 1];
+                    float r1 = radius * veinR[v * VEIN_STEPS + k + 1];
+                    shapes.rectLine(pos.x + MathUtils.cosDeg(a0) * r0,
+                            pos.y + MathUtils.sinDeg(a0) * r0,
+                            pos.x + MathUtils.cosDeg(a1) * r1,
+                            pos.y + MathUtils.sinDeg(a1) * r1, 1.6f);
+                }
+            }
+        }
+
         // Cráteres: hueco oscuro y borde iluminado.
         for (int i = 0; i < craterCount; i++) {
             float a = rot + craterAng[i];
@@ -265,12 +335,27 @@ class Asteroid {
     }
 
     private static final Color FLASH_GLOW = new Color(1f, 0.95f, 0.75f, 1f);
+    /** Tinta de vetas: hielo (C), cuarzo (S), metal ambar (M). */
+    private static final Color VEIN_C = new Color(0.48f, 0.95f, 1f, 1f);
+    private static final Color VEIN_S = new Color(0.83f, 0.80f, 0.60f, 1f);
+    private static final Color VEIN_M = new Color(0.98f, 0.72f, 0.26f, 1f);
 
-    /** Brillos de impacto; el resto del tiempo la roca no emite luz. */
+    /** Brillos de impacto y vetas que brillan mientras queda reserva. */
     void drawGlow(SpriteBatch batch, Visuals art) {
         if (flash > 0f) {
             float t = MathUtils.clamp(flash / 0.08f, 0f, 1f);
             art.glow(batch, pos.x, pos.y, radius * 3.2f, FLASH_GLOW, 0.45f * t);
+        }
+        float vf = maxReserve > 0 ? MathUtils.clamp(reserve / (float) maxReserve, 0f, 1f) : 0f;
+        if (vf > 0.06f) {
+            Color vc = veinColor(type);
+            for (int v = 0; v < VEINS; v++) {
+                float a = rot + veinA[v * VEIN_STEPS + VEIN_STEPS - 1];
+                float r = radius * veinR[v * VEIN_STEPS + VEIN_STEPS - 1];
+                art.glow(batch, pos.x + MathUtils.cosDeg(a) * r,
+                        pos.y + MathUtils.sinDeg(a) * r,
+                        radius * 0.9f, vc, 0.17f * vf);
+            }
         }
     }
 }

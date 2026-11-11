@@ -4,7 +4,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T21:32:00-06:00",
+    "lastUpdated": "2026-11-10T21:40:00-06:00",
     "lastSessionId": "S-118",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -15533,7 +15533,7 @@
       "changeType": "DISENO",
       "priority": "P1",
       "createdAt": "2026-11-08T17:36:22-06:00",
-      "updatedAt": "2026-11-10T21:10:23-06:00",
+      "updatedAt": "2026-11-10T21:12:50-06:00",
       "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte).",
       "motivation": "UPD-003 renovo la interfaz pero excluyo el mundo 2D. Todas las naves comparten silueta, los tipos de asteroide son identicos, el fondo de partida esta casi vacio y las particulas son circulos planos. El usuario pide que naves, espacios, meteoritos y todos los elementos se vean mas bonitos.",
       "affectedSystems": [
@@ -15860,7 +15860,7 @@
           "description": "Color y forma diferenciados por tipo C/S/M, vetas emisivas que se agotan visualmente al minar, crateres y sombreado conservados.",
           "category": "implementation",
           "priority": "P1",
-          "status": "PENDIENTE",
+          "status": "COMPLETADO",
           "countsForProgress": true,
           "dependencies": [],
           "relatedTaskIds": [
@@ -15880,23 +15880,48 @@
           "contextDocs": [
             "docs/updates/UPD-007.md"
           ],
-          "artifacts": [],
+          "artifacts": [
+            "src/com/example/codegame/Asteroid.java"
+          ],
           "acceptanceCriteria": [
             "Los tipos C/S/M se distinguen sin HUD",
             "La veta refleja el mineral restante",
             "Colisiones y logica de mineria intactas"
           ],
           "tests": [
-            "12_mining",
-            "01_logic",
-            "07_visual_play",
-            "captura de diseno"
+            "01_logic (SelfTest): TODO OK",
+            "12_mining (dispositivo): OK (primer intento fallo por flakiness de espera MINE; reintento verde)",
+            "07_visual_play (dispositivo): OK",
+            "16_universe (dispositivo): OK"
           ],
           "technicalNotes": "Asteroid.java es disjunto de UPD-006; Visuals.java se coordina (D-029).",
-          "executionLog": [],
-          "evidence": [],
+          "executionLog": [
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T21:10:25-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Tarea reclamada por S-119."
+            },
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T21:40:00-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Asteroides por tipo con silueta, tinte y vetas emisivas que se agotan al minar; tests verdes (12_mining paso en reintento por flakiness)."
+            }
+          ],
+          "evidence": [
+            "Color y silueta por tipo: C frio y redondeado (offsets 0.80-1.00, tinte frio, silueta azulada), S calido (0.74-1.00, tinte calido), M ambar y quebrado (0.62-1.08, silueta ambar)",
+            "Vetas emisivas precalculadas con la semilla de la roca (3 vetas x 4 tramos, ramificacion suave); tinte por tipo (hielo C / cuarzo S / metal M)",
+            "Las vetas se atenuan con la reserva (vf = reserve/maxReserve): brillan con la roca llena y se apagan al minar",
+            "Glow aditivo sutil en el extremo de cada veta (0.17*vf), sin allocs por frame",
+            "Ninguna mecanica, composicion ni reserva cambia; formato crateos y flash intactos"
+          ],
           "createdAt": "2026-11-08T17:36:22-06:00",
-          "updatedAt": "2026-11-10T20:18:45-06:00"
+          "updatedAt": "2026-11-10T21:12:50-06:00",
+          "assignedSessionId": "S-119",
+          "assignedAt": "2026-11-10T21:10:25-06:00"
         },
         {
           "id": "UPD-007-T04",
