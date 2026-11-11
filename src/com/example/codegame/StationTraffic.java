@@ -19,6 +19,12 @@ final class StationTraffic {
     private static final float[] RANGES = {300f, 380f, 300f};
     private static final float[] SPEEDS = {0.055f, 0.070f, 0.045f};
     private static final float SHIP_SIZE = 11f;
+    private static final ShipClassDef[] CLASSES = {
+            ShipClassDef.MINER, ShipClassDef.EXPLORER, ShipClassDef.HAULER
+    };
+    private static final Color[] GLOWS = {
+            Visuals.WARN, Visuals.INFO, Visuals.GOOD
+    };
 
     private final float[] cycle = new float[SHIPS];
     private final float[] x = new float[SHIPS];
@@ -90,7 +96,7 @@ final class StationTraffic {
         }
         for (int i = 0; i < SHIPS; i++) {
             Ship.drawBody(shapes, x[i], y[i], heading[i], SHIP_SIZE, true, 0.92f,
-                    time + i);
+                    time + i * 0.7f, Ship.PART_MAX, Ship.PART_MAX, CLASSES[i]);
         }
     }
 
@@ -102,7 +108,7 @@ final class StationTraffic {
             float back = SHIP_SIZE * 1.15f;
             art.glow(batch, x[i] - MathUtils.cosDeg(heading[i]) * back,
                     y[i] - MathUtils.sinDeg(heading[i]) * back,
-                    SHIP_SIZE * 2.0f, Visuals.WARN, 0.22f);
+                    SHIP_SIZE * 2.0f, GLOWS[i], 0.22f);
         }
     }
 }

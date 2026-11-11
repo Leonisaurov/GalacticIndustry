@@ -69,6 +69,10 @@ class Ship {
     float specFuelFactor = 1f;
     /** Multiplicador de masa base (1 = normal). */
     float specMassFactor = 1f;
+    /** Categoria comercial de la nave (SCRAP/USED/NEW); la fija ShipSpec.applyTo. */
+    ShipSpec.Category shipCategory = ShipSpec.Category.NEW;
+    /** Instantanea de los modulos instalados para el casco (sincronizada por frame). */
+    private final ShipModuleDef[] visualModules = new ShipModuleDef[ShipLoadout.MODULE_SLOTS];
 
     void reset(Upgrades up, float x, float y) {
         pos.set(x, y);
@@ -101,6 +105,15 @@ class Ship {
         damageFlash = 0f;
         wrecked = false;
         docked = false;
+        shipCategory = ShipSpec.Category.NEW;
+        java.util.Arrays.fill(visualModules, null);
+    }
+
+    /** Sincroniza la vista de modulos instalados (arrays en memoria; sin allocs). */
+    void syncCustomization(ShipLoadout loadout) {
+        for (int i = 0; i < visualModules.length; i++) {
+            visualModules[i] = loadout == null ? null : ShipModuleDef.byId(loadout.module(i));
+        }
     }
 
     CargoHold cargo() {
@@ -307,7 +320,7 @@ class Ship {
         // Un poco más grande que el radio de colisión: la nave se lee mejor en pantalla
         // y el margen extra perdona al jugador.
         drawBody(shapes, pos.x, pos.y, heading, RADIUS * 1.28f, thrusting, flicker, time,
-                part[WING_LEFT], part[WING_RIGHT], shipClass);
+                part[WING_LEFT], part[WING_RIGHT], shipClass, shipCategory, visualModules);
     }
 
     /** Brillo del motor y escudo, en la pasada aditiva. */
@@ -341,7 +354,8 @@ class Ship {
      */
     static void drawBody(ShapeRenderer s, float x, float y, float headingDeg, float size,
                          boolean thrusting, float alpha, float time) {
-        drawBody(s, x, y, headingDeg, size, thrusting, alpha, time, PART_MAX, PART_MAX);
+        drawBody(s, x, y, headingDeg, size, thrusting, alpha, time, PART_MAX, PART_MAX,
+                ShipClassDef.MINER, ShipSpec.Category.NEW, null);
     }
 
     /**
@@ -352,16 +366,29 @@ class Ship {
                          boolean thrusting, float alpha, float time,
                          float wingLeft, float wingRight) {
         drawBody(s, x, y, headingDeg, size, thrusting, alpha, time,
-                wingLeft, wingRight, ShipClassDef.MINER);
+                wingLeft, wingRight, ShipClassDef.MINER, ShipSpec.Category.NEW, null);
     }
 
     static void drawBody(ShapeRenderer s, float x, float y, float headingDeg, float size,
                          boolean thrusting, float alpha, float time,
                          float wingLeft, float wingRight, ShipClassDef shipClass) {
+        drawBody(s, x, y, headingDeg, size, thrusting, alpha, time,
+                wingLeft, wingRight, shipClass, ShipSpec.Category.NEW, null);
+    }
+
+    static void drawBody(ShapeRenderer s, float x, float y, float headingDeg, float size,
+                         boolean thrusting, float alpha, float time,
+                         float wingLeft, float wingRight, ShipClassDef shipClass,
+                         ShipSpec.Category category, ShipModuleDef[] modules) {
+        ShipClassDef cls = shipClass == null ? ShipClassDef.MINER : shipClass;
+        ShipSpec.Category cat = category == null ? ShipSpec.Category.NEW : category;
+        float hullB = cat == ShipSpec.Category.SCRAP ? 0.62f
+                : cat == ShipSpec.Category.USED ? 0.85f : 1.06f;
         float c = MathUtils.cosDeg(headingDeg);
         float sn = MathUtils.sinDeg(headingDeg);
-        float sw = shipClass == null ? 1f : shipClass.shapeWidth;
-        float sl = shipClass == null ? 1f : shipClass.shapeLength;
+        float sw = cls.shapeWidth;
+        float sl = cls.shapeLength;
+        float[] outline = outlineFor(cls);
         float leftScale = wingLeft <= 0f ? 0f : 0.55f + 0.45f * wingLeft / PART_MAX;
         float rightScale = wingRight <= 0f ? 0f : 0.55f + 0.45f * wingRight / PART_MAX;
 
@@ -377,13 +404,13 @@ class Ship {
         }
 
         // Silueta exterior oscura. Los vértices de las alas se encogen con ellas.
-        int n = OUTLINE.length / 2;
+        int n = outline.length / 2;
         for (int i = 0; i < n; i++) {
             int j = (i + 1) % n;
-            float ax = OUTLINE[i * 2] * sw;
-            float ay = OUTLINE[i * 2 + 1] * sl;
-            float bx = OUTLINE[j * 2] * sw;
-            float by = OUTLINE[j * 2 + 1] * sl;
+            float ax = outline[i * 2] * sw;
+            float ay = outline[i * 2 + 1] * sl;
+            float bx = outline[j * 2] * sw;
+            float by = outline[j * 2 + 1] * sl;
             if ((i == 2 || i == 3) && leftScale < 1f) {
                 ax = 0.35f + (ax - 0.35f) * leftScale;
                 ay = 0.13f + (ay - 0.13f) * leftScale;
@@ -404,26 +431,21 @@ class Ship {
                     0f, 0f, 0.015f, 0.05f, 0.11f, 0.95f * alpha);
         }
 
-        // Casco central.
+        // Casco central (tintado por categoria).
         tri(s, x, y, c, sn, size, 0.98f, 0f, 0.30f, 0.17f, -0.62f, 0.13f,
-                0.82f, 0.94f, 1f, 0.98f * alpha);
+                0.82f * hullB, 0.94f * hullB, Math.min(1f, 1f * hullB), 0.98f * alpha);
         tri(s, x, y, c, sn, size, 0.98f, 0f, -0.62f, 0.13f, -0.62f, -0.13f,
-                0.68f, 0.84f, 0.98f, 0.98f * alpha);
+                0.68f * hullB, 0.84f * hullB, 0.98f * hullB, 0.98f * alpha);
         tri(s, x, y, c, sn, size, 0.98f, 0f, -0.62f, -0.13f, 0.30f, -0.17f,
-                0.52f, 0.72f, 0.92f, 0.98f * alpha);
-        // Espina luminosa.
+                0.52f * hullB, 0.72f * hullB, 0.92f * hullB, 0.98f * alpha);
+        // Espina luminosa (mas viva si la nave es nueva).
         tri(s, x, y, c, sn, size, 0.94f, 0f, 0.22f, 0.055f, 0.22f, -0.055f,
-                1f, 1f, 1f, 0.75f * alpha);
+                1f, 1f, 1f, (cat == ShipSpec.Category.NEW ? 0.9f : 0.62f) * alpha);
 
-        // Alas superiores e inferiores.
-        float[][] wings = {
-                {0.35f, 0.13f, 0.16f, 0.62f, -0.29f, 0.55f, -0.31f, 0.16f},
-                {0.35f, -0.13f, 0.16f, -0.62f, -0.29f, -0.55f, -0.31f, -0.16f}
-        };
-        float[] wingScale = {leftScale, rightScale};
-        for (int wi = 0; wi < wings.length; wi++) {
-            float[] w = wings[wi];
-            float sc = wingScale[wi];
+        // Alas superiores e inferiores (datos estaticos: cero allocs por frame).
+        for (int wi = 0; wi < WING_SHAPES.length; wi++) {
+            float[] w = WING_SHAPES[wi];
+            float sc = wi == 0 ? leftScale : rightScale;
             float rx = w[0];
             float ry = w[1];
             if (sc <= 0f) {
@@ -447,7 +469,8 @@ class Ship {
             float ey = ry + (w[1] * 1.45f - ry) * sc;
             float tx = rx + (w[4] * 1.22f - rx) * sc;
             float ty = ry + (w[5] * 1.15f - ry) * sc;
-            float wear = 0.45f + 0.55f * sc;
+            float wear = (0.45f + 0.55f * sc) * (cat == ShipSpec.Category.SCRAP ? 0.72f
+                    : cat == ShipSpec.Category.USED ? 0.88f : 1f);
             tri(s, x, y, c, sn, size, ax, ay, bx, by, cx, cy,
                     0.19f * wear, 0.46f * wear, 0.82f * wear, 0.97f * alpha);
             tri(s, x, y, c, sn, size, ax, ay, cx, cy, dx, dy,
@@ -458,6 +481,17 @@ class Ship {
             // Punta cálida.
             tri(s, x, y, c, sn, size, bx, by, cx, cy, tx, ty,
                     1f, 0.58f, 0.20f, 0.90f * alpha);
+        }
+
+        // Parches de chatarra (2 fijos) y de usada (1 fijo): sellados de desgaste.
+        if (cat == ShipSpec.Category.SCRAP) {
+            tri(s, x, y, c, sn, size, 0.30f, 0.10f, 0.06f, 0.16f, 0.16f, 0.02f,
+                    0.14f, 0.11f, 0.09f, 0.9f * alpha);
+            tri(s, x, y, c, sn, size, -0.10f, -0.12f, -0.34f, -0.10f, -0.12f, -0.02f,
+                    0.16f, 0.09f, 0.07f, 0.85f * alpha);
+        } else if (cat == ShipSpec.Category.USED) {
+            tri(s, x, y, c, sn, size, 0.22f, -0.06f, 0.05f, -0.13f, 0.12f, 0.05f,
+                    0.16f, 0.14f, 0.12f, 0.75f * alpha);
         }
 
         // Estabilizador trasero.
@@ -472,6 +506,25 @@ class Ship {
         tri(s, x, y, c, sn, size, -0.62f, -0.11f, -0.78f, -0.07f, -0.78f, 0.07f,
                 0.05f, 0.09f, 0.16f, alpha);
 
+        // Modulos montados en el casco, en las posiciones reales de los slots.
+        if (modules != null) {
+            ShipSlotDef[] slots = ShipSlotDef.forClass(cls);
+            for (int i = 0; i < modules.length && i < slots.length; i++) {
+                ShipModuleDef def = modules[i];
+                if (def == null) {
+                    continue;
+                }
+                ShipSlotDef slot = slots[i];
+                float px = x + (slot.localX * c - slot.localY * sn) * size;
+                float py = y + (slot.localX * sn + slot.localY * c) * size;
+                s.setColor(0.08f, 0.11f, 0.15f, 0.95f * alpha);
+                s.circle(px, py, 0.085f * size, 8);
+                Color mc = moduleColor(def);
+                s.setColor(mc.r, mc.g, mc.b, 0.95f * alpha);
+                s.circle(px, py, 0.045f * size, 8);
+            }
+        }
+
         // Cabina.
         float ccx = x + (0.30f * c - 0f * sn) * size;
         float ccy = y + (0.30f * sn + 0f * c) * size;
@@ -480,6 +533,12 @@ class Ship {
         s.setColor(0.70f, 1f, 1f, 0.95f * alpha);
         s.circle(ccx + 0.035f * size * c, ccy + 0.035f * size * sn, 0.075f * size, 10);
     }
+
+    /** Geometria estatica de las dos alas (polilinea de 4 puntos). */
+    private static final float[][] WING_SHAPES = {
+            {0.35f, 0.13f, 0.16f, 0.62f, -0.29f, 0.55f, -0.31f, 0.16f},
+            {0.35f, -0.13f, 0.16f, -0.62f, -0.29f, -0.55f, -0.31f, -0.16f}
+    };
 
     private static final float[] OUTLINE = {
             1.00f, 0.00f,
@@ -494,6 +553,69 @@ class Ship {
             0.16f, -0.64f,
             0.42f, -0.18f
     };
+
+    /** Silueta del EXPLORADOR: dardo fino de largo alcance (11 puntos). */
+    private static final float[] EXPLORER_OUTLINE = {
+            1.12f, 0.00f,
+            0.34f, 0.11f,
+            0.10f, 0.36f,
+            -0.30f, 0.31f,
+            -0.46f, 0.13f,
+            -0.74f, 0.08f,
+            -0.74f, -0.08f,
+            -0.46f, -0.13f,
+            -0.30f, -0.31f,
+            0.10f, -0.36f,
+            0.34f, -0.11f
+    };
+
+    /** Silueta del HAULER: tugo de transporte, ancho y romo (13 puntos). */
+    private static final float[] HAULER_OUTLINE = {
+            0.74f, 0.00f,
+            0.56f, 0.19f,
+            0.47f, 0.29f,
+            -0.12f, 0.44f,
+            -0.30f, 0.44f,
+            -0.30f, 0.19f,
+            -0.76f, 0.13f,
+            -0.76f, -0.13f,
+            -0.30f, -0.19f,
+            -0.30f, -0.44f,
+            -0.12f, -0.44f,
+            0.47f, -0.29f,
+            0.56f, -0.19f
+    };
+
+    private static float[] outlineFor(ShipClassDef cls) {
+        if (cls == ShipClassDef.EXPLORER) {
+            return EXPLORER_OUTLINE;
+        }
+        if (cls == ShipClassDef.HAULER) {
+            return HAULER_OUTLINE;
+        }
+        return OUTLINE;
+    }
+
+    /** Color de acento por modulo instalado. */
+    private static Color moduleColor(ShipModuleDef def) {
+        switch (def) {
+            case MINING:
+                return Visuals.TRACTOR;
+            case RADAR:
+                return Visuals.INFO;
+            case PROPULSION:
+                return Visuals.WARN;
+            case TOOLS:
+                return Visuals.GOOD;
+            case NAVIGATION:
+                return Visuals.O2;
+            case DOCKING_AUTOPILOT:
+                return Visuals.GOLD;
+            case AUTOPILOT:
+            default:
+                return Visuals.ACCENT;
+        }
+    }
 
     private static void tri(ShapeRenderer s, float x, float y, float c, float sn, float size,
                             float ax, float ay, float bx, float by, float cx, float cy,

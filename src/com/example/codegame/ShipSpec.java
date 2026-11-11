@@ -98,6 +98,8 @@ final class ShipSpec {
         ship.specFuelCapacity = fuelCapacity;
         ship.specFuelFactor = efficiency;
         ship.specMassFactor = massFactor;
+        ship.shipCategory = category;
+        ship.syncCustomization(upgrades.loadout());
         ship.maxFuel = fuelCapacity;
         ship.fuel = Math.min(ship.fuel, fuelCapacity);
         ship.cargo.setCapacity(cargoCapacity);

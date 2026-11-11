@@ -4,7 +4,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T21:20:00-06:00",
+    "lastUpdated": "2026-11-10T21:32:00-06:00",
     "lastSessionId": "S-118",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -15533,7 +15533,7 @@
       "changeType": "DISENO",
       "priority": "P1",
       "createdAt": "2026-11-08T17:36:22-06:00",
-      "updatedAt": "2026-11-10T21:06:48-06:00",
+      "updatedAt": "2026-11-10T21:10:23-06:00",
       "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte).",
       "motivation": "UPD-003 renovo la interfaz pero excluyo el mundo 2D. Todas las naves comparten silueta, los tipos de asteroide son identicos, el fondo de partida esta casi vacio y las particulas son circulos planos. El usuario pide que naves, espacios, meteoritos y todos los elementos se vean mas bonitos.",
       "affectedSystems": [
@@ -15726,7 +15726,7 @@
           "description": "Dar silueta propia a las 3 clases existentes (MINER/EXPLORER/HAULER) sin agregar contenido; estado visual por categoria de ShipSpec (SCRAP parcheado/oxidado, USED desgastado, NEW limpio); modulos instalados en el casco en ShipSlotDef.localX/Y; eliminar asignaciones por frame (wings y wingScale); auditar los 6 call sites de drawBody; glows de NPC diferenciados por clase.",
           "category": "implementation",
           "priority": "P1",
-          "status": "PENDIENTE",
+          "status": "COMPLETADO",
           "countsForProgress": true,
           "dependencies": [],
           "relatedTaskIds": [
@@ -15752,7 +15752,12 @@
             "docs/updates/UPD-007.md",
             "docs/policies/game-rules.md"
           ],
-          "artifacts": [],
+          "artifacts": [
+            "src/com/example/codegame/Ship.java",
+            "src/com/example/codegame/ShipSpec.java",
+            "src/com/example/codegame/MyGame.java",
+            "src/com/example/codegame/StationTraffic.java"
+          ],
           "acceptanceCriteria": [
             "Las 3 clases existentes se distinguen a simple vista en vuelo",
             "SCRAP/USED/NEW se ven distintas (desgaste, parches, limpieza)",
@@ -15763,18 +15768,42 @@
             "Mecanicas, dano de alas y fases de muerte intactas"
           ],
           "tests": [
-            "07_visual_play",
-            "01_logic",
-            "09_wing_damage",
-            "05_death",
-            "16_universe",
-            "captura"
+            "01_logic (SelfTest): TODO OK",
+            "07_visual_play (dispositivo): OK",
+            "05_death (dispositivo): OK",
+            "09_wing_damage (dispositivo): OK",
+            "16_universe (dispositivo): no ejecutado en esta tarea (T05 lo cubre); SelfTest valida catalogo"
           ],
           "technicalNotes": "drawBody (Ship.java:358) ampliado con shipClass/spec.category/modulos/slots. Call sites: Ship.draw :309, GameWorld.drawLegacyWreck :1093, StationTraffic :92, OverlayRenderer menu :85 (cubierto en T12), EquipmentScreen :204 (T02), ShipDealerScreen (sin draw hoy, T02). wingScale :419-425 tambien se preasigna. Glows NPC diferenciados por clase en StationTraffic (:97-107). No crear clases ni ofertas nuevas.",
-          "executionLog": [],
-          "evidence": [],
+          "executionLog": [
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T21:06:53-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Tarea reclamada por S-119."
+            },
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T21:32:00-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Siluetas por clase, categoria SCRAP/USED/NEW, modulos en slots, sin allocs por frame, NPCs diferenciados; tests verdes en dispositivo."
+            }
+          ],
+          "evidence": [
+            "Siluetas por clase como datos: OUTLINE (MINER), EXPLORER_OUTLINE (dardo 11 pts), HAULER_OUTLINE (tugo 13 pts); outlineFor() elige por ShipClassDef",
+            "Categoria SCRAP/USED/NEW visible: hullB 0.62/0.85/1.06, parches fijos (2 chatarra / 1 usada), espina mas viva si NEW",
+            "Modulos montados en el casco en slot.localX/Y (ShipSlotDef.forClass) con plato oscuro + punto de acento por modulo",
+            "Cero allocs por frame en drawBody: WING_SHAPES estatico; wings/wingScale eliminados",
+            "ShipSpec.applyTo fija shipCategory y sincroniza modulos; MyGame.updatePlaying refresca la vista por frame sin allocs",
+            "Trafico NPC diferenciado: 3 clases + 3 glows (WARN/INFO/GOOD)",
+            "Captura 03_play.png sin regresion; build + SelfTest + 07/05/09 verdes en dispositivo"
+          ],
           "createdAt": "2026-11-08T17:36:22-06:00",
-          "updatedAt": "2026-11-10T20:18:45-06:00"
+          "updatedAt": "2026-11-10T21:10:23-06:00",
+          "assignedSessionId": "S-119",
+          "assignedAt": "2026-11-10T21:06:53-06:00"
         },
         {
           "id": "UPD-007-T02",

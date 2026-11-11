@@ -1878,6 +1878,8 @@ public class MyGame implements ApplicationListener {
     }
 
     private void updatePlaying(float dt) {
+        // La vista del casco sigue al loadout (compra/instalación/retirada) sin allocs.
+        world.ship.syncCustomization(upgrades.loadout());
         if (canBuildBase() && tapped(btnBuildBase)) {
             ConstructionService.Result built = ConstructionService.buildCore(
                     session, world.ship.pos.x, world.ship.pos.y);
