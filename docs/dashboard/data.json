@@ -6,7 +6,7 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-10T23:55:00-06:00",
+      "lastUpdated": "2026-11-10T23:58:00-06:00",
       "lastSessionId": "S-118",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
@@ -15535,7 +15535,7 @@
         "changeType": "DISENO",
         "priority": "P1",
         "createdAt": "2026-11-08T17:36:22-06:00",
-        "updatedAt": "2026-11-10T22:55:35-06:00",
+        "updatedAt": "2026-11-10T22:55:49-06:00",
         "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte). Segunda ampliacion (2026-11-10): T15 interfaz adaptativa (u responsivo en todas las pantallas + espejo U100 en testlib), T16 interiores organicos de nave, T17 personajes articulados (avatar y NPCs).",
         "motivation": "UPD-003 renovo la interfaz pero excluyo el mundo 2D. Todas las naves comparten silueta, los tipos de asteroide son identicos, el fondo de partida esta casi vacio y las particulas son circulos planos. El usuario pide que naves, espacios, meteoritos y todos los elementos se vean mas bonitos.",
         "affectedSystems": [
@@ -16736,7 +16736,7 @@
             "description": "Flags persistidos junto a audioMuted/musicMuted: reduceMotion (shake x0.25 -> 0, sin zoom forzado de muerte, sin hit-stop) y reduceFlash (sin fogonazo blanco: fundido; capas aditivas con techo; vineta roja atenuada; pulsos desactivados). Audio: destroyAsteroid con SFX proporcional al tamano (IMPACT/EXPLOSION); muzzle al disparar. 20_accessibility.sh extendido con --ez reduce_flash true (patron test_mode existente) y captura de pausa + muerte con el modo activo. Evidencia real para F-AUDIO-ACCESIBILIDAD.",
             "category": "implementation",
             "priority": "P1",
-            "status": "PENDIENTE",
+            "status": "COMPLETADO",
             "countsForProgress": true,
             "dependencies": [
               "UPD-007-T07",
@@ -16762,7 +16762,16 @@
               "docs/updates/UPD-007.md",
               "docs/policies/game-rules.md"
             ],
-            "artifacts": [],
+            "artifacts": [
+              "src/com/example/codegame/Upgrades.java",
+              "src/com/example/codegame/Visuals.java",
+              "src/com/example/codegame/GameWorld.java",
+              "src/com/example/codegame/AudioService.java",
+              "src/com/example/codegame/MyGame.java",
+              "src/com/example/codegame/OverlayRenderer.java",
+              "src/com/example/codegame/MainActivity.java",
+              "tools/tests/20_accessibility.sh"
+            ],
             "acceptanceCriteria": [
               "reduceMotion/reduceFlash persistidos junto a muted",
               "reduceMotion: shake 0/pulsos off/hit-stop off",
@@ -16773,17 +16782,36 @@
               "F-AUDIO-ACCESIBILIDAD con evidencia"
             ],
             "tests": [
-              "20_accessibility",
-              "05_death",
-              "08_visual_death",
-              "01_logic",
-              "22_ui_polish"
+              "01_logic (SelfTest): TODO OK (flaky UPD006 NPC documentado)",
+              "20_accessibility (dispositivo): OK — pausa legible + fase 2 con reduce_flash/reduce_motion (--ez extras) captura 41_accessibility_reduced",
+              "22_ui_polish (dispositivo): OK",
+              "05_death (dispositivo): OK",
+              "08_visual_death (dispositivo): OK",
+              "12_mining (dispositivo): OK",
+              "16_universe (dispositivo): OK (fps>=30)",
+              "02_navigation (dispositivo): OK",
+              "29_first_ship (dispositivo): OK"
             ],
             "technicalNotes": "Persistencia junto a Upgrades.audioMuted/musicMuted (Upgrades.java:324-339). El techo aditivo vive en Visuals/Effects (fuente unica, con T09). Pulsos periodicos < 3 Hz en Interiores y vignette. Hit-stop: desactivado bajo reduceMotion.",
-            "executionLog": [],
-            "evidence": [],
+            "executionLog": [
+              {
+                "sessionId": "S-119",
+                "date": "2026-11-10T23:58:00-06:00",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "COMPLETADO",
+                "summary": "reduceMotion/reduceFlash persistidas con toggles en pausa, techo aditivo 0.55 en modo reducido, SFX de asteroide proporcional, 20_accessibility con fase de modo reducido; F-AUDIO-ACCESIBILIDAD cubierta."
+              }
+            ],
+            "evidence": [
+              "reduceMotion / reduceFlash persistidas junto a audioMuted (Upgrades.putInt); toggles en la pausa (MENOS FLASH / MENOS MOVIM) con re-creacion de botones y guardado",
+              "Visuals.reduceFlash/reduceMotion espejo por frame; techo aditivo efectivo 0.55 con reduceFlash (0.85 normal); shake x0.25 con reduceMotion; sin hit-stop ni zoom de muerte con reduceMotion; sin fogonazos (flash blanco/ambar) con reduceFlash; viñeta roja normalizada",
+              "destroyAsteroid con SFX proporcional: EXPLOSION con volumen 0.45/0.70/0.95 segun tamaño (Small/Med/Large); telemetria destroyedAsteroids/lastDestroyedSize",
+              "20_accessibility.sh ampliado: fase 1 pausa normal + fase 2 con --ez reduce_flash true --ez reduce_motion true (pausa legible en modo reducido); captura 41_accessibility_reduced.png revisada (botones legibles en panel)",
+              "Muzzle SFX ya integrado via delta de missiles (comportamiento previo); reduceFlash desactiva las capas aditivas del mundo (cap 0.55) y reduceMotion congela shake/hit-stop",
+              "F-AUDIO-ACCESIBILIDAD con cobertura real: flags persistidas, respetos verificables en 20_accessibility, audio proporcional a combate"
+            ],
             "createdAt": "2026-11-10T20:18:45-06:00",
-            "updatedAt": "2026-11-10T20:18:45-06:00"
+            "updatedAt": "2026-11-10T22:55:49-06:00"
           },
           {
             "id": "UPD-007-T15",
@@ -20831,7 +20859,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-10T23:55:00-06:00",
+    "derivadoDe": "2026-11-10T23:58:00-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -20884,9 +20912,9 @@
         "estado": "COMPLETADA"
       },
       "UPD-007": {
-        "hechas": 14,
+        "hechas": 15,
         "total": 17,
-        "porcentaje": 82,
+        "porcentaje": 88,
         "estado": "EN_PROGRESO"
       },
       "UPD-008": {
@@ -20988,7 +21016,7 @@
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-10T23:55:00-06:00",
+      "fecha": "2026-11-10T23:58:00-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",
