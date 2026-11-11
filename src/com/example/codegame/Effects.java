@@ -139,6 +139,23 @@ class Effects {
         p.category = category;
     }
 
+    /** Fogonazo: particula grande, sin velocidad, para destellos iniciales. */
+    void flash(float x, float y, Color color, float size, float life) {
+        Particle p = obtain(Category.DEATH);
+        if (p == null) {
+            return;
+        }
+        p.x = x;
+        p.y = y;
+        p.vx = 0f;
+        p.vy = 0f;
+        p.maxLife = life;
+        p.life = life;
+        p.size = size;
+        p.color = color;
+        p.category = Category.DEATH;
+    }
+
     /** Onda expansiva circular. */
     void shock(float x, float y, Color color, float maxRadius) {
         for (int i = 0; i < MAX_SHOCKS; i++) {

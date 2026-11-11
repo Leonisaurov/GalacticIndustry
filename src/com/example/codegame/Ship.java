@@ -23,6 +23,8 @@ class Ship {
     static final int WING_RIGHT = 6;
     /** Soporte vital: afecta al filtro de O2; se añade al final para no romper índices. */
     static final int LIFE_SUPPORT = 7;
+    /** Evento: indice del sistema que acaba de llegar a 0 (-1 = ninguno); lo consume GameWorld. */
+    int systemDownEvent = -1;
     /** Láser minero: afecta a la tasa de extracción. */
     static final int MINING_LASER = 8;
     static final int PART_COUNT = 9;
@@ -251,7 +253,11 @@ class Ship {
         if (index < 0 || index >= PART_COUNT || amount <= 0f) {
             return;
         }
+        float prev = part[index];
         part[index] = Math.max(0f, part[index] - amount);
+        if (prev > 0f && part[index] <= 0f) {
+            systemDownEvent = index;
+        }
         lastDamaged = index;
         damageFlash = 1.4f;
     }

@@ -2014,7 +2014,12 @@ public class MyGame implements ApplicationListener {
         throttle = Math.max(thrustLevel, keyThrust ? 1f : 0f);
         c.thrust = throttle;
         c.fire = keyFire || freeTap;
-        session.update(dt, c);
+        float worldDt = dt;
+        if (world.hitStop > 0f) {
+            world.hitStop = Math.max(0f, world.hitStop - dt);
+            worldDt = dt * 0.06f;
+        }
+        session.update(worldDt, c);
         // El piloto de estacionamiento puede completar el acople por sí mismo.
         if (world.ship.docked && state == PLAYING) {
             resetControls();
@@ -2233,6 +2238,9 @@ public class MyGame implements ApplicationListener {
         world = session.sector;
         refreshSkyEnvironment();
         playHud.setWorld(world);
+        world.fx.flash(0f, -220f, Color.WHITE, 30f, 0.30f);
+        world.fx.flash(0f, -220f, Visuals.INFO, 20f, 0.38f);
+        world.fx.shock(0f, -220f, Visuals.INFO, 80f);
         playSfx(AudioService.Sfx.WARP);
         resetControls();
         saveRun();

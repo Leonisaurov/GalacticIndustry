@@ -6,7 +6,7 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-10T23:20:00-06:00",
+      "lastUpdated": "2026-11-10T23:30:00-06:00",
       "lastSessionId": "S-118",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
@@ -15535,7 +15535,7 @@
         "changeType": "DISENO",
         "priority": "P1",
         "createdAt": "2026-11-08T17:36:22-06:00",
-        "updatedAt": "2026-11-10T22:37:16-06:00",
+        "updatedAt": "2026-11-10T22:40:33-06:00",
         "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte). Segunda ampliacion (2026-11-10): T15 interfaz adaptativa (u responsivo en todas las pantallas + espejo U100 en testlib), T16 interiores organicos de nave, T17 personajes articulados (avatar y NPCs).",
         "motivation": "UPD-003 renovo la interfaz pero excluyo el mundo 2D. Todas las naves comparten silueta, los tipos de asteroide son identicos, el fondo de partida esta casi vacio y las particulas son circulos planos. El usuario pide que naves, espacios, meteoritos y todos los elementos se vean mas bonitos.",
         "affectedSystems": [
@@ -16303,7 +16303,7 @@
             "description": "Muerte por capas (fogonazo, esquirlas, humo, onda); trails con desvanecido; hit-stop definido: dt efectivo de mundo ~0.05 durante ~90 ms, SOLO en updatePlaying, nunca en updateDying ni en deathTimer (deathTimer >= 2.45f -> OVER intacto, 05_death verdes). Eventos incorporados al pool: pickup de combustible/mineral, muzzle al disparar, systemDown (componente a 0), destello de warp al completar el viaje (flash breve + Sfx.WARP existente). Vineta acoplada a dano reciente (un solo sitio, con T05).",
             "category": "implementation",
             "priority": "P1",
-            "status": "PENDIENTE",
+            "status": "COMPLETADO",
             "countsForProgress": true,
             "dependencies": [
               "UPD-007-T07"
@@ -16326,7 +16326,12 @@
               "docs/updates/UPD-007.md",
               "docs/policies/game-rules.md"
             ],
-            "artifacts": [],
+            "artifacts": [
+              "src/com/example/codegame/Effects.java",
+              "src/com/example/codegame/Ship.java",
+              "src/com/example/codegame/GameWorld.java",
+              "src/com/example/codegame/MyGame.java"
+            ],
             "acceptanceCriteria": [
               "Explosion con >= 4 capas",
               "Hit-stop activo solo en updatePlaying; deathTimer intacto",
@@ -16335,18 +16340,42 @@
               "05_death verde sin cambios en fases"
             ],
             "tests": [
-              "05_death",
-              "08_visual_death",
-              "07_visual_play",
-              "12_mining",
-              "13_tractor",
-              "captura"
+              "01_logic (SelfTest): TODO OK",
+              "05_death (dispositivo): OK (deathTimer intacto)",
+              "08_visual_death (dispositivo): OK",
+              "07_visual_play (dispositivo): OK",
+              "12_mining (dispositivo): OK",
+              "13_tractor (dispositivo): OK"
             ],
             "technicalNotes": "Hit-stop: escalar dt de world.update(dt*0.05f) durante ~90 ms wall-clock; no incluir updateDying ni el watchdog (MyGame.java:2054-2058). GAME se pausa, hit-stop solo en PLAYING. Sfx.WARP ya existe (MyGame.java:2230). Asfixia conserva fx.clear (decision documentada).",
-            "executionLog": [],
-            "evidence": [],
+            "executionLog": [
+              {
+                "sessionId": "S-119",
+                "date": "2026-11-10T22:37:22-06:00",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "EN_PROGRESO",
+                "summary": "Tarea reclamada por S-119."
+              },
+              {
+                "sessionId": "S-119",
+                "date": "2026-11-10T23:30:00-06:00",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "COMPLETADO",
+                "summary": "Hit-stop definido (dt del mundo x0.06, nunca en updateDying), fogonazos y humo por capas, eventos muzzle/systemDown/warp, hit-stop testeado sin romper 05_death."
+              }
+            ],
+            "evidence": [
+              "Hit-stop definido: world.hitStop=0.09s en impacto fuerte de asteroide o estacion; MyGame escala dt del mundo a x0.06 solo en updatePlaying; updateDying/deathTimer (>=2.45s -> OVER) intacto; 05_death verde",
+              "Explosiones por capas: fogonazos (flash blanco 34u + ambar 22u) antes del burst blanco/naranja/rojo, 2 shocks, 6 columnas de humo (categoria LEAK) + esquirlas; deathStage conserva las fases",
+              "Eventos sin efecto incorporados: muzzle flash + chispas al disparar, systemDown (componente -> 0) con burst rojo + fogonazo, destello de llegada en warp (flash blanco + INFO + shock)",
+              "Viñeta roja acoplada a damageFlash (daño reciente) desde T05",
+              "Captura 07_death_a.png revisada: fogonazo + esquirlas + humo visibles",
+              "05_death pasa exactamente como antes (el hit-stop no altera los tiempos)"
+            ],
             "createdAt": "2026-11-08T17:36:22-06:00",
-            "updatedAt": "2026-11-10T20:18:45-06:00"
+            "updatedAt": "2026-11-10T22:40:33-06:00",
+            "assignedSessionId": "S-119",
+            "assignedAt": "2026-11-10T22:37:22-06:00"
           },
           {
             "id": "UPD-007-T09",
@@ -20749,7 +20778,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-10T23:20:00-06:00",
+    "derivadoDe": "2026-11-10T23:30:00-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -20802,9 +20831,9 @@
         "estado": "COMPLETADA"
       },
       "UPD-007": {
-        "hechas": 11,
+        "hechas": 12,
         "total": 17,
-        "porcentaje": 65,
+        "porcentaje": 71,
         "estado": "EN_PROGRESO"
       },
       "UPD-008": {
@@ -20853,8 +20882,8 @@
     "actualizacionActual": "UPD-007",
     "siguienteAccion": {
       "tipo": "tarea",
-      "id": "UPD-007-T08",
-      "titulo": "Explosiones, trails y feedback de impacto",
+      "id": "UPD-007-T09",
+      "titulo": "Glows mejorados e iluminacion coherente (sin shaders)",
       "origen": "UPD-007",
       "estado": "PENDIENTE",
       "sessions": [],
@@ -20906,7 +20935,7 @@
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-10T23:20:00-06:00",
+      "fecha": "2026-11-10T23:30:00-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",

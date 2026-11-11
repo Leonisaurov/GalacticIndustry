@@ -98,6 +98,8 @@ class GameWorld {
     private static final Color WING_DEBRIS = new Color(0.70f, 0.70f, 0.75f, 1f);
     private static final Color LEAK_GAS = new Color(0.72f, 0.88f, 1f, 1f);
 
+    /** Hit-stop: congela el mundo unos frames tras un impacto fuerte (MyGame escala dt). */
+    float hitStop = 0f;
     private final HashSet<Long> generated = new HashSet<>();
     private final Vector2 tmp = new Vector2();
 
@@ -269,6 +271,14 @@ class GameWorld {
         fx.clear();
         ship.wrecked = true;
         shake = Math.max(shake, 28f);
+        fx.flash(ship.pos.x, ship.pos.y, Color.WHITE, 34f, 0.16f);
+        fx.flash(ship.pos.x, ship.pos.y, new Color(1f, 0.72f, 0.25f, 1f), 22f, 0.22f);
+        for (int i = 0; i < 6; i++) {
+            fx.trail(ship.pos.x + MathUtils.random(-9f, 9f),
+                    ship.pos.y + MathUtils.random(-9f, 9f),
+                    MathUtils.random(-26f, 26f), MathUtils.random(-26f, 26f),
+                    WING_SMOKE, 4.6f, 0.75f, Effects.Category.LEAK);
+        }
         fx.shock(ship.pos.x, ship.pos.y, SHOCK_GOLD, 250f);
         fx.shock(ship.pos.x, ship.pos.y, SPARK_WHITE, 150f);
         fx.burst(ship.pos.x, ship.pos.y, SPARK_WHITE, 34, 430f, Effects.Category.DEATH);
@@ -487,6 +497,12 @@ class GameWorld {
         } else {
             minedThisFrame = 0;
         }
+        if (ship.systemDownEvent >= 0) {
+            ship.systemDownEvent = -1;
+            fx.burst(ship.pos.x, ship.pos.y, new Color(1f, 0.38f, 0.25f, 1f), 16, 210f,
+                    Effects.Category.IMPACT);
+            fx.flash(ship.pos.x, ship.pos.y, new Color(1f, 0.45f, 0.2f, 1f), 12f, 0.14f);
+        }
         boolean tractorPulling = ship.tractor.update(dt, ship, fragments);
         if (!laserMining) {
             if (tractorPulling) {
@@ -502,6 +518,10 @@ class GameWorld {
         emitWingDamage(dt);
         if (c.fire && ship.canFire()) {
             missiles.add(ship.fire(up));
+            float mx = ship.pos.x + ship.dir.x * Ship.RADIUS;
+            float my = ship.pos.y + ship.dir.y * Ship.RADIUS;
+            fx.flash(mx, my, new Color(1f, 0.85f, 0.4f, 1f), 9f, 0.10f);
+            fx.burst(mx, my, SPARK_WARM, 4, 130f, Effects.Category.IMPACT);
         }
         if (ship.thrusting) {
             float ex = ship.pos.x - ship.dir.x * Ship.RADIUS * 1.32f;
@@ -583,6 +603,9 @@ class GameWorld {
         }
         ship.invulnerable = 1.2f;
         shake = Math.max(shake, damage > 0.5f ? 16f : 7f);
+        if (damage > 0.5f) {
+            hitStop = 0.09f;
+        }
         fx.burst(ship.pos.x, ship.pos.y, SPARK_WARM, 14, 210f, Effects.Category.IMPACT);
         fx.burst(ship.pos.x, ship.pos.y, SPARK_WHITE, 6, 160f, Effects.Category.IMPACT);
         fx.shock(ship.pos.x, ship.pos.y, SHOCK_GOLD, 90f);
@@ -752,6 +775,7 @@ class GameWorld {
                 fx.burst(ship.pos.x, ship.pos.y, SPARK_WHITE, 8, 220f, Effects.Category.IMPACT);
                 fx.shock(ship.pos.x, ship.pos.y, SHOCK_GOLD, 130f);
                 fx.burst(a.pos.x, a.pos.y, new Color(0.8f, 0.8f, 0.8f, 1f), 14, 220f, Effects.Category.IMPACT);
+                hitStop = 0.09f;
                 asteroids.removeIndex(i);
                 return;
             }
