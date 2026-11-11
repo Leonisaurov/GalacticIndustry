@@ -4,7 +4,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T22:10:00-06:00",
+    "lastUpdated": "2026-11-10T22:25:00-06:00",
     "lastSessionId": "S-118",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -15533,7 +15533,7 @@
       "changeType": "DISENO",
       "priority": "P1",
       "createdAt": "2026-11-08T17:36:22-06:00",
-      "updatedAt": "2026-11-10T21:22:03-06:00",
+      "updatedAt": "2026-11-10T21:25:36-06:00",
       "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte).",
       "motivation": "UPD-003 renovo la interfaz pero excluyo el mundo 2D. Todas las naves comparten silueta, los tipos de asteroide son identicos, el fondo de partida esta casi vacio y las particulas son circulos planos. El usuario pide que naves, espacios, meteoritos y todos los elementos se vean mas bonitos.",
       "affectedSystems": [
@@ -16082,7 +16082,7 @@
           "description": "Variante visual por tipo de estacion, mas detalle de paneles y luces, y superficie energetica visible para el campo de contencion (activo/inactivo).",
           "category": "implementation",
           "priority": "P1",
-          "status": "PENDIENTE",
+          "status": "COMPLETADO",
           "countsForProgress": true,
           "dependencies": [],
           "relatedTaskIds": [
@@ -16104,23 +16104,49 @@
           "contextDocs": [
             "docs/updates/UPD-007.md"
           ],
-          "artifacts": [],
+          "artifacts": [
+            "src/com/example/codegame/Station.java",
+            "src/com/example/codegame/PlayerStation.java"
+          ],
           "acceptanceCriteria": [
             "Los tipos de estacion se distinguen",
             "El campo de contencion se ve activo e inactivo",
             "Mecanicas de acople y energia intactas"
           ],
           "tests": [
-            "13_station",
-            "30_docking_physical",
-            "17_player_station",
-            "captura de diseno"
+            "01_logic (SelfTest): TODO OK",
+            "13_station (dispositivo): OK",
+            "30_docking_physical (dispositivo): OK",
+            "17_player_station (dispositivo): OK"
           ],
           "technicalNotes": "Esperar a UPD-006 (D-029): Station, StationDef y ContainmentField estan en su alcance.",
-          "executionLog": [],
-          "evidence": [],
+          "executionLog": [
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T21:22:05-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Tarea reclamada por S-119."
+            },
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T22:25:00-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Variantes por estructura/servicios, contencion activa/inactiva visible y plataforma personal con detalle; tests verdes."
+            }
+          ],
+          "evidence": [
+            "Variantes por datos (sin defs nuevas): capital (r>=180, 16 paneles + antena con punta parpadeante y cruceta) e intermedia (r<180, 12 paneles)",
+            "Nucleo ambar en estaciones con talleres (def.upgrades), cian en el resto; luces de comercio doradas en estaciones con mercado (def.market)",
+            "Campo de contencion visible: dashes rotativos brillantes (activo) vs rojos lentos esparsos (inactivo); relleno tenue diferenciado; 4 glows cardinales en la pasada aditiva segun estado",
+            "PlayerStation: celosia en esquinas, mastil con punta intermitente, LEDs de ranuras de modulo (ambar encendido / atenuado)",
+            "Captura 25_station.png: mothership con dashes de contencion y LED de comercio visibles; SelfTest y 3 device tests verdes"
+          ],
           "createdAt": "2026-11-08T17:36:22-06:00",
-          "updatedAt": "2026-11-10T20:18:45-06:00"
+          "updatedAt": "2026-11-10T21:25:36-06:00",
+          "assignedSessionId": "S-119",
+          "assignedAt": "2026-11-10T21:22:05-06:00"
         },
         {
           "id": "UPD-007-T07",

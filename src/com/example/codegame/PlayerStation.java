@@ -90,6 +90,33 @@ final class PlayerStation {
                 pos.x + RADIUS, pos.y - RADIUS, 3f);
         shapes.setColor(0.45f, 0.95f, 1f, 0.20f + 0.15f * pulse);
         shapes.circle(pos.x, pos.y, 16f + 3f * pulse, 18);
+        // Celosia en las esquinas: estructura de celosia, no pared solida.
+        shapes.setColor(0.30f, 0.48f, 0.72f, 0.80f);
+        float c = RADIUS - 4f;
+        for (int i = -1; i <= 1; i += 2) {
+            for (int j = -1; j <= 1; j += 2) {
+                shapes.rectLine(pos.x + i * RADIUS, pos.y + j * RADIUS,
+                        pos.x + i * (RADIUS - 14f), pos.y + j * (RADIUS - 14f), 2f);
+                shapes.rectLine(pos.x + i * RADIUS, pos.y + j * (RADIUS - 14f),
+                        pos.x + i * (RADIUS - 14f), pos.y + j * RADIUS, 1.4f);
+            }
+        }
+        // Mastil de senalizacion con punta intermitente.
+        shapes.setColor(0.40f, 0.56f, 0.74f, 1f);
+        shapes.rectLine(pos.x + c * 0.55f, pos.y + RADIUS,
+                pos.x + c * 0.55f, pos.y + RADIUS + 26f, 2.4f);
+        float tip = 0.35f + 0.65f * (MathUtils.sin(time * 5.2f) > 0f ? 1f : 0.15f);
+        shapes.setColor(1f, 0.36f, 0.32f, tip);
+        shapes.circle(pos.x + c * 0.55f, pos.y + RADIUS + 28f, 2.6f, 8);
+        // LEDs de ranuras de modulo: ambar encendido, apagado atenuado.
+        for (int i = 0; i < SLOTS; i++) {
+            float mx = pos.x - RADIUS + (i + 0.5f) * (RADIUS * 2f / SLOTS);
+            boolean occupied = slots[i] != null;
+            shapes.setColor(0.10f, 0.16f, 0.26f, 0.95f);
+            shapes.circle(mx, pos.y - RADIUS + 10f, 5f, 8);
+            shapes.setColor(0.98f, 0.78f, 0.36f, occupied ? 0.9f : 0.10f);
+            shapes.circle(mx, pos.y - RADIUS + 10f, occupied ? 2.6f : 1.6f, 8);
+        }
     }
 
     boolean built() {

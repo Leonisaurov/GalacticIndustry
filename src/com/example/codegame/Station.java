@@ -19,6 +19,8 @@ final class Station {
     private static final Color HULL_LIGHT = new Color(0.42f, 0.52f, 0.68f, 1f);
     private static final Color LIGHT = new Color(0.45f, 0.95f, 1f, 1f);
     private static final Color LIGHT_WARM = new Color(1f, 0.78f, 0.35f, 1f);
+    /** Campo apagado: rojo tenue, mas lento que el campo activo. */
+    private static final Color FIELD_OFF = new Color(1f, 0.32f, 0.30f, 1f);
 
     final StationDef def;
     final Vector2 pos = new Vector2();
@@ -187,13 +189,24 @@ final class Station {
         shapes.setColor(HULL_DARK);
         shapes.circle(pos.x, pos.y + bob, r * 0.78f, 48);
 
+        // Variante estructural por tamano: capital (>=180) 16 paneles + antena;
+        // intermedia (<180) 12 paneles, mas ligera.
+        int panels = r >= 180f ? 16 : 12;
+        float panelStep = 360f / panels;
+        boolean forgeCore = def.upgrades;
         // Paneles del anillo.
-        for (int i = 0; i < 16; i++) {
-            float a = i * 22.5f + rotation;
+        for (int i = 0; i < panels; i++) {
+            float a = i * panelStep + rotation;
             float px = pos.x + MathUtils.cosDeg(a) * r * 0.85f;
             float py = pos.y + bob + MathUtils.sinDeg(a) * r * 0.85f;
             shapes.setColor(i % 4 == 0 ? HULL_LIGHT : HULL_MID);
             shapes.circle(px, py, r * 0.055f, 8);
+            if (def.market && i % 4 == 2) {
+                // Luces de comercio entre paneles: el anillo de la estacion mercado.
+                shapes.setColor(LIGHT_WARM.r, LIGHT_WARM.g, LIGHT_WARM.b,
+                        0.55f + 0.35f * MathUtils.sin(time * 2.6f + i));
+                shapes.circle(px, py, r * 0.022f, 6);
+            }
         }
 
         // Brazos y núcleo.
@@ -208,10 +221,27 @@ final class Station {
         shapes.circle(pos.x, pos.y + bob, r * 0.30f, 32);
         shapes.setColor(HULL_DARK);
         shapes.circle(pos.x, pos.y + bob, r * 0.22f, 32);
-        shapes.setColor(LIGHT);
+        if (forgeCore) {
+            // Nucleo ambar: la estacion tiene talleres (capacidad de mejora/forja).
+            shapes.setColor(LIGHT_WARM);
+        } else {
+            shapes.setColor(LIGHT);
+        }
         shapes.circle(pos.x, pos.y + bob, r * 0.10f, 24);
         shapes.setColor(1f, 1f, 1f, 0.9f);
         shapes.circle(pos.x, pos.y + bob, r * 0.05f, 18);
+        // Antena de capital: mastil con punta parpadeante y cruceta.
+        if (r >= 180f) {
+            float spireBase = pos.y + bob + r * 0.88f;
+            float spireTop = pos.y + bob + r * 1.30f;
+            shapes.setColor(HULL_LIGHT);
+            shapes.rectLine(pos.x, spireBase, pos.x, spireTop, r * 0.030f);
+            shapes.rectLine(pos.x - r * 0.10f, pos.y + bob + r * 1.06f,
+                    pos.x + r * 0.10f, pos.y + bob + r * 1.06f, r * 0.018f);
+            float tipBlink = 0.35f + 0.65f * (MathUtils.sin(time * 4.5f) > 0f ? 1f : 0f);
+            shapes.setColor(1f, 0.32f, 0.30f, tipBlink);
+            shapes.circle(pos.x, spireTop + r * 0.02f, r * 0.028f, 8);
+        }
 
         // Bahía de acople en la boca real y luces de posición.
         float bx = dockPoint.x;
@@ -240,17 +270,25 @@ final class Station {
         }
         boolean active = energy.active();
         float pulse = 0.55f + 0.45f * MathUtils.sin(time * 1.1f);
-        Color c = active ? LIGHT : new Color(1f, 0.35f, 0.32f, 1f);
-        shapes.setColor(c.r, c.g, c.b, active ? 0.10f + 0.06f * pulse : 0.10f);
+        Color c = active ? LIGHT : FIELD_OFF;
+        // Relleno tenue del disco de contencion.
+        shapes.setColor(c.r, c.g, c.b, active ? 0.06f + 0.04f * pulse : 0.035f);
         shapes.circle(pos.x, pos.y, ring, 72);
-        shapes.setColor(c.r, c.g, c.b, active ? 0.22f : 0.20f);
-        for (int i = 0; i < 8; i++) {
-            float a = i * 45f + rotation * 0.10f;
-            float ix = pos.x + MathUtils.cosDeg(a) * ring;
-            float iy = pos.y + MathUtils.sinDeg(a) * ring;
-            float ox = pos.x + MathUtils.cosDeg(a) * (ring + 9f);
-            float oy = pos.y + MathUtils.sinDeg(a) * (ring + 9f);
-            shapes.rectLine(ix, iy, ox, oy, 2.2f);
+        // Dashes rotatorios brillantes (campo activo) o rojos lentos (apagado).
+        int DOTS = 36;
+        for (int i = 0; i < DOTS; i++) {
+            float a = i * (360f / DOTS) + rotation * 0.25f;
+            float dx = pos.x + MathUtils.cosDeg(a) * ring;
+            float dy = pos.y + MathUtils.sinDeg(a) * ring;
+            boolean on = (i % 6) < 4;
+            float alpha;
+            if (active) {
+                alpha = on ? 0.42f + 0.20f * pulse : 0.10f;
+            } else {
+                alpha = MathUtils.sin(time * 2.1f + i * 0.8f) > 0.55f ? 0.16f : 0.05f;
+            }
+            shapes.setColor(c.r, c.g, c.b, alpha);
+            shapes.circle(dx, dy, active ? 2.0f : 1.5f, 6);
         }
     }
 
@@ -295,6 +333,18 @@ final class Station {
         art.glow(batch, pos.x, pos.y, def.radius * 0.8f, Color.WHITE, 0.12f * pulse);
         art.glow(batch, pos.x, pos.y - def.radius * 0.92f,
                 def.radius * 0.5f, LIGHT_WARM, 0.22f * pulse);
+        boolean active = energy.active();
+        float ring = def.safeRadius;
+        if (ring > 0f) {
+            float rp = 0.6f + 0.4f * MathUtils.sin(time * (active ? 1.1f : 2.1f));
+            Color c = active ? LIGHT : FIELD_OFF;
+            for (int i = 0; i < 4; i++) {
+                float a = i * 90f + rotation * 0.10f;
+                art.glow(batch, pos.x + MathUtils.cosDeg(a) * ring,
+                        pos.y + MathUtils.sinDeg(a) * ring,
+                        26f, c, (active ? 0.20f : 0.08f) * rp);
+            }
+        }
     }
 
 }
