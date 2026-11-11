@@ -1069,10 +1069,14 @@ public class MyGame implements ApplicationListener {
                 bw * 0.9f, 46f * u);
         btnRescue = new Button("PEDIR RESCATE", cx + bw * 0.05f, h * 0.46f,
                 bw * 0.9f, 46f * u);
-        float navBtnW = Math.min(100f * u, w * 0.20f);
-        btnMap = new Button("MAPA", w * 0.5f - navBtnW - 2f * u, pad,
-                navBtnW + 4f * u, 44f * u);
-        btnRadar = new Button("RADAR", w * 0.5f + 2f * u, pad,
+        // MAPA/RADAR centrados en la franja libre entre joystick (izq) y acelerador (der).
+        float navZoneL = joyCx + joyR * 1.1f;
+        float navZoneR = w - pad - 60f * u;
+        float navMid = (navZoneL + navZoneR) * 0.5f;
+        float navBtnW = Math.min(88f * u, (navZoneR - navZoneL) * 0.36f);
+        btnMap = new Button("MAPA", navMid - navBtnW - 3f * u, pad,
+                navBtnW, 44f * u);
+        btnRadar = new Button("RADAR", navMid + 3f * u, pad,
                 navBtnW, 44f * u);
         btnBuildBase = new Button("CONSTRUIR BASE", cx + bw * 0.05f, h * 0.54f,
                 bw * 0.9f, 46f * u);

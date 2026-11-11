@@ -174,7 +174,7 @@ final class PlayHud {
                         + Math.round(world.ship.cargo().capacity()) + " UM"
                         + "   MODS " + upgrades.shipModuleCount() + "/"
                         + upgrades.loadout().moduleSlots(),
-                pad + 8f * u, h - 134f * u, 0.60f * u, w - 2f * pad,
+                pad + 8f * u, h - 134f * u, 0.60f * u, compassBarX(w) - 16f * u,
                 Visuals.TEXT_DIM);
         drawEnergyText(w, h);
         drawCompassText(w, h);
@@ -775,15 +775,16 @@ final class PlayHud {
     }
 
     private float compassBarW(float w) {
-        return Math.min(w * 0.66f, 300f * u);
+        return Math.min(w * 0.50f, 280f * u);
     }
 
     private float compassBarX(float w) {
         return (w - compassBarW(w)) * 0.5f;
     }
 
+    /** Brujula en la banda libre superior (bajo los chips); antes iba al fondo y el joystick la tapaba. */
     private float compassBarY(float h) {
-        return 16f * u + 126f * u;
+        return h - 160f * u;
     }
 
     private void drawCompassShapes(float w, float h) {
@@ -877,7 +878,7 @@ final class PlayHud {
         float abs = MathUtils.atan2(dy, dx) * MathUtils.radiansToDegrees;
         float rel = Ship.wrapDeg(abs - world.ship.heading);
         boolean behind = Math.abs(rel) > 90f;
-        float y = compassBarY(h) + 66f * u;
+        float y = compassBarY(h) - 34f * u;
         ui.textLeftFit("OBJETIVO  " + target.label, compassBarX(w),
                 y, 0.62f * u, compassBarW(w) * 0.72f, Visuals.GOLD);
         ui.textRight((behind ? "DETRAS " : "") + Math.round(dist) + " u",
@@ -892,7 +893,7 @@ final class PlayHud {
         }
         float bw = Math.min(w * 0.82f, 360f * u);
         float x = (w - bw) * 0.5f;
-        float y = compassBarY(h) + 96f * u;
+        float y = h * 0.25f;
         ui.panel(x, y, bw, 58f * u, 6f * u, COMPASS_PANEL,
                 hud.inDockCorridor ? Visuals.GOOD : Visuals.PANEL_EDGE);
         // Indicador lateral: corredor y desviación.
@@ -914,7 +915,7 @@ final class PlayHud {
         }
         float bw = Math.min(w * 0.82f, 360f * u);
         float x = (w - bw) * 0.5f;
-        float y = compassBarY(h) + 96f * u;
+        float y = h * 0.25f;
         ui.textLeftFit("ATRAQUE  D " + Math.round(hud.dockDistance) + " u",
                 x + 10f * u, y + 44f * u, 0.62f * u, bw * 0.44f, Visuals.ACCENT);
         ui.textRight("V " + Math.round(hud.dockSpeed) + "  ANG "

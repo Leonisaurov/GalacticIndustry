@@ -435,7 +435,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T23:17:31-06:00",
+    "lastUpdated": "2026-11-10T23:19:24-06:00",
     "lastSessionId": "S-118",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -15964,7 +15964,7 @@
       "changeType": "DISENO",
       "priority": "P1",
       "createdAt": "2026-11-08T17:36:22-06:00",
-      "updatedAt": "2026-11-10T23:19:23-06:00",
+      "updatedAt": "2026-11-10T23:22:40-06:00",
       "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte). Segunda ampliacion (2026-11-10): T15 interfaz adaptativa (u responsivo en todas las pantallas + espejo U100 en testlib), T16 interiores organicos de nave, T17 personajes articulados (avatar y NPCs).",
       "motivation": "UPD-003 renovo la interfaz pero excluyo el mundo 2D. Todas las naves comparten silueta, los tipos de asteroide son identicos, el fondo de partida esta casi vacio y las particulas son circulos planos. El usuario pide que naves, espacios, meteoritos y todos los elementos se vean mas bonitos.",
       "affectedSystems": [
@@ -17594,7 +17594,7 @@
           "description": "La brujula queda tapada por el joystick y por el acelerador; MAPA ligeramente tapada por el joystick. Reorganizar: brujula a la banda libre superior (bajo los chips lodata), MAPA/RADAR reescalados y centrados en la franja libre central; joystick y acelerador sin solapes; revisar el 03_play en dispositivo.",
           "category": "implementation",
           "priority": "P1",
-          "status": "PENDIENTE",
+          "status": "COMPLETADO",
           "countsForProgress": true,
           "dependencies": [],
           "relatedTaskIds": [],
@@ -17609,7 +17609,10 @@
           "contextDocs": [
             "docs/updates/UPD-007.md"
           ],
-          "artifacts": [],
+          "artifacts": [
+            "src/com/example/codegame/PlayHud.java",
+            "src/com/example/codegame/MyGame.java"
+          ],
           "acceptanceCriteria": [
             "La brujula no queda tapada por joystick ni acelerador",
             "MAPA y RADAR libres del joystick",
@@ -17617,16 +17620,39 @@
             "Capturas 03_play revisadas; 22_ui_polish y tests de HUD verdes"
           ],
           "tests": [
-            "07_visual_play",
-            "22_ui_polish",
-            "03_controls",
-            "02_navigation"
+            "07_visual_play (dispositivo): OK",
+            "22_ui_polish (dispositivo): OK",
+            "03_controls (dispositivo): OK",
+            "02_navigation (dispositivo): OK"
           ],
           "technicalNotes": "Brújula: anclaje desde el borde superior (h - 152u) sobre la banda libre; MAPA/RADAR en la franja libre central (entre joystick visual y acelerador), width navBtnW ajustado.",
-          "executionLog": [],
-          "evidence": [],
+          "executionLog": [
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T23:19:24-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Tarea reclamada por S-119."
+            },
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T23:19:24-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "HUD reorganizado sin solapes: brujula en banda superior libre, MAPA/RADAR reescalados en la franja central libre, CARGA/MODS acotado, ATRAQUE anclado propio."
+            }
+          ],
+          "evidence": [
+            "Brujula reubicada de la banda inferior (donde el joystick y el acelerador la tapaban) a la banda superior libre bajo los chips (h - 160u); ancho reducido a 0.50w/280u; la fila OBJETIVO queda bajo la barra (y - 34u)",
+            "Panel ATRAQUE desacoplado de la brujula: anclaje propio y = h * 0.25f (posicion original)",
+            "MAPA y RADAR reescalados y centrados en la franja libre entre joystick visual (joyR*1.1f) y borde izquierdo del acelerador; navBtnW = min(88u, 0.36 * zona libre)",
+            "Texto CARGA/MODS acotado antes del borde de la brujula (compassBarX - 16u)",
+            "Captura 03_play.png revisada: brujula visible sobre el horizonte entre O2 y HP; MAPA y RADAR libres y centrados; joystick/acelerador sin solapes"
+          ],
           "createdAt": "2026-11-10T23:15:00-06:00",
-          "updatedAt": "2026-11-10T23:15:00-06:00"
+          "updatedAt": "2026-11-10T23:22:40-06:00",
+          "assignedSessionId": "S-119",
+          "assignedAt": "2026-11-10T23:19:24-06:00"
         },
         {
           "id": "UPD-007-T20",
@@ -21607,7 +21633,7 @@
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-10T23:17:31-06:00",
+  "derivadoDe": "2026-11-10T23:19:24-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -21677,8 +21703,8 @@
     },
     "UPD-007": {
       "estado": "EN_PROGRESO",
-      "hechas": 17,
-      "porcentaje": 81,
+      "hechas": 18,
+      "porcentaje": 86,
       "total": 21
     },
     "UPD-008": {
@@ -21763,7 +21789,7 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-10T23:17:31-06:00",
+    "fecha": "2026-11-10T23:19:24-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"
