@@ -24,6 +24,7 @@ final class StationScreen {
     private final ShapeRenderer shapes;
     private final SpaceBackground space;
 
+    private static final ShipModuleDef[] MODULE_VALUES = ShipModuleDef.values();
     private final Array<Button> rowButtons = new Array<>();
     private final Array<Button> tabButtons = new Array<>();
     private Button btnUndock, btnEnter, btnEquip;
@@ -74,7 +75,7 @@ final class StationScreen {
         tabButtons.add(new Button("MODULOS", px + 40f * u + 2f * tabW, tabY, tabW, tabH));
         tabButtons.add(new Button("MERCADO", px + 50f * u + 3f * tabW, tabY, tabW, tabH));
 
-        rows = tab == 0 ? 5 : tab == 1 ? Upgrades.COUNT : ShipModuleDef.values().length;
+        rows = tab == 0 ? 5 : tab == 1 ? Upgrades.COUNT : MODULE_VALUES.length;
         listTop = h - 160f * u;
         float bottom = py + 100f * u;
         rowGap = 8f * u;
@@ -214,7 +215,7 @@ final class StationScreen {
 
     /** Instala el módulo en la primera ranura libre o retira el que ya está. */
     private void toggleModule(int index) {
-        ShipModuleDef def = ShipModuleDef.values()[index];
+        ShipModuleDef def = MODULE_VALUES[index];
         int installed = game.shipModuleSlot(def);
         if (installed >= 0) {
             if (game.removeShipModule(installed)) {
@@ -248,7 +249,7 @@ final class StationScreen {
             return "SIN CREDITOS";
         }
         if (tab == 2) {
-            ShipModuleDef def = ShipModuleDef.values()[index];
+            ShipModuleDef def = MODULE_VALUES[index];
             if (game.shipModuleSlot(def) >= 0) {
                 return "INSTALADO";
             }
@@ -374,7 +375,7 @@ final class StationScreen {
             return;
         }
         if (tab == 2) {
-            drawModuleRowIcon(ShipModuleDef.values()[index], cx, cy, r, c);
+            drawModuleRowIcon(MODULE_VALUES[index], cx, cy, r, c);
             return;
         }
         switch (index) {
@@ -394,7 +395,15 @@ final class StationScreen {
                 shapes.circle(cx, cy, r * 0.34f, 8);
                 break;
             default:
-                ui.drawGearIcon(cx, cy, r, c);
+                // Reparar: tu nave danada, con alas y categoria reales.
+                Ship repShip = game.world != null ? game.world.ship : null;
+                ShipClassDef repClass = repShip != null ? repShip.shipClass : ShipClassDef.MINER;
+                ShipSpec.Category repCat = game.session.ownedShip != null
+                        ? game.session.ownedShip.category : ShipSpec.Category.USED;
+                float wingL = repShip != null ? repShip.part[Ship.WING_LEFT] : 0f;
+                float wingR = repShip != null ? repShip.part[Ship.WING_RIGHT] : 0f;
+                Ship.drawBody(shapes, cx, cy, 90f, 13f * game.u, false, 1f, game.time,
+                        wingL, wingR, repClass, repCat, null, null);
                 break;
         }
     }
@@ -443,8 +452,8 @@ final class StationScreen {
 
     private void drawModuleRows() {
         float u = game.u;
-        for (int i = 0; i < ShipModuleDef.values().length; i++) {
-            ShipModuleDef def = ShipModuleDef.values()[i];
+        for (int i = 0; i < MODULE_VALUES.length; i++) {
+            ShipModuleDef def = MODULE_VALUES[i];
             Button b = rowButtons.get(i);
             int slot = game.shipModuleSlot(def);
             boolean can = rowEnabled(i);
@@ -478,24 +487,11 @@ final class StationScreen {
 
     private void drawModuleRowIcon(ShipModuleDef def, float cx, float cy,
                                    float r, Color c) {
-        switch (def) {
-            case AUTOPILOT:
-                ui.drawWarpIcon(cx, cy, r, c);
-                break;
-            case RADAR:
-                ui.drawStationIcon(cx, cy, r * 0.82f, c);
-                break;
-            case MINING:
-                ui.drawEnergyIcon(cx, cy, r, c);
-                break;
-            case PROPULSION:
-                ui.drawFuelIcon(cx, cy, r);
-                break;
-            case TOOLS:
-            default:
-                ui.drawGearIcon(cx, cy, r, c);
-                break;
-        }
+        // Placa oscura + nucleo de color: el mismo lenguaje que el casco.
+        shapes.setColor(0.08f, 0.11f, 0.15f, 0.95f);
+        shapes.circle(cx, cy, r * 0.92f, 12);
+        shapes.setColor(Ship.moduleColor(def));
+        shapes.circle(cx, cy, r * 0.55f, 10);
     }
 
     private void drawServiceRow(int index, String title, String desc, String status) {
@@ -517,7 +513,7 @@ final class StationScreen {
             return game.upgrades.canBuy(index);
         }
         if (tab == 2) {
-            ShipModuleDef def = ShipModuleDef.values()[index];
+            ShipModuleDef def = MODULE_VALUES[index];
             if (game.shipModuleSlot(def) >= 0) {
                 return true;
             }

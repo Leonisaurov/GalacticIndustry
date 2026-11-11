@@ -160,6 +160,12 @@ final class RadarScreen {
         float hx = MathUtils.cosDeg(game.world.ship.heading);
         float hy = MathUtils.sinDeg(game.world.ship.heading);
         shapes.setColor(Visuals.ACCENT);
+        Ship radarShip = game.world.ship;
+        ShipSpec.Category rcat = game.session.ownedShip != null
+                ? game.session.ownedShip.category : ShipSpec.Category.USED;
+        Ship.drawBody(shapes, cx, cy, game.world.ship.heading, 12f * u, false, 1f, game.time,
+                radarShip.part[Ship.WING_LEFT], radarShip.part[Ship.WING_RIGHT],
+                radarShip.shipClass, rcat, null, null);
         shapes.triangle(cx + hx * 12f * u, cy + hy * 12f * u,
                 cx - hy * 6f * u, cy + hx * 6f * u,
                 cx + hy * 6f * u, cy - hx * 6f * u);

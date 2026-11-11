@@ -467,12 +467,13 @@ final class LocalMapScreen {
         float c = MathUtils.cosDeg(angle);
         float s = MathUtils.sinDeg(angle);
         float size = 11f * u;
-        shapes.setColor(Visuals.ACCENT);
-        shapes.triangle(sx + c * size, sy + s * size,
-                sx - s * size * 0.6f - c * size * 0.5f,
-                sy + c * size * 0.6f - s * size * 0.5f,
-                sx + s * size * 0.6f - c * size * 0.5f,
-                sy - c * size * 0.6f - s * size * 0.5f);
+        // Icono = silueta real de tu clase con dano y categoria.
+        Ship mapShip = game.world.ship;
+        ShipSpec.Category cat = game.session.ownedShip != null
+                ? game.session.ownedShip.category : ShipSpec.Category.USED;
+        Ship.drawBody(shapes, sx, sy, angle, size, false, 1f, game.time,
+                mapShip.part[Ship.WING_LEFT], mapShip.part[Ship.WING_RIGHT],
+                mapShip.shipClass, cat, null, null);
     }
 
     private void drawSelected() {

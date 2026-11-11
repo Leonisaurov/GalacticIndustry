@@ -26,6 +26,8 @@ final class OverlayRenderer {
     private final SpriteBatch batch;
     private final ShapeRenderer shapes;
     private final Visuals art;
+    private final ShipModuleDef[] menuModuleScratch = new ShipModuleDef[ShipLoadout.MODULE_SLOTS];
+    private final int[] menuLevelScratch = new int[ShipLoadout.COUNT];
 
     OverlayRenderer(MyGame game, UiKit ui, SpriteBatch batch, ShapeRenderer shapes, Visuals art) {
         this.game = game;
@@ -81,7 +83,22 @@ final class OverlayRenderer {
 
         beginShapes();
         game.space.planet(planetX, planetY, planetR);
-        Ship.drawBody(shapes, shipX, shipY, shipHeading, shipSize, true, 1f, game.time);
+        // El menu muestra TU nave: clase, categoria, dano, modulos y niveles.
+        Ship playerShip = game.world != null ? game.world.ship : null;
+        ShipClassDef menuClass = playerShip != null ? playerShip.shipClass : ShipClassDef.MINER;
+        ShipSpec.Category menuCat = game.session != null && game.session.ownedShip != null
+                ? game.session.ownedShip.category : ShipSpec.Category.NEW;
+        float menuWingL = playerShip != null ? playerShip.part[Ship.WING_LEFT] : Ship.PART_MAX;
+        float menuWingR = playerShip != null ? playerShip.part[Ship.WING_RIGHT] : Ship.PART_MAX;
+        if (game.upgrades != null) {
+            ShipLoadout lo = game.upgrades.loadout();
+            for (int i = 0; i < menuModuleScratch.length; i++) {
+                menuModuleScratch[i] = ShipModuleDef.byId(lo.module(i));
+                menuLevelScratch[i] = lo.level(i);
+            }
+        }
+        Ship.drawBody(shapes, shipX, shipY, shipHeading, shipSize, true, 1f, game.time,
+                menuWingL, menuWingR, menuClass, menuCat, menuModuleScratch, menuLevelScratch);
         ui.frame(pad, pad, w - 2f * pad, h - 2f * pad, 14f * u,
                 Visuals.GLASS, Visuals.PANEL_EDGE, Visuals.ACCENT);
         ui.frame(cx, cy, cw, ch, 16f * u,

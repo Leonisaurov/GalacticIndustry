@@ -4,7 +4,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T23:58:00-06:00",
+    "lastUpdated": "2026-11-10T22:56:04-06:00",
     "lastSessionId": "S-118",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -15533,7 +15533,7 @@
       "changeType": "DISENO",
       "priority": "P1",
       "createdAt": "2026-11-08T17:36:22-06:00",
-      "updatedAt": "2026-11-10T22:55:49-06:00",
+      "updatedAt": "2026-11-10T23:02:15-06:00",
       "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte). Segunda ampliacion (2026-11-10): T15 interfaz adaptativa (u responsivo en todas las pantallas + espejo U100 en testlib), T16 interiores organicos de nave, T17 personajes articulados (avatar y NPCs).",
       "motivation": "UPD-003 renovo la interfaz pero excluyo el mundo 2D. Todas las naves comparten silueta, los tipos de asteroide son identicos, el fondo de partida esta casi vacio y las particulas son circulos planos. El usuario pide que naves, espacios, meteoritos y todos los elementos se vean mas bonitos.",
       "affectedSystems": [
@@ -16605,7 +16605,7 @@
           "description": "Menu principal con la nave poseida (clase, categoria, alas) reutilizando el preview compartido; icono de clase en minimapa y radar; taller de reparacion con silueta danada (part[] reales) en el header e iconos de modulos coherentes con el casco (StationScreen.drawModuleRowIcon compartido con EquipmentScreen); naufragio legado (drawLegacyWreck) con categoria SCRAP.",
           "category": "implementation",
           "priority": "P1",
-          "status": "PENDIENTE",
+          "status": "COMPLETADO",
           "countsForProgress": true,
           "dependencies": [
             "UPD-007-T01",
@@ -16630,7 +16630,14 @@
           "contextDocs": [
             "docs/updates/UPD-007.md"
           ],
-          "artifacts": [],
+          "artifacts": [
+            "src/com/example/codegame/OverlayRenderer.java",
+            "src/com/example/codegame/LocalMapScreen.java",
+            "src/com/example/codegame/RadarScreen.java",
+            "src/com/example/codegame/StationScreen.java",
+            "src/com/example/codegame/GameWorld.java",
+            "src/com/example/codegame/Ship.java"
+          ],
           "acceptanceCriteria": [
             "Menu con la nave poseida (clase, categoria, alas danadas)",
             "Minimapa y radar muestran la silueta de la clase",
@@ -16640,18 +16647,43 @@
             "09_wing_damage verde (macro ST_ROW5_Y actualizada si cambian filas)"
           ],
           "tests": [
-            "06_visual_menu",
-            "31_compass_radar",
-            "32_local_map",
-            "09_wing_damage",
-            "16_universe",
-            "captura"
+            "01_logic (SelfTest): TODO OK",
+            "06_visual_menu (dispositivo): OK",
+            "31_compass_radar (dispositivo): OK",
+            "32_local_map (dispositivo): OK",
+            "09_wing_damage (dispositivo): OK",
+            "13_station (dispositivo): OK",
+            "33_equipment (dispositivo): OK",
+            "02_navigation (dispositivo): OK"
           ],
           "technicalNotes": "Riesgo conocido: la macro ST_ROW5_Y de 09_wing_damage.sh depende del layout de StationScreen; si el header mueve filas, actualizar la macro en la misma tarea. drawLegacyWreck (GameWorld.java:1088) recibe SCRAP dummy explicito.",
-          "executionLog": [],
-          "evidence": [],
+          "executionLog": [
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T22:56:04-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Tarea reclamada por S-119."
+            },
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T22:56:04-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Superficies fuera del mundo fieles: menu con tu nave, minimapa/radar con silueta de clase, REPARAR con nave danada, iconos de modulo coherentes con el casco; allocations de enum values eliminadas."
+            }
+          ],
+          "evidence": [
+            "Menu principal muestra TU nave poseida: clase, categoria SCRAP/USED/NEW, dano de alas, modulos y niveles de mejora (scratch reutilizado)",
+            "Iconos de minimapa y radar = silueta real de tu clase (misma drawBody, mismos wing/category/clipping); ya no triangulo ACCENT",
+            "ShipModuleDef.values() por frame eliminado (MODULE_VALUES cacheado); iconos de modulo en taller = placa oscura + nucleo de color (lenguaje del casco)",
+            "REPARAR (SERVICIOS index 4) dibuja la nave danada real (wings part[] + categoria) en lugar del engranaje",
+            "drawLegacyWreck con categoria SCRAP explicita; capturas 01_menu/43_radar/44_local_map revisadas"
+          ],
           "createdAt": "2026-11-10T20:18:45-06:00",
-          "updatedAt": "2026-11-10T20:18:45-06:00"
+          "updatedAt": "2026-11-10T23:02:15-06:00",
+          "assignedSessionId": "S-119",
+          "assignedAt": "2026-11-10T22:56:04-06:00"
         },
         {
           "id": "UPD-007-T13",

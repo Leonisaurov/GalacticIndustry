@@ -733,7 +733,7 @@ class Ship {
     }
 
     /** Color de acento por modulo instalado. */
-    private static Color moduleColor(ShipModuleDef def) {
+    static Color moduleColor(ShipModuleDef def) {
         switch (def) {
             case MINING:
                 return Visuals.TRACTOR;
