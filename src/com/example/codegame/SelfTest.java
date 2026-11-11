@@ -151,6 +151,7 @@ public class SelfTest {
         final float dt = 1f / 60f;
         GameWorld b = new GameWorld(new Upgrades(true));
         b.start();
+        b.station.pos.set(0f, 4000f);
         Asteroid rock = new Asteroid(x, y, size);
         rock.vel.set(rvx, rvy);
         b.pilot.target(rock);
@@ -1394,6 +1395,9 @@ public class SelfTest {
         GameWorld mineWorld = new GameWorld(new Upgrades(true));
         mineWorld.start();
         mineWorld.immortal = true;
+        // La nodriza gigante (radio seguro 810) empujaría las rocas del test;
+        // se aleja de la zona de pruebas (no afecta a chunks/generación).
+        mineWorld.station.pos.set(0f, 4000f);
         mineWorld.asteroids.clear();
         Asteroid mineTarget = new Asteroid(100f, 0f, Asteroid.MEDIUM,
                 AsteroidType.C, 15, 15, 104L);
@@ -1410,6 +1414,7 @@ public class SelfTest {
         GameSession mineSession = new GameSession(new PlayerProfile(new Upgrades(true)));
         mineSession.startRun();
         mineSession.sector.immortal = true;
+        mineSession.sector.station.pos.set(0f, 4000f);
         mineSession.sector.asteroids.clear();
         Asteroid cargoRock = new Asteroid(100f, 0f, Asteroid.MEDIUM,
                 AsteroidType.C, 15, 15, 201L);
@@ -1436,6 +1441,7 @@ public class SelfTest {
         GameSession fullMineSession = new GameSession(new PlayerProfile(new Upgrades(true)));
         fullMineSession.startRun();
         fullMineSession.sector.immortal = true;
+        fullMineSession.sector.station.pos.set(0f, 4000f);
         fullMineSession.sector.asteroids.clear();
         Asteroid fullRock = new Asteroid(100f, 0f, Asteroid.MEDIUM,
                 AsteroidType.C, 15, 15, 202L);
@@ -1464,6 +1470,7 @@ public class SelfTest {
         GameWorld mineAuto = new GameWorld(new Upgrades(true));
         mineAuto.start();
         mineAuto.immortal = true;
+        mineAuto.station.pos.set(0f, 4000f);
         mineAuto.asteroids.clear();
         mineAuto.fuel.clear();
         Asteroid autoTarget = new Asteroid(200f, 0f, Asteroid.MEDIUM,
@@ -1488,6 +1495,7 @@ public class SelfTest {
         GameWorld mineFull = new GameWorld(new Upgrades(true));
         mineFull.start();
         mineFull.immortal = true;
+        mineFull.station.pos.set(0f, 4000f);
         mineFull.asteroids.clear();
         mineFull.fuel.clear();
         Asteroid fullAutoRock = new Asteroid(200f, 0f, Asteroid.MEDIUM,
@@ -1508,6 +1516,7 @@ public class SelfTest {
         GameWorld fragWorld = new GameWorld(new Upgrades(true));
         fragWorld.start();
         fragWorld.immortal = true;
+        fragWorld.station.pos.set(0f, 4000f);
         fragWorld.asteroids.clear();
         fragWorld.fuel.clear();
         Asteroid fragRock = new Asteroid(300f, 0f, Asteroid.SMALL,
@@ -1539,6 +1548,7 @@ public class SelfTest {
         GameWorld fragLarge = new GameWorld(new Upgrades(true));
         fragLarge.start();
         fragLarge.immortal = true;
+        fragLarge.station.pos.set(0f, 4000f);
         fragLarge.asteroids.clear();
         fragLarge.fuel.clear();
         Asteroid largeRock = new Asteroid(300f, 0f, Asteroid.LARGE,
@@ -1733,6 +1743,7 @@ public class SelfTest {
                         && Math.abs(legacyOreLoaded.fragments.get(0).life() - 25f) < 0.01f);
         GameWorld allFragments = new GameWorld(new Upgrades(true));
         allFragments.start();
+        allFragments.station.pos.set(0f, 4000f);
         allFragments.immortal = true;
         allFragments.fragmentShare = 1f;
         allFragments.fragmentLoss = 0f;
@@ -1754,6 +1765,7 @@ public class SelfTest {
                 wholeUnits == 12 && allFragments.asteroids.size == 0);
         GameWorld zeroShare = new GameWorld(new Upgrades(true));
         zeroShare.start();
+        zeroShare.station.pos.set(0f, 4000f);
         zeroShare.immortal = true;
         zeroShare.fragmentShare = 0f;
         zeroShare.fragmentLoss = 0f;
@@ -1881,6 +1893,7 @@ public class SelfTest {
         // Piloto automático: meteorito. Debe destruirlo sin recibir golpes.
         GameWorld pa = new GameWorld(new Upgrades(true));
         pa.start();
+        pa.station.pos.set(0f, 4000f);
         pa.asteroids.clear();
         pa.fuel.clear();
         Asteroid rock = new Asteroid(350f, 60f, Asteroid.MEDIUM);
@@ -1899,6 +1912,7 @@ public class SelfTest {
         // Frenada tras destruir el objetivo: se lanza a velocidad alta y debe parar.
         GameWorld pb = new GameWorld(new Upgrades(true));
         pb.start();
+        pb.station.pos.set(0f, 4000f);
         pb.asteroids.clear();
         pb.fuel.clear();
         Asteroid brakeRock = new Asteroid(420f, 0f, Asteroid.SMALL);
@@ -1941,9 +1955,9 @@ public class SelfTest {
                         && Math.abs(stationWorld.station.pos.x - GameData.MOTHERSHIP_X) < 0.01f
                         && Math.abs(stationWorld.station.pos.y - GameData.MOTHERSHIP_Y) < 0.01f);
         check("la nodriza tiene radio, acople y zona segura",
-                stationWorld.station.def.radius == 200f
-                        && stationWorld.station.def.dockRadius == 260f
-                        && stationWorld.station.def.safeRadius == 480f);
+                stationWorld.station.def.radius == 340f
+                        && stationWorld.station.def.dockRadius == 440f
+                        && stationWorld.station.def.safeRadius == 810f);
         check("la nodriza ofrece todos los servicios",
                 stationWorld.station.def.serviceCount() == 6
                         && stationWorld.station.def.repair
@@ -4272,6 +4286,7 @@ public class SelfTest {
         gate.immortal = true;
         gate.asteroids.clear();
         gate.fuel.clear();
+        gate.station.pos.set(0f, 4000f);
         Asteroid gateRock = new Asteroid(120f, 0f, Asteroid.MEDIUM,
                 AsteroidType.M, 50, 50, 904L);
         gateRock.vel.set(0f, 0f);

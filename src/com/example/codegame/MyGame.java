@@ -176,6 +176,8 @@ public class MyGame implements ApplicationListener {
     private final Vector2 pullTo = new Vector2();
     private boolean manualDockTest;
     private boolean navTest;
+    /** Arranca lejos de la nodriza para probar el acelerador sin auto-acople. */
+    private boolean thrustTest;
     private boolean compassTest;
     private boolean brokeTest;
     private boolean reduceFlashTest;
@@ -256,6 +258,11 @@ public class MyGame implements ApplicationListener {
     /** Instala radar y navegación y deja un asteroide cercano (T09/T10/T43). */
     public void enableNavTest() {
         navTest = true;
+    }
+
+    /** Arranca la nave lejos de la nodriza para probar el acelerador sin auto-acople. */
+    public void enableThrustTest() {
+        thrustTest = true;
     }
 
     /** Coloca la nodriza detrás para probar la brújula básica (T08). */
@@ -887,6 +894,21 @@ public class MyGame implements ApplicationListener {
             Asteroid navRock = new Asteroid(400f, -2000f, Asteroid.MEDIUM);
             navRock.vel.set(0f, 0f);
             world.asteroids.add(navRock);
+        } else if (thrustTest) {
+            session.startRun();
+            runActive = true;
+            state = PLAYING;
+            // Lejos de la nodriza: el acople automático no entra en juego.
+            world.asteroids.clear();
+            world.fuel.clear();
+            world.ship.pos.set(0f, -2400f);
+            world.ship.heading = 90f;
+            world.ship.dir.set(0f, 1f);
+            world.ship.vel.setZero();
+            Asteroid thrustRock = new Asteroid(300f, -2400f, Asteroid.MEDIUM);
+            thrustRock.vel.set(0f, 0f);
+            world.asteroids.add(thrustRock);
+            world.fuel.add(new FuelPickup(-300f, -2400f));
         } else if (brokeTest) {
             session.beginStarterFlow(true);
             upgrades.setCoins(0);

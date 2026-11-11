@@ -277,15 +277,22 @@ swipe_horizontal() {
 }
 
 # Reintenta el gesto del acelerador hasta que la telemetría confirme empuje.
+# Desde UPD-007 el acople automático succiona la nave si el jugador acelera con
+# el acelerador cerca del corredor: el empuje se anula en cuanto entra a PULL_IN.
+# Por eso el empuje se comprueba a los pocos décimas de segundo tras el gesto.
 ensure_throttle() {
-    local x=$1 y=$2 dx=${3:-60} i value
-    for ((i = 0; i < 3; i++)); do
-        swipe_horizontal "$x" "$y" "$dx" 0.2
-        sleep 1.0
-        value=$(latest_status | json_get throttle)
-        if awk -v a="${value:-0}" 'BEGIN { exit !(a > 0.05) }'; then
-            return 0
-        fi
+    local x=$1 y=$2 dx=${3:-60} i j value
+    for ((i = 0; i < 2; i++)); do
+        # 0.15s: la lectura necesita ver el empuje antes de que el acople
+        # automático entre en PULL_IN y lo anule.
+        swipe_horizontal "$x" "$y" "$dx" 0.15
+        for ((j = 0; j < 10; j++)); do
+            value=$(latest_status | json_get throttle)
+            if awk -v a="${value:-0}" 'BEGIN { exit !(a > 0.05) }'; then
+                return 0
+            fi
+            sleep 0.15
+        done
     done
     return 1
 }

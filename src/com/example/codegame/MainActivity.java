@@ -76,6 +76,8 @@ public class MainActivity extends AndroidApplication {
                 && getIntent().getBooleanExtra("manual_dock_test", false);
         boolean navTest = getIntent() != null
                 && getIntent().getBooleanExtra("nav_test", false);
+        boolean thrustTest = getIntent() != null
+                && getIntent().getBooleanExtra("thrust_test", false);
         boolean compassTest = getIntent() != null
                 && getIntent().getBooleanExtra("compass_test", false);
         boolean brokeTest = getIntent() != null
@@ -104,6 +106,9 @@ public class MainActivity extends AndroidApplication {
         }
         if (navTest) {
             game.enableNavTest();
+        }
+        if (thrustTest) {
+            game.enableThrustTest();
         }
         if (compassTest) {
             game.enableCompassTest();

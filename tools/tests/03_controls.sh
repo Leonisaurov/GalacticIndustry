@@ -4,10 +4,10 @@ set -euo pipefail
 source "$(dirname "$0")/testlib.sh"
 
 prepare_device_module
-launch_app "--ez test_mode true"
-wait_current_state MENU 10 || fail "no se llegó al menú"
-tap "$((W / 2))" "$MENU_PLAY_Y" 0.2
-wait_current_state PLAYING 5 || fail "no empezó la partida"
+# thrust_test arranca lejos de la nodriza: con el acople automático (R-020),
+# acelerar desde el spawn inicial succiona el barco antes de llegar al assert.
+launch_app "--ez test_mode true --ez thrust_test true"
+wait_current_state PLAYING 10 || fail "no arrancó la prueba de empuje"
 sleep 1.0
 status=$(latest_status)
 assert_eq "estado en partida" PLAYING "$(printf '%s' "$status" | json_get state)"
