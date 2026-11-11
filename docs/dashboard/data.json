@@ -6,7 +6,7 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-10T22:25:00-06:00",
+      "lastUpdated": "2026-11-10T21:45:00-06:00",
       "lastSessionId": "S-118",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
@@ -15535,7 +15535,7 @@
         "changeType": "DISENO",
         "priority": "P1",
         "createdAt": "2026-11-08T17:36:22-06:00",
-        "updatedAt": "2026-11-10T21:25:36-06:00",
+        "updatedAt": "2026-11-10T21:30:58-06:00",
         "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte).",
         "motivation": "UPD-003 renovo la interfaz pero excluyo el mundo 2D. Todas las naves comparten silueta, los tipos de asteroide son identicos, el fondo de partida esta casi vacio y las particulas son circulos planos. El usuario pide que naves, espacios, meteoritos y todos los elementos se vean mas bonitos.",
         "affectedSystems": [
@@ -16398,7 +16398,7 @@
             "description": "Pasada grafica de interiores: mobiliario y props estaticos por Interactable.Action (STORAGE contenedores/palets; REPAIR banco/gruía; REFINERY criol luminoso; MARKET mostrador/carteles; EXIT esclusa; BUY_SHIP escritorio+silueta; EQUIP racks con slots; FUEL surtidores/tanque; CONTRACTS tablon; REST literas); fix ZONA DE DESCANSO (Action.REST en Interactable.java; InteriorScene.java:259); NPCs con cuerpo y rol derivado del origen (NpcActor.role: DEALER/WORKSHOP/TECH/CIVIL) diferenciados por silueta ademas del matiz; hangar con la nave poseida (drawBody con clase/categoria/alas si session.hasShip); paredes/suelos con sombreado; pasada aditiva de luz; pulsos < 3 Hz; 18_interiors intacto (3 habitaciones / 2 puertas / 3 interactuables).",
             "category": "implementation",
             "priority": "P1",
-            "status": "PENDIENTE",
+            "status": "COMPLETADO",
             "countsForProgress": true,
             "dependencies": [],
             "relatedTaskIds": [],
@@ -16420,7 +16420,13 @@
             "contextDocs": [
               "docs/updates/UPD-007.md"
             ],
-            "artifacts": [],
+            "artifacts": [
+              "src/com/example/codegame/InteriorRenderer.java",
+              "src/com/example/codegame/InteriorScene.java",
+              "src/com/example/codegame/NpcActor.java",
+              "src/com/example/codegame/Interactable.java",
+              "src/com/example/codegame/MyGame.java"
+            ],
             "acceptanceCriteria": [
               "Mobiliario y props por accion (tabla cerrada)",
               "NPCs con rol y cuerpo diferenciado",
@@ -16430,15 +16436,40 @@
               "Pasada de luz interior"
             ],
             "tests": [
-              "18_interiors",
-              "30_docking_physical",
-              "captura"
+              "01_logic (SelfTest): TODO OK",
+              "18_interiors (dispositivo): OK (3 habitaciones / 2 puertas / 3 interactuables intactos)",
+              "30_docking_physical (dispositivo): OK"
             ],
             "technicalNotes": "Props estaticos por roomId/Action como constantes; ids de sala (hub, hangar...) fragiles -> constantes compartidas. NPCs: silueta ademas del color (avisos no cromaticos). Action.REST es un valor de enum, no contenido nuevo.",
-            "executionLog": [],
-            "evidence": [],
+            "executionLog": [
+              {
+                "sessionId": "S-119",
+                "date": "2026-11-10T21:25:38-06:00",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "EN_PROGRESO",
+                "summary": "Tarea reclamada por S-119."
+              },
+              {
+                "sessionId": "S-119",
+                "date": "2026-11-10T21:45:00-06:00",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "COMPLETADO",
+                "summary": "Interiores con mobiliario por accion, roles NPC, hangar con la nave, pasada de luz; 18_interiors 3/2/3 intacto."
+              }
+            ],
+            "evidence": [
+              "Props estaticos por Action (tabla cerrada): STORAGE cajas/palet, REPAIR banco+brazo, REFINERY crisol, MARKET mostrador+carteles, EXIT postes verdes, BUY_SHIP escritorio+holograma, EQUIP rack 4 LED, FUEL surtidor+manguera, CONTRACTS tablon, REST literas, BOARD_SHIP anillo de amarre",
+              "ZONA DE DESCANSO usa Action.REST (nueva), no MARKET; Interactable.java amplia el enum",
+              "NPCs con cuerpo (piernas/brazos con swing, chaleco) y rol por origen (DEALER/TECH/CIVIL via NpcActor.role) diferenciados por silueta: DEALER gorra plana dorada, TECH mochila+visera naranja, CIVIL visera cian; color se conserva pero ya no es el unico rasgo",
+              "Hangar de la nodriza dibuja la nave del jugador (clase/categoria/alas) si session.hasShip (drawBody real)",
+              "Paredes con sombra interior (marco de oclusion), suelo mas claro, hub diferenciado, pasada aditiva de luz (ROOM_WARM 0.115f/sala + REFINERY_HOT con parpadeo + REPAIR/FUEL/MARKET/REST/EXIT/BOARD_SHIP)",
+              "Puertas con postes y LED de estado (verde abierta/cian cerrada)",
+              "18_interiors 3/2/3 intacto; captura 36_interior.png revisada (salas con profundidad, props legibles, avatar destacado)"
+            ],
             "createdAt": "2026-11-08T17:47:17-06:00",
-            "updatedAt": "2026-11-10T20:18:45-06:00"
+            "updatedAt": "2026-11-10T21:30:58-06:00",
+            "assignedSessionId": "S-119",
+            "assignedAt": "2026-11-10T21:25:38-06:00"
           },
           {
             "id": "UPD-007-T12",
@@ -20321,7 +20352,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-10T22:25:00-06:00",
+    "derivadoDe": "2026-11-10T21:45:00-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -20374,9 +20405,9 @@
         "estado": "COMPLETADA"
       },
       "UPD-007": {
-        "hechas": 5,
+        "hechas": 6,
         "total": 14,
-        "porcentaje": 36,
+        "porcentaje": 43,
         "estado": "EN_PROGRESO"
       },
       "UPD-008": {
@@ -20478,7 +20509,7 @@
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-10T22:25:00-06:00",
+      "fecha": "2026-11-10T21:45:00-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",

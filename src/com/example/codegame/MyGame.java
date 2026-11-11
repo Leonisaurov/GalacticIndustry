@@ -2963,7 +2963,7 @@ public class MyGame implements ApplicationListener {
         shapes.setProjectionMatrix(worldCam.combined);
         batch.setProjectionMatrix(worldCam.combined);
         beginShapes();
-        shapes.setColor(0.020f, 0.030f, 0.060f, 1f);
+        shapes.setColor(0.028f, 0.040f, 0.072f, 1f);
         shapes.rect(cx - ww * 0.5f, cy - wh * 0.5f, ww, wh);
         // Rejilla tenue de plano para que el interior no quede vacío.
         float grid = 100f;
@@ -2976,10 +2976,15 @@ public class MyGame implements ApplicationListener {
         for (float gy = gy0; gy <= cy + wh * 0.5f; gy += grid) {
             shapes.rect(cx - ww * 0.5f, gy, ww, 1.5f);
         }
-        interiorRenderer.draw(interiorScene, interiorAvatar, time);
+        interiorRenderer.draw(interiorScene, interiorAvatar, time,
+                session.hasShip ? world.ship : null);
         shapes.end();
         batch.begin();
+        Visuals.additive(batch);
+        interiorRenderer.drawGlow(interiorScene, art, batch, time);
+        batch.end();
         Visuals.normal(batch);
+        batch.begin();
         interiorRenderer.drawLabels(interiorScene, interiorAvatar);
         batch.end();
     }

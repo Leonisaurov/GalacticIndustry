@@ -21,6 +21,8 @@ final class NpcActor {
     boolean moving;
     Color color = new Color(0.75f, 0.55f, 0.35f, 1f);
     String name = "NPC";
+    /** Rol derivado del origen: DEALER/TECH/CIVIL (cambia la silueta, no solo el color). */
+    String role = "CIVIL";
 
     private final float[] waypoints;
     private int current;

@@ -256,7 +256,7 @@ final class InteriorScene {
         scene.addInteractable(new Interactable("hub-contracts", "hub",
                 "CONTRATOS", 150f, -160f, 42f, Interactable.Action.CONTRACTS));
         scene.addInteractable(new Interactable("living-rest", "living",
-                "ZONA DE DESCANSO", 0f, -460f, 46f, Interactable.Action.MARKET));
+                "ZONA DE DESCANSO", 0f, -460f, 46f, Interactable.Action.REST));
 
         // Población reducida: 8 NPC con rutinas cortas entre salas.
         addNpc(scene, "hub", -60f, 40f,
@@ -278,10 +278,22 @@ final class InteriorScene {
         return scene;
     }
 
+    private static String roleFor(String roomId) {
+        if ("dealer".equals(roomId)) {
+            return "DEALER";
+        }
+        if ("workshop".equals(roomId) || "technical".equals(roomId)) {
+            return "TECH";
+        }
+        return "CIVIL";
+    }
+
     private static void addNpc(InteriorScene scene, String roomId, float x,
                                float y, float[] waypoints) {
-        scene.addNpc(new NpcActor(roomId, x, y, waypoints,
-                npcColor(scene.npcCount()), "NPC"));
+        NpcActor npc = new NpcActor(roomId, x, y, waypoints,
+                npcColor(scene.npcCount()), "NPC");
+        npc.role = roleFor(roomId);
+        scene.addNpc(npc);
     }
 
     private static com.badlogic.gdx.graphics.Color npcColor(int index) {

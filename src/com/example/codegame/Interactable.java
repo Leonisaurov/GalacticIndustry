@@ -13,7 +13,8 @@ final class Interactable {
         EQUIP,
         FUEL,
         CONTRACTS,
-        BOARD_SHIP
+        BOARD_SHIP,
+        REST
     }
 
     final String id;
