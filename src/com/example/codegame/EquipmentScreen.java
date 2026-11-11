@@ -192,9 +192,14 @@ final class EquipmentScreen {
         }
         float u = game.u;
         shapes.begin(ShapeRenderer.ShapeType.Filled);
-        shapes.rect(0f, 0f, w, h,
-                Visuals.SKY_BOTTOM, Visuals.SKY_BOTTOM, Visuals.SKY_TOP, Visuals.SKY_TOP);
+        Visuals.skyGradient(shapes, 0f, 0f, w, h);
         shapes.end();
+
+        batch.begin();
+        Visuals.additive(batch);
+        game.space.stars(0f, h * 0.5f, w, h, u, 0.7f);
+        batch.end();
+        Visuals.normal(batch);
         beginShapes();
         ui.grid(w, h, 80f * u, 0.014f);
         ui.frame(px, py, pw, ph, 14f * u, PANEL_C, Visuals.PANEL_EDGE, Visuals.ACCENT);

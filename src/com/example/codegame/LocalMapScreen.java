@@ -300,9 +300,7 @@ final class LocalMapScreen {
         }
         float u = game.u;
         shapes.begin(ShapeRenderer.ShapeType.Filled);
-        shapes.rect(0f, 0f, w, h, FLOOR_C, FLOOR_C,
-                new Color(0.030f, 0.045f, 0.065f, 1f),
-                new Color(0.030f, 0.045f, 0.065f, 1f));
+        Visuals.skyGradient(shapes, 0f, 0f, w, h);
         shapes.end();
         batch.begin();
         Visuals.additive(batch);

@@ -548,6 +548,7 @@ public class MyGame implements ApplicationListener {
         session = new GameSession();
         upgrades = session.upgrades();
         world = session.sector;
+        refreshSkyEnvironment();
         audio = new AudioService(upgrades);
         playHud = new PlayHud(ui, world, session, upgrades, batch, shapes, art, hud);
         stationScreen = new StationScreen(this, ui, batch, shapes, space);
@@ -1760,6 +1761,7 @@ public class MyGame implements ApplicationListener {
     private void startStarterFlow(boolean freshWorld) {
         session.beginStarterFlow(freshWorld);
         world = session.sector;
+        refreshSkyEnvironment();
         playHud.setWorld(world);
         runActive = true;
         if (intro.seen(upgrades)) {
@@ -1790,6 +1792,7 @@ public class MyGame implements ApplicationListener {
             // el fondo de arranque solo se concede la primera vez por cuenta.
             session.beginStarterFlow(!legacyLoaded);
             world = session.sector;
+            refreshSkyEnvironment();
             playHud.setWorld(world);
             runActive = true;
             intro.markSeen(upgrades);
@@ -2228,6 +2231,7 @@ public class MyGame implements ApplicationListener {
             return false;
         }
         world = session.sector;
+        refreshSkyEnvironment();
         playHud.setWorld(world);
         playSfx(AudioService.Sfx.WARP);
         resetControls();
@@ -2989,6 +2993,17 @@ public class MyGame implements ApplicationListener {
         shapes.begin(ShapeRenderer.ShapeType.Filled);
     }
 
+    /** Fija el entorno del cielo (galaxia + perfil del sector) para SpaceBackground. */
+    private void refreshSkyEnvironment() {
+        SectorDef sector = session.currentSector;
+        if (sector == null) {
+            space.setEnvironment(null, null);
+            return;
+        }
+        GalaxyDef galaxy = session.universe.galaxyOfSector(sector.id);
+        space.setEnvironment(galaxy, sector.profile);
+    }
+
     private void drawWorld() {
         float sx = 0f;
         float sy = 0f;
@@ -3012,12 +3027,17 @@ public class MyGame implements ApplicationListener {
 
         beginShapes();
         space.gradient(camX, camY, ww, wh);
+        if (session.currentSector != null) {
+            space.farPlanet(camX, camY, session.currentSector.seed, 1f);
+        }
         shapes.end();
 
         batch.begin();
         Visuals.additive(batch);
         space.nebula(camX, camY, ww, wh, 1f, 1.15f);
         space.stars(camX, camY, ww, wh, 1f, 1f);
+        space.dust(camX, camY, ww, wh, 1f, 1f);
+        space.comets(camX, camY, ww, wh);
         batch.end();
         Visuals.normal(batch);
 
@@ -3166,8 +3186,8 @@ public class MyGame implements ApplicationListener {
 
         batch.begin();
         Visuals.normal(batch);
-        art.vignette(batch, w, h, 0.55f);
-        if ((state == PLAYING || state == PAUSED) && world.ship.invulnerable > 0f) {
+        art.vignette(batch, w, h, 0.30f);
+        if ((state == PLAYING || state == PAUSED) && world.ship.damageFlash > 0f) {
             float pulse = 0.35f + 0.65f * Math.abs(MathUtils.sin(time * 16f));
             art.vignetteTint(batch, w, h, 1f, 0.16f, 0.22f, 0.34f * pulse);
         }

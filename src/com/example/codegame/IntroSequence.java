@@ -76,8 +76,7 @@ final class IntroSequence {
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
-        shapes.setColor(0f, 0f, 0f, 0.72f);
-        shapes.rect(0f, 0f, w, h);
+        Visuals.skyGradient(shapes, 0f, 0f, w, h);
         float u = Math.max(1f, Gdx.graphics.getDensity());
         float pw = Math.min(w * 0.88f, 430f * u);
         float ph = Math.min(h * 0.46f, 420f * u);

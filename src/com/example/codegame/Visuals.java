@@ -21,8 +21,10 @@ class Visuals {
     // ---------- paleta ----------
     // Identidad "simulador industrial": grafito azulado, acero, ambar de
     // seguridad y cian de instrumentacion. Sin neon ni saturacion arcade.
-    static final Color SKY_TOP = new Color(0.018f, 0.028f, 0.046f, 1f);
-    static final Color SKY_BOTTOM = new Color(0.055f, 0.075f, 0.105f, 1f);
+    static final Color SKY_TOP = new Color(0.038f, 0.052f, 0.085f, 1f);
+    static final Color SKY_BOTTOM = new Color(0.115f, 0.145f, 0.205f, 1f);
+    /** Esquina calida para la fuente unica del cielo (luz fuera de plano). */
+    static final Color SKY_WARM = new Color(0.145f, 0.155f, 0.190f, 1f);
 
     static final Color ACCENT = new Color(0.96f, 0.68f, 0.26f, 1f);
     static final Color ACCENT_DIM = new Color(0.55f, 0.42f, 0.24f, 1f);
@@ -113,6 +115,14 @@ class Visuals {
         if (vignetteTex != null) vignetteTex.dispose();
         if (sparkTex != null) sparkTex.dispose();
         if (smokeTex != null) smokeTex.dispose();
+    }
+
+    /**
+     * Fuente unica del gradiente del cielo: la usan menu, partida y todas las
+     * pantallas. Sustituye a los rect inline duplicados SKY_TOP/BOTTOM.
+     */
+    static void skyGradient(ShapeRenderer shapes, float x, float y, float w, float h) {
+        shapes.rect(x, y, w, h, SKY_WARM, SKY_BOTTOM, SKY_TOP, SKY_TOP);
     }
 
     // ---------- mezcla ----------

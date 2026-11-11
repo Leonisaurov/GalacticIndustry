@@ -131,9 +131,7 @@ final class RadarScreen {
         }
         float u = game.u;
         shapes.begin(ShapeRenderer.ShapeType.Filled);
-        shapes.rect(0f, 0f, w, h, FLOOR, FLOOR,
-                new Color(0.035f, 0.055f, 0.080f, 1f),
-                new Color(0.035f, 0.055f, 0.080f, 1f));
+        Visuals.skyGradient(shapes, 0f, 0f, w, h);
         shapes.end();
         batch.begin();
         Visuals.additive(batch);

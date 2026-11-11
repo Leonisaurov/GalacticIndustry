@@ -297,8 +297,7 @@ final class StationScreen {
         float camY = game.time * 5f * u;
 
         shapes.begin(ShapeRenderer.ShapeType.Filled);
-        shapes.rect(0f, 0f, w, h,
-                Visuals.SKY_BOTTOM, Visuals.SKY_BOTTOM, Visuals.SKY_TOP, Visuals.SKY_TOP);
+        Visuals.skyGradient(shapes, 0f, 0f, w, h);
         shapes.end();
 
         batch.begin();

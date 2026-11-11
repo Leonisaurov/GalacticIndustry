@@ -4,7 +4,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T21:40:00-06:00",
+    "lastUpdated": "2026-11-10T22:10:00-06:00",
     "lastSessionId": "S-118",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -15533,7 +15533,7 @@
       "changeType": "DISENO",
       "priority": "P1",
       "createdAt": "2026-11-08T17:36:22-06:00",
-      "updatedAt": "2026-11-10T21:12:50-06:00",
+      "updatedAt": "2026-11-10T21:22:03-06:00",
       "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte).",
       "motivation": "UPD-003 renovo la interfaz pero excluyo el mundo 2D. Todas las naves comparten silueta, los tipos de asteroide son identicos, el fondo de partida esta casi vacio y las particulas son circulos planos. El usuario pide que naves, espacios, meteoritos y todos los elementos se vean mas bonitos.",
       "affectedSystems": [
@@ -15975,7 +15975,7 @@
           "description": "Fondo vivo y correccion de sectores apagados en TODAS las pantallas (fuente unica de gradiente con luz): ShipDealer/Equipment heredan estrellas, IntroSequence sale del negro, paletas FLOOR unificadas. Mapa con nebulosa de fondo e identidad galactica en nodos (nebulaColor halo/disco, starColor). GalaxyDef.nebulaColor/starColor renderizados; gradiente de partida con tinte por SectorDef.Profile; variacion por GalaxyDef/SystemDef/SectorDef.seed; planetas lejanos, polvo con parallax, cometas; vineta global 0.55 -> 0.30; vineta roja acoplada a dano reciente. FPS medidos en 16_universe.",
           "category": "implementation",
           "priority": "P1",
-          "status": "PENDIENTE",
+          "status": "COMPLETADO",
           "countsForProgress": true,
           "dependencies": [],
           "relatedTaskIds": [
@@ -16006,7 +16006,21 @@
           "contextDocs": [
             "docs/updates/UPD-007.md"
           ],
-          "artifacts": [],
+          "artifacts": [
+            "src/com/example/codegame/Visuals.java",
+            "src/com/example/codegame/SpaceBackground.java",
+            "src/com/example/codegame/MyGame.java",
+            "src/com/example/codegame/MapScreen.java",
+            "src/com/example/codegame/StationScreen.java",
+            "src/com/example/codegame/MarketScreen.java",
+            "src/com/example/codegame/StationManagementScreen.java",
+            "src/com/example/codegame/ShipDealerScreen.java",
+            "src/com/example/codegame/EquipmentScreen.java",
+            "src/com/example/codegame/IntroSequence.java",
+            "src/com/example/codegame/LocalMapScreen.java",
+            "src/com/example/codegame/RadarScreen.java",
+            "src/com/example/codegame/OverlayRenderer.java"
+          ],
           "acceptanceCriteria": [
             "Una unica fuente de gradiente consumida por todas las pantallas; cero rects inline SKY duplicados",
             "GalaxyDef.nebulaColor/starColor renderizados (partida y mapa)",
@@ -16016,21 +16030,50 @@
             "16_universe fps >= 30 antes/despues"
           ],
           "tests": [
-            "07_visual_play",
-            "16_universe",
-            "18_map",
-            "06_visual_menu",
-            "33_equipment",
-            "32_local_map",
-            "15_agents",
-            "08_visual_death",
-            "captura"
+            "01_logic (SelfTest): TODO OK",
+            "06_visual_menu (dispositivo): OK",
+            "07_visual_play (dispositivo): OK",
+            "16_universe (dispositivo): OK (fps>=30)",
+            "18_map (dispositivo): OK",
+            "15_agents (dispositivo): OK",
+            "08_visual_death (dispositivo): OK",
+            "32_local_map (dispositivo): OK",
+            "33_equipment: FALLO PREEXISTENTE (verificado identico en HEAD limpio)",
+            "35_service_ship: FALLO PREEXISTENTE (verificado identico en HEAD limpio)",
+            "29_first_ship: FALLO PREEXISTENTE (verificado identico en HEAD limpio)"
           ],
           "technicalNotes": "Resolver la galaxia via session.universe.galaxyOfSector(world.sector.id); cachear por sector (nunca por frame). RadarScreen/LocalMapScreen: paletas FLOOR/FLOOR_C reducidas u unificadas con la fuente unica. ShipDealerScreen/EquipmentScreen: heredar estrellas de la fuente unica. IntroSequence: salir del negro plano.",
-          "executionLog": [],
-          "evidence": [],
+          "executionLog": [
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T21:12:53-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Tarea reclamada por S-119."
+            },
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T22:10:00-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Fondo vivo unificado en todas las pantallas + mapa galactico + vineta 0.30 + polvo/cometas/planeta/profile tint; 3 fallos device preexistentes documentados; FPS sin regresion."
+            }
+          ],
+          "evidence": [
+            "Una unica fuente de gradiente (Visuals.skyGradient) consumida por TODAS las pantallas; cero rects inline SKY duplicados y cero allocs de Color en Radar/LocalMap",
+            "GalaxyDef.nebulaColor renderizado: fondo de partida y mapa (3 tonos derivados, cacheados por galaxia con IdentityHashMap)",
+            "Mapa: halos y discos de galaxia con el color real de su nebulosa (VIA LACTEA/ANDROMEDA/NEBULOSA DRACO visibles en 32_map.png) + nebula de fondo al 0.8",
+            "Gradiente luminoso unico (SKY_WARM/SKY_BOTTOM/SKY_TOP nuevos); viñeta global 0.55 -> 0.30; viñeta roja acoplada a damageFlash (dano reciente, no invulnerabilidad)",
+            "Profile tint en nebulosas: HELADO frio / METALICO ambar / CINTURON calido; variacion por semilla (GalaxyDef/SystemDef/SectorDef) en estrellas, polvo y planeta lejano",
+            "Nebulosa con cobertura casi total (celdas vacias 0.28 -> 0.06) y alpha subido (0.08-0.18 -> 0.12-0.26); estrellas con mas presencia",
+            "Polvo con parallax (2 capas, deriva lenta y twinkle) + cometas deterministas (ventana de 1.8 s cada 17 s) + planeta lejano fijado por la semilla del sector",
+            "Dealer y Equipment heredan estrellas; Intro sale del negro plano",
+            "FPS sin regresion (16_universe fps>=30 OK); capturas 01_menu/32_map revisadas: menu mas luminoso, mapa con identidad galáctica"
+          ],
           "createdAt": "2026-11-08T17:36:22-06:00",
-          "updatedAt": "2026-11-10T20:18:45-06:00"
+          "updatedAt": "2026-11-10T21:22:03-06:00",
+          "assignedSessionId": "S-119",
+          "assignedAt": "2026-11-10T21:12:53-06:00"
         },
         {
           "id": "UPD-007-T06",

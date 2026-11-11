@@ -59,8 +59,7 @@ final class OverlayRenderer {
         game.btnPlay.label = game.runActive ? "CONTINUAR" : "JUGAR";
 
         beginShapes();
-        shapes.rect(0f, 0f, w, h,
-                Visuals.SKY_BOTTOM, Visuals.SKY_BOTTOM, Visuals.SKY_TOP, Visuals.SKY_TOP);
+        Visuals.skyGradient(shapes, 0f, 0f, w, h);
         shapes.end();
 
         batch.begin();

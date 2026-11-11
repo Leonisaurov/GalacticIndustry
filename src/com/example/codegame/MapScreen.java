@@ -21,7 +21,28 @@ final class MapScreen {
     private static final Color DECK_C = new Color(0.022f, 0.034f, 0.048f, 0.94f);
     private static final Color EDGE_C = new Color(0.20f, 0.34f, 0.44f, 0.42f);
     private static final Color ROUTE_C = new Color(0.35f, 0.90f, 1f, 0.75f);
-    private static final Color GALAXY_C = new Color(0.42f, 0.56f, 0.90f, 0.45f);
+
+    private final java.util.IdentityHashMap<GalaxyDef, Color[]> galaxyTints =
+            new java.util.IdentityHashMap<>();
+
+    private Color[] galaxyTint(GalaxyDef galaxy) {
+        Color[] t = galaxyTints.get(galaxy);
+        if (t == null) {
+            int hex = galaxy.nebulaColor;
+            float r = ((hex >> 16) & 0xff) / 255f;
+            float g = ((hex >> 8) & 0xff) / 255f;
+            float b = (hex & 0xff) / 255f;
+            Color glow = new Color(Math.min(1f, r * 1.20f + 0.14f),
+                    Math.min(1f, g * 1.20f + 0.14f),
+                    Math.min(1f, b * 1.20f + 0.14f), 1f);
+            Color core = new Color(Math.min(1f, r * 1.35f + 0.22f),
+                    Math.min(1f, g * 1.35f + 0.22f),
+                    Math.min(1f, b * 1.35f + 0.22f), 1f);
+            t = new Color[]{glow, core};
+            galaxyTints.put(galaxy, t);
+        }
+        return t;
+    }
 
     private final MyGame game;
     private final UiKit ui;
@@ -322,11 +343,11 @@ final class MapScreen {
         computeProjection();
 
         shapes.begin(ShapeRenderer.ShapeType.Filled);
-        shapes.rect(0f, 0f, w, h,
-                Visuals.SKY_BOTTOM, Visuals.SKY_BOTTOM, Visuals.SKY_TOP, Visuals.SKY_TOP);
+        Visuals.skyGradient(shapes, 0f, 0f, w, h);
         shapes.end();
         batch.begin();
         Visuals.additive(batch);
+        space.nebula(w * 0.5f + camX, h * 0.5f + camY, w, h, u, 0.8f);
         space.stars(w * 0.5f + camX, h * 0.5f + camY, w, h, u, 0.8f);
         batch.end();
         Visuals.normal(batch);
@@ -395,9 +416,10 @@ final class MapScreen {
             }
             float gx = nodeX(galaxy.mapX);
             float gy = nodeY(galaxy.mapY);
-            shapes.setColor(GALAXY_C.r, GALAXY_C.g, GALAXY_C.b, 0.10f);
+            Color[] tint = galaxyTint(galaxy);
+            shapes.setColor(tint[0].r, tint[0].g, tint[0].b, 0.10f);
             shapes.circle(gx, gy, 34f * game.u, 24);
-            shapes.setColor(GALAXY_C);
+            shapes.setColor(tint[1]);
             shapes.circle(gx, gy, 5f * game.u, 12);
             for (SystemDef system : galaxy.systems) {
                 if (!systemKnown(system)) {
