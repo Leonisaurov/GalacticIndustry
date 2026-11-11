@@ -16,7 +16,7 @@ sleep 0.6
 status=$(latest_status)
 assert_eq "estación en el sector inicial X" 0.0 "$(printf '%s' "$status" | json_get stationX)"
 assert_eq "estación en el sector inicial Y" 480.0 "$(printf '%s' "$status" | json_get stationY)"
-assert_eq "radio visual de la nodriza" 200.0 "$(printf '%s' "$status" | json_get stationRadius)"
+assert_eq "radio visual de la nodriza" 340.0 "$(printf '%s' "$status" | json_get stationRadius)"
 assert_lt "la nave arranca cerca" 500 "$(printf '%s' "$status" | json_get stationDistance)"
 assert_eq "sin asteroides en la zona segura" 0 "$(printf '%s' "$status" | json_get stationAsteroids)"
 shot "$OUT" 25_station
@@ -33,7 +33,7 @@ sleep 0.4
 status=$(latest_status)
 assert_eq "nave acoplada" true "$(printf '%s' "$status" | json_get docked)"
 assert_ge "distancia a la boca" 150 "$(printf '%s' "$status" | json_get stationDistance)"
-assert_lt "distancia a la boca máxima" 220 "$(printf '%s' "$status" | json_get stationDistance)"
+assert_lt "distancia a la boca máxima" 340 "$(printf '%s' "$status" | json_get stationDistance)"
 shot "$OUT" 26_dock
 
 sleep 0.2

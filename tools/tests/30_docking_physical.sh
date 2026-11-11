@@ -11,7 +11,7 @@ wait_current_state PLAYING 10 || fail "no arrancó la prueba de estación"
 sleep 0.6
 status=$(latest_status)
 assert_eq "boca X" 0.0 "$(printf '%s' "$status" | json_get dockPointX)"
-assert_eq "boca Y" 296.0 "$(printf '%s' "$status" | json_get dockPointY)"
+assert_eq "boca Y" 167.0 "$(printf '%s' "$status" | json_get dockPointY)"
 assert_eq "espera X" 0.0 "$(printf '%s' "$status" | json_get approachX)"
 assert_eq "espera Y" 60.0 "$(printf '%s' "$status" | json_get approachY)"
 assert_eq "en corredor" true "$(printf '%s' "$status" | json_get dockCorridor)"

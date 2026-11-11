@@ -14,7 +14,9 @@ final class GameData {
     static final float MOTHERSHIP_X = 0f;
     static final float MOTHERSHIP_Y = 480f;
     static final StationDef MOTHERSHIP = new StationDef(
-            "NODRIZA", 200f, 260f, 480f, true, true, true, true, true, true);
+            "NODRIZA", 340f, 440f, 810f, true, true, true, true, true, true,
+            StationDef.DEFAULT_DOCK_ANGLE, 313f, 420f, StationDef.DEFAULT_APPROACH_HALF_WIDTH,
+            28f, 26f, 11f, 1000f, 9f, 2.2f, 0.010f);
 
     /** Objetivos de stock del mercado inicial. */
     static final int MARKET_HIELO = 200;
@@ -86,9 +88,9 @@ final class GameData {
             false, false, false, false, false, false);
     /** Naves nodriza propias de cada galaxia (T-806). */
     static final StationDef ANDROMEDA_MOTHERSHIP = new StationDef(
-            "NODRIZA ANDROMEDA", 215f, 270f, 500f, true, true, true, true, true, true);
+            "NODRIZA ANDROMEDA", 345f, 432f, 800f, true, true, true, true, true, true);
     static final StationDef DRACO_MOTHERSHIP = new StationDef(
-            "NODRIZA DRACO", 190f, 250f, 460f, true, true, true, false, true, true);
+            "NODRIZA DRACO", 305f, 402f, 736f, true, true, true, false, true, true);
 
     /** Construye el universo inicial con IDs y semillas estables. */
     static UniverseState newUniverse() {

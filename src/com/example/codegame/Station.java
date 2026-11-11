@@ -21,6 +21,10 @@ final class Station {
     private static final Color LIGHT_WARM = new Color(1f, 0.78f, 0.35f, 1f);
     /** Campo apagado: rojo tenue, mas lento que el campo activo. */
     private static final Color FIELD_OFF = new Color(1f, 0.32f, 0.30f, 1f);
+    /** Placa de panel del casco (puerta de bahía). */
+    private static final Color PANEL = new Color(0.225f, 0.35f, 0.525f, 1f);
+    /** Remache de acero. */
+    private static final Color RIVET = new Color(0.52f, 0.68f, 0.86f, 0.9f);
 
     final StationDef def;
     final Vector2 pos = new Vector2();
@@ -237,14 +241,53 @@ final class Station {
             shapes.circle(pos.x, spireTop + r * 0.02f, r * 0.028f, 8);
         }
 
-        // Bahía de acople en la boca real y luces de posición.
+        // Bahía de acople: puerta industrial deslizante sobre el casco.
         float bx = dockPoint.x;
         float by = dockPoint.y + bob;
+        float doorHalf = r * 0.34f;
+        float doorH = r * 0.18f;
+        float frameT = r * 0.038f;
+        // Marco exterior envejecido.
+        shapes.setColor(HULL_LIGHT);
+        Visuals.roundRect(shapes, bx - doorHalf - frameT, by - doorH * 0.5f - frameT * 0.6f,
+                (doorHalf + frameT) * 2f, doorH + frameT * 1.6f, frameT * 0.8f);
+        shapes.setColor(HULL_MID);
+        Visuals.roundRect(shapes, bx - doorHalf - frameT * 0.45f, by - doorH * 0.5f - frameT * 0.15f,
+                (doorHalf + frameT * 0.45f) * 2f, doorH + frameT * 0.75f, frameT * 0.5f);
+        // Hueco de la bahía (interior en sombra).
+        shapes.setColor(0.028f, 0.042f, 0.065f, 1f);
+        Visuals.roundRect(shapes, bx - doorHalf, by - doorH * 0.5f, doorHalf * 2f, doorH, frameT * 0.5f);
+        // Dos hojas deslizantes entreabiertas sobre el hueco.
+        shapes.setColor(PANEL.r, PANEL.g, PANEL.b, 1f);
+        shapes.rect(bx - doorHalf, by - doorH * 0.5f, doorHalf * 0.34f, doorH);
+        shapes.rect(bx + doorHalf * 0.66f, by - doorH * 0.5f, doorHalf * 0.34f, doorH);
+        // Filos de las hojas con remaches.
+        shapes.setColor(HULL_LIGHT);
+        shapes.rect(bx - doorHalf + doorHalf * 0.34f - 1.6f, by - doorH * 0.5f, 3.2f, doorH);
+        shapes.rect(bx + doorHalf * 0.66f - 1.6f, by - doorH * 0.5f, 3.2f, doorH);
+        shapes.setColor(RIVET);
+        for (float rx = bx - doorHalf + 8f; rx < bx + doorHalf - 4f; rx += 22f) {
+            shapes.circle(rx, by - doorH * 0.30f, 1.1f, 6);
+            shapes.circle(rx, by + doorH * 0.30f, 1.1f, 6);
+        }
+        // Luz ámbar sobre la puerta + 2 lámparas de extremo.
+        shapes.setColor(0.94f, 0.78f, 0.20f, 0.92f);
+        shapes.rect(bx - doorHalf * 0.45f, by - doorH * 0.5f - frameT * 0.1f, doorHalf * 0.9f, frameT * 0.30f);
+        shapes.setColor(Visuals.GOOD);
+        shapes.circle(bx - doorHalf - frameT * 0.5f, by, 2.1f, 8);
+        shapes.setColor(Visuals.DANGER);
+        shapes.circle(bx + doorHalf + frameT * 0.5f, by, 2.1f, 8);
+        // Patines salientes bajo la boca (pasillo de atraque mecánico).
         shapes.setColor(HULL_DARK);
-        Visuals.roundRect(shapes, bx - r * 0.18f, by - r * 0.10f,
-                r * 0.36f, r * 0.16f, r * 0.05f);
-        shapes.setColor(LIGHT_WARM);
-        shapes.rect(bx - r * 0.13f, by - r * 0.04f, r * 0.26f, r * 0.03f);
+        shapes.rectLine(bx - doorHalf * 0.72f, by - doorH * 0.5f + 2f,
+                bx - doorHalf * 0.72f, by + doorH * 0.55f + 20f, r * 0.035f);
+        shapes.rectLine(bx + doorHalf * 0.72f, by - doorH * 0.5f + 2f,
+                bx + doorHalf * 0.72f, by + doorH * 0.55f + 20f, r * 0.035f);
+        shapes.setColor(HULL_LIGHT);
+        shapes.rectLine(bx - doorHalf * 0.72f, by + doorH * 0.55f + 14f,
+                bx - doorHalf * 0.72f, by + doorH * 0.55f + 20f, r * 0.040f);
+        shapes.rectLine(bx + doorHalf * 0.72f, by + doorH * 0.55f + 14f,
+                bx + doorHalf * 0.72f, by + doorH * 0.55f + 20f, r * 0.040f);
         float blink = 0.55f + 0.45f * MathUtils.sin(time * 3.2f);
         for (int i = 0; i < 6; i++) {
             float a = 30f + i * 60f;
@@ -331,24 +374,29 @@ final class Station {
         shapes.setColor(LIGHT_WARM.r, LIGHT_WARM.g, LIGHT_WARM.b, 0.05f);
         shapes.rectLine(approachPoint.x, approachPoint.y, dockPoint.x, dockPoint.y,
                 half * 2f);
-        // Boca: aro y eje de alineación.
-        shapes.setColor(LIGHT.r, LIGHT.g, LIGHT.b, 0.45f + 0.35f * blink);
-        shapes.circle(dockPoint.x, dockPoint.y, def.dockPointRadius, 22);
-        shapes.setColor(HULL_DARK);
-        shapes.circle(dockPoint.x, dockPoint.y, def.dockPointRadius * 0.72f, 20);
-        shapes.setColor(LIGHT_WARM);
-        shapes.circle(dockPoint.x, dockPoint.y, 5f, 12);
-        shapes.setColor(LIGHT.r, LIGHT.g, LIGHT.b, 0.35f);
-        shapes.rectLine(dockPoint.x, dockPoint.y,
+        // Boca: marco mecánico de alineación con chevron sobre la placa.
+        float mw = def.dockPointRadius * 1.45f;
+        shapes.setColor(HULL_LIGHT);
+        shapes.rect(dockPoint.x - mw, dockPoint.y - 10f, mw * 2f, 4f);
+        shapes.rect(dockPoint.x - mw, dockPoint.y - 10f, 4.4f, 18f);
+        shapes.rect(dockPoint.x + mw - 4.4f, dockPoint.y - 10f, 4.4f, 18f);
+        shapes.setColor(0.08f, 0.11f, 0.17f, 1f);
+        shapes.rect(dockPoint.x - mw + 4.4f, dockPoint.y - 7.6f, mw * 2f - 8.8f, 1.6f);
+        shapes.setColor(0.94f, 0.78f, 0.20f, 0.85f);
+        for (int i = -1; i <= 1; i++) {
+            float cx = dockPoint.x + i * 14f;
+            shapes.triangle(cx, dockPoint.y - 2f, cx + 5f, dockPoint.y + 3f, cx - 5f, dockPoint.y + 3f);
+        }
+        shapes.setColor(LIGHT_WARM.r, LIGHT_WARM.g, LIGHT_WARM.b, 0.42f);
+        shapes.rectLine(dockPoint.x, dockPoint.y + 6f,
                 dockPoint.x + dockAxis.x * 46f, dockPoint.y + dockAxis.y * 46f, 2f);
     }
 
     void drawGlow(SpriteBatch batch, Visuals art, float time) {
         float pulse = 0.7f + 0.3f * MathUtils.sin(time * 1.8f);
-        art.glow(batch, pos.x, pos.y, def.radius * 2.2f, Visuals.ACCENT, 0.10f * pulse);
-        art.glow(batch, pos.x, pos.y, def.radius * 0.8f, Color.WHITE, 0.12f * pulse);
+        // Luz de bahia funcional (calida); nada mistico.
         art.glow(batch, pos.x, pos.y - def.radius * 0.92f,
-                def.radius * 0.5f, LIGHT_WARM, 0.22f * pulse);
+                def.radius * 0.42f, LIGHT_WARM, 0.16f * pulse);
         boolean active = energy.active();
         float ring = def.safeRadius;
         if (ring > 0f) {
