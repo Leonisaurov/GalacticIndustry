@@ -6,7 +6,7 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-10T21:50:00-06:00",
+      "lastUpdated": "2026-11-10T22:35:00-06:00",
       "lastSessionId": "S-118",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
@@ -15535,8 +15535,8 @@
         "changeType": "DISENO",
         "priority": "P1",
         "createdAt": "2026-11-08T17:36:22-06:00",
-        "updatedAt": "2026-11-10T21:31:07-06:00",
-        "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte).",
+        "updatedAt": "2026-11-10T22:35:00-06:00",
+        "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte). Segunda ampliacion (2026-11-10): T15 interfaz adaptativa (u responsivo en todas las pantallas + espejo U100 en testlib), T16 interiores organicos de nave, T17 personajes articulados (avatar y NPCs).",
         "motivation": "UPD-003 renovo la interfaz pero excluyo el mundo 2D. Todas las naves comparten silueta, los tipos de asteroide son identicos, el fondo de partida esta casi vacio y las particulas son circulos planos. El usuario pide que naves, espacios, meteoritos y todos los elementos se vean mas bonitos.",
         "affectedSystems": [
           "SYS-PILOTO-NAVE",
@@ -15595,7 +15595,9 @@
           "Fondo de espacio unificado: una sola fuente de gradiente en todas las pantallas; cero duplicacion inline",
           "FPS sin regresion (telemetria 16_universe) tras T05/T09/T13/T14",
           "F-AUDIO-ACCESIBILIDAD con evidencia real (20_accessibility extendido); SFX proporcionales a los eventos de combate",
-          "Capturas antes/despues revisadas por el usuario"
+          "Capturas antes/despues revisadas por el usuario",
+          "La interfaz se adapta al tamano disponible (Visuals.fitU); en el SM-G781U (1080x2400@480) nada queda pegado a los bordes ni desborda; en tableta tampoco; macros coherentes",
+          "Interiores con silueta organica de nave; avatar y NPCs articulados con visera, torso y extremidades de 2 huesos; silueta por rol"
         ],
         "groups": [
           {
@@ -15707,16 +15709,34 @@
           },
           {
             "id": "G7",
-            "name": "Interiores",
-            "objective": "Salas con mobiliario, luz, profundidad, NPCs con rol y la nave en el hangar",
+            "name": "Interiores y personajes",
+            "objective": "Interiores organicos y personajes articulados",
             "status": "PENDIENTE",
             "taskIds": [
-              "UPD-007-T11"
+              "UPD-007-T11",
+              "UPD-007-T16",
+              "UPD-007-T17"
             ],
             "dependencies": [],
             "tests": [
               "18_interiors",
               "30_docking_physical"
+            ]
+          },
+          {
+            "id": "G8",
+            "name": "Interfaz adaptativa",
+            "objective": "u responsivo en todas las pantallas del juego",
+            "status": "PENDIENTE",
+            "taskIds": [
+              "UPD-007-T15"
+            ],
+            "dependencies": [],
+            "tests": [
+              "06_visual_menu",
+              "22_ui_polish",
+              "07_visual_play",
+              "02_navigation"
             ]
           }
         ],
@@ -16629,6 +16649,136 @@
             "evidence": [],
             "createdAt": "2026-11-10T20:18:45-06:00",
             "updatedAt": "2026-11-10T20:18:45-06:00"
+          },
+          {
+            "id": "UPD-007-T15",
+            "updateId": "UPD-007",
+            "title": "Interfaz adaptativa en todas las pantallas",
+            "description": "u unico adaptativo: Visuals.fitU(w, h, density) = density x clamp(min(w/430dp, h/760dp), 0.72, 1.15). En el SM-G781U (1080x2400@480, density 3.0, 360x800 dp) nada queda pegado a los bordes ni desborda; en tableta crece con tope. Pasada pantalla por pantalla con capturas; macros de tests sensibles al tamano ajustadas con espejo U100 en tools/tests/testlib.sh; los 3 fallos preexistentes se conservan salvo que la tarea los toque.",
+            "category": "implementation",
+            "priority": "P1",
+            "status": "PENDIENTE",
+            "countsForProgress": true,
+            "dependencies": [],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [
+              "src/com/example/codegame/Visuals.java",
+              "src/com/example/codegame/MyGame.java",
+              "src/com/example/codegame/IntroSequence.java",
+              "tools/tests/testlib.sh"
+            ],
+            "contextFiles": [
+              "docs/systems/ui.md"
+            ],
+            "contextDocs": [
+              "docs/updates/UPD-007.md"
+            ],
+            "artifacts": [],
+            "acceptanceCriteria": [
+              "Una unica fuente de escala (Visuals.fitU) para juego y tests (espejo U100)",
+              "En el SM-G781U nada queda pegado a los bordes ni desborda en menu, HUD, pausa, fin, tienda, equipamiento, mercado, mapa, radar, mapa local e interiores",
+              "En tableta la UI crece con tope (1.15) sin desbordes",
+              "Macros de tests coherentes con el nuevo u (U100); fallos preexistentes 33_equipment/35_service_ship/29_first_ship no empeoran",
+              "Capturas antes/despues en este telefono revisadas"
+            ],
+            "tests": [
+              "06_visual_menu",
+              "22_ui_polish",
+              "02_navigation",
+              "03_controls",
+              "07_visual_play"
+            ],
+            "technicalNotes": "MyGame.java:992 antes u = density fijo. El fix unifica juego y testlib con la MISMA formula exacta (mirror). Revisar PlayHud y todas las pantallas: sin min(w*..,...) ausentes; posiciones con pad saturados.",
+            "executionLog": [],
+            "evidence": [],
+            "createdAt": "2026-11-10T22:35:00-06:00",
+            "updatedAt": "2026-11-10T22:35:00-06:00"
+          },
+          {
+            "id": "UPD-007-T16",
+            "updateId": "UPD-007",
+            "title": "Interiores organicos de nave (segunda pasada completa)",
+            "description": "Salas con silueta propia: cuadernas y paneles remachados, escotillas y uniones curvas, rejillas, cables, tiras de luz y desgaste; cada sala con identidad funcional; luz organica (calida cenital + focos); la topologia no cambia (18_interiors 3/2/3 intacto).",
+            "category": "implementation",
+            "priority": "P1",
+            "status": "PENDIENTE",
+            "countsForProgress": true,
+            "dependencies": [
+              "UPD-007-T11"
+            ],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [
+              "src/com/example/codegame/InteriorRenderer.java",
+              "src/com/example/codegame/InteriorScene.java",
+              "src/com/example/codegame/Interactable.java",
+              "src/com/example/codegame/MyGame.java"
+            ],
+            "contextFiles": [
+              "docs/systems/interiors.md"
+            ],
+            "contextDocs": [
+              "docs/updates/UPD-007.md"
+            ],
+            "artifacts": [],
+            "acceptanceCriteria": [
+              "Salas con silueta organica de nave (no cajas planas): paneles/cuadernas/escotillas/cables/tiras de luz/desgaste",
+              "Cada sala con identidad funcional legible (hangar/taller/comercio/tecnico/habitable/pasillo)",
+              "Pasada de luz organica por sala y por accion",
+              "18_interiors intacto (3 habitaciones / 2 puertas / 3 interactuables)"
+            ],
+            "tests": [
+              "18_interiors",
+              "30_docking_physical"
+            ],
+            "technicalNotes": "Props y siluetas siguen siendo datos por roomId/Action; sin contenido nuevo; consumo de draw calls acotado (18_interiors mide fps).",
+            "executionLog": [],
+            "evidence": [],
+            "createdAt": "2026-11-10T22:35:00-06:00",
+            "updatedAt": "2026-11-10T22:35:00-06:00"
+          },
+          {
+            "id": "UPD-007-T17",
+            "updateId": "UPD-007",
+            "title": "Personajes articulados (avatar y NPCs)",
+            "description": "Articulacion de 2 huesos en brazos y piernas; casco con visera y reflejo; torso con peto segmentado y seams; manos y botas; mochila con tanque; siluetas por rol diferenciadas por forma (no solo color); avatar y NPCs con el mismo lenguaje; sin asignaciones por frame.",
+            "category": "implementation",
+            "priority": "P1",
+            "status": "PENDIENTE",
+            "countsForProgress": true,
+            "dependencies": [
+              "UPD-007-T16"
+            ],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [
+              "src/com/example/codegame/InteriorRenderer.java",
+              "src/com/example/codegame/NpcActor.java",
+              "src/com/example/codegame/Avatar.java"
+            ],
+            "contextFiles": [
+              "docs/systems/interiors.md"
+            ],
+            "contextDocs": [
+              "docs/updates/UPD-007.md",
+              "docs/policies/game-rules.md"
+            ],
+            "artifacts": [],
+            "acceptanceCriteria": [
+              "Avatar articulado con casco, visera con reflejo, torso segmentado, brazos/piernas de 2 huesos, mochila",
+              "NPCs con el mismo lenguaje y silueta por rol (DEALER/TECH/CIVIL)",
+              "Sin asignaciones por frame en drawAvatar/drawNpcs",
+              "18_interiors sigue verde"
+            ],
+            "tests": [
+              "18_interiors"
+            ],
+            "technicalNotes": "Cardinal: este detalle no debe romper los asserts de avisos no cromaticos (silueta ademas del color) ni 18_interiors.",
+            "executionLog": [],
+            "evidence": [],
+            "createdAt": "2026-11-10T22:35:00-06:00",
+            "updatedAt": "2026-11-10T22:35:00-06:00"
           }
         ],
         "observations": [
@@ -16640,7 +16790,8 @@
           "2026-11-10: S-119 (OpenCode) reasignada la ejecucion por instruccion del usuario; S-101 queda como preparacion. Auditoria profunda: menu con nave fija, minimapa/radar genericos, taller sin silueta, hangar vacio, wreck sin categoria, 8 niveles de mejora invisibles, fondos inline en 10+ pantallas, mapa sin identidad galactica, vineta global 0.55, ZONA DE DESCANSO reutilizando Action.MARKET, audio de destroyAsteroid silencioso, hit-stop sin definir, sin reduce-motion/anti-flashes y F-AUDIO-ACCESIBILIDAD sin cobertura.",
           "2026-11-10: refinamientos R-001..R-007 (citas literales del usuario) aplicados; D-042 (los 8 niveles visibles) y D-043 (reduce-motion/reduce-flashes) aprobadas; el plan sube de 11 a 14 tareas (T12 superficies fuera del mundo, T13 niveles, T14 reduce-motion/audio) y vuelve a PENDIENTE_APROBACION global.",
           "2026-11-10: hallazgo escalado y NO incluido en UPD-007: el worldgen de asteroides (GameWorld.java:950) ignora SectorDef.seed y produce layout identico entre sectores; cambiarlo altera el mundo y requiere propuesta aparte con aprobacion explicita.",
-          "2026-11-10: otra inconsistencia ajena detectada (no corregida): D-041 figura en DECISIONS.md/PENDING_DECISIONS.md pero no en tracker.decisions (misma clase que D-025). Los IDs nuevos empiezan en D-042."
+          "2026-11-10: otra inconsistencia ajena detectada (no corregida): D-041 figura en DECISIONS.md/PENDING_DECISIONS.md pero no en tracker.decisions (misma clase que D-025). Los IDs nuevos empiezan en D-042.",
+          "2026-11-10 (segunda ampliacion, R-008..R-015): el usuario reporto que en el SM-G781U (1080x2400@480, density 3.0 -> u=3.0 fijo) la UI queda pegada a los bordes; causa raiz: u = density sin normalizar (MyGame.java:992). Añadidos T15 (interfaz adaptativa, G8) y T16/T17 (interiores organicos y personajes articulados, G7). Encuadre: dentro de UPD-007. Prioridad: menus ya. Ajuste de macros de tests con espejo U100."
         ],
         "implementationLog": [
           {
@@ -16672,6 +16823,11 @@
             "date": "2026-11-10T21:50:00-06:00",
             "sessionId": "S-119",
             "text": "Ola 1 completa (T07, T01, T03, T05, T06, T11) con commits 08a7253..d51d2a2; ola 2 pendiente (T02, T04, T08, T09, T13, T14) y ola 3 (T10). Fallos 33_equipment/35_service_ship/29_first_ship verificados preexistentes en HEAD limpio."
+          },
+          {
+            "date": "2026-11-10T22:35:00-06:00",
+            "sessionId": "S-119",
+            "text": "Segunda ampliacion: T15/T16/T17 registradas (G8 interfaz adaptativa; G7 interiores y personajes); refinamientos R-008..R-015 con cita literal; ola 1 completa; EN_PROGRESO."
           }
         ],
         "reviewExports": [],
@@ -16774,6 +16930,106 @@
             ],
             "status": "APLICADO",
             "evidence": "S-119; UPD-007.md §7 (T05, T08)"
+          },
+          {
+            "id": "R-008",
+            "date": "2026-11-10",
+            "sessionId": "S-119",
+            "quote": "Todos los menus ocupan urgentemente arreglarse, sobre todo adaptarse al tamaño, por que a veces pruebo en la tableta, ahi cabe mucho, pero ahora en este telefono, se ve todo bien pegado.",
+            "summary": "Toda la UI debe adaptarse al tamaño disponible; en el telefono se ve pegado.",
+            "impact": [
+              "UPD-007-T15",
+              "G8"
+            ],
+            "status": "APLICADO",
+            "evidence": "S-119; UPD-007.md §7 (T15); Visuals.fitU"
+          },
+          {
+            "id": "R-009",
+            "date": "2026-11-10",
+            "sessionId": "S-119",
+            "quote": "Me gusta mayormente lo que hiciste, pero la mejora del interior de la nave nodriza, y la personal me gustaria fuera mejor aun, no parece que estemos haciendo una nave, parece un esquema de arquitecto todo cutre.",
+            "summary": "Interiores organicos de nave, no cajas planas; mucho mejor que el pulido actual.",
+            "impact": [
+              "UPD-007-T16",
+              "G7"
+            ],
+            "status": "APLICADO",
+            "evidence": "S-119; UPD-007.md §7 (T16)"
+          },
+          {
+            "id": "R-010",
+            "date": "2026-11-10",
+            "sessionId": "S-119",
+            "quote": "Aparte, tambien seria buena idea darle una pasada al personaje, y a todos los npc, actualmente parecen amebas, que parescan personajes tal cual, bien hechos.",
+            "summary": "Personajes articulados y bien hechos, avatar y NPCs.",
+            "impact": [
+              "UPD-007-T17",
+              "G7"
+            ],
+            "status": "APLICADO",
+            "evidence": "S-119; UPD-007.md §7 (T17)"
+          },
+          {
+            "id": "R-011",
+            "date": "2026-11-10",
+            "sessionId": "S-119",
+            "quote": "Dentro de UPD-007",
+            "summary": "Encuadre: la ampliacion vive dentro de UPD-007, no en un UPD aparte.",
+            "impact": [
+              "UPD-007"
+            ],
+            "status": "APLICADO",
+            "evidence": "S-119; UPD-007.md §7"
+          },
+          {
+            "id": "R-012",
+            "date": "2026-11-10",
+            "sessionId": "S-119",
+            "quote": "Menús ya (Recommended)",
+            "summary": "Prioridad: interfaz adaptativa primero, luego interiores y personajes.",
+            "impact": [
+              "UPD-007-T15"
+            ],
+            "status": "APLICADO",
+            "evidence": "S-119; UPD-007.md §7 (G8)"
+          },
+          {
+            "id": "R-013",
+            "date": "2026-11-10",
+            "sessionId": "S-119",
+            "quote": "orgánico completo (Recommended)",
+            "summary": "Interiores con silueta organica de nave: paneles, cuadernas, escotillas, cables, luz, desgaste.",
+            "impact": [
+              "UPD-007-T16"
+            ],
+            "status": "APLICADO",
+            "evidence": "S-119; UPD-007.md §7 (T16)"
+          },
+          {
+            "id": "R-014",
+            "date": "2026-11-10",
+            "sessionId": "S-119",
+            "quote": "Articulados completos (Recommended)",
+            "summary": "Articulacion de 2 huesos, visera con reflejo, torso segmentado, mochila; silueta por rol.",
+            "impact": [
+              "UPD-007-T17"
+            ],
+            "status": "APLICADO",
+            "evidence": "S-119; UPD-007.md §7 (T17)"
+          },
+          {
+            "id": "R-015",
+            "date": "2026-11-10",
+            "sessionId": "S-119",
+            "quote": "Ajustarlas si rompen (Recommended)",
+            "summary": "Las macros de tests sensibles al tamaño se ajustan (espejo U100); se documenta cada cambio; los 3 fallos preexistentes no empeoran.",
+            "impact": [
+              "tools/tests/testlib.sh",
+              "tools/tests/*.sh"
+            ],
+            "status": "APLICADO",
+            "evidence": "S-119; UPD-007-T15 tests"
           }
         ]
       },
@@ -20357,7 +20613,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-10T21:50:00-06:00",
+    "derivadoDe": "2026-11-10T22:35:00-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -20411,8 +20667,8 @@
       },
       "UPD-007": {
         "hechas": 6,
-        "total": 14,
-        "porcentaje": 43,
+        "total": 17,
+        "porcentaje": 35,
         "estado": "EN_PROGRESO"
       },
       "UPD-008": {
@@ -20514,7 +20770,7 @@
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-10T21:50:00-06:00",
+      "fecha": "2026-11-10T22:35:00-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",
