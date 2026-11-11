@@ -2947,9 +2947,10 @@ public class MyGame implements ApplicationListener {
                 / Math.max(1f, worldView.getWorldWidth());
         float zoomH = (sceneMaxY - sceneMinY + margin * 2f)
                 / Math.max(1f, worldView.getWorldHeight());
-        float zoom = MathUtils.clamp(Math.max(1.1f, Math.max(zoomW, zoomH)),
-                1.1f, 2.2f);
-        boolean wholeScene = zoomW <= zoom + 0.001f && zoomH <= zoom + 0.001f;
+        float fit = Math.max(zoomW, zoomH);
+        // libGDX: zoom > 1 = alejar, zoom < 1 = acercar. fit ES el zoom que encaja la escena exacta.
+        boolean wholeScene = fit <= 2.0f;
+        float zoom = wholeScene ? Math.max(0.9f, fit) : 1.45f;
         float cx = wholeScene ? (sceneMinX + sceneMaxX) * 0.5f
                 : (interiorAvatar == null ? 0f : interiorAvatar.x);
         float cy = wholeScene ? (sceneMinY + sceneMaxY) * 0.5f

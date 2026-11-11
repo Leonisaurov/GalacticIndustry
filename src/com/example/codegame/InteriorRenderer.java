@@ -33,6 +33,18 @@ final class InteriorRenderer {
 
     private static final Color ROOM_WARM = new Color(1f, 0.80f, 0.52f, 1f);
     private static final Color REFINERY_HOT = new Color(1f, 0.58f, 0.15f, 1f);
+    // Casco y paneles (silueta organica de nave)
+    private static final Color HULL_OUT = new Color(0.065f, 0.115f, 0.185f, 1f);
+    private static final Color HULL_PLATE = new Color(0.155f, 0.28f, 0.44f, 1f);
+    private static final Color FLOOR_SEAM = new Color(0.070f, 0.108f, 0.165f, 1f);
+    private static final Color PANEL = new Color(0.225f, 0.35f, 0.525f, 1f);
+    private static final Color PANEL_DARK = new Color(0.125f, 0.205f, 0.325f, 1f);
+    private static final Color RIVET = new Color(0.52f, 0.68f, 0.86f, 0.9f);
+    private static final Color VENT = new Color(0.055f, 0.085f, 0.135f, 1f);
+    private static final Color HAZARD_Y = new Color(0.94f, 0.78f, 0.20f, 1f);
+    private static final Color HAZARD_D = new Color(0.09f, 0.09f, 0.09f, 1f);
+    private static final Color STRIP_CORE = new Color(1f, 0.86f, 0.58f, 0.95f);
+    private static final Color CHEVRON = new Color(0.145f, 0.24f, 0.36f, 1f);
 
     private final ShapeRenderer shapes;
     private final SpriteBatch batch;
@@ -53,31 +65,7 @@ final class InteriorRenderer {
             return;
         }
         for (int i = 0; i < scene.rooms.size(); i++) {
-            Room room = scene.rooms.get(i);
-            boolean hub = "hub".equals(room.id);
-            shapes.setColor(hub ? FLOOR_HUB : FLOOR);
-            shapes.rect(room.x - room.width * 0.5f, room.y - room.height * 0.5f,
-                    room.width, room.height);
-            shapes.setColor(WALL);
-            float left = room.x - room.width * 0.5f;
-            float bottom = room.y - room.height * 0.5f;
-            shapes.rect(left, bottom, room.width, 5f);
-            shapes.rect(left, bottom + room.height - 5f, room.width, 5f);
-            shapes.rect(left, bottom, 5f, room.height);
-            shapes.rect(left + room.width - 5f, bottom, 5f, room.height);
-            shapes.setColor(WALL_INNER);
-            shapes.rect(left + 8f, bottom + 8f, room.width - 16f, 2f);
-            // Sombras interiores en los bordes: profundidad sin luz extra.
-            shapes.setColor(0f, 0f, 0f, 0.32f);
-            shapes.rect(left + 5f, bottom + 5f, room.width - 10f, 4f);
-            shapes.rect(left + 5f, bottom + room.height - 9f, room.width - 10f, 4f);
-            shapes.rect(left + 5f, bottom + 5f, 4f, room.height - 10f);
-            shapes.rect(left + room.width - 9f, bottom + 5f, 4f, room.height - 10f);
-            // Marcas de suelo para dar escala.
-            shapes.setColor(0.10f, 0.16f, 0.24f, 0.35f);
-            for (float gx = left + 36f; gx < left + room.width - 20f; gx += 44f) {
-                shapes.rect(gx, bottom + 12f, 1.2f, room.height - 24f);
-            }
+            drawRoom(scene, scene.rooms.get(i), time);
         }
         // La nave del jugador anclada en el hangar.
         if (playerShip != null && scene.kind == InteriorScene.Kind.MOTHERSHIP) {
@@ -249,11 +237,32 @@ final class InteriorRenderer {
         if (scene == null) {
             return;
         }
-        // Luz ambiental muy tenue por sala (profundidad).
+        // Luz ambiental tenue + charcos calidos de las tiras por sala.
         for (int i = 0; i < scene.rooms.size(); i++) {
             Room room = scene.rooms.get(i);
             art.glow(batch, room.x, room.y, room.width * 0.75f,
-                    ROOM_WARM, 0.115f);
+                    ROOM_WARM, 0.10f);
+            float stripY = room.y + room.height * 0.31f;
+            art.glow(batch, room.x, stripY, room.width * 0.30f, ROOM_WARM, 0.17f);
+            art.glow(batch, room.x - room.width * 0.26f, stripY,
+                    room.width * 0.18f, ROOM_WARM, 0.15f);
+            art.glow(batch, room.x + room.width * 0.26f, stripY,
+                    room.width * 0.18f, ROOM_WARM, 0.15f);
+        }
+        for (int i = 0; i < scene.rooms.size(); i++) {
+            Room room = scene.rooms.get(i);
+            if ("dealer".equals(room.id)) {
+                art.glow(batch, room.x, room.y + room.height * 0.5f - 40f,
+                        44f, Visuals.INFO, 0.13f);
+            } else if ("cockpit".equals(room.id)) {
+                art.glow(batch, room.x, room.y + room.height * 0.5f - 34f,
+                        60f, Visuals.INFO, 0.16f);
+            } else if ("technical".equals(room.id)) {
+                art.glow(batch, room.x - room.width * 0.5f + 38f, room.y - 40f,
+                        24f, Visuals.INFO, 0.12f);
+            } else if ("living".equals(room.id)) {
+                art.glow(batch, room.x + 60f, room.y + 30f, 22f, ROOM_WARM, 0.15f);
+            }
         }
         for (int i = 0; i < scene.interactables.size(); i++) {
             Interactable item = scene.interactables.get(i);
@@ -284,6 +293,442 @@ final class InteriorRenderer {
                 default:
                     break;
             }
+        }
+    }
+
+    /** Sala con silueta de casco: placa octagonal, paneles, cables, tiras y extras. */
+    private void drawRoom(InteriorScene scene, Room room, float time) {
+        boolean hub = "hub".equals(room.id);
+        float cx = room.x;
+        float cy = room.y;
+        float w = room.width;
+        float h = room.height;
+        float left = cx - w * 0.5f;
+        float bottom = cy - h * 0.5f;
+
+        // Placa de casco exterior y placa de acero (borde octagonal).
+        octagon(cx, cy, w + 18f, h + 18f, 16f, HULL_OUT);
+        octagon(cx, cy, w + 4f, h + 4f, 12f, HULL_PLATE);
+
+        // Suelo con juntas de placa (2x2).
+        shapes.setColor(hub ? FLOOR_HUB : FLOOR);
+        shapes.rect(left + 20f, bottom + 20f, w - 40f, h - 40f);
+        shapes.setColor(FLOOR_SEAM);
+        shapes.rect(cx - 0.7f, bottom + 22f, 1.4f, h - 44f);
+        shapes.rect(left + 22f, cy - 0.7f, w - 44f, 1.4f);
+        shapes.setColor(RIVET.r, RIVET.g, RIVET.b, 0.75f);
+        for (int sx = -1; sx <= 1; sx += 2) {
+            for (int sy = -1; sy <= 1; sy += 2) {
+                shapes.circle(cx + sx * (w * 0.5f - 26f), cy + sy * (h * 0.5f - 26f), 1.4f, 6);
+            }
+        }
+
+        // Paneles de pared con remaches; un lado lleva rejilla de ventilacion.
+        drawWallPanels(left, bottom, w, h, room);
+
+        // Cables a lo largo de un lado (deterministico por id).
+        drawCables(room);
+
+        // Desgaste: manchas tenues deterministicas.
+        drawWear(room);
+
+        // Chevrones de paso en puertas (apuntan hacia dentro de la sala).
+        drawDoorChevrons(scene, room);
+
+        // Tiras de luz calidas + soportes.
+        drawLightStrips(room, time);
+
+        // Extras por identidad de sala o modulo.
+        drawRoomExtras(room, time);
+
+        // Sombra interior perimetral (oclusion) y marcas de suelo.
+        float sl = left + 20f;
+        float sb = bottom + 20f;
+        float sw = w - 40f;
+        float sh = h - 40f;
+        shapes.setColor(0f, 0f, 0f, 0.30f);
+        shapes.rect(sl, sb, sw, 4f);
+        shapes.rect(sl, sb + sh - 4f, sw, 4f);
+        shapes.rect(sl, sb, 4f, sh);
+        shapes.rect(sl + sw - 4f, sb, 4f, sh);
+        shapes.setColor(0.11f, 0.17f, 0.26f, 0.4f);
+        for (float gx = sl + 30f; gx < sl + sw - 20f; gx += 46f) {
+            shapes.rect(gx, sb + 8f, 1.1f, sh - 16f);
+        }
+    }
+
+    private void octagon(float cx, float cy, float w, float h, float chamfer, Color color) {
+        float l = cx - w * 0.5f;
+        float r = cx + w * 0.5f;
+        float b = cy - h * 0.5f;
+        float t = cy + h * 0.5f;
+        float k = chamfer;
+        float[] vx = { l + k, r - k, r, r, r - k, l + k, l, l };
+        float[] vy = { t, t, t - k, b + k, b, b, b + k, t - k };
+        shapes.setColor(color);
+        for (int i = 0; i < 8; i++) {
+            int j = (i + 1) % 8;
+            shapes.triangle(cx, cy, vx[i], vy[i], vx[j], vy[j]);
+        }
+    }
+
+    /** Paneles de acero a lo largo de las cuatro paredes, con remaches y una rejilla. */
+    private void drawWallPanels(float left, float bottom, float w, float h, Room room) {
+        float bh = 13f;
+        float gap = 3f;
+        int seed = Math.abs(room.id.hashCode());
+        // Lado superior e inferior
+        for (int side = 0; side < 4; side++) {
+            boolean horizontal = side < 2;
+            float span = horizontal ? w : h;
+            float bandPos = side == 0 ? bottom + h - bh - 2f
+                    : side == 1 ? bottom + 2f
+                    : side == 2 ? left + w - bh - 2f
+                    : left + 2f;
+            int segments = Math.max(3, (int) (span / 58f));
+            float segW = (span - 24f - (segments - 1) * gap) / segments;
+            for (int i = 0; i < segments; i++) {
+                float segPos = (horizontal ? left : bottom) + 12f
+                        + i * (segW + gap);
+                boolean vent = (seed + side * 7 + i * 13) % 11 == 0;
+                shapes.setColor((i + side) % 2 == 0 ? PANEL : PANEL_DARK);
+                if (horizontal) {
+                    shapes.rect(segPos, bandPos, segW, bh);
+                } else {
+                    shapes.rect(bandPos, segPos, bh, segW);
+                }
+                if (vent) {
+                    shapes.setColor(VENT);
+                    if (horizontal) {
+                        shapes.rect(segPos + 3f, bandPos + 3f, segW - 6f, bh - 6f);
+                        shapes.setColor(0.16f, 0.22f, 0.32f, 1f);
+                        for (float lx = segPos + 6f; lx < segPos + segW - 4f; lx += 5f) {
+                            shapes.rect(lx, bandPos + 3f, 1.4f, bh - 6f);
+                        }
+                    } else {
+                        shapes.rect(bandPos + 3f, segPos + 3f, bh - 6f, segW - 6f);
+                        shapes.setColor(0.16f, 0.22f, 0.32f, 1f);
+                        for (float ly = segPos + 6f; ly < segPos + segW - 4f; ly += 5f) {
+                            shapes.rect(bandPos + 3f, ly, bh - 6f, 1.4f);
+                        }
+                    }
+                } else {
+                    // Remaches en las esquinas del panel.
+                    shapes.setColor(RIVET);
+                    float inset = 2.6f;
+                    if (horizontal) {
+                        shapes.circle(segPos + inset, bandPos + inset, 0.9f, 5);
+                        shapes.circle(segPos + segW - inset, bandPos + inset, 0.9f, 5);
+                        shapes.circle(segPos + inset, bandPos + bh - inset, 0.9f, 5);
+                        shapes.circle(segPos + segW - inset, bandPos + bh - inset, 0.9f, 5);
+                    } else {
+                        shapes.circle(bandPos + inset, segPos + inset, 0.9f, 5);
+                        shapes.circle(bandPos + bh - inset, segPos + inset, 0.9f, 5);
+                        shapes.circle(bandPos + inset, segPos + segW - inset, 0.9f, 5);
+                        shapes.circle(bandPos + bh - inset, segPos + segW - inset, 0.9f, 5);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Carrera de cable con dos empalmes a lo largo de un lado (determinista). */
+    private void drawCables(Room room) {
+        int side = Math.abs(room.id.hashCode()) % 4;
+        float left = room.x - room.width * 0.5f;
+        float bottom = room.y - room.height * 0.5f;
+        float w = room.width;
+        float h = room.height;
+        shapes.setColor(0.10f, 0.16f, 0.24f, 1f);
+        if (side == 0) {
+            shapes.rect(left + 22f, bottom + h - 26f, w - 44f, 2.6f);
+            shapes.setColor(0.36f, 0.48f, 0.64f, 1f);
+            shapes.rect(left + w * 0.33f, bottom + h - 28.4f, 4f, 7f);
+            shapes.rect(left + w * 0.66f, bottom + h - 28.4f, 4f, 7f);
+        } else if (side == 1) {
+            shapes.rect(left + 22f, bottom + 23f, w - 44f, 2.6f);
+            shapes.setColor(0.36f, 0.48f, 0.64f, 1f);
+            shapes.rect(left + w * 0.33f, bottom + 21f, 4f, 7f);
+            shapes.rect(left + w * 0.66f, bottom + 21f, 4f, 7f);
+        } else if (side == 2) {
+            shapes.rect(left + w - 25f, bottom + 22f, 2.6f, h - 44f);
+            shapes.setColor(0.36f, 0.48f, 0.64f, 1f);
+            shapes.rect(left + w - 28f, bottom + h * 0.33f, 7f, 4f);
+            shapes.rect(left + w - 28f, bottom + h * 0.66f, 7f, 4f);
+        } else {
+            shapes.rect(left + 22f, bottom + 22f, 2.6f, h - 44f);
+            shapes.setColor(0.36f, 0.48f, 0.64f, 1f);
+            shapes.rect(left + 19f, bottom + h * 0.33f, 7f, 4f);
+            shapes.rect(left + 19f, bottom + h * 0.66f, 7f, 4f);
+        }
+    }
+
+    /** Manchas de desgaste tenues (deterministas por sala). */
+    private void drawWear(Room room) {
+        int seed = Math.abs(room.id.hashCode());
+        for (int i = 0; i < 3; i++) {
+            float hx = hashId(room.id, 11 + i * 7);
+            float hy = hashId(room.id, 23 + i * 5);
+            float wx = room.x + (hx - 0.5f) * (room.width - 80f);
+            float wy = room.y + (hy - 0.5f) * (room.height - 80f);
+            float rx = 14f + hashId(room.id, 31 + i * 3) * 26f;
+            float ry = 9f + hashId(room.id, 47 + i * 3) * 16f;
+            shapes.setColor(0f, 0f, 0f, 0.16f);
+            shapes.ellipse(wx - rx, wy - ry, rx * 2f, ry * 2f, 14);
+        }
+    }
+
+    private static float hashId(String id, int k) {
+        int h = id.hashCode() * 374761393 + k * 668265263;
+        h = (h ^ (h >>> 13)) * 1274126177;
+        h = h ^ (h >>> 16);
+        return (h & 0xffffff) / (float) 0x1000000;
+    }
+
+    /** Chevrones amarelos/negros en el umbral de cada puerta (apuntando a la sala). */
+    private void drawDoorChevrons(InteriorScene scene, Room room) {
+        for (int i = 0; i < scene.doors.size(); i++) {
+            Door door = scene.doors.get(i);
+            float left = room.x - room.width * 0.5f;
+            float bottom = room.y - room.height * 0.5f;
+            if (door.x < left - 1f || door.x > left + room.width + 1f
+                    || door.y < bottom - 1f || door.y > bottom + room.height + 1f) {
+                continue;
+            }
+            // Direccion hacia el interior de la sala.
+            float dx = room.x - door.x;
+            float dy = room.y - door.y;
+            float len = Math.max(0.001f, (float) Math.sqrt(dx * dx + dy * dy));
+            float nx = dx / len;
+            float ny = dy / len;
+            // Perpendicular del chevron.
+            float px = -ny;
+            float py = nx;
+            for (int c = 0; c < 3; c++) {
+                float base = 10f + c * 9f;
+                float tipx = door.x + nx * (base + 9f);
+                float tipy = door.y + ny * (base + 9f);
+                float w1 = 13f;
+                shapes.setColor(c % 2 == 0 ? HAZARD_Y : HAZARD_D);
+                shapes.triangle(tipx, tipy,
+                        door.x + nx * base + px * w1, door.y + ny * base + py * w1,
+                        door.x + nx * base - px * w1, door.y + ny * base - py * w1);
+            }
+        }
+    }
+
+    /** Tiras de luz calida en el techo de la sala. */
+    private void drawLightStrips(Room room, float time) {
+        float len = room.width * 0.52f;
+        float x = room.x - len * 0.5f;
+        float y = room.y + room.height * 0.31f;
+        shapes.setColor(0.16f, 0.15f, 0.12f, 1f);
+        shapes.rect(x - 4f, y - 3f, len + 8f, 7f);
+        shapes.setColor(STRIP_CORE);
+        shapes.rect(x, y - 1.6f, len, 3.2f);
+        shapes.setColor(0.45f, 0.36f, 0.20f, 1f);
+        shapes.rect(x - 8f, y - 3f, 4f, 7f);
+        shapes.rect(x + len + 4f, y - 3f, 4f, 7f);
+    }
+
+    /** Extras por identidad de sala o tipo de modulo. */
+    private void drawRoomExtras(Room room, float time) {
+        String id = room.id;
+        float left = room.x - room.width * 0.5f;
+        float bottom = room.y - room.height * 0.5f;
+        float w = room.width;
+        float h = room.height;
+        if ("hangar".equals(id)) {
+            // Chevrones grandes del suelo de la bahia.
+            shapes.setColor(CHEVRON);
+            for (int i = 0; i < 2; i++) {
+                float cy = room.y - 40f + i * 55f;
+                shapes.triangle(room.x - 70f, cy, room.x, cy + 34f, room.x + 70f, cy);
+                shapes.triangle(room.x - 44f, cy + 10f, room.x, cy + 36f, room.x + 44f, cy + 10f);
+            }
+            // Pinzas de amarre en los muros laterales.
+            for (int side = -1; side <= 1; side += 2) {
+                float wallX = side < 0 ? left + 26f : left + w - 26f;
+                for (int k = -1; k <= 1; k++) {
+                    float cy = room.y + k * 52f;
+                    shapes.setColor(0.20f, 0.33f, 0.48f, 1f);
+                    shapes.rect(wallX - 5f, cy - 12f, 10f, 24f);
+                    shapes.setColor(0.45f, 0.66f, 0.88f, 1f);
+                    shapes.rect(wallX - 3f, cy - 8f, 6f, 16f);
+                }
+            }
+            // Columnas de cable en las esquinas superiores.
+            for (int side = -1; side <= 1; side += 2) {
+                float cx = room.x + side * (w * 0.5f - 46f);
+                shapes.setColor(0.12f, 0.18f, 0.27f, 1f);
+                shapes.rect(cx - 2.4f, bottom + h - 60f, 4.8f, 38f);
+                shapes.setColor(0.38f, 0.5f, 0.68f, 1f);
+                shapes.rect(cx - 3.6f, bottom + h - 66f, 7.2f, 6f);
+                shapes.rect(cx - 3.6f, bottom + h - 30f, 7.2f, 6f);
+            }
+            return;
+        }
+        if ("workshop".equals(id)) {
+            // Carril de grua con dos carros y un gancho.
+            shapes.setColor(0.14f, 0.2f, 0.3f, 1f);
+            shapes.rect(left + 20f, bottom + h - 34f, w - 40f, 5f);
+            shapes.setColor(0.36f, 0.5f, 0.68f, 1f);
+            shapes.rect(left + w * 0.30f, bottom + h - 36f, 8f, 9f);
+            shapes.rect(left + w * 0.68f, bottom + h - 36f, 8f, 9f);
+            shapes.setColor(0.2f, 0.28f, 0.4f, 1f);
+            shapes.rectLine(left + w * 0.30f + 4f, bottom + h - 27f, left + w * 0.30f + 4f, bottom + h - 60f, 1.6f);
+            shapes.setColor(AMBER);
+            shapes.circle(left + w * 0.30f + 4f, bottom + h - 62f, 2.2f, 8);
+            // Tablas de herramientas.
+            for (int k = 0; k < 2; k++) {
+                float ty = bottom + 46f + k * 40f;
+                shapes.setColor(0.17f, 0.23f, 0.34f, 1f);
+                shapes.rect(left + 24f, ty, 26f, 22f);
+                shapes.setColor(0.42f, 0.54f, 0.7f, 1f);
+                for (int d = 0; d < 6; d++) {
+                    shapes.circle(left + 29.5f + (d % 3) * 8f, ty + 5.5f + (d / 3) * 10f, 1.1f, 5);
+                }
+            }
+            return;
+        }
+        if ("commerce".equals(id)) {
+            // Estanterias con cajas en el muro superior.
+            shapes.setColor(0.14f, 0.19f, 0.28f, 1f);
+            shapes.rect(left + 26f, bottom + h - 34f, w - 52f, 4.4f);
+            for (int i = 0; i < 5; i++) {
+                float bx = left + 34f + i * ((w - 68f) / 5f);
+                shapes.setColor(0.24f, 0.3f, 0.42f, 1f);
+                shapes.rect(bx, bottom + h - 46f, (w - 68f) / 5f - 7f, 11f);
+            }
+            shapes.setColor(0.2f, 0.26f, 0.38f, 1f);
+            shapes.rect(left + w - 74f, bottom + 24f, 34f, 14f);
+            shapes.setColor(0.3f, 0.38f, 0.52f, 1f);
+            shapes.rect(left + w - 66f, bottom + 14f, 18f, 10f);
+            return;
+        }
+        if ("technical".equals(id)) {
+            // Tuberias verticales con bridas.
+            for (int i = 0; i < 3; i++) {
+                float px = left + w - 34f - i * 9f;
+                shapes.setColor(0.18f, 0.28f, 0.38f, 1f);
+                shapes.rect(px, bottom + 26f, 4.6f, h - 52f);
+                shapes.setColor(0.4f, 0.55f, 0.72f, 1f);
+                shapes.rect(px - 1.4f, bottom + h * 0.38f, 7.4f, 3f);
+                shapes.rect(px - 1.4f, bottom + h * 0.68f, 7.4f, 3f);
+            }
+            // Consolas con LED.
+            for (int k = 0; k < 2; k++) {
+                float cy = bottom + 40f + k * 52f;
+                shapes.setColor(0.16f, 0.22f, 0.33f, 1f);
+                shapes.rect(left + 24f, cy, 30f, 20f);
+                shapes.setColor(0.2f, 0.8f, 0.95f, 0.9f);
+                shapes.circle(left + 30f, cy + 14f, 1.3f, 6);
+                shapes.circle(left + 37f, cy + 14f, 1.3f, 6);
+                shapes.setColor(0.45f, 0.9f, 0.5f, 0.9f);
+                shapes.circle(left + 44f, cy + 14f, 1.3f, 6);
+            }
+            return;
+        }
+        if ("living".equals(id)) {
+            // Armarios en el muro derecho y mesa redonda.
+            for (int k = 0; k < 2; k++) {
+                float ty = bottom + 34f + k * 84f;
+                shapes.setColor(0.15f, 0.22f, 0.33f, 1f);
+                shapes.rect(left + w - 46f, ty, 18f, 64f);
+                shapes.setColor(0.38f, 0.5f, 0.68f, 1f);
+                shapes.rect(left + w - 40f, ty + 28f, 6f, 2.4f);
+            }
+            shapes.setColor(0.18f, 0.24f, 0.35f, 1f);
+            shapes.circle(room.x + 60f, room.y + 30f, 15f, 18);
+            shapes.setColor(0.3f, 0.38f, 0.52f, 1f);
+            shapes.circle(room.x + 60f, room.y + 30f, 10f, 14);
+            return;
+        }
+        if ("dealer".equals(id)) {
+            // Carta estelar en el muro superior.
+            float chartW = 74f;
+            float chartH = 34f;
+            float chartX = room.x - chartW * 0.5f;
+            float chartY = bottom + h - 52f;
+            shapes.setColor(0.07f, 0.12f, 0.2f, 1f);
+            shapes.rect(chartX, chartY, chartW, chartH);
+            shapes.setColor(0.35f, 0.85f, 1f, 0.9f);
+            float[][] stars = {{ -26, 8 }, { -12, -6 }, { 2, 10 }, { 16, -4 }, { 28, 7 }};
+            for (int i = 0; i < stars.length; i++) {
+                shapes.circle(chartX + chartW * 0.5f + stars[i][0],
+                        chartY + chartH * 0.5f + stars[i][1], 1.5f, 6);
+            }
+            shapes.setColor(0.35f, 0.85f, 1f, 0.45f);
+            shapes.rectLine(chartX + chartW * 0.5f - 26f, chartY + chartH * 0.5f + 8f,
+                    chartX + chartW * 0.5f - 12f, chartY + chartH * 0.5f - 6f, 1f);
+            shapes.rectLine(chartX + chartW * 0.5f - 12f, chartY + chartH * 0.5f - 6f,
+                    chartX + chartW * 0.5f + 2f, chartY + chartH * 0.5f + 10f, 1f);
+            shapes.rectLine(chartX + chartW * 0.5f + 2f, chartY + chartH * 0.5f + 10f,
+                    chartX + chartW * 0.5f + 16f, chartY + chartH * 0.5f - 4f, 1f);
+            return;
+        }
+        if ("hub".equals(id)) {
+            // Anillo de stencil central del pasillo.
+            shapes.setColor(0.13f, 0.2f, 0.3f, 0.9f);
+            shapes.ellipse(room.x - 34f, room.y - 34f, 68f, 68f, 24);
+            shapes.setColor(0.045f, 0.075f, 0.13f, 0.9f);
+            shapes.ellipse(room.x - 24f, room.y - 24f, 48f, 48f, 22);
+            shapes.setColor(0.28f, 0.42f, 0.58f, 0.8f);
+            shapes.ellipse(room.x - 15f, room.y - 15f, 30f, 30f, 18);
+            return;
+        }
+        if ("cockpit".equals(id)) {
+            // Consola bajo la pared superior.
+            shapes.setColor(0.13f, 0.19f, 0.29f, 1f);
+            shapes.rect(left + 30f, bottom + h - 44f, w - 60f, 22f);
+            shapes.setColor(0.12f, 0.55f, 0.75f, 1f);
+            shapes.rect(left + 44f, bottom + h - 38f, (w - 88f) / 2.4f, 9f);
+            shapes.setColor(0.25f, 0.75f, 0.9f, 1f);
+            shapes.rect(left + w - 44f - (w - 88f) / 3.2f, bottom + h - 38f, (w - 88f) / 3.2f, 9f);
+            shapes.setColor(0.2f, 0.26f, 0.38f, 1f);
+            shapes.rect(room.x - 16f, bottom + 24f, 32f, 22f);
+            return;
+        }
+        if (room.module != null) {
+            // Salas de modulo de la estacion personal: decorar por servicio.
+            switch (room.module.service) {
+                case STORAGE:
+                    shapes.setColor(0.19f, 0.24f, 0.15f, 1f);
+                    shapes.rect(left + 26f, bottom + 26f, 15f, 11f);
+                    shapes.rect(left + 45f, bottom + 26f, 15f, 11f);
+                    shapes.rect(left + 35f, bottom + 38f, 15f, 11f);
+                    break;
+                case REPAIR:
+                    shapes.setColor(0.23f, 0.28f, 0.37f, 1f);
+                    shapes.rect(left + 24f, bottom + 26f, 40f, 10f);
+                    shapes.setColor(0.36f, 0.44f, 0.57f, 1f);
+                    shapes.rectLine(left + 32f, bottom + 36f, left + 40f, bottom + 52f, 2f);
+                    break;
+                case REFINERY:
+                    shapes.setColor(0.15f, 0.17f, 0.22f, 1f);
+                    shapes.circle(left + w - 44f, bottom + 40f, 11f, 12);
+                    shapes.setColor(1f, 0.6f, 0.17f, 0.9f);
+                    shapes.circle(left + w - 44f, bottom + 40f, 6.4f, 10);
+                    shapes.setColor(0.3f, 0.35f, 0.44f, 1f);
+                    shapes.rect(left + 24f, bottom + 38f, 22f, 3.6f);
+                    break;
+                case MARKET:
+                default:
+                    shapes.setColor(0.28f, 0.22f, 0.1f, 1f);
+                    shapes.rect(left + 26f, bottom + 26f, 34f, 9f);
+                    shapes.setColor(0.98f, 0.78f, 0.36f, 0.9f);
+                    shapes.rect(left + 31f, bottom + 14f, 6f, 4f);
+                    shapes.rect(left + 47f, bottom + 14f, 6f, 4f);
+                    break;
+            }
+            return;
+        }
+        // Rejilla de ventilacion por defecto.
+        shapes.setColor(VENT);
+        shapes.rect(left + 26f, bottom + 30f, 26f, 13f);
+        shapes.setColor(0.16f, 0.22f, 0.32f, 1f);
+        for (float lx = left + 30f; lx < left + 48f; lx += 5f) {
+            shapes.rect(lx, bottom + 31f, 1.4f, 11f);
         }
     }
 

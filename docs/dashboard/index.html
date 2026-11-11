@@ -435,7 +435,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T22:55:00-06:00",
+    "lastUpdated": "2026-11-10T23:15:00-06:00",
     "lastSessionId": "S-118",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -15964,7 +15964,7 @@
       "changeType": "DISENO",
       "priority": "P1",
       "createdAt": "2026-11-08T17:36:22-06:00",
-      "updatedAt": "2026-11-10T22:04:04-06:00",
+      "updatedAt": "2026-11-10T22:15:24-06:00",
       "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte). Segunda ampliacion (2026-11-10): T15 interfaz adaptativa (u responsivo en todas las pantallas + espejo U100 en testlib), T16 interiores organicos de nave, T17 personajes articulados (avatar y NPCs).",
       "motivation": "UPD-003 renovo la interfaz pero excluyo el mundo 2D. Todas las naves comparten silueta, los tipos de asteroide son identicos, el fondo de partida esta casi vacio y las particulas son circulos planos. El usuario pide que naves, espacios, meteoritos y todos los elementos se vean mas bonitos.",
       "affectedSystems": [
@@ -17163,7 +17163,7 @@
           "description": "Salas con silueta propia: cuadernas y paneles remachados, escotillas y uniones curvas, rejillas, cables, tiras de luz y desgaste; cada sala con identidad funcional; luz organica (calida cenital + focos); la topologia no cambia (18_interiors 3/2/3 intacto).",
           "category": "implementation",
           "priority": "P1",
-          "status": "PENDIENTE",
+          "status": "COMPLETADO",
           "countsForProgress": true,
           "dependencies": [
             "UPD-007-T11"
@@ -17182,7 +17182,10 @@
           "contextDocs": [
             "docs/updates/UPD-007.md"
           ],
-          "artifacts": [],
+          "artifacts": [
+            "src/com/example/codegame/InteriorRenderer.java",
+            "src/com/example/codegame/MyGame.java"
+          ],
           "acceptanceCriteria": [
             "Salas con silueta organica de nave (no cajas planas): paneles/cuadernas/escotillas/cables/tiras de luz/desgaste",
             "Cada sala con identidad funcional legible (hangar/taller/comercio/tecnico/habitable/pasillo)",
@@ -17190,14 +17193,41 @@
             "18_interiors intacto (3 habitaciones / 2 puertas / 3 interactuables)"
           ],
           "tests": [
-            "18_interiors",
-            "30_docking_physical"
+            "01_logic (SelfTest): TODO OK",
+            "18_interiors (dispositivo): OK (3/2/3 intacto)",
+            "30_docking_physical (dispositivo): OK",
+            "17_player_station (dispositivo): OK",
+            "29_first_ship (dispositivo): OK (captura del hangar con nave)"
           ],
           "technicalNotes": "Props y siluetas siguen siendo datos por roomId/Action; sin contenido nuevo; consumo de draw calls acotado (18_interiors mide fps).",
-          "executionLog": [],
-          "evidence": [],
+          "executionLog": [
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T22:05:35-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Tarea reclamada por S-119."
+            },
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T23:15:00-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Interiores organicos con silueta de casco por sala + extras por identidad; camara de interiores corregida (semantica libGDX); verificacion en dispositivo verde."
+            }
+          ],
+          "evidence": [
+            "Salas con silueta organica de nave: placa de casco octagonal (HULL_OUT/HULL_PLATE), paneles de acero con remaches en los 4 lados, rejillas de ventilacion deterministicas",
+            "Junta de placas de suelo 2x2 con pernos de esquina, cables con empalmes (determinista por sala), desgaste tenue (3 manchas), chevrones hazard en umbrales de puerta (apuntan a la sala), tiras de luz calidas con soporte y pool de luz aditiva",
+            "Extras por identidad: hangar (chevrones de bahia, pinzas de amarre, columnas de cable), taller (carril de grua + 2 tablas de herramientas + carrito), comercios (estanteria con cajas), tecnico (3 tuberias con bridas + 2 consolas LED), living (2 armarios + mesa redonda), dealer (carta estelar con 5 estrellas), hub (anillo stencil), cockpit (consola de doble pantalla + asiento), salas de modulo por servicio (STORAGE crates, REPAIR banco, REFINERY criol, MARKET mostrador)",
+            "Camara de interiores corregida: semantica libGDX (zoom>1 = alejar) entendida y aplicada; escenas anchas (nodriza, fit=2.875) siguen al avatar a zoom 1.45 (antes vista microscopica 218x485); estacion personal encaja completa (fit<=2.0); cockpit acercar",
+            "Capturas revisadas: 36_interior (estacion con modulo visible), 42_bought (hangar nodriza con nave, avatar y pasillo central)",
+            "18_interiors 3/2/3 intacto; sin cambios de topologia ni colisiones"
+          ],
           "createdAt": "2026-11-10T22:35:00-06:00",
-          "updatedAt": "2026-11-10T22:35:00-06:00"
+          "updatedAt": "2026-11-10T22:15:24-06:00",
+          "assignedSessionId": "S-119",
+          "assignedAt": "2026-11-10T22:05:35-06:00"
         },
         {
           "id": "UPD-007-T17",
@@ -21086,7 +21116,7 @@
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-10T22:55:00-06:00",
+  "derivadoDe": "2026-11-10T23:15:00-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -21156,8 +21186,8 @@
     },
     "UPD-007": {
       "estado": "EN_PROGRESO",
-      "hechas": 7,
-      "porcentaje": 41,
+      "hechas": 8,
+      "porcentaje": 47,
       "total": 17
     },
     "UPD-008": {
@@ -21240,7 +21270,7 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-10T22:55:00-06:00",
+    "fecha": "2026-11-10T23:15:00-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"
