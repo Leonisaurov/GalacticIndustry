@@ -1,0 +1,134 @@
+diff --git a/src/com/example/codegame/SelfTest.java b/src/com/example/codegame/SelfTest.java
+index 86f0f05..63dbdfa 100644
+--- a/src/com/example/codegame/SelfTest.java
++++ b/src/com/example/codegame/SelfTest.java
+@@ -151,7 +151,8 @@ public class SelfTest {
+         final float dt = 1f / 60f;
+         GameWorld b = new GameWorld(new Upgrades(true));
+         b.start();
+-        Asteroid rock = new Asteroid(x, y, size);
++        b.ship.pos.set(0f, -900f);
++        Asteroid rock = new Asteroid(x, y - 900f, size);
+         rock.vel.set(rvx, rvy);
+         b.pilot.target(rock);
+         float hull0 = b.ship.part[Ship.HULL];
+@@ -1395,7 +1396,8 @@ public class SelfTest {
+         mineWorld.start();
+         mineWorld.immortal = true;
+         mineWorld.asteroids.clear();
+-        Asteroid mineTarget = new Asteroid(100f, 0f, Asteroid.MEDIUM,
++        mineWorld.ship.pos.set(0f, -900f);
++        Asteroid mineTarget = new Asteroid(100f, -900f, Asteroid.MEDIUM,
+                 AsteroidType.C, 15, 15, 104L);
+         mineTarget.vel.set(0f, 0f);
+         mineWorld.asteroids.add(mineTarget);
+@@ -1411,7 +1413,8 @@ public class SelfTest {
+         mineSession.startRun();
+         mineSession.sector.immortal = true;
+         mineSession.sector.asteroids.clear();
+-        Asteroid cargoRock = new Asteroid(100f, 0f, Asteroid.MEDIUM,
++        mineSession.ship().pos.set(0f, -900f);
++        Asteroid cargoRock = new Asteroid(100f, -900f, Asteroid.MEDIUM,
+                 AsteroidType.C, 15, 15, 201L);
+         cargoRock.vel.set(0f, 0f);
+         mineSession.sector.asteroids.add(cargoRock);
+@@ -1437,7 +1440,8 @@ public class SelfTest {
+         fullMineSession.startRun();
+         fullMineSession.sector.immortal = true;
+         fullMineSession.sector.asteroids.clear();
+-        Asteroid fullRock = new Asteroid(100f, 0f, Asteroid.MEDIUM,
++        fullMineSession.ship().pos.set(0f, -900f);
++        Asteroid fullRock = new Asteroid(100f, -900f, Asteroid.MEDIUM,
+                 AsteroidType.C, 15, 15, 202L);
+         fullRock.vel.set(0f, 0f);
+         fullMineSession.sector.asteroids.add(fullRock);
+@@ -1466,7 +1470,8 @@ public class SelfTest {
+         mineAuto.immortal = true;
+         mineAuto.asteroids.clear();
+         mineAuto.fuel.clear();
+-        Asteroid autoTarget = new Asteroid(200f, 0f, Asteroid.MEDIUM,
++        mineAuto.ship.pos.set(0f, -900f);
++        Asteroid autoTarget = new Asteroid(200f, -900f, Asteroid.MEDIUM,
+                 AsteroidType.C, 15, 15, 301L);
+         autoTarget.vel.set(0f, 0f);
+         mineAuto.asteroids.add(autoTarget);
+@@ -1490,7 +1495,8 @@ public class SelfTest {
+         mineFull.immortal = true;
+         mineFull.asteroids.clear();
+         mineFull.fuel.clear();
+-        Asteroid fullAutoRock = new Asteroid(200f, 0f, Asteroid.MEDIUM,
++        mineFull.ship.pos.set(0f, -900f);
++        Asteroid fullAutoRock = new Asteroid(200f, -900f, Asteroid.MEDIUM,
+                 AsteroidType.C, 15, 15, 302L);
+         fullAutoRock.vel.set(0f, 0f);
+         mineFull.asteroids.add(fullAutoRock);
+@@ -1510,7 +1516,8 @@ public class SelfTest {
+         fragWorld.immortal = true;
+         fragWorld.asteroids.clear();
+         fragWorld.fuel.clear();
+-        Asteroid fragRock = new Asteroid(300f, 0f, Asteroid.SMALL,
++        fragWorld.ship.pos.set(0f, -900f);
++        Asteroid fragRock = new Asteroid(300f, -900f, Asteroid.SMALL,
+                 AsteroidType.C, 12, 12, 401L);
+         fragRock.vel.set(0f, 0f);
+         fragWorld.asteroids.add(fragRock);
+@@ -1541,7 +1548,8 @@ public class SelfTest {
+         fragLarge.immortal = true;
+         fragLarge.asteroids.clear();
+         fragLarge.fuel.clear();
+-        Asteroid largeRock = new Asteroid(300f, 0f, Asteroid.LARGE,
++        fragLarge.ship.pos.set(0f, -900f);
++        Asteroid largeRock = new Asteroid(300f, -900f, Asteroid.LARGE,
+                 AsteroidType.M, 70, 70, 402L);
+         largeRock.vel.set(0f, 0f);
+         fragLarge.asteroids.add(largeRock);
+@@ -1738,7 +1746,8 @@ public class SelfTest {
+         allFragments.fragmentLoss = 0f;
+         allFragments.asteroids.clear();
+         allFragments.fuel.clear();
+-        Asteroid wholeRock = new Asteroid(300f, 0f, Asteroid.SMALL,
++        allFragments.ship.pos.set(0f, -900f);
++        Asteroid wholeRock = new Asteroid(300f, -900f, Asteroid.SMALL,
+                 AsteroidType.C, 12, 12, 601L);
+         wholeRock.vel.set(0f, 0f);
+         allFragments.asteroids.add(wholeRock);
+@@ -1759,7 +1768,8 @@ public class SelfTest {
+         zeroShare.fragmentLoss = 0f;
+         zeroShare.asteroids.clear();
+         zeroShare.fuel.clear();
+-        Asteroid debrisOnly = new Asteroid(300f, 0f, Asteroid.MEDIUM,
++        zeroShare.ship.pos.set(0f, -900f);
++        Asteroid debrisOnly = new Asteroid(300f, -900f, Asteroid.MEDIUM,
+                 AsteroidType.S, 30, 30, 602L);
+         debrisOnly.vel.set(0f, 0f);
+         zeroShare.asteroids.add(debrisOnly);
+@@ -1883,7 +1893,8 @@ public class SelfTest {
+         pa.start();
+         pa.asteroids.clear();
+         pa.fuel.clear();
+-        Asteroid rock = new Asteroid(350f, 60f, Asteroid.MEDIUM);
++        pa.ship.pos.set(0f, -900f);
++        Asteroid rock = new Asteroid(350f, -840f, Asteroid.MEDIUM);
+         rock.vel.set(-8f, 0f);
+         pa.asteroids.add(rock);
+         float pilotHull0 = pa.ship.part[Ship.HULL];
+@@ -1901,7 +1912,8 @@ public class SelfTest {
+         pb.start();
+         pb.asteroids.clear();
+         pb.fuel.clear();
+-        Asteroid brakeRock = new Asteroid(420f, 0f, Asteroid.SMALL);
++        pb.ship.pos.set(0f, -900f);
++        Asteroid brakeRock = new Asteroid(420f, -900f, Asteroid.SMALL);
+         brakeRock.vel.set(0f, 0f);
+         pb.ship.heading = 0f;
+         pb.ship.vel.set(160f, 0f);
+@@ -4272,7 +4284,8 @@ public class SelfTest {
+         gate.immortal = true;
+         gate.asteroids.clear();
+         gate.fuel.clear();
+-        Asteroid gateRock = new Asteroid(120f, 0f, Asteroid.MEDIUM,
++        gate.ship.pos.set(0f, -900f);
++        Asteroid gateRock = new Asteroid(120f, -900f, Asteroid.MEDIUM,
+                 AsteroidType.M, 50, 50, 904L);
+         gateRock.vel.set(0f, 0f);
+         gate.asteroids.add(gateRock);
