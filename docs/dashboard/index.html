@@ -435,7 +435,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T23:45:00-06:00",
+    "lastUpdated": "2026-11-10T23:05:00-06:00",
     "lastSessionId": "S-118",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -15964,7 +15964,7 @@
       "changeType": "DISENO",
       "priority": "P1",
       "createdAt": "2026-11-08T17:36:22-06:00",
-      "updatedAt": "2026-11-10T22:20:25-06:00",
+      "updatedAt": "2026-11-10T22:34:44-06:00",
       "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte). Segunda ampliacion (2026-11-10): T15 interfaz adaptativa (u responsivo en todas las pantallas + espejo U100 en testlib), T16 interiores organicos de nave, T17 personajes articulados (avatar y NPCs).",
       "motivation": "UPD-003 renovo la interfaz pero excluyo el mundo 2D. Todas las naves comparten silueta, los tipos de asteroide son identicos, el fondo de partida esta casi vacio y las particulas son circulos planos. El usuario pide que naves, espacios, meteoritos y todos los elementos se vean mas bonitos.",
       "affectedSystems": [
@@ -16263,7 +16263,7 @@
           "description": "Preview fiel en concesionario con contrato de revelado (sin inspeccion: silueta oscura/interrogacion, no revela desgaste ni modulos; inspeccionada: categoria y parts[] reales via ShipOffer.inspected) y en equipamiento: casco real con part[] y ownedShip.category (no PART_MAX); los slots siguen la silueta.",
           "category": "implementation",
           "priority": "P1",
-          "status": "PENDIENTE",
+          "status": "COMPLETADO",
           "countsForProgress": true,
           "dependencies": [
             "UPD-007-T01"
@@ -16283,7 +16283,11 @@
           "contextDocs": [
             "docs/updates/UPD-007.md"
           ],
-          "artifacts": [],
+          "artifacts": [
+            "src/com/example/codegame/EquipmentScreen.java",
+            "src/com/example/codegame/ShipDealerScreen.java",
+            "tools/tests/33_equipment.sh"
+          ],
           "acceptanceCriteria": [
             "Sin inspeccion no se revela condicion ni modulos",
             "Inspeccionada muestra categoria y desgaste reales",
@@ -16292,17 +16296,41 @@
             "ownedShip (GameSession/SaveCodec) alimenta el preview"
           ],
           "tests": [
-            "29_first_ship",
-            "33_equipment",
-            "35_service_ship",
-            "01_logic",
-            "captura"
+            "01_logic (SelfTest): TODO OK",
+            "29_first_ship (dispositivo): OK",
+            "33_equipment (dispositivo): OK (macro de la ranura 2 actualizada a la nueva escala de slots)",
+            "35_service_ship (dispositivo): OK",
+            "07_visual_play (dispositivo): OK",
+            "09_wing_damage (dispositivo): OK"
           ],
           "technicalNotes": "Datos: ShipOffer.inspected (ShipOffer.java:8), ShipSpec.category/parts[], GameSession.ownedShip (:237,262), SaveCodec (:438-444). LoadoutPreview.preview() por frame -> memoizar por estado.",
-          "executionLog": [],
-          "evidence": [],
+          "executionLog": [
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T22:30:00-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Tarea reclamada por S-119."
+            },
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T23:05:00-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Concesionario con contrato de revelado (silueta/??? sin inspeccion; datos y preview fieles al inspeccionar) y equipamiento con la nave real; slots sobre la silueta; makro actualizada; tests verdes."
+            }
+          ],
+          "evidence": [
+            "Concesionario con contrato de revelado: sin inspeccion los datos son ??? (casco/eficiencia/modulos), silueta oscura alpha 0.16 con interrogacion, listado con ??? por fila; inspeccionada: categoria SCRAP/USED/NEW, casco, partes, modulos reales y preview fiel (clase+categoria+dano de alas+modulos en casco)",
+            "EquipmentScreen pinta la nave poseida de verdad: categoria ownedShip, part[] de alas, modulos instalados (no PART_MAX); slots del preview y del hit-test siguen la silueta (misma escala que drawBody, 92u)",
+            "Sin allocs por frame: scratch de ShipModuleDef[] reutilizado (moduleScratch/specModuleScratch)",
+            "Macro 33_equipment de la ranura 2 actualizada a la nueva escala; captura 41_dealer (SIN INSPECCION) y 45_equipment (tu nave real con slots sobre el casco) revisadas",
+            "29_first_ship pasa (macro ya arreglada en T15); 35_service_ship verde"
+          ],
           "createdAt": "2026-11-08T17:36:22-06:00",
-          "updatedAt": "2026-11-10T20:18:45-06:00"
+          "updatedAt": "2026-11-10T22:34:44-06:00",
+          "assignedSessionId": "S-119",
+          "assignedAt": "2026-11-10T22:30:00-06:00"
         },
         {
           "id": "UPD-007-T03",
@@ -21136,7 +21164,7 @@
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-10T23:45:00-06:00",
+  "derivadoDe": "2026-11-10T23:05:00-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -21206,8 +21234,8 @@
     },
     "UPD-007": {
       "estado": "EN_PROGRESO",
-      "hechas": 9,
-      "porcentaje": 53,
+      "hechas": 10,
+      "porcentaje": 59,
       "total": 17
     },
     "UPD-008": {
@@ -21276,11 +21304,11 @@
   "siguienteAccion": {
     "detalle": "Siguiente tarea ejecutable de la actualizacion.",
     "estado": "PENDIENTE",
-    "id": "UPD-007-T02",
+    "id": "UPD-007-T04",
     "origen": "UPD-007",
     "sessions": [],
     "tipo": "tarea",
-    "titulo": "Vista previa de nave en concesionario y equipamiento fiel"
+    "titulo": "Fragmentos, laser y tractor enriquecidos"
   },
   "siguienteTarea": null,
   "verificacion": {
@@ -21290,7 +21318,7 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-10T23:45:00-06:00",
+    "fecha": "2026-11-10T23:05:00-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"

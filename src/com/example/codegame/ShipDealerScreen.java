@@ -29,6 +29,7 @@ final class ShipDealerScreen {
     private Button btnBuy, btnInspect, btnBack, btnFuelMinus, btnFuelPlus, btnRescue,
             btnModAdd, btnModRemove;
     private final Array<ShipModuleDef> extras = new Array<>();
+    private final ShipModuleDef[] specModuleScratch = new ShipModuleDef[ShipLoadout.MODULE_SLOTS];
     private int selected;
     private int fuelUnits = 120;
     private String message = "";
@@ -355,12 +356,17 @@ final class ShipDealerScreen {
             ui.textLeftFit(offer.spec.label, row.bounds.x + 28f * u,
                     mid + 14f * u, 0.70f * u, row.bounds.width * 0.55f,
                     Visuals.TEXT);
-            ui.textLeftFit(offer.spec.categoryLabel() + "  CASCO "
-                            + offer.spec.conditionLabel() + "  "
-                            + Math.round(offer.spec.fuelCapacity) + " UM  MODS "
-                            + offer.spec.moduleCount(),
-                    row.bounds.x + 28f * u, mid - 8f * u, 0.52f * u,
-                    row.bounds.width * 0.66f, Visuals.TEXT_DIM);
+            String detail;
+            if (offer.inspected) {
+                detail = offer.spec.categoryLabel() + "  CASCO "
+                        + offer.spec.conditionLabel() + "  "
+                        + Math.round(offer.spec.fuelCapacity) + " UM  MODS "
+                        + offer.spec.moduleCount();
+            } else {
+                detail = "???   CASCO ???   ??? UM  MODS ???";
+            }
+            ui.textLeftFit(detail, row.bounds.x + 28f * u, mid - 8f * u,
+                    0.52f * u, row.bounds.width * 0.66f, Visuals.TEXT_DIM);
             ui.textRight(offer.spec.price + " CR",
                     row.bounds.x + row.bounds.width - 12f * u, mid + 6f * u,
                     0.72f * u, Visuals.GOLD);
@@ -375,6 +381,24 @@ final class ShipDealerScreen {
         float bottom = top - 196f * u;
         ui.panel(px + 20f * u, bottom, pw - 40f * u,
                 Math.max(0f, top - bottom), 6f * u, CARD_C, EDGE_C);
+        // Vista previa de la nave a la derecha del panel.
+        ShipOffer offer = offer();
+        if (offer != null) {
+            ShipSpec spec = offer.spec;
+            boolean known = offer.inspected;
+            float previewCx = px + pw - 148f * u;
+            float previewCy = top - 86f * u;
+            float previewSize = 84f * u;
+            ShipModuleDef[] owned = specModuleScratch;
+            for (int i = 0; i < owned.length; i++) {
+                owned[i] = i < spec.modules.length ? ShipModuleDef.byId(spec.modules[i]) : null;
+            }
+            Ship.drawBody(shapes, previewCx, previewCy, 90f, previewSize, false,
+                    known ? 1f : 0.16f, game.time,
+                    spec.parts[Ship.WING_LEFT], spec.parts[Ship.WING_RIGHT],
+                    spec.shipClass, known ? spec.category : ShipSpec.Category.NEW,
+                    known ? owned : null);
+        }
     }
 
     private void drawDetail(float w, float h) {
@@ -388,42 +412,61 @@ final class ShipDealerScreen {
             return;
         }
         ShipSpec spec = offer.spec;
+        boolean known = offer.inspected;
+        float textW = pw - 300f * u;
         float y = top - 6f * u;
         ui.textLeftFit(spec.label, px + 32f * u, y, 0.72f * u,
-                pw - 64f * u, Visuals.TEXT);
-        ui.textRight(offer.inspected ? "INSPECCIONADA" : "SIN INSPECCION",
+                textW, Visuals.TEXT);
+        ui.textRight(known ? "INSPECCIONADA" : "SIN INSPECCION",
                 px + pw - 32f * u, y, 0.56f * u,
-                offer.inspected ? Visuals.GOOD : Visuals.WARN);
+                known ? Visuals.GOOD : Visuals.WARN);
         y -= 24f * u;
-        ui.textLeftFit(spec.description, px + 32f * u, y, 0.48f * u,
-                pw - 64f * u, Visuals.TEXT_DIM);
-        y -= 24f * u;
-        ui.textLeftFit("CLASE " + spec.shipClass.displayName
-                        + "   CASCO " + Math.round(spec.hull)
-                        + "   DEPOSITO " + Math.round(spec.fuelCapacity) + " UM",
-                px + 32f * u, y, 0.52f * u, pw - 64f * u, Visuals.TEXT);
-        y -= 20f * u;
-        ui.textLeftFit("EFICIENCIA x" + String.format(java.util.Locale.US, "%.2f",
-                        spec.efficiency)
-                        + "   MASA x" + String.format(java.util.Locale.US, "%.2f",
-                        spec.massFactor)
-                        + "   BODEGA " + Math.round(spec.cargoCapacity) + " UM",
-                px + 32f * u, y, 0.52f * u, pw - 64f * u, Visuals.TEXT);
-        y -= 20f * u;
-        StringBuilder mods = new StringBuilder("MODULOS: ");
-        if (spec.moduleCount() == 0) {
-            mods.append("NINGUNO");
-        } else {
-            for (int i = 0; i < spec.modules.length; i++) {
-                if (i > 0) {
-                    mods.append(", ");
-                }
-                mods.append(spec.modules[i].toUpperCase(java.util.Locale.US));
-            }
+        if (!known) {
+            ui.textCenteredFit("?", px + pw - 148f * u, top - 96f * u,
+                    1.5f * u, 40f * u, Visuals.TEXT_DIM);
         }
-        ui.textLeftFit(mods.toString(), px + 32f * u, y, 0.48f * u,
-                pw - 64f * u, Visuals.TEXT_DIM);
-        y -= 20f * u;
+        ui.textLeftFit(known ? spec.description : "DATOS OCULTOS: requiere inspeccion (15 CR)",
+                px + 32f * u, y, 0.48f * u, textW, Visuals.TEXT_DIM);
+        y -= 24f * u;
+        if (!known) {
+            ui.textLeftFit("CLASE " + spec.shipClass.displayName
+                            + "   CATEGORIA ???   CASCO ???",
+                    px + 32f * u, y, 0.52f * u, textW, Visuals.TEXT);
+            y -= 20f * u;
+            ui.textLeftFit("EFICIENCIA ???   MASA ???   BODEGA ??? UM",
+                    px + 32f * u, y, 0.52f * u, textW, Visuals.TEXT);
+            y -= 20f * u;
+            ui.textLeftFit("MODULOS: ???",
+                    px + 32f * u, y, 0.48f * u, textW, Visuals.TEXT_DIM);
+            y -= 20f * u;
+        } else {
+            ui.textLeftFit("CLASE " + spec.shipClass.displayName
+                            + "   CASCO " + Math.round(spec.hull)
+                            + "   DEPOSITO " + Math.round(spec.fuelCapacity) + " UM",
+                    px + 32f * u, y, 0.52f * u, textW, Visuals.TEXT);
+            y -= 20f * u;
+            ui.textLeftFit("EFICIENCIA x" + String.format(java.util.Locale.US, "%.2f",
+                            spec.efficiency)
+                            + "   MASA x" + String.format(java.util.Locale.US, "%.2f",
+                            spec.massFactor)
+                            + "   BODEGA " + Math.round(spec.cargoCapacity) + " UM",
+                    px + 32f * u, y, 0.52f * u, textW, Visuals.TEXT);
+            y -= 20f * u;
+            StringBuilder mods = new StringBuilder("MODULOS: ");
+            if (spec.moduleCount() == 0) {
+                mods.append("NINGUNO");
+            } else {
+                for (int i = 0; i < spec.modules.length; i++) {
+                    if (i > 0) {
+                        mods.append(", ");
+                    }
+                    mods.append(spec.modules[i].toUpperCase(java.util.Locale.US));
+                }
+            }
+            ui.textLeftFit(mods.toString(), px + 32f * u, y, 0.48f * u,
+                    textW, Visuals.TEXT_DIM);
+            y -= 20f * u;
+        }
         StringBuilder extra = new StringBuilder();
         for (int i = 0; i < extras.size; i++) {
             if (i > 0) {
@@ -432,11 +475,11 @@ final class ShipDealerScreen {
             extra.append(extras.get(i).displayName);
         }
         ui.textLeftFit("EXTRA: " + (extras.size == 0 ? "NINGUNO" : extra.toString()),
-                px + 32f * u, y, 0.48f * u, pw - 64f * u, Visuals.ACCENT);
+                px + 32f * u, y, 0.48f * u, textW, Visuals.ACCENT);
         y -= 20f * u;
         ui.textLeftFit("COMBUSTIBLE INICIAL " + fuelUnits + " UM   COSTE "
                         + (game.session.purchaseCost(offer, fuelUnits) + extraCost())
-                        + " CR", px + 32f * u, y, 0.54f * u, pw - 64f * u,
+                        + " CR", px + 32f * u, y, 0.54f * u, textW,
                 Visuals.GOLD);
         if (needsRescue()) {
             ui.textLeftFit("SALDO INSUFICIENTE: LA NODRIZA OFRECE NAVE DE SERVICIO",

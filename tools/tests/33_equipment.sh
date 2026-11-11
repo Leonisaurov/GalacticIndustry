@@ -22,7 +22,7 @@ shot "$OUT" 45_equipment
 validate_shot "$OUT/45_equipment.png"
 
 # Ranura 2 (PROPULSION) y modulo PROPULSION (fila 4).
-tap "$((W / 2 - 204))" "$((H - (H * 62 / 100)))" 0.4
+tap "$((W / 2 - 34 * 92 * U100 / 10000))" "$((H - (H * 62 / 100)))" 0.4
 rows=$(python3 -c 'import json;print(7)')
 rowH=$(python3 -c "u=$U100/100.0; print(int(min(46*u, $H*0.28/$rows)))")
 gap=$((5 * U100 / 100))

@@ -6,12 +6,12 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-10T23:45:00-06:00 |
+| Última actualización | 2026-11-10T23:05:00-06:00 |
 | Última sesión registrada | S-118 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
 | Próxima tarea disponible | Ninguna |
-| Próxima acción | UPD-007-T02 — Vista previa de nave en concesionario y equipamiento fiel (PENDIENTE; UPD-007; Siguiente tarea ejecutable de la actualizacion.) |
+| Próxima acción | UPD-007-T04 — Fragmentos, laser y tractor enriquecidos (PENDIENTE; UPD-007; Siguiente tarea ejecutable de la actualizacion.) |
 | Progreso del plan base | 82/82 (100 %) |
 | Tareas base completadas | 91 |
 | Tareas base pendientes | 0 |
@@ -20,12 +20,12 @@
 | Tareas base bloqueadas | 0 |
 | Tareas base pospuestas | 2 |
 | Tareas base que requieren decisión | 0 |
-| Tareas de actualización completadas | 101/109 |
-| Tareas de actualización pendientes | 8 |
+| Tareas de actualización completadas | 102/109 |
+| Tareas de actualización pendientes | 7 |
 | Actualizaciones pendientes de aprobación | 0 (ninguna) |
 | Decisiones pendientes | 0 (ninguna) |
 | Versión inicial | v0.1 — Implementación inicial |
-| Actualización actual | `UPD-007` — Renovacion grafica del mundo: naves, asteroides, espacio y efectos (EN_PROGRESO, 9/17) |
+| Actualización actual | `UPD-007` — Renovacion grafica del mundo: naves, asteroides, espacio y efectos (EN_PROGRESO, 10/17) |
 
 ## Sesiones activas
 
@@ -40,7 +40,7 @@
 - `UPD-004` · v0.5 · Compra e instalación de módulos de nave · COMPLETADA · 1/1 (100 %)
 - `UPD-005` · v0.6 · Dashboard por versiones, selector y línea de tiempo · COMPLETADA · 1/1 (100 %)
 - `UPD-006` · v0.7 · Exploracion, navegacion, personaje y comienzo de partida · COMPLETADA · 40/40 (100 %)
-- `UPD-007` · v0.8 · Renovacion grafica del mundo: naves, asteroides, espacio y efectos · EN_PROGRESO · 9/17 (53 %)
+- `UPD-007` · v0.8 · Renovacion grafica del mundo: naves, asteroides, espacio y efectos · EN_PROGRESO · 10/17 (59 %)
 - `UPD-008` · v0.9 · Rediseno y organizacion del dashboard de continuidad · COMPLETADA · 6/6 (100 %)
 - `UPD-009` · v0.10 · Scroll interno en listas largas y pulido final del panel · COMPLETADA · 1/1 (100 %)
 - `UPD-010` · v0.11 · Reconstruccion visual del panel de continuidad · COMPLETADA · 6/6 (100 %)

@@ -26,6 +26,7 @@ final class EquipmentScreen {
     private final ShapeRenderer shapes;
 
     private final Array<Button> rows = new Array<>();
+    private final ShipModuleDef[] moduleScratch = new ShipModuleDef[ShipLoadout.MODULE_SLOTS];
     private Button btnAction, btnBack;
     private int selectedSlot;
     private int selectedModule = -1;
@@ -87,14 +88,15 @@ final class EquipmentScreen {
             return true;
         }
         // Ranuras: puntos sobre la silueta.
+        float shipSize = 92f * game.u;
         for (int i = 0; i < 4; i++) {
             ShipSlotDef slot = ShipSlotDef.slotFor(game.upgrades.shipClass(), i);
             if (slot == null) {
                 continue;
             }
-            float sx = shipCx + slot.localX * 300f * game.u;
-            float sy = shipCy + slot.localY * 300f * game.u;
-            if (tapCircle(sx, sy, 28f * game.u) && selectedSlot != i) {
+            float sx = shipCx + slot.localX * shipSize;
+            float sy = shipCy + slot.localY * shipSize;
+            if (tapCircle(sx, sy, 26f * game.u) && selectedSlot != i) {
                 selectedSlot = i;
                 selectedModule = -1;
                 message = "";
@@ -205,10 +207,18 @@ final class EquipmentScreen {
         ui.frame(px, py, pw, ph, 14f * u, PANEL_C, Visuals.PANEL_EDGE, Visuals.ACCENT);
         ui.divider(px + 22f * u, h - 96f * u, pw - 44f * u,
                 Visuals.PANEL_EDGE, Visuals.ACCENT);
-        // Silueta de la nave y halo de ranuras.
+        // Silueta de TU nave: clase, categoria y dano de alas reales.
+        ShipModuleDef[] owned = moduleScratch;
+        ShipLoadout lo = game.upgrades.loadout();
+        for (int i = 0; i < owned.length; i++) {
+            owned[i] = ShipModuleDef.byId(lo.module(i));
+        }
+        Ship playerShip = game.world.ship;
+        ShipSpec.Category ownedCat = game.session.ownedShip != null
+                ? game.session.ownedShip.category : ShipSpec.Category.USED;
         Ship.drawBody(shapes, shipCx, shipCy, 90f, 92f * u, false, 1f,
-                game.time, Ship.PART_MAX, Ship.PART_MAX,
-                game.upgrades.shipClass());
+                game.time, playerShip.part[Ship.WING_LEFT], playerShip.part[Ship.WING_RIGHT],
+                game.upgrades.shipClass(), ownedCat, owned);
         drawSlots();
         drawRows();
         drawPreviewPanel(w, h);
@@ -239,13 +249,14 @@ final class EquipmentScreen {
 
     private void drawSlots() {
         float u = game.u;
+        float shipSize = 92f * u;
         for (int i = 0; i < 4; i++) {
             ShipSlotDef slot = ShipSlotDef.slotFor(game.upgrades.shipClass(), i);
             if (slot == null) {
                 continue;
             }
-            float sx = shipCx + slot.localX * 300f * u;
-            float sy = shipCy + slot.localY * 300f * u;
+            float sx = shipCx + slot.localX * shipSize;
+            float sy = shipCy + slot.localY * shipSize;
             boolean selected = i == selectedSlot;
             ShipModuleDef installed = game.upgrades.loadout().moduleDef(i);
             Color c = installed != null ? Visuals.GOOD : Visuals.TEXT_OFF;
