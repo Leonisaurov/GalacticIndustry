@@ -77,16 +77,35 @@ class OreFragment {
         shapes.setColor(0.02f, 0.03f, 0.06f, 0.75f * blink);
         shapes.circle(pos.x, pos.y + 1.5f, size * 1.15f, 8);
 
-        shapes.setColor(base.r * 0.55f, base.g * 0.55f, base.b * 0.55f, 0.95f * blink);
-        shapes.triangle(pos.x, pos.y + size, pos.x - size * 0.9f, pos.y - size * 0.2f,
-                pos.x + size * 0.2f, pos.y - size * 0.9f);
-        shapes.setColor(base.r, base.g, base.b, 0.95f * blink);
-        shapes.triangle(pos.x, pos.y + size * 0.95f, pos.x + size, pos.y,
-                pos.x + size * 0.15f, pos.y - size * 0.35f);
-        shapes.setColor(1f, 1f, 1f, 0.55f * blink);
-        shapes.triangle(pos.x + size * 0.10f, pos.y + size * 0.45f,
-                pos.x + size * 0.50f, pos.y + size * 0.05f,
-                pos.x + size * 0.20f, pos.y - size * 0.10f);
+        // Cristal: prisma de 6 caras con facetas y arista viva.
+        float a0 = rot * MathUtils.degreesToRadians;
+        float[] vx = new float[6];
+        float[] vy = new float[6];
+        for (int i = 0; i < 6; i++) {
+            float ang = a0 + i * 60f * MathUtils.degreesToRadians;
+            float r = size * (i % 2 == 0 ? 1f : 0.62f);
+            vx[i] = pos.x + MathUtils.cos(ang) * r;
+            vy[i] = pos.y + MathUtils.sin(ang) * r;
+        }
+        // Silueta oscura del cristal.
+        shapes.setColor(base.r * 0.30f, base.g * 0.30f, base.b * 0.32f, 0.95f * blink);
+        for (int i = 0; i < 6; i++) {
+            int j = (i + 1) % 6;
+            shapes.triangle(pos.x, pos.y, vx[i], vy[i], vx[j], vy[j]);
+        }
+        // Faceta iluminada (tres caras superiores).
+        shapes.setColor(base.r, base.g, base.b, 0.96f * blink);
+        shapes.triangle(pos.x, pos.y, vx[5], vy[5], vx[0], vy[0]);
+        shapes.triangle(pos.x, pos.y, vx[0], vy[0], vx[1], vy[1]);
+        // Faceta en sombra.
+        shapes.setColor(base.r * 0.52f, base.g * 0.52f, base.b * 0.55f, 0.96f * blink);
+        shapes.triangle(pos.x, pos.y, vx[2], vy[2], vx[3], vy[3]);
+        shapes.triangle(pos.x, pos.y, vx[3], vy[3], vx[4], vy[4]);
+        // Arista viva superior y nucleo.
+        shapes.setColor(1f, 1f, 1f, 0.75f * blink);
+        shapes.rectLine(vx[5], vy[5], vx[0], vy[0], 1.4f);
+        shapes.setColor(1f, 1f, 1f, 0.85f * blink);
+        shapes.circle(pos.x, pos.y, size * 0.18f, 8);
     }
 
     void drawGlow(SpriteBatch batch, Visuals art) {

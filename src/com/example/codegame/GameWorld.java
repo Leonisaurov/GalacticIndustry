@@ -1052,18 +1052,39 @@ class GameWorld {
         float pulse = 0.85f + 0.15f * MathUtils.sin(elapsed * 22f);
         float energy = ship.capacitor.fraction();
 
+        // Corona del haz (envolvente) y pulsos de energia viajando al impacto.
+        shapes.setColor(beam.r, beam.g, beam.b, 0.30f * energy);
+        shapes.rectLine(sx, sy, ex, ey, 5.2f + 1.6f * pulse);
         shapes.setColor(beam.r, beam.g, beam.b, 0.16f * energy);
         shapes.rectLine(sx, sy, ex, ey, (7f + 2f * pulse) * 1.6f);
         shapes.setColor(beam.r, beam.g, beam.b, 0.55f * energy);
         shapes.rectLine(sx, sy, ex, ey, 3.2f + 1.2f * pulse);
         shapes.setColor(1f, 1f, 1f, 0.75f * energy);
         shapes.rectLine(sx, sy, ex, ey, 1.2f);
+        float travel = (elapsed * 1.9f) % 1f;
+        for (int k = 0; k < 2; k++) {
+            float t = (travel + k * 0.5f) % 1f;
+            float mx = sx + (ex - sx) * t;
+            float my = sy + (ey - sy) * t;
+            shapes.setColor(beam.r, beam.g, beam.b, 0.85f * (1f - t * 0.45f) * energy);
+            shapes.circle(mx, my, 2.1f + pulse * 0.6f, 8);
+            shapes.setColor(1f, 1f, 1f, 0.9f * (1f - t * 0.45f) * energy);
+            shapes.circle(mx, my, 1.05f, 6);
+        }
 
-        // Impacto: anillo y núcleo que laten con el haz.
+        // Impacto: anillo, núcleo y chispas direccionales que laten con el haz.
         shapes.setColor(beam.r, beam.g, beam.b, 0.28f * energy);
         shapes.circle(ex, ey, (target.radius * 0.42f + 4f) * pulse, 14);
         shapes.setColor(1f, 0.95f, 0.75f, 0.85f * energy);
         shapes.circle(ex, ey, 2.6f + 1.2f * pulse, 10);
+        float sparkLen = 3f + 3.4f * pulse;
+        for (int i = 0; i < 4; i++) {
+            float sa = elapsed * 2.1f + i * 90f;
+            float dx = MathUtils.cosDeg(sa) * (target.radius * 0.42f + 4f + sparkLen);
+            float dy = MathUtils.sinDeg(sa) * (target.radius * 0.42f + 4f + sparkLen);
+            shapes.setColor(beam.r, beam.g, beam.b, 0.55f * energy);
+            shapes.rectLine(ex, ey, ex + dx, ey + dy, 1.4f);
+        }
     }
 
     /** Haces del rayo tractor hacia los fragmentos atraídos. */
@@ -1073,12 +1094,39 @@ class GameWorld {
         }
         Color c = Visuals.TRACTOR;
         float pulse = 0.7f + 0.3f * MathUtils.sin(elapsed * 14f);
+        float noseX = ship.pos.x + ship.dir.x * Ship.RADIUS * 0.85f;
+        float noseY = ship.pos.y + ship.dir.y * Ship.RADIUS * 0.85f;
+        // Emisor en el morro: pequeno nucleo verde-cian.
+        shapes.setColor(c.r, c.g, c.b, 0.9f);
+        shapes.circle(noseX, noseY, 2.6f + pulse * 0.8f, 10);
+        shapes.setColor(1f, 1f, 1f, 0.75f);
+        shapes.circle(noseX, noseY, 1.2f, 6);
         for (int i = 0; i < ship.tractor.targets.size; i++) {
             OreFragment f = ship.tractor.targets.get(i);
-            shapes.setColor(c.r, c.g, c.b, 0.14f);
-            shapes.rectLine(ship.pos.x, ship.pos.y, f.pos.x, f.pos.y, 5f);
-            shapes.setColor(c.r, c.g, c.b, 0.42f);
-            shapes.rectLine(ship.pos.x, ship.pos.y, f.pos.x, f.pos.y, 1.8f);
+            float dx = f.pos.x - ship.pos.x;
+            float dy = f.pos.y - ship.pos.y;
+            float len = (float) Math.sqrt(dx * dx + dy * dy);
+            if (len < 0.001f) {
+                continue;
+            }
+            float nx = -dy / len;
+            float ny = dx / len;
+            shapes.setColor(c.r, c.g, c.b, 0.12f);
+            shapes.rectLine(ship.pos.x, ship.pos.y, f.pos.x, f.pos.y, 4.2f);
+            shapes.setColor(c.r, c.g, c.b, 0.38f);
+            shapes.rectLine(ship.pos.x, ship.pos.y, f.pos.x, f.pos.y, 1.4f);
+            // Ondas direccionales: chevrones viajando hacia el fragmento.
+            float travel = (elapsed * 1.35f + i * 0.31f) % 1f;
+            for (int k = 0; k < 4; k++) {
+                float p = (travel + k * 0.25f) % 1f;
+                float cx = ship.pos.x + dx * p;
+                float cy = ship.pos.y + dy * p;
+                float half = 3.6f + p * 8.4f;
+                float alpha = (0.32f + 0.42f * (1f - p)) * (0.72f + 0.28f * pulse);
+                shapes.setColor(c.r, c.g, c.b, alpha);
+                shapes.rectLine(cx - nx * half, cy - ny * half,
+                        cx + nx * half, cy + ny * half, 1.6f);
+            }
             shapes.setColor(1f, 1f, 1f, 0.55f);
             shapes.circle(f.pos.x, f.pos.y, 2.2f + pulse, 8);
         }
