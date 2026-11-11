@@ -435,7 +435,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T23:30:00-06:00",
+    "lastUpdated": "2026-11-10T23:40:00-06:00",
     "lastSessionId": "S-118",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -15964,7 +15964,7 @@
       "changeType": "DISENO",
       "priority": "P1",
       "createdAt": "2026-11-08T17:36:22-06:00",
-      "updatedAt": "2026-11-10T22:40:33-06:00",
+      "updatedAt": "2026-11-10T22:43:39-06:00",
       "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte). Segunda ampliacion (2026-11-10): T15 interfaz adaptativa (u responsivo en todas las pantallas + espejo U100 en testlib), T16 interiores organicos de nave, T17 personajes articulados (avatar y NPCs).",
       "motivation": "UPD-003 renovo la interfaz pero excluyo el mundo 2D. Todas las naves comparten silueta, los tipos de asteroide son identicos, el fondo de partida esta casi vacio y las particulas son circulos planos. El usuario pide que naves, espacios, meteoritos y todos los elementos se vean mas bonitos.",
       "affectedSystems": [
@@ -16813,7 +16813,7 @@
           "description": "Glows mas suaves con nucleo, capas aditivas, direccion de luz unificada en todos los elementos. Sustituye al bloom rechazado (D-027). Techo anti-flashes (D-043): alpha aditiva acotada; ningun pulso periodico > 3 Hz; las capas nuevas respetan reduceFlash con una unica fuente de verdad (Visuals o Effects).",
           "category": "implementation",
           "priority": "P1",
-          "status": "PENDIENTE",
+          "status": "COMPLETADO",
           "countsForProgress": true,
           "dependencies": [
             "UPD-007-T07"
@@ -16837,7 +16837,12 @@
           "contextDocs": [
             "docs/updates/UPD-007.md"
           ],
-          "artifacts": [],
+          "artifacts": [
+            "src/com/example/codegame/Visuals.java",
+            "src/com/example/codegame/Ship.java",
+            "src/com/example/codegame/GameWorld.java",
+            "src/com/example/codegame/MyGame.java"
+          ],
           "acceptanceCriteria": [
             "Glows suaves con direccion de luz unificada",
             "Alpha aditiva acotada; pulsos < 3 Hz",
@@ -16845,17 +16850,39 @@
             "Sin shaders ni FBO"
           ],
           "tests": [
-            "07_visual_play",
-            "08_visual_death",
-            "13_station",
-            "22_ui_polish",
-            "captura"
+            "01_logic (SelfTest): TODO OK (sin cambios de logica)",
+            "07_visual_play (dispositivo): OK",
+            "08_visual_death (dispositivo): OK",
+            "13_station (dispositivo): OK",
+            "22_ui_polish (dispositivo): OK"
           ],
           "technicalNotes": "Sustituye al bloom rechazado por el usuario. Reutilizar la pasada aditiva existente (GameWorld.drawGlow).",
-          "executionLog": [],
-          "evidence": [],
+          "executionLog": [
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T22:40:34-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Tarea reclamada por S-119."
+            },
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T23:40:00-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Glow con nucleo suave, techo aditivo 0.85 y pulsos < 3 Hz; sin cambios de logica; tests de dispositivo verdes."
+            }
+          ],
+          "evidence": [
+            "Glow mas suave con nucleo definido: glowTex pasa a potencia 1.7 y el nucleo softCore sube a 0.45",
+            "Techo aditivo global 0.85 (MAX_ADDITIVE_ALPHA) aplicado en glow/spark/smoke/star/cloud (D-043)",
+            "Pulsos periodicos < 3 Hz: llama del motor 46->9 rad/s, glow invulnerable 22->8, viñeta roja 16->9, pulsos del haz minero 22->12 (el flicker mas lento cociona el motor, polvo/cometas ya eran lentos)",
+            "Direccion de luz unificada 135 deg; sin shaders ni FBO (D-027); capturas 03_play/07_death_a revisadas"
+          ],
           "createdAt": "2026-11-08T17:36:22-06:00",
-          "updatedAt": "2026-11-10T20:18:45-06:00"
+          "updatedAt": "2026-11-10T22:43:39-06:00",
+          "assignedSessionId": "S-119",
+          "assignedAt": "2026-11-10T22:40:34-06:00"
         },
         {
           "id": "UPD-007-T10",
@@ -21218,7 +21245,7 @@
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-10T23:30:00-06:00",
+  "derivadoDe": "2026-11-10T23:40:00-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -21288,8 +21315,8 @@
     },
     "UPD-007": {
       "estado": "EN_PROGRESO",
-      "hechas": 12,
-      "porcentaje": 71,
+      "hechas": 13,
+      "porcentaje": 76,
       "total": 17
     },
     "UPD-008": {
@@ -21358,11 +21385,11 @@
   "siguienteAccion": {
     "detalle": "Siguiente tarea ejecutable de la actualizacion.",
     "estado": "PENDIENTE",
-    "id": "UPD-007-T09",
+    "id": "UPD-007-T12",
     "origen": "UPD-007",
     "sessions": [],
     "tipo": "tarea",
-    "titulo": "Glows mejorados e iluminacion coherente (sin shaders)"
+    "titulo": "Superficies de la nave fuera del mundo"
   },
   "siguienteTarea": null,
   "verificacion": {
@@ -21372,7 +21399,7 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-10T23:30:00-06:00",
+    "fecha": "2026-11-10T23:40:00-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"

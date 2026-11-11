@@ -3202,7 +3202,7 @@ public class MyGame implements ApplicationListener {
         Visuals.normal(batch);
         art.vignette(batch, w, h, 0.30f);
         if ((state == PLAYING || state == PAUSED) && world.ship.damageFlash > 0f) {
-            float pulse = 0.35f + 0.65f * Math.abs(MathUtils.sin(time * 16f));
+            float pulse = 0.35f + 0.65f * Math.abs(MathUtils.sin(time * 9f));
             art.vignetteTint(batch, w, h, 1f, 0.16f, 0.22f, 0.34f * pulse);
         }
         batch.end();

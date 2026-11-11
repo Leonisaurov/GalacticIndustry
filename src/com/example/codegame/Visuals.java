@@ -94,7 +94,7 @@ class Visuals {
     TextureRegion smoke;
 
     void create() {
-        glowTex = radial(128, 2.3f, true);
+        glowTex = radial(128, 1.7f, true);
         starTex = radial(64, 4.5f, true);
         cloudTex = cloudTexture(160, 0x5EED1234L);
         vignetteTex = vignetteTexture(256);
@@ -142,30 +142,33 @@ class Visuals {
 
     // ---------- dibujo de sprites ----------
 
+    /** Techo global de alpha aditivo (D-043): nada supera 0.85 de brillo. */
+    static final float MAX_ADDITIVE_ALPHA = 0.85f;
+
     void glow(SpriteBatch batch, float x, float y, float size, Color c, float alpha) {
-        batch.setColor(c.r, c.g, c.b, alpha);
+        batch.setColor(c.r, c.g, c.b, Math.min(alpha, MAX_ADDITIVE_ALPHA));
         batch.draw(glow, x - size * 0.5f, y - size * 0.5f, size, size);
     }
 
     /** Destello duro para chispas e impactos (nucleo brillante, radio corto). */
     void spark(SpriteBatch batch, float x, float y, float size, Color c, float alpha) {
-        batch.setColor(c.r, c.g, c.b, alpha);
+        batch.setColor(c.r, c.g, c.b, Math.min(alpha, MAX_ADDITIVE_ALPHA));
         batch.draw(spark, x - size * 0.5f, y - size * 0.5f, size, size);
     }
 
     /** Nube suave para humo y fugas (caida de alfa muy lenta). */
     void smoke(SpriteBatch batch, float x, float y, float size, Color c, float alpha) {
-        batch.setColor(c.r, c.g, c.b, alpha);
+        batch.setColor(c.r, c.g, c.b, Math.min(alpha, MAX_ADDITIVE_ALPHA));
         batch.draw(smoke, x - size * 0.5f, y - size * 0.5f, size, size);
     }
 
     void star(SpriteBatch batch, float x, float y, float size, Color c, float alpha) {
-        batch.setColor(c.r, c.g, c.b, alpha);
+        batch.setColor(c.r, c.g, c.b, Math.min(alpha, MAX_ADDITIVE_ALPHA));
         batch.draw(star, x - size * 0.5f, y - size * 0.5f, size, size);
     }
 
     void cloud(SpriteBatch batch, float x, float y, float w, float h, Color c, float alpha) {
-        batch.setColor(c.r, c.g, c.b, alpha);
+        batch.setColor(c.r, c.g, c.b, Math.min(alpha, MAX_ADDITIVE_ALPHA));
         batch.draw(cloud, x - w * 0.5f, y - h * 0.5f, w, h);
     }
 
@@ -230,7 +233,7 @@ class Visuals {
                 float a = MathUtils.clamp(1f - d, 0f, 1f);
                 a = (float) Math.pow(a, power);
                 if (softCore) {
-                    a += 0.35f * (float) Math.pow(MathUtils.clamp(1f - d, 0f, 1f), power * 5f);
+                    a += 0.45f * (float) Math.pow(MathUtils.clamp(1f - d, 0f, 1f), power * 5f);
                 }
                 a = MathUtils.clamp(a, 0f, 1f);
                 p.setColor(1f, 1f, 1f, a);

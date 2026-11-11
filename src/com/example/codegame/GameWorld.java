@@ -1073,7 +1073,7 @@ class GameWorld {
         float ex = laserImpactX(target);
         float ey = laserImpactY(target);
         Color beam = Visuals.laserColor(target.type);
-        float pulse = 0.85f + 0.15f * MathUtils.sin(elapsed * 22f);
+        float pulse = 0.85f + 0.15f * MathUtils.sin(elapsed * 12f);
         float energy = ship.capacitor.fraction();
 
         // Corona del haz (envolvente) y pulsos de energia viajando al impacto.
@@ -1185,7 +1185,7 @@ class GameWorld {
             Color beam = Visuals.laserColor(beamTarget.type);
             float ix = laserImpactX(beamTarget);
             float iy = laserImpactY(beamTarget);
-            float pulse = 0.75f + 0.25f * MathUtils.sin(elapsed * 22f);
+            float pulse = 0.75f + 0.25f * MathUtils.sin(elapsed * 12f);
             art.glow(batch, ix, iy, beamTarget.radius * 1.9f, beam, 0.30f * pulse);
             art.glow(batch, ship.pos.x + ship.dir.x * Ship.RADIUS,
                     ship.pos.y + ship.dir.y * Ship.RADIUS,

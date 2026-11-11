@@ -341,14 +341,14 @@ class Ship {
         float ex = pos.x - c * RADIUS * 1.32f;
         float ey = pos.y - s * RADIUS * 1.32f;
         if (thrusting) {
-            float f = 0.72f + 0.28f * MathUtils.sin(time * 46f);
+            float f = 0.72f + 0.28f * MathUtils.sin(time * 9f);
             art.glow(batch, ex, ey, RADIUS * 3.8f, FLAME, 0.55f * f);
             art.glow(batch, ex, ey, RADIUS * 1.8f, Color.WHITE, 0.70f * f);
         } else {
             art.glow(batch, ex, ey, RADIUS * 1.7f, Visuals.ACCENT, 0.18f);
         }
         if (invulnerable > 0f) {
-            float pulse = 0.55f + 0.45f * MathUtils.sin(time * 22f);
+            float pulse = 0.55f + 0.45f * MathUtils.sin(time * 8f);
             art.glow(batch, pos.x, pos.y, RADIUS * 7.0f, Visuals.ACCENT, 0.16f * pulse);
         }
     }
@@ -399,7 +399,7 @@ class Ship {
         float rightScale = wingRight <= 0f ? 0f : 0.55f + 0.45f * wingRight / PART_MAX;
 
         if (thrusting) {
-            float f = 0.72f + 0.28f * MathUtils.sin(time * 46f);
+            float f = 0.72f + 0.28f * MathUtils.sin(time * 9f);
             // Llama exterior naranja y núcleo azul-blanc o.
             tri(s, x, y, c, sn, size, -0.72f, 0.22f, -1.48f, 0f, -0.72f, -0.22f,
                     1f, 0.40f, 0.10f, 0.80f * f * alpha);
