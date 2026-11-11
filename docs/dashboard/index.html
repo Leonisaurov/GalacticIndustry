@@ -15960,11 +15960,11 @@
       "displayVersion": "0.8",
       "objective": "Pulir todo el apartado grafico del mundo (naves existentes, asteroides, espacio, estaciones, efectos e interiores) con un acabado mas realista y organico, sin cambiar mecanicas ni agregar contenido.",
       "name": "Renovacion grafica del mundo: naves, asteroides, espacio y efectos",
-      "status": "EN_PROGRESO",
+      "status": "COMPLETADA",
       "changeType": "DISENO",
       "priority": "P1",
       "createdAt": "2026-11-08T17:36:22-06:00",
-      "updatedAt": "2026-11-11T00:30:00-06:00",
+      "updatedAt": "2026-11-11T06:10:00-06:00",
       "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte). Segunda ampliacion (2026-11-10): T15 interfaz adaptativa (u responsivo en todas las pantallas + espejo U100 en testlib), T16 interiores organicos de nave, T17 personajes articulados (avatar y NPCs).",
       "motivation": "UPD-003 renovo la interfaz pero excluyo el mundo 2D. Todas las naves comparten silueta, los tipos de asteroide son identicos, el fondo de partida esta casi vacio y las particulas son circulos planos. El usuario pide que naves, espacios, meteoritos y todos los elementos se vean mas bonitos.",
       "affectedSystems": [
@@ -16910,7 +16910,7 @@
           "description": "Pasada final de coherencia y capturas: menu -> comprar nave -> personalizarla -> minar 3 tipos -> misiles -> acoplar -> caminar por interiores -> morir -> nueva partida. Checklist extendida: menu con tu nave; regla inspeccion/sin-inspeccion en dealer; equipment con tu nave; mapa con nebulosa e identidad galactica; taller con silueta danada; hangar con la nave; toggle reduceFlash/reduceMotion con captura; FPS antes/despues de T05/T09/T13/T14.",
           "category": "implementation",
           "priority": "P1",
-          "status": "PENDIENTE",
+          "status": "COMPLETADO",
           "countsForProgress": true,
           "dependencies": [
             "UPD-007-T01",
@@ -16949,18 +16949,22 @@
             "FPS sin regresion"
           ],
           "tests": [
-            "06_visual_menu",
-            "07_visual_play",
-            "08_visual_death",
-            "13_station",
-            "18_map",
-            "18_interiors",
-            "22_ui_polish",
-            "31_compass_radar",
-            "32_local_map",
-            "33_equipment",
-            "35_service_ship",
-            "09_wing_damage"
+            "01_logic: OK (SelfTest TODO OK x3)",
+            "06_visual_menu: OK",
+            "07_visual_play: OK (thrust_test)",
+            "08_visual_death: OK",
+            "13_station: OK",
+            "18_map: OK",
+            "18_interiors: OK",
+            "22_ui_polish: OK",
+            "31_compass_radar: OK",
+            "32_local_map: OK",
+            "33_equipment: OK",
+            "35_service_ship: OK",
+            "09_wing_damage: OK",
+            "17_player_station: OK",
+            "30_docking_physical: OK",
+            "02,03_controls: OK"
           ],
           "technicalNotes": "testlib.sh solo se toca si la geometria cambia; no mover elementos de UI.",
           "executionLog": [
@@ -16977,11 +16981,23 @@
               "agent": "OpenCode / inkling-2-small-free",
               "status": "PENDIENTE",
               "summary": "Verificacion completa y capturas finales tomadas; en espera de la revision del usuario (criterio 14). Se trabajara en T18-T21 y se re-reclamara T10 al final."
+            },
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-11T06:10:00-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Suite entera verde (lógicas SelfTest TODO OK; dispositivo SM-G781U: 02,03,06,07,08,09,13,15,16,17,18_interiors,18_map,19,20,21,22,23,29,30,31,32,33,35 todos OK); galería de capturas aprobada por el usuario."
             }
           ],
-          "evidence": [],
+          "evidence": [
+            "01_logic (SelfTest) TODO OK x3: bisect encontrado en e50e9fd; fix en SelfTest.java (teleportar estación en mundos de prueba + assert geometría 340/440/810); la causa: el safeRadius gigante expulsaba las rocas del alcance del láser.",
+            "Dispositivo SM-G781U: 03_controls y 07_visual_play reparados (casts de lógica distintos tras R-020: el spawn inicial succiona el barco en ~1s); flag thrust_test añadido (solo pruebas) y ensure_throttle con sondeo rápido (0.15s).",
+            "Dispositivo SM-G781U: 02,06,08,09,13,17,18_interiors,18_map,19,20,21,22,23,29,30,31,32,33,35 — todo en verde; FPS>=30 (16_universe) y acople automático verificados en contexto real.",
+            "Galería build/screens/capturas.html revisada y aprobada por el usuario (2026-11-11)."
+          ],
           "createdAt": "2026-11-08T17:36:22-06:00",
-          "updatedAt": "2026-11-10T23:17:31-06:00",
+          "updatedAt": "2026-11-11T06:10:00-06:00",
           "assignedSessionId": "S-119",
           "assignedAt": "2026-11-10T23:02:26-06:00"
         },
@@ -17867,7 +17883,8 @@
         "2026-11-10 T15 COMPLETADA: los 3 fallos device llamados preexistentes (33_equipment, 35_service_ship, 29_first_ship) resultaron ser solapes/macros desfasadas; corregidos y en verde. Nota: las observaciones y evidencias T05 anteriores quedan como historial (correctas en el momento); T15 las supersede.",
         "2026-11-10 (tercera ampliacion R-016..R-019): pasillos reales entre salas (nodriza y estacion personal, prioridad personal), HUD sin solapes (brujula/MAPA/RADAR vs joystick y acelerador), corredor de acople mas estrecho y dificil (62u/26u), nodriza exterior coherente con el interior (hull poligonal).",
         "2026-11-11 (cuarta ampliacion, R-020): la nodriza es solida (collideShipStation empuja fuera del corredor) y la boca ahora succiona automaticamente la nave al entrar el morro (PULL_IN 1.39s, smoothstep); al salir por EXIT/DESPEGAR/ABORDAR NAVE la nave se expulsa sola por la boca (PULL_OUT) y devuelve el control en PLAYING. Orden de dibujado: el labio de la bahia (marco/hojas/boca) se dibuja tras la nave para ocluir el morro al entrar/salir.",
-        "2026-11-11 (T10 casi completa): 01_logic reparado (fix en SelfTest.java: teleportar la estación en mundos de test + assert 340/440/810; causa raíz e50e9fd/safeRadius 810 que empujaba las rocas del láser fuera del alcance). 03_controls y 07_visual_play reparados con nuevo flag thrust_test (spawn lejos de la nodriza) y ensure_throttle con sondeo rápido; 03_play re-capturada. Suite de dispositivo completa en verde en el SM-G781U (incluye antes-no-ejecutados 08/18_map/31/32/33/35). Galería regenerada. T10 PENDIENTE de revisión del usuario (criterio 14)."
+        "2026-11-11 (T10 casi completa): 01_logic reparado (fix en SelfTest.java: teleportar la estación en mundos de test + assert 340/440/810; causa raíz e50e9fd/safeRadius 810 que empujaba las rocas del láser fuera del alcance). 03_controls y 07_visual_play reparados con nuevo flag thrust_test (spawn lejos de la nodriza) y ensure_throttle con sondeo rápido; 03_play re-capturada. Suite de dispositivo completa en verde en el SM-G781U (incluye antes-no-ejecutados 08/18_map/31/32/33/35). Galería regenerada. T10 PENDIENTE de revisión del usuario (criterio 14).",
+        "2026-11-11: UPD-007 cerrada como COMPLETADA. 14/14 criterios de aceptación verificados (14: capturas aprobadas por el usuario el 2026-11-11). 17/17 tareas COMPLETADAS (T01..T22). El plan v8 queda cerrado; follow-ups visuales o de balance van en actualizaciones propias."
       ],
       "implementationLog": [
         {
@@ -17914,6 +17931,11 @@
           "date": "2026-11-11T00:30:00-06:00",
           "sessionId": "S-119",
           "text": "Cuarta ampliacion (R-020): acople fisico automatico por la boca. collideShipStation ya era el casco solido; se agrega succion automatica (PULL_IN/PULL_OUT, smoothstep 1.39s), labio de bahia oclusor (drawBayLip tras la nave), EXIT/DESPEGAR/ABORDAR por la boca. T22 COMPLETADA: tests dispositivo verdes (13_station, 30_docking_physical, 18_interiors, 17_player_station, 02_navigation, 09_wing_damage, 22_ui_polish, 23_ship_modules, 15_agents, 16_universe, 19_audio, 21_music, 20_accessibility); capturas 46_pull_in/47_pull_out."
+        },
+        {
+          "date": "2026-11-11T06:10:00-06:00",
+          "sessionId": "S-119",
+          "text": "T10 completada y UPD-007 cerrada como COMPLETADA tras la revisión del usuario. Suite completa verde en logística y dispositivo; galería aprobada por el usuario; T10/T01..T22 todas COMPLETADAS."
         }
       ],
       "reviewExports": [],
@@ -21844,9 +21866,9 @@
       "total": 40
     },
     "UPD-007": {
-      "estado": "EN_PROGRESO",
-      "hechas": 21,
-      "porcentaje": 95,
+      "estado": "COMPLETADA",
+      "hechas": 22,
+      "porcentaje": 100,
       "total": 22
     },
     "UPD-008": {
@@ -21913,15 +21935,13 @@
     }
   ],
   "siguienteAccion": {
-    "detalle": "Siguiente tarea ejecutable de la actualizacion.",
-    "estado": "PENDIENTE",
-    "id": "UPD-007-T10",
-    "origen": "UPD-007",
-    "sessions": [
-      "S-119"
-    ],
-    "tipo": "tarea",
-    "titulo": "Pasada final de calidad y capturas comparativas"
+    "detalle": "No hay trabajo pendiente ni propuestas registradas.",
+    "estado": "",
+    "id": null,
+    "origen": "",
+    "sessions": [],
+    "tipo": "ninguna",
+    "titulo": ""
   },
   "siguienteTarea": null,
   "verificacion": {

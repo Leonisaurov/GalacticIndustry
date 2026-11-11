@@ -11,7 +11,7 @@
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
 | Próxima tarea disponible | Ninguna |
-| Próxima acción | UPD-007-T10 — Pasada final de calidad y capturas comparativas (PENDIENTE; UPD-007; Siguiente tarea ejecutable de la actualizacion.) |
+| Próxima acción | Ninguna. |
 | Progreso del plan base | 82/82 (100 %) |
 | Tareas base completadas | 91 |
 | Tareas base pendientes | 0 |
@@ -20,12 +20,12 @@
 | Tareas base bloqueadas | 0 |
 | Tareas base pospuestas | 2 |
 | Tareas base que requieren decisión | 0 |
-| Tareas de actualización completadas | 113/114 |
-| Tareas de actualización pendientes | 1 |
+| Tareas de actualización completadas | 114/114 |
+| Tareas de actualización pendientes | 0 |
 | Actualizaciones pendientes de aprobación | 0 (ninguna) |
 | Decisiones pendientes | 0 (ninguna) |
 | Versión inicial | v0.1 — Implementación inicial |
-| Actualización actual | `UPD-007` — Renovacion grafica del mundo: naves, asteroides, espacio y efectos (EN_PROGRESO, 21/22) |
+| Actualización actual | `UPD-007` — Renovacion grafica del mundo: naves, asteroides, espacio y efectos (COMPLETADA, 22/22) |
 
 ## Sesiones activas
 
@@ -40,7 +40,7 @@
 - `UPD-004` · v0.5 · Compra e instalación de módulos de nave · COMPLETADA · 1/1 (100 %)
 - `UPD-005` · v0.6 · Dashboard por versiones, selector y línea de tiempo · COMPLETADA · 1/1 (100 %)
 - `UPD-006` · v0.7 · Exploracion, navegacion, personaje y comienzo de partida · COMPLETADA · 40/40 (100 %)
-- `UPD-007` · v0.8 · Renovacion grafica del mundo: naves, asteroides, espacio y efectos · EN_PROGRESO · 21/22 (95 %)
+- `UPD-007` · v0.8 · Renovacion grafica del mundo: naves, asteroides, espacio y efectos · COMPLETADA · 22/22 (100 %)
 - `UPD-008` · v0.9 · Rediseno y organizacion del dashboard de continuidad · COMPLETADA · 6/6 (100 %)
 - `UPD-009` · v0.10 · Scroll interno en listas largas y pulido final del panel · COMPLETADA · 1/1 (100 %)
 - `UPD-010` · v0.11 · Reconstruccion visual del panel de continuidad · COMPLETADA · 6/6 (100 %)

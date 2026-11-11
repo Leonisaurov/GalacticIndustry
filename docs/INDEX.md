@@ -71,7 +71,7 @@ y en el tracker; aquí solo se enlaza el plan de cada actualización.
 | `UPD-004` | 0.5 | Compra e instalación de módulos de nave. | [`UPD-004.md`](updates/UPD-004.md) |
 | `UPD-005` | 0.6 | Dashboard por versiones, selector y línea de tiempo. | [`UPD-005.md`](updates/UPD-005.md) |
 | `UPD-006` | 0.7 | Exploración, navegación, personaje y comienzo de partida. | [`UPD-006.md`](updates/UPD-006.md) |
-| `UPD-007` | 0.8 | Renovación gráfica del mundo (render + acople físico automático T22). | [`UPD-007.md`](updates/UPD-007.md) |
+| `UPD-007` | 0.8 | Renovación gráfica del mundo (completa). | [`UPD-007.md`](updates/UPD-007.md) |
 | `UPD-008` | 0.9 | Rediseño y organización del dashboard. | [`UPD-008.md`](updates/UPD-008.md) |
 | `UPD-009` | 0.10 | Scroll interno en listas largas y pulido del panel. | [`UPD-009.md`](updates/UPD-009.md) |
 | `UPD-010` | 0.11 | Reconstrucción visual del panel de continuidad. | [`UPD-010.md`](updates/UPD-010.md) |
@@ -92,7 +92,7 @@ y en el tracker; aquí solo se enlaza el plan de cada actualización.
 | [`sessions/`](sessions/) | Sesiones nuevas, una por archivo. |
 | [`updates/README.md`](updates/README.md) | Flujo de actualizaciones `UPD-XXX`. |
 | [`updates/UPD-006.md`](updates/UPD-006.md) | Exploración, navegación, personaje y comienzo de partida (COMPLETADA). |
-| [`updates/UPD-007.md`](updates/UPD-007.md) | Renovación gráfica del mundo (EN_PROGRESO, S-119; T10 pendiente de revisión del usuario). |
+| [`updates/UPD-007.md`](updates/UPD-007.md) | Renovación gráfica del mundo (COMPLETADA 2026-11-11, S-119). |
 | [`updates/UPD-008.md`](updates/UPD-008.md) | Rediseño y organización del dashboard (COMPLETADA, S-102 → S-103). |
 | [`updates/UPD-009.md`](updates/UPD-009.md) | Scroll interno en listas largas y pulido del panel (COMPLETADA, S-104). |
 | [`updates/UPD-010.md`](updates/UPD-010.md) | Reconstrucción visual del panel de continuidad (COMPLETADA, S-105). |
