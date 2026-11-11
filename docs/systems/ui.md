@@ -116,3 +116,14 @@ Todos los sistemas visibles, entrada, audio, accesibilidad y render.
 - Interfaz de energía del campo de contención.
 
 Decisiones: `D-018`…`D-023`. No se ha modificado la interfaz.
+
+## 11. UPD-007 (v0.8, 2026-11-10)
+
+Interfaz adaptativa (`Visuals.fitU`):
+
+- `u` único y adaptativo: `density * clamp(min(w/430dp, h/760dp), 0.72, 1.15)`.
+  En SM-G781U (1080×2400@480, densidad 3.0) u ≈ 2.51; antes u = 3.0 fijo y la
+  UI quedaba pegada en teléfonos densos. En tableta crece con tope (1.15).
+- Fuente única `Visuals.skyGradient` para el fondo de TODAS las pantallas.
+- Pasada pantalla por pantalla con capturas; macros de tests espejadas en
+  `testlib.sh` con U100 fixed-point (misma fórmula).

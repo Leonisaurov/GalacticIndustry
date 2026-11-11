@@ -95,3 +95,20 @@ persistencia e interfaz.
 - Separación de `AUTOPILOT` (minería) y `DOCKING_AUTOPILOT` (estacionamiento).
 
 Decisiones: `D-019`, `D-020`, `D-022`. No se ha modificado el código de nave.
+
+## 11. UPD-007 (v0.8, 2026-11-10)
+
+Naves diferenciadas e personalización visible:
+
+- Siluetas por clase como datos: MINER (original), EXPLORER (dardo), HAULER (tugo).
+- Aspecto por categoría SCRAP/USED/NEW (hullB, parches, espina viva en NEW).
+- Módulos montados en los slots reales (`ShipSlotDef.localX/Y`) con plato oscuro
+  y núcleo de color (`Ship.moduleColor`).
+- Huella de los 8 niveles de mejora (MOTOR, DEPÓSITO, CANON, BLINDAJE, GASOLINA,
+  BODEGA, LASER, TRACTOR) acumulativa por nivel, con niveles cacheados por
+  frame en `Ship.visualLevels` (cero lecturas por frame en drawBody).
+- `drawLegacyWreck` con categoría SCRAP explícita.
+- Preview fiel en concesionario y equipamiento (clase + categoría + desgaste +
+  módulos), con contrato de revelado (sin inspección: silueta oscura/`?`).
+- Menú, minimapa y radar muestran la nave poseída (antes silueta MINER fija /
+  triángulo genérico).

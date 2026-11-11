@@ -90,3 +90,23 @@ Estación personal, estaciones, HUD/entrada, persistencia y render.
 - Los menús se abren desde elementos representados en el mundo.
 
 Decisiones: `D-023`. No se ha modificado el código de interiores.
+
+## 11. UPD-007 (v0.8, 2026-11-10)
+
+Interiores orgánicos (cenital de nave real, no cajas planas):
+
+- Placa de casco octagonal con paneles remachados y rejillas de ventilación;
+  juntas de placas de suelo 2x2 con pernos y seam lines; cables con empalmes
+  (determinismo por sala); desgaste tenue (3 manchas); chevrones hazard en
+  umbrales de puerta (apuntan hacia dentro de la sala).
+- Tiras de luz cálidas (techo) con charcos de luz aditiva; luz ambiental por
+  sala y focos por acción (REFINERY parpadeo, REPAIR, FUEL, MARKET, REST, EXIT,
+  BOARD_SHIP, dealer/cockpit/technical/living).
+- Mobiliario por `Interactable.Action` (tabla cerrada de 10 acciones); zona de
+  descanso con `Action.REST` (ya no reutiliza MARKET); hangar con TU nave.
+- Props/NPC por roomId/acción como constantes; `18_interiors` intacto (3/2/3).
+- Personajes articulados (compartido avatar/NPC): casco con visera y reflejo,
+  peto segmentado, extremidades de 2 huesos con articulaciones, mochila con
+  2 cilindros y tanque con LED; silueta por rol (DEALER/TECH/CIVIL).
+- Vanos tipo pasillo homogéneos con el casco (placas con remaches, junta de
+  suelo, dintel con luz ámbar); EXIT en verde de seguridad industrial.

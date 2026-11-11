@@ -98,3 +98,16 @@ balance.
 ## 10. Dependencias
 
 Nave y carga, energía, movimiento, autopiloto, HUD, economía y persistencia.
+
+## 11. UPD-007 (v0.8, 2026-11-10)
+
+Minas enriquecidas (sin cambiar mecánicas):
+
+- Asteroides con color/forma por tipo C/S/M (C frío y redondeado, S cálido,
+  M ámbar y quebrado); tinte y silueta exterior diferenciados.
+- Vetas emisivas precalculadas con la semilla (3 vetas × 4 tramos), tinte por
+  tipo (hielo/cuarzo/metal), brillo proporcional a la reserva restante:
+  se apagan al minar. Glow aditivo sutil en extremos de veta.
+- Fragmentos cristalinos de 6 caras con facetas y arista viva.
+- Haz con núcleo caliente: corona envolvente, pulsos de energía viajeros,
+  impacto con anillo + núcleo + 4 chispas direccionales giratorias.

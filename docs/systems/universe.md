@@ -91,3 +91,19 @@ Nave y combustible, estaciones, persistencia, mapa/HUD y economía.
 - El mapa muestra ambos modos y sus requisitos.
 
 Decisiones: `D-021`. No se ha modificado el código del universo ni el warp.
+
+## 11. UPD-007 (v0.8, 2026-11-10)
+
+Fondo vivo y identidad galáctica:
+
+- Fuente única de gradiente (`Visuals.skyGradient`) en TODAS las pantallas;
+  eliminados los `rect` inline duplicados (Station/Market/Map/Dealer/Equipment/
+  OverlayRenderer/LocalMap/Radar/Intro).
+- `GalaxyDef.nebulaColor/starColor` renderizados en partida y en el mapa
+  (halos/discos por galaxia e iconos de sistema; caché por IdentityHashMap).
+- Mapa del universo con nebulosa de fondo e identidad galáctica por nodo.
+- Tinte por `SectorDef.Profile` (HELADO/METALICO/CINTURON) en nebulosas.
+- Viñeta global 0.55 → 0.30; viñeta roja acoplada a daño reciente (no
+  invulnerabilidad); pulsos periódicos < 3 Hz (D-043).
+- Polvo con parallax (2 capas), cometas deterministas (~17 s), planeta lejano
+  por semilla de sector; nebulosa con cobertura casi total y alpha subido.

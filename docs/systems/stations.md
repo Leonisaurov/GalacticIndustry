@@ -94,3 +94,17 @@ Nave, economía, contratos, supervivencia, persistencia, HUD y universo.
 
 Decisiones: `D-018` (campo), `D-019` (acoplamiento), `D-023` (interior). No se ha
 modificado el código de estaciones.
+
+## 11. UPD-007 (v0.8, 2026-11-10)
+
+Variantes y detalle por datos (sin contenido nuevo):
+
+- Variante estructural por tamaño: capital (r ≥ 180; 16 paneles + antena con
+  punta parpadeante) vs intermedia (<180); núcleo ámbar si `def.upgrades`;
+  luces de comercio doradas si `def.market`.
+- Campo de contención visible: dashes rotativos brillantes (activo) vs rojos
+  lentos (inactivo); relleno diferenciado; 4 glows cardinales en glow pass.
+- Plataforma personal (`PlayerStation`): celosía en esquinas, mástil con
+  intermitente, LEDs de ranuras de módulo (ámbar/atenuado).
+- Taller (SERVICIOS tab): silueta dañada real de tu nave en la fila REPARAR;
+  iconos de módulo coherentes con el casco (placa oscura + núcleo de color).

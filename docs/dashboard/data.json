@@ -6,7 +6,7 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-10T22:56:04-06:00",
+      "lastUpdated": "2026-11-10T23:02:26-06:00",
       "lastSessionId": "S-118",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
@@ -16462,7 +16462,7 @@
             "description": "Pasada final de coherencia y capturas: menu -> comprar nave -> personalizarla -> minar 3 tipos -> misiles -> acoplar -> caminar por interiores -> morir -> nueva partida. Checklist extendida: menu con tu nave; regla inspeccion/sin-inspeccion en dealer; equipment con tu nave; mapa con nebulosa e identidad galactica; taller con silueta danada; hangar con la nave; toggle reduceFlash/reduceMotion con captura; FPS antes/despues de T05/T09/T13/T14.",
             "category": "implementation",
             "priority": "P1",
-            "status": "PENDIENTE",
+            "status": "EN_PROGRESO",
             "countsForProgress": true,
             "dependencies": [
               "UPD-007-T01",
@@ -16515,10 +16515,20 @@
               "09_wing_damage"
             ],
             "technicalNotes": "testlib.sh solo se toca si la geometria cambia; no mover elementos de UI.",
-            "executionLog": [],
+            "executionLog": [
+              {
+                "sessionId": "S-119",
+                "date": "2026-11-10T23:02:26-06:00",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "EN_PROGRESO",
+                "summary": "Tarea reclamada por S-119."
+              }
+            ],
             "evidence": [],
             "createdAt": "2026-11-08T17:36:22-06:00",
-            "updatedAt": "2026-11-10T20:18:45-06:00"
+            "updatedAt": "2026-11-10T23:02:26-06:00",
+            "assignedSessionId": "S-119",
+            "assignedAt": "2026-11-10T23:02:26-06:00"
           },
           {
             "id": "UPD-007-T11",
@@ -20891,7 +20901,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-10T22:56:04-06:00",
+    "derivadoDe": "2026-11-10T23:02:26-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -20998,9 +21008,11 @@
       "id": "UPD-007-T10",
       "titulo": "Pasada final de calidad y capturas comparativas",
       "origen": "UPD-007",
-      "estado": "PENDIENTE",
-      "sessions": [],
-      "detalle": "Siguiente tarea ejecutable de la actualizacion."
+      "estado": "EN_PROGRESO",
+      "sessions": [
+        "S-119"
+      ],
+      "detalle": "Recuperala antes de empezar otra."
     },
     "sesionesAbiertas": [
       {
@@ -21018,7 +21030,7 @@
         "agente": "OpenCode / inkling-2-small-free",
         "fecha": "2026-11-10T20:15:10-06:00",
         "documento": "docs/sessions/S-119.md",
-        "sinTarea": true,
+        "sinTarea": false,
         "sinDocumento": false
       }
     ],
@@ -21048,7 +21060,7 @@
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-10T22:56:04-06:00",
+      "fecha": "2026-11-10T23:02:26-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",
