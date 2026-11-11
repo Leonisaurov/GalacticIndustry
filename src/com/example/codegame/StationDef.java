@@ -13,8 +13,8 @@ final class StationDef {
 
     /** Ángulo por defecto de la boca de atraque: abajo, como la bahía dibujada. */
     static final float DEFAULT_DOCK_ANGLE = 270f;
-    /** Semiancho por defecto del corredor de aproximación. */
-    static final float DEFAULT_APPROACH_HALF_WIDTH = 100f;
+    /** Semiancho por defecto del corredor de aproximación (UPD-007-T20: mas estrecho y exigente). */
+    static final float DEFAULT_APPROACH_HALF_WIDTH = 62f;
     /** Distancia por defecto del punto de espera respecto al centro. */
     static final float DEFAULT_APPROACH_EXTRA = 220f;
 
@@ -71,7 +71,7 @@ final class StationDef {
                 upgrades, market, storage, dockAngleDeg,
                 Math.max(0f, radius * 0.92f),
                 Math.max(dockRadius, radius + DEFAULT_APPROACH_EXTRA),
-                DEFAULT_APPROACH_HALF_WIDTH, 28f, 30f, 12f,
+                DEFAULT_APPROACH_HALF_WIDTH, 28f, 26f, 11f,
                 1000f, 9f, 2.2f, 0.010f);
     }
 
