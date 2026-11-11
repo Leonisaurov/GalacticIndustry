@@ -752,6 +752,22 @@ public class SelfTest {
         }
         check("la fuga emite particulas en el mundo", leakParticles);
 
+        // UPD-007-T07: el pool de particulas acota las asignaciones por spawn.
+        Effects poolTest = new Effects();
+        for (int i = 0; i < 400; i++) {
+            poolTest.burst(0f, 0f, Visuals.WARN, 8, 120f, Effects.Category.DEATH);
+        }
+        check("el pool acota las particulas al maximo",
+                poolTest.particleCount() <= Effects.MAX_PARTICLES
+                        && poolTest.activeCount(Effects.Category.DEATH)
+                        <= Effects.quota(Effects.Category.DEATH));
+        Effects enginePool = new Effects();
+        for (int i = 0; i < 200; i++) {
+            enginePool.trail(0f, 0f, 0f, 0f, Visuals.WARN, 2f, 0.4f, Effects.Category.ENGINE);
+        }
+        check("la cuota ENGINE acota su categoria",
+                enginePool.activeCount(Effects.Category.ENGINE) <= Effects.quota(Effects.Category.ENGINE));
+
         // T-204: asfixia, gracia, salud y estados del piloto.
         Pilot asphyxia = new Pilot();
         asphyxia.oxygen = 0f;

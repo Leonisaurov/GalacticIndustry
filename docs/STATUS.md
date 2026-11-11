@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-10T21:03:19-06:00 |
+| Última actualización | 2026-11-10T21:20:00-06:00 |
 | Última sesión registrada | S-118 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
@@ -20,12 +20,12 @@
 | Tareas base bloqueadas | 0 |
 | Tareas base pospuestas | 2 |
 | Tareas base que requieren decisión | 0 |
-| Tareas de actualización completadas | 92/106 |
-| Tareas de actualización pendientes | 14 |
+| Tareas de actualización completadas | 93/106 |
+| Tareas de actualización pendientes | 13 |
 | Actualizaciones pendientes de aprobación | 0 (ninguna) |
 | Decisiones pendientes | 0 (ninguna) |
 | Versión inicial | v0.1 — Implementación inicial |
-| Actualización actual | `UPD-014` — Aprobacion final y politicas especializadas (COMPLETADA, 11/11) |
+| Actualización actual | `UPD-007` — Renovacion grafica del mundo: naves, asteroides, espacio y efectos (EN_PROGRESO, 1/14) |
 
 ## Sesiones activas
 
@@ -40,7 +40,7 @@
 - `UPD-004` · v0.5 · Compra e instalación de módulos de nave · COMPLETADA · 1/1 (100 %)
 - `UPD-005` · v0.6 · Dashboard por versiones, selector y línea de tiempo · COMPLETADA · 1/1 (100 %)
 - `UPD-006` · v0.7 · Exploracion, navegacion, personaje y comienzo de partida · COMPLETADA · 40/40 (100 %)
-- `UPD-007` · v0.8 · Renovacion grafica del mundo: naves, asteroides, espacio y efectos · APROBADA · 0/14 (0 %)
+- `UPD-007` · v0.8 · Renovacion grafica del mundo: naves, asteroides, espacio y efectos · EN_PROGRESO · 1/14 (7 %)
 - `UPD-008` · v0.9 · Rediseno y organizacion del dashboard de continuidad · COMPLETADA · 6/6 (100 %)
 - `UPD-009` · v0.10 · Scroll interno en listas largas y pulido final del panel · COMPLETADA · 1/1 (100 %)
 - `UPD-010` · v0.11 · Reconstruccion visual del panel de continuidad · COMPLETADA · 6/6 (100 %)

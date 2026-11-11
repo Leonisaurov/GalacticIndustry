@@ -435,7 +435,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T21:03:19-06:00",
+    "lastUpdated": "2026-11-10T21:20:00-06:00",
     "lastSessionId": "S-118",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -471,7 +471,7 @@
       "Actualizar tracker, sesión, decisiones, ficha y sincronizar el panel al terminar.",
       "El estado operativo y los resultados de sesión se calculan solo en tools/continuity_model.py."
     ],
-    "currentUpdateId": "UPD-014",
+    "currentUpdateId": "UPD-007",
     "nextUpdateId": null,
     "updatesSchemaVersion": 1,
     "updateProgressDefinition": "El progreso del plan base solo cuenta tracker.tasks con category=implementation y countsForProgress=true. Cada actualización calcula su propio progreso con updates[].tasks y no altera el progreso base.",
@@ -15960,11 +15960,11 @@
       "displayVersion": "0.8",
       "objective": "Pulir todo el apartado grafico del mundo (naves existentes, asteroides, espacio, estaciones, efectos e interiores) con un acabado mas realista y organico, sin cambiar mecanicas ni agregar contenido.",
       "name": "Renovacion grafica del mundo: naves, asteroides, espacio y efectos",
-      "status": "APROBADA",
+      "status": "EN_PROGRESO",
       "changeType": "DISENO",
       "priority": "P1",
       "createdAt": "2026-11-08T17:36:22-06:00",
-      "updatedAt": "2026-11-10T21:03:26-06:00",
+      "updatedAt": "2026-11-10T21:06:48-06:00",
       "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte).",
       "motivation": "UPD-003 renovo la interfaz pero excluyo el mundo 2D. Todas las naves comparten silueta, los tipos de asteroide son identicos, el fondo de partida esta casi vacio y las particulas son circulos planos. El usuario pide que naves, espacios, meteoritos y todos los elementos se vean mas bonitos.",
       "affectedSystems": [
@@ -16463,7 +16463,7 @@
           "description": "Pool fijo sin new por spawn; texturas de chispa/humo/esquirla/fogonazo; API compatible; cuotas por categoria (motor, misil, fuga, colision, muerte) con recorte silencioso documentado; SelfTest assert: spawn masivo de 10 000 particulas -> particleCount() <= 520.",
           "category": "implementation",
           "priority": "P1",
-          "status": "PENDIENTE",
+          "status": "COMPLETADO",
           "countsForProgress": true,
           "dependencies": [],
           "relatedTaskIds": [],
@@ -16482,7 +16482,12 @@
           "contextDocs": [
             "docs/updates/UPD-007.md"
           ],
-          "artifacts": [],
+          "artifacts": [
+            "src/com/example/codegame/Effects.java",
+            "src/com/example/codegame/Visuals.java",
+            "src/com/example/codegame/GameWorld.java",
+            "src/com/example/codegame/SelfTest.java"
+          ],
           "acceptanceCriteria": [
             "Cero allocs por spawn",
             "Pool <= 520 con cuotas por categoria documentadas",
@@ -16490,16 +16495,39 @@
             "API compatible con consumidores"
           ],
           "tests": [
-            "01_logic",
-            "07_visual_play",
-            "08_visual_death",
-            "captura"
+            "01_logic (SelfTest via run-tests.sh): TODO OK, incluye assert de pool <= 520",
+            "07_visual_play (dispositivo RFCNB036HWV): OK",
+            "08_visual_death (dispositivo RFCNB036HWV): OK"
           ],
           "technicalNotes": "MAX_PARTICLES=520 (Effects.java:12). Cuotas: documentar en Effects.java; recorte silencioso cuando la cuota se llena. particleCount() consumido por SelfTest:749.",
-          "executionLog": [],
-          "evidence": [],
+          "executionLog": [
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T21:03:31-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Tarea reclamada por S-119."
+            },
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T21:20:00-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Pool con cuotas por categoria, texturas spark/smoke, SelfTest assert y consumidores recategorizados; device tests 07/08 verdes."
+            }
+          ],
+          "evidence": [
+            "Pool preasignado de 520 particulas y 24 ondas; cero allocs por spawn",
+            "Cuotas por categoria (ENGINE 120/MISSILE 80/LEAK 60/IMPACT 140/DEATH 120 = 520) con recorte silencioso documentado",
+            "SelfTest assert: spawn masivo de 3200 particulas -> DEATH acotado por cuota y total <= MAX_PARTICLES (403 -> TODO OK)",
+            "Texturas nuevas spark/smoke generadas en Visuals.create(); dispose() las libera",
+            "Consumidores actualizados con categoria explicita (motor, misil, fuga, IMPACT/DEATH)",
+            "Captura 03_play.png sin regresion visual"
+          ],
           "createdAt": "2026-11-08T17:36:22-06:00",
-          "updatedAt": "2026-11-10T20:18:45-06:00"
+          "updatedAt": "2026-11-10T21:06:48-06:00",
+          "assignedSessionId": "S-119",
+          "assignedAt": "2026-11-10T21:03:31-06:00"
         },
         {
           "id": "UPD-007-T08",
@@ -20602,7 +20630,7 @@
 <!-- DERIVED_DATA_START -->
 <script id="derived-data" type="application/json">
 {
-  "actualizacionActual": "UPD-014",
+  "actualizacionActual": "UPD-007",
   "actualizacionesAprobadas": 14,
   "aprobacionesPendientes": 0,
   "conteosPorEstado": {
@@ -20610,7 +20638,7 @@
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-10T21:03:19-06:00",
+  "derivadoDe": "2026-11-10T21:20:00-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -20679,9 +20707,9 @@
       "total": 40
     },
     "UPD-007": {
-      "estado": "APROBADA",
-      "hechas": 0,
-      "porcentaje": 0,
+      "estado": "EN_PROGRESO",
+      "hechas": 1,
+      "porcentaje": 7,
       "total": 14
     },
     "UPD-008": {
@@ -20764,13 +20792,13 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-10T21:03:19-06:00",
+    "fecha": "2026-11-10T21:20:00-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"
   },
   "version": 1,
-  "versionPorDefecto": "UPD-014"
+  "versionPorDefecto": "UPD-007"
 }
 </script>
 <!-- DERIVED_DATA_END -->

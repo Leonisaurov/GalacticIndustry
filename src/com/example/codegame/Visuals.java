@@ -81,21 +81,29 @@ class Visuals {
     private Texture starTex;
     private Texture cloudTex;
     private Texture vignetteTex;
+    private Texture sparkTex;
+    private Texture smokeTex;
 
     TextureRegion glow;
     TextureRegion star;
     TextureRegion cloud;
     TextureRegion vignette;
+    TextureRegion spark;
+    TextureRegion smoke;
 
     void create() {
         glowTex = radial(128, 2.3f, true);
         starTex = radial(64, 4.5f, true);
         cloudTex = cloudTexture(160, 0x5EED1234L);
         vignetteTex = vignetteTexture(256);
+        sparkTex = radial(32, 6f, false);
+        smokeTex = radial(64, 1.35f, false);
         glow = new TextureRegion(glowTex);
         star = new TextureRegion(starTex);
         cloud = new TextureRegion(cloudTex);
         vignette = new TextureRegion(vignetteTex);
+        spark = new TextureRegion(sparkTex);
+        smoke = new TextureRegion(smokeTex);
     }
 
     void dispose() {
@@ -103,6 +111,8 @@ class Visuals {
         if (starTex != null) starTex.dispose();
         if (cloudTex != null) cloudTex.dispose();
         if (vignetteTex != null) vignetteTex.dispose();
+        if (sparkTex != null) sparkTex.dispose();
+        if (smokeTex != null) smokeTex.dispose();
     }
 
     // ---------- mezcla ----------
@@ -125,6 +135,18 @@ class Visuals {
     void glow(SpriteBatch batch, float x, float y, float size, Color c, float alpha) {
         batch.setColor(c.r, c.g, c.b, alpha);
         batch.draw(glow, x - size * 0.5f, y - size * 0.5f, size, size);
+    }
+
+    /** Destello duro para chispas e impactos (nucleo brillante, radio corto). */
+    void spark(SpriteBatch batch, float x, float y, float size, Color c, float alpha) {
+        batch.setColor(c.r, c.g, c.b, alpha);
+        batch.draw(spark, x - size * 0.5f, y - size * 0.5f, size, size);
+    }
+
+    /** Nube suave para humo y fugas (caida de alfa muy lenta). */
+    void smoke(SpriteBatch batch, float x, float y, float size, Color c, float alpha) {
+        batch.setColor(c.r, c.g, c.b, alpha);
+        batch.draw(smoke, x - size * 0.5f, y - size * 0.5f, size, size);
     }
 
     void star(SpriteBatch batch, float x, float y, float size, Color c, float alpha) {

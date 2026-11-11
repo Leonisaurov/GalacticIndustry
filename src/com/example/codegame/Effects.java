@@ -4,29 +4,106 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.MathUtils;
-import com.badlogic.gdx.utils.Array;
 
-/** Partículas de explosiones, estelas y ondas de choque. */
+/**
+ * Partículas de explosiones, estelas y ondas de choque.
+ *
+ * Pool fijo preasignado: no hay asignaciones por spawn. Las cuotas por
+ * categoría evitan que un emisor continuo (motor, misil, fuga) agote el
+ * presupuesto de las explosiones. Las cuotas suman MAX_PARTICLES = 520 y son
+ * techos duros: el spawn que las excede se descarta en silencio.
+ */
 class Effects {
 
-    private static final int MAX_PARTICLES = 520;
+    static final int MAX_PARTICLES = 520;
+    private static final int MAX_SHOCKS = 24;
+
+    /** Categorías de emisores; cuota = techo duro de partículas activas. */
+    enum Category {
+        ENGINE(120),
+        MISSILE(80),
+        LEAK(60),
+        IMPACT(140),
+        DEATH(120);
+
+        final int quota;
+
+        Category(int quota) {
+            this.quota = quota;
+        }
+    }
 
     private static class Particle {
         float x, y, vx, vy, life, maxLife, size;
         Color color;
+        Category category = Category.IMPACT;
     }
 
     private static class Shock {
+        boolean active;
         float x, y, maxRadius, life, maxLife;
         Color color;
     }
 
-    private final Array<Particle> list = new Array<>();
-    private final Array<Shock> shocks = new Array<>();
+    private final Particle[] pool = new Particle[MAX_PARTICLES];
+    private int alive = 0;
+    private final int[] catCount = new int[Category.values().length];
+
+    private final Shock[] shockPool = new Shock[MAX_SHOCKS];
+
+    Effects() {
+        for (int i = 0; i < MAX_PARTICLES; i++) {
+            pool[i] = new Particle();
+        }
+        for (int i = 0; i < MAX_SHOCKS; i++) {
+            shockPool[i] = new Shock();
+        }
+    }
+
+    // ---------- ciclo de vida de partículas ----------
+
+    private Particle obtain(Category category) {
+        int c = category.ordinal();
+        if (alive >= MAX_PARTICLES || catCount[c] >= category.quota) {
+            return null;
+        }
+        Particle p = pool[alive];
+        alive++;
+        catCount[c]++;
+        return p;
+    }
+
+    private void free(int i) {
+        Particle p = pool[i];
+        catCount[p.category.ordinal()]--;
+        alive--;
+        Particle last = pool[alive];
+        pool[i] = last;
+        pool[alive] = p;
+    }
+
+    /** Partículas activas de una categoría (útil para pruebas y telemetría). */
+    int activeCount(Category category) {
+        return catCount[category.ordinal()];
+    }
+
+    /** Techo de partículas de una categoría (documentación ejecutable). */
+    static int quota(Category category) {
+        return category.quota;
+    }
+
+    // ---------- API ----------
 
     void burst(float x, float y, Color color, int count, float speed) {
-        for (int i = 0; i < count && list.size < MAX_PARTICLES; i++) {
-            Particle p = new Particle();
+        burst(x, y, color, count, speed, Category.IMPACT);
+    }
+
+    void burst(float x, float y, Color color, int count, float speed, Category category) {
+        for (int i = 0; i < count; i++) {
+            Particle p = obtain(category);
+            if (p == null) {
+                return;
+            }
             p.x = x;
             p.y = y;
             float a = MathUtils.random(360f);
@@ -37,16 +114,20 @@ class Effects {
             p.life = p.maxLife;
             p.size = MathUtils.random(2f, 5.5f);
             p.color = color;
-            list.add(p);
+            p.category = category;
         }
     }
 
     /** Chispa suelta para estelas de motor y de misiles. */
     void trail(float x, float y, float vx, float vy, Color color, float size, float life) {
-        if (list.size >= MAX_PARTICLES) {
+        trail(x, y, vx, vy, color, size, life, Category.IMPACT);
+    }
+
+    void trail(float x, float y, float vx, float vy, Color color, float size, float life, Category category) {
+        Particle p = obtain(category);
+        if (p == null) {
             return;
         }
-        Particle p = new Particle();
         p.x = x + MathUtils.random(-2f, 2f);
         p.y = y + MathUtils.random(-2f, 2f);
         p.vx = vx + MathUtils.random(-14f, 14f);
@@ -55,27 +136,34 @@ class Effects {
         p.life = life;
         p.size = size;
         p.color = color;
-        list.add(p);
+        p.category = category;
     }
 
     /** Onda expansiva circular. */
     void shock(float x, float y, Color color, float maxRadius) {
-        Shock s = new Shock();
-        s.x = x;
-        s.y = y;
-        s.maxRadius = maxRadius;
-        s.maxLife = 0.42f;
-        s.life = s.maxLife;
-        s.color = color;
-        shocks.add(s);
+        for (int i = 0; i < MAX_SHOCKS; i++) {
+            Shock s = shockPool[i];
+            if (s.active) {
+                continue;
+            }
+            s.active = true;
+            s.x = x;
+            s.y = y;
+            s.maxRadius = maxRadius;
+            s.maxLife = 0.42f;
+            s.life = s.maxLife;
+            s.color = color;
+            return;
+        }
+        // Sin hueco libre se descarta en silencio: 24 ondas simultáneas son techo.
     }
 
     void update(float dt) {
-        for (int i = list.size - 1; i >= 0; i--) {
-            Particle p = list.get(i);
+        for (int i = alive - 1; i >= 0; i--) {
+            Particle p = pool[i];
             p.life -= dt;
             if (p.life <= 0f) {
-                list.removeIndex(i);
+                free(i);
                 continue;
             }
             p.x += p.vx * dt;
@@ -84,24 +172,30 @@ class Effects {
             p.vx *= drag;
             p.vy *= drag;
         }
-        for (int i = shocks.size - 1; i >= 0; i--) {
-            Shock s = shocks.get(i);
+        for (int i = 0; i < MAX_SHOCKS; i++) {
+            Shock s = shockPool[i];
+            if (!s.active) {
+                continue;
+            }
             s.life -= dt;
             if (s.life <= 0f) {
-                shocks.removeIndex(i);
+                s.active = false;
             }
         }
     }
 
     void draw(ShapeRenderer shapes) {
-        for (int i = 0; i < list.size; i++) {
-            Particle p = list.get(i);
+        for (int i = 0; i < alive; i++) {
+            Particle p = pool[i];
             float t = p.life / p.maxLife;
             shapes.setColor(p.color.r, p.color.g, p.color.b, t * t);
             shapes.circle(p.x, p.y, p.size * (0.35f + 0.65f * t) + 0.4f, 6);
         }
-        for (int i = 0; i < shocks.size; i++) {
-            Shock s = shocks.get(i);
+        for (int i = 0; i < MAX_SHOCKS; i++) {
+            Shock s = shockPool[i];
+            if (!s.active) {
+                continue;
+            }
             float p = 1f - s.life / s.maxLife;
             float ease = 1f - (1f - p) * (1f - p);
             float radius = s.maxRadius * (0.12f + 0.88f * ease);
@@ -117,14 +211,23 @@ class Effects {
 
     /** Versión luminosa de las partículas para la pasada aditiva. */
     void drawGlow(SpriteBatch batch, Visuals art) {
-        for (int i = 0; i < list.size; i++) {
-            Particle p = list.get(i);
+        for (int i = 0; i < alive; i++) {
+            Particle p = pool[i];
             float t = p.life / p.maxLife;
             float size = p.size * (2.4f + 1.8f * t);
-            art.glow(batch, p.x, p.y, size, p.color, t * 0.55f);
+            if (p.category == Category.LEAK) {
+                art.smoke(batch, p.x, p.y, size * 1.5f, p.color, t * 0.32f);
+            } else if (p.category == Category.DEATH || p.category == Category.IMPACT) {
+                art.spark(batch, p.x, p.y, size, p.color, t * 0.6f);
+            } else {
+                art.glow(batch, p.x, p.y, size, p.color, t * 0.55f);
+            }
         }
-        for (int i = 0; i < shocks.size; i++) {
-            Shock s = shocks.get(i);
+        for (int i = 0; i < MAX_SHOCKS; i++) {
+            Shock s = shockPool[i];
+            if (!s.active) {
+                continue;
+            }
             float p = 1f - s.life / s.maxLife;
             float ease = 1f - (1f - p) * (1f - p);
             float radius = s.maxRadius * (0.12f + 0.88f * ease);
@@ -139,12 +242,17 @@ class Effects {
     }
 
     void clear() {
-        list.clear();
-        shocks.clear();
+        alive = 0;
+        for (int c = 0; c < catCount.length; c++) {
+            catCount[c] = 0;
+        }
+        for (int i = 0; i < MAX_SHOCKS; i++) {
+            shockPool[i].active = false;
+        }
     }
 
     /** Número de partículas activas; útil para telemetría y pruebas. */
     int particleCount() {
-        return list.size;
+        return alive;
     }
 }

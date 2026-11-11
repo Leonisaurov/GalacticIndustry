@@ -271,9 +271,9 @@ class GameWorld {
         shake = Math.max(shake, 28f);
         fx.shock(ship.pos.x, ship.pos.y, SHOCK_GOLD, 250f);
         fx.shock(ship.pos.x, ship.pos.y, SPARK_WHITE, 150f);
-        fx.burst(ship.pos.x, ship.pos.y, SPARK_WHITE, 34, 430f);
-        fx.burst(ship.pos.x, ship.pos.y, EXPLOSION_ORANGE, 46, 330f);
-        fx.burst(ship.pos.x, ship.pos.y, new Color(0.95f, 0.20f, 0.12f, 1f), 28, 260f);
+        fx.burst(ship.pos.x, ship.pos.y, SPARK_WHITE, 34, 430f, Effects.Category.DEATH);
+        fx.burst(ship.pos.x, ship.pos.y, EXPLOSION_ORANGE, 46, 330f, Effects.Category.DEATH);
+        fx.burst(ship.pos.x, ship.pos.y, new Color(0.95f, 0.20f, 0.12f, 1f), 28, 260f, Effects.Category.DEATH);
     }
 
     /** Avanza solo los efectos de la explosión final; el resto del mundo queda congelado. */
@@ -286,8 +286,8 @@ class GameWorld {
             float ox = ship.pos.x + MathUtils.random(-16f, 16f);
             float oy = ship.pos.y + MathUtils.random(-16f, 16f);
             fx.shock(ox, oy, EXPLOSION_ORANGE, 170f);
-            fx.burst(ox, oy, EXPLOSION_ORANGE, 26, 260f);
-            fx.burst(ox, oy, SPARK_WARM, 16, 220f);
+            fx.burst(ox, oy, EXPLOSION_ORANGE, 26, 260f, Effects.Category.DEATH);
+            fx.burst(ox, oy, SPARK_WARM, 16, 220f, Effects.Category.DEATH);
             shake = Math.max(shake, 16f);
         }
         if (deathStage == 1 && deathTimer > 0.55f) {
@@ -295,8 +295,8 @@ class GameWorld {
             float ox = ship.pos.x + MathUtils.random(-24f, 24f);
             float oy = ship.pos.y + MathUtils.random(-24f, 24f);
             fx.shock(ox, oy, SHOCK_GOLD, 120f);
-            fx.burst(ox, oy, EXPLOSION_ORANGE, 18, 190f);
-            fx.burst(ox, oy, SPARK_WHITE, 10, 160f);
+            fx.burst(ox, oy, EXPLOSION_ORANGE, 18, 190f, Effects.Category.DEATH);
+            fx.burst(ox, oy, SPARK_WHITE, 10, 160f, Effects.Category.DEATH);
             shake = Math.max(shake, 9f);
         }
         if (deathStage == 2 && deathTimer > 0.95f) {
@@ -304,13 +304,13 @@ class GameWorld {
             float ox = ship.pos.x + MathUtils.random(-30f, 30f);
             float oy = ship.pos.y + MathUtils.random(-30f, 30f);
             fx.shock(ox, oy, EXPLOSION_ORANGE, 95f);
-            fx.burst(ox, oy, EXPLOSION_ORANGE, 14, 160f);
-            fx.burst(ox, oy, SPARK_WARM, 10, 130f);
+            fx.burst(ox, oy, EXPLOSION_ORANGE, 14, 160f, Effects.Category.DEATH);
+            fx.burst(ox, oy, SPARK_WARM, 10, 130f, Effects.Category.DEATH);
             shake = Math.max(shake, 6f);
         }
         if (deathStage == 3 && deathTimer > 1.35f) {
             deathStage = 4;
-            fx.burst(ship.pos.x, ship.pos.y, new Color(0.75f, 0.35f, 0.18f, 1f), 10, 100f);
+            fx.burst(ship.pos.x, ship.pos.y, new Color(0.75f, 0.35f, 0.18f, 1f), 10, 100f, Effects.Category.DEATH);
         }
     }
 
@@ -507,7 +507,7 @@ class GameWorld {
             float ex = ship.pos.x - ship.dir.x * Ship.RADIUS * 1.32f;
             float ey = ship.pos.y - ship.dir.y * Ship.RADIUS * 1.32f;
             fx.trail(ex, ey, -ship.dir.x * 40f + ship.vel.x * 0.15f,
-                    -ship.dir.y * 40f + ship.vel.y * 0.15f, TRAIL_ORANGE, 3.4f, 0.36f);
+                    -ship.dir.y * 40f + ship.vel.y * 0.15f, TRAIL_ORANGE, 3.4f, 0.36f, Effects.Category.ENGINE);
         }
         shake = Math.max(0f, shake - dt * 42f);
 
@@ -566,7 +566,7 @@ class GameWorld {
         }
         if (immortal) {
             ignoredHits++;
-            fx.burst(ship.pos.x, ship.pos.y, SPARK_WARM, 8, 150f);
+            fx.burst(ship.pos.x, ship.pos.y, SPARK_WARM, 8, 150f, Effects.Category.DEATH);
             ship.invulnerable = Math.max(ship.invulnerable, 0.4f);
             return;
         }
@@ -583,8 +583,8 @@ class GameWorld {
         }
         ship.invulnerable = 1.2f;
         shake = Math.max(shake, damage > 0.5f ? 16f : 7f);
-        fx.burst(ship.pos.x, ship.pos.y, SPARK_WARM, 14, 210f);
-        fx.burst(ship.pos.x, ship.pos.y, SPARK_WHITE, 6, 160f);
+        fx.burst(ship.pos.x, ship.pos.y, SPARK_WARM, 14, 210f, Effects.Category.IMPACT);
+        fx.burst(ship.pos.x, ship.pos.y, SPARK_WHITE, 6, 160f, Effects.Category.IMPACT);
         fx.shock(ship.pos.x, ship.pos.y, SHOCK_GOLD, 90f);
     }
 
@@ -635,7 +635,7 @@ class GameWorld {
                 missiles.removeIndex(i);
             } else {
                 fx.trail(m.pos.x, m.pos.y, -m.vel.x * 0.07f, -m.vel.y * 0.07f,
-                        TRAIL_ORANGE, 2.4f, 0.28f);
+                        TRAIL_ORANGE, 2.4f, 0.28f, Effects.Category.MISSILE);
             }
         }
     }
@@ -679,8 +679,8 @@ class GameWorld {
                 continue;
             }
             if (f.collect(ship.cargo)) {
-                fx.burst(f.pos.x, f.pos.y, OreFragment.colorFor(f.commodity), 8, 120f);
-                fx.burst(f.pos.x, f.pos.y, SPARK_WHITE, 3, 80f);
+                fx.burst(f.pos.x, f.pos.y, OreFragment.colorFor(f.commodity), 8, 120f, Effects.Category.IMPACT);
+                fx.burst(f.pos.x, f.pos.y, SPARK_WHITE, 3, 80f, Effects.Category.IMPACT);
                 fragments.removeIndex(i);
             }
         }
@@ -716,11 +716,11 @@ class GameWorld {
         float ix = laserImpactX(target);
         float iy = laserImpactY(target);
         Color beam = Visuals.laserColor(target.type);
-        fx.trail(ix, iy, -ship.dir.x * 18f, -ship.dir.y * 18f, beam, 2.2f, 0.22f);
+        fx.trail(ix, iy, -ship.dir.x * 18f, -ship.dir.y * 18f, beam, 2.2f, 0.22f, Effects.Category.IMPACT);
         if (MathUtils.random() < 0.28f) {
             Color mineral = OreFragment.colorFor(target.type.minerals[0]);
             fx.trail(ix, iy, MathUtils.random(-40f, 40f), MathUtils.random(-40f, 40f),
-                    mineral, 2.6f, 0.30f);
+                    mineral, 2.6f, 0.30f, Effects.Category.IMPACT);
         }
     }
 
@@ -732,7 +732,7 @@ class GameWorld {
                 Asteroid a = asteroids.get(i);
                 if (a.hit(ship.pos, Ship.RADIUS)) {
                     ignoredHits++;
-                    fx.burst(a.pos.x, a.pos.y, SPARK_WARM, 8, 150f);
+                    fx.burst(a.pos.x, a.pos.y, SPARK_WARM, 8, 150f, Effects.Category.IMPACT);
                     asteroids.removeIndex(i);
                     return;
                 }
@@ -748,10 +748,10 @@ class GameWorld {
                 damageShip(a);
                 ship.invulnerable = 1.5f;
                 shake = Math.max(shake, 20f);
-                fx.burst(ship.pos.x, ship.pos.y, EXPLOSION_ORANGE, 22, 340f);
-                fx.burst(ship.pos.x, ship.pos.y, SPARK_WHITE, 8, 220f);
+                fx.burst(ship.pos.x, ship.pos.y, EXPLOSION_ORANGE, 22, 340f, Effects.Category.IMPACT);
+                fx.burst(ship.pos.x, ship.pos.y, SPARK_WHITE, 8, 220f, Effects.Category.IMPACT);
                 fx.shock(ship.pos.x, ship.pos.y, SHOCK_GOLD, 130f);
-                fx.burst(a.pos.x, a.pos.y, new Color(0.8f, 0.8f, 0.8f, 1f), 14, 220f);
+                fx.burst(a.pos.x, a.pos.y, new Color(0.8f, 0.8f, 0.8f, 1f), 14, 220f, Effects.Category.IMPACT);
                 asteroids.removeIndex(i);
                 return;
             }
@@ -774,10 +774,10 @@ class GameWorld {
         if (wasOk && ship.part[system] <= 0f) {
             // Aviso extra cuando un sistema queda fuera de servicio.
             if (system == Ship.WING_LEFT || system == Ship.WING_RIGHT) {
-                fx.burst(ship.pos.x, ship.pos.y, WING_DEBRIS, 18, 260f);
-                fx.burst(ship.pos.x, ship.pos.y, EXPLOSION_ORANGE, 10, 180f);
+                fx.burst(ship.pos.x, ship.pos.y, WING_DEBRIS, 18, 260f, Effects.Category.IMPACT);
+                fx.burst(ship.pos.x, ship.pos.y, EXPLOSION_ORANGE, 10, 180f, Effects.Category.IMPACT);
             }
-            fx.burst(ship.pos.x, ship.pos.y, new Color(1f, 0.32f, 0.42f, 1f), 16, 240f);
+            fx.burst(ship.pos.x, ship.pos.y, new Color(1f, 0.32f, 0.42f, 1f), 16, 240f, Effects.Category.IMPACT);
             fx.shock(ship.pos.x, ship.pos.y, SHOCK_GOLD, 90f);
         }
     }
@@ -797,7 +797,7 @@ class GameWorld {
         fx.trail(ship.pos.x + ox, ship.pos.y + oy,
                 -ship.dir.x * 24f + ox * 1.8f, -ship.dir.y * 24f + oy * 1.8f,
                 LEAK_GAS, lifeSupport.breach ? 3.2f : 2.4f,
-                lifeSupport.breach ? 0.55f : 0.38f);
+                lifeSupport.breach ? 0.55f : 0.38f, Effects.Category.LEAK);
     }
 
     /** Humo y chispas desde el muñón de cada ala perdida. */
@@ -823,9 +823,9 @@ class GameWorld {
         float wy = ship.pos.y + lateral * c * size;
         float vx = -ship.dir.x * 35f + ship.vel.x * 0.20f;
         float vy = -ship.dir.y * 35f + ship.vel.y * 0.20f;
-        fx.trail(wx, wy, vx, vy, WING_SMOKE, 3.2f, 0.55f);
+        fx.trail(wx, wy, vx, vy, WING_SMOKE, 3.2f, 0.55f, Effects.Category.IMPACT);
         if (MathUtils.random() < 0.35f) {
-            fx.trail(wx, wy, vx * 1.2f, vy * 1.2f, SPARK_WARM, 2.2f, 0.30f);
+            fx.trail(wx, wy, vx * 1.2f, vy * 1.2f, SPARK_WARM, 2.2f, 0.30f, Effects.Category.IMPACT);
         }
     }
 
@@ -834,8 +834,8 @@ class GameWorld {
             FuelPickup f = fuel.get(i);
             if (f.pos.dst(ship.pos) < FuelPickup.RADIUS + Ship.RADIUS + FuelPickup.CAPTURE_PAD) {
                 ship.refuel(FuelPickup.AMOUNT);
-                fx.burst(f.pos.x, f.pos.y, SPARK_GREEN, 14, 170f);
-                fx.burst(f.pos.x, f.pos.y, SPARK_WHITE, 6, 110f);
+                fx.burst(f.pos.x, f.pos.y, SPARK_GREEN, 14, 170f, Effects.Category.IMPACT);
+                fx.burst(f.pos.x, f.pos.y, SPARK_WHITE, 6, 110f, Effects.Category.IMPACT);
                 fx.shock(f.pos.x, f.pos.y, SHOCK_GREEN, 70f);
                 fuel.removeIndex(i);
             }
@@ -853,7 +853,7 @@ class GameWorld {
                 missiles.removeIndex(m);
                 a.hp -= miss.damage;
                 a.flash = 0.08f;
-                fx.burst(miss.pos.x, miss.pos.y, SPARK_WARM, 5, 140f);
+                fx.burst(miss.pos.x, miss.pos.y, SPARK_WARM, 5, 140f, Effects.Category.IMPACT);
                 if (a.hp <= 0) {
                     destroyAsteroid(i);
                 }
@@ -868,9 +868,9 @@ class GameWorld {
         // T-405/T-406: destruir no da monedas; parte del mineral queda disperso.
         score += Math.max(10, a.maxReserve * 2);
         shake = Math.max(shake, a.size == Asteroid.LARGE ? 12f : a.size == Asteroid.MEDIUM ? 7f : 4f);
-        fx.burst(a.pos.x, a.pos.y, SPARK_WARM, 20, 280f);
-        fx.burst(a.pos.x, a.pos.y, EXPLOSION_ORANGE, 10, 190f);
-        fx.burst(a.pos.x, a.pos.y, SPARK_WHITE, 6, 150f);
+        fx.burst(a.pos.x, a.pos.y, SPARK_WARM, 20, 280f, Effects.Category.DEATH);
+        fx.burst(a.pos.x, a.pos.y, EXPLOSION_ORANGE, 10, 190f, Effects.Category.DEATH);
+        fx.burst(a.pos.x, a.pos.y, SPARK_WHITE, 6, 150f, Effects.Category.DEATH);
         fx.shock(a.pos.x, a.pos.y, SHOCK_GOLD, a.radius * 5.5f);
         asteroids.removeIndex(index);
         if (remaining <= 0) {
