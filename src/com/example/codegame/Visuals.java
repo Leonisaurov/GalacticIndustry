@@ -144,31 +144,39 @@ class Visuals {
 
     /** Techo global de alpha aditivo (D-043): nada supera 0.85 de brillo. */
     static final float MAX_ADDITIVE_ALPHA = 0.85f;
+    /** Espejo de las prefs; las fija MyGame en cada frame. */
+    static boolean reduceFlash;
+    static boolean reduceMotion;
+
+    /** Techo efectivo: con reduceFlash, 0.55 en vez de 0.85. */
+    static float capAdd(float alpha) {
+        return Math.min(alpha, reduceFlash ? 0.55f : MAX_ADDITIVE_ALPHA);
+    }
 
     void glow(SpriteBatch batch, float x, float y, float size, Color c, float alpha) {
-        batch.setColor(c.r, c.g, c.b, Math.min(alpha, MAX_ADDITIVE_ALPHA));
+        batch.setColor(c.r, c.g, c.b, capAdd(alpha));
         batch.draw(glow, x - size * 0.5f, y - size * 0.5f, size, size);
     }
 
     /** Destello duro para chispas e impactos (nucleo brillante, radio corto). */
     void spark(SpriteBatch batch, float x, float y, float size, Color c, float alpha) {
-        batch.setColor(c.r, c.g, c.b, Math.min(alpha, MAX_ADDITIVE_ALPHA));
+        batch.setColor(c.r, c.g, c.b, capAdd(alpha));
         batch.draw(spark, x - size * 0.5f, y - size * 0.5f, size, size);
     }
 
     /** Nube suave para humo y fugas (caida de alfa muy lenta). */
     void smoke(SpriteBatch batch, float x, float y, float size, Color c, float alpha) {
-        batch.setColor(c.r, c.g, c.b, Math.min(alpha, MAX_ADDITIVE_ALPHA));
+        batch.setColor(c.r, c.g, c.b, capAdd(alpha));
         batch.draw(smoke, x - size * 0.5f, y - size * 0.5f, size, size);
     }
 
     void star(SpriteBatch batch, float x, float y, float size, Color c, float alpha) {
-        batch.setColor(c.r, c.g, c.b, Math.min(alpha, MAX_ADDITIVE_ALPHA));
+        batch.setColor(c.r, c.g, c.b, capAdd(alpha));
         batch.draw(star, x - size * 0.5f, y - size * 0.5f, size, size);
     }
 
     void cloud(SpriteBatch batch, float x, float y, float w, float h, Color c, float alpha) {
-        batch.setColor(c.r, c.g, c.b, Math.min(alpha, MAX_ADDITIVE_ALPHA));
+        batch.setColor(c.r, c.g, c.b, capAdd(alpha));
         batch.draw(cloud, x - w * 0.5f, y - h * 0.5f, w, h);
     }
 

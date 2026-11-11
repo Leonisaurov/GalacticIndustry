@@ -75,6 +75,8 @@ class Ship {
     ShipSpec.Category shipCategory = ShipSpec.Category.NEW;
     /** Instantanea de los modulos instalados para el casco (sincronizada por frame). */
     private final ShipModuleDef[] visualModules = new ShipModuleDef[ShipLoadout.MODULE_SLOTS];
+    /** Instantanea de los niveles de mejora (MOTOR..TRACTOR) para el casco. */
+    private final int[] visualLevels = new int[ShipLoadout.COUNT];
 
     void reset(Upgrades up, float x, float y) {
         pos.set(x, y);
@@ -109,13 +111,22 @@ class Ship {
         docked = false;
         shipCategory = ShipSpec.Category.NEW;
         java.util.Arrays.fill(visualModules, null);
+        java.util.Arrays.fill(visualLevels, 0);
     }
 
-    /** Sincroniza la vista de modulos instalados (arrays en memoria; sin allocs). */
+    /** Sincroniza la vista de modulos y niveles (arrays en memoria; sin allocs). */
     void syncCustomization(ShipLoadout loadout) {
         for (int i = 0; i < visualModules.length; i++) {
             visualModules[i] = loadout == null ? null : ShipModuleDef.byId(loadout.module(i));
         }
+        for (int i = 0; i < visualLevels.length; i++) {
+            visualLevels[i] = loadout == null ? 0 : loadout.level(i);
+        }
+    }
+
+    /** Nivel de mejora visible (0..5); 0 si no hay datos. */
+    int visualLevel(int index) {
+        return index >= 0 && index < visualLevels.length ? visualLevels[index] : 0;
     }
 
     CargoHold cargo() {
@@ -326,7 +337,7 @@ class Ship {
         // Un poco más grande que el radio de colisión: la nave se lee mejor en pantalla
         // y el margen extra perdona al jugador.
         drawBody(shapes, pos.x, pos.y, heading, RADIUS * 1.28f, thrusting, flicker, time,
-                part[WING_LEFT], part[WING_RIGHT], shipClass, shipCategory, visualModules);
+                part[WING_LEFT], part[WING_RIGHT], shipClass, shipCategory, visualModules, visualLevels);
     }
 
     /** Brillo del motor y escudo, en la pasada aditiva. */
@@ -342,8 +353,9 @@ class Ship {
         float ey = pos.y - s * RADIUS * 1.32f;
         if (thrusting) {
             float f = 0.72f + 0.28f * MathUtils.sin(time * 9f);
-            art.glow(batch, ex, ey, RADIUS * 3.8f, FLAME, 0.55f * f);
-            art.glow(batch, ex, ey, RADIUS * 1.8f, Color.WHITE, 0.70f * f);
+            float motorBoost = 1f + 0.12f * visualLevel(ShipLoadout.MOTOR);
+            art.glow(batch, ex, ey, RADIUS * 3.8f * motorBoost, FLAME, 0.55f * f);
+            art.glow(batch, ex, ey, RADIUS * 1.8f * motorBoost, Color.WHITE, 0.70f * f);
         } else {
             art.glow(batch, ex, ey, RADIUS * 1.7f, Visuals.ACCENT, 0.18f);
         }
@@ -361,7 +373,7 @@ class Ship {
     static void drawBody(ShapeRenderer s, float x, float y, float headingDeg, float size,
                          boolean thrusting, float alpha, float time) {
         drawBody(s, x, y, headingDeg, size, thrusting, alpha, time, PART_MAX, PART_MAX,
-                ShipClassDef.MINER, ShipSpec.Category.NEW, null);
+                ShipClassDef.MINER, ShipSpec.Category.NEW, null, null);
     }
 
     /**
@@ -372,20 +384,28 @@ class Ship {
                          boolean thrusting, float alpha, float time,
                          float wingLeft, float wingRight) {
         drawBody(s, x, y, headingDeg, size, thrusting, alpha, time,
-                wingLeft, wingRight, ShipClassDef.MINER, ShipSpec.Category.NEW, null);
+                wingLeft, wingRight, ShipClassDef.MINER, ShipSpec.Category.NEW, null, null);
     }
 
     static void drawBody(ShapeRenderer s, float x, float y, float headingDeg, float size,
                          boolean thrusting, float alpha, float time,
                          float wingLeft, float wingRight, ShipClassDef shipClass) {
         drawBody(s, x, y, headingDeg, size, thrusting, alpha, time,
-                wingLeft, wingRight, shipClass, ShipSpec.Category.NEW, null);
+                wingLeft, wingRight, shipClass, ShipSpec.Category.NEW, null, null);
     }
 
     static void drawBody(ShapeRenderer s, float x, float y, float headingDeg, float size,
                          boolean thrusting, float alpha, float time,
                          float wingLeft, float wingRight, ShipClassDef shipClass,
                          ShipSpec.Category category, ShipModuleDef[] modules) {
+        drawBody(s, x, y, headingDeg, size, thrusting, alpha, time,
+                wingLeft, wingRight, shipClass, category, modules, null);
+    }
+
+    static void drawBody(ShapeRenderer s, float x, float y, float headingDeg, float size,
+                         boolean thrusting, float alpha, float time,
+                         float wingLeft, float wingRight, ShipClassDef shipClass,
+                         ShipSpec.Category category, ShipModuleDef[] modules, int[] levels) {
         ShipClassDef cls = shipClass == null ? ShipClassDef.MINER : shipClass;
         ShipSpec.Category cat = category == null ? ShipSpec.Category.NEW : category;
         float hullB = cat == ShipSpec.Category.SCRAP ? 0.62f
@@ -398,14 +418,15 @@ class Ship {
         float leftScale = wingLeft <= 0f ? 0f : 0.55f + 0.45f * wingLeft / PART_MAX;
         float rightScale = wingRight <= 0f ? 0f : 0.55f + 0.45f * wingRight / PART_MAX;
 
+        float flameSize = size * (levels != null ? 1f + 0.10f * levels[ShipLoadout.MOTOR] : 1f);
         if (thrusting) {
             float f = 0.72f + 0.28f * MathUtils.sin(time * 9f);
-            // Llama exterior naranja y núcleo azul-blanc o.
-            tri(s, x, y, c, sn, size, -0.72f, 0.22f, -1.48f, 0f, -0.72f, -0.22f,
+            // Llama exterior naranja y núcleo azul-blanc o (escala con MOTOR).
+            tri(s, x, y, c, sn, flameSize, -0.72f, 0.22f, -1.48f, 0f, -0.72f, -0.22f,
                     1f, 0.40f, 0.10f, 0.80f * f * alpha);
-            tri(s, x, y, c, sn, size, -0.70f, 0.12f, -1.12f, 0f, -0.70f, -0.12f,
+            tri(s, x, y, c, sn, flameSize, -0.70f, 0.12f, -1.12f, 0f, -0.70f, -0.12f,
                     0.55f, 0.85f, 1f, 0.90f * f * alpha);
-            tri(s, x, y, c, sn, size, -0.68f, 0.05f, -0.96f, 0f, -0.68f, -0.05f,
+            tri(s, x, y, c, sn, flameSize, -0.68f, 0.05f, -0.96f, 0f, -0.68f, -0.05f,
                     1f, 1f, 1f, 0.95f * f * alpha);
         }
 
@@ -512,6 +533,11 @@ class Ship {
         tri(s, x, y, c, sn, size, -0.62f, -0.11f, -0.78f, -0.07f, -0.78f, 0.07f,
                 0.05f, 0.09f, 0.16f, alpha);
 
+        // Huella de las mejoras (MOTOR..TRACTOR); acumulativa por nivel.
+        if (levels != null) {
+            drawUpgradeDecals(s, x, y, c, sn, size, time, alpha, levels);
+        }
+
         // Modulos montados en el casco, en las posiciones reales de los slots.
         if (modules != null) {
             ShipSlotDef[] slots = ShipSlotDef.forClass(cls);
@@ -559,6 +585,110 @@ class Ship {
             0.16f, -0.64f,
             0.42f, -0.18f
     };
+
+    /** Huella progresiva de los 8 niveles de mejora: llama, deposito, canon, placas, estela, pods, plato, aletas. */
+    private static void drawUpgradeDecals(ShapeRenderer s, float x, float y,
+                                          float c, float sn, float size, float time,
+                                          float alpha, int[] levels) {
+        if (levels == null) {
+            return;
+        }
+        int motor = levels[ShipLoadout.MOTOR];
+        int deposito = levels[ShipLoadout.DEPOSITO];
+        int canon = levels[ShipLoadout.CANON];
+        int blindaje = levels[ShipLoadout.BLINDAJE];
+        int gasolina = levels[ShipLoadout.GASOLINA];
+        int bodega = levels[ShipLoadout.BODEGA];
+        int laser = levels[ShipLoadout.LASER];
+        int tractor = levels[ShipLoadout.TRACTOR];
+
+        // BLINDAJE: placas laterales sobre el casco (1 a 2 por lado segun nivel).
+        if (blindaje >= 2) {
+            float plate = blindaje >= 4 ? 0.30f : 0.22f;
+            tri(s, x, y, c, sn, size, 0.30f, 0.17f, 0.10f, 0.22f, -0.18f, 0.17f,
+                    0.34f, 0.42f, 0.50f, 0.98f * alpha);
+            tri(s, x, y, c, sn, size, 0.30f, -0.17f, 0.10f, -0.22f, -0.18f, -0.17f,
+                    0.34f, 0.42f, 0.50f, 0.98f * alpha);
+            if (blindaje >= 4) {
+                tri(s, x, y, c, sn, size, -0.10f, 0.18f, -0.32f, 0.23f, -0.44f, 0.15f,
+                        0.30f, 0.37f, 0.45f, 0.98f * alpha);
+                tri(s, x, y, c, sn, size, -0.10f, -0.18f, -0.32f, -0.23f, -0.44f, -0.15f,
+                        0.30f, 0.37f, 0.45f, 0.98f * alpha);
+            }
+        }
+
+        // BODEGA: pods laterales de carga.
+        if (bodega >= 1) {
+            s.setColor(0.28f, 0.33f, 0.40f, 0.98f * alpha);
+            s.circle(x + (0.02f * c - 0.30f * sn) * size,
+                    y + (0.02f * sn + 0.30f * c) * size,
+                    0.10f * size, 10);
+            s.circle(x + (0.02f * c + 0.30f * sn) * size,
+                    y + (0.02f * sn - 0.30f * c) * size,
+                    0.10f * size, 10);
+            s.setColor(0.55f, 0.66f, 0.75f, 0.95f * alpha);
+            s.circle(x + (0.02f * c - 0.30f * sn) * size,
+                    y + (0.02f * sn + 0.30f * c) * size,
+                    0.055f * size, 8);
+            s.circle(x + (0.02f * c + 0.30f * sn) * size,
+                    y + (0.02f * sn - 0.30f * c) * size,
+                    0.055f * size, 8);
+        }
+
+        // CANON: cañon visible en el morro (mas largo por nivel).
+        if (canon >= 1) {
+            float len = 0.26f + 0.055f * canon;
+            tri(s, x, y, c, sn, size, 0.98f, 0.035f, 0.98f + len, 0.02f, 0.98f + len, -0.02f,
+                    0.16f, 0.20f, 0.26f, alpha);
+            tri(s, x, y, c, sn, size, 0.98f, -0.035f, 0.98f + len, -0.02f, 0.98f + len, 0.02f,
+                    0.10f, 0.13f, 0.18f, alpha);
+            s.setColor(0.36f, 0.44f, 0.55f, alpha);
+            s.circle(x + (0.98f + len) * c * size, y + (0.98f + len) * sn * size,
+                    0.035f * size, 8);
+        }
+
+        // DEPOSITO: deposito externo (cilindro lateral izquierdo).
+        if (deposito >= 1) {
+            s.setColor(0.20f, 0.25f, 0.33f, 0.98f * alpha);
+            s.circle(x + (0.05f * c - 0.27f * sn) * size,
+                    y + (0.05f * sn + 0.27f * c) * size,
+                    0.085f * size, 10);
+            s.setColor(0.50f, 0.58f, 0.66f, 0.95f * alpha);
+            s.circle(x + (0.05f * c - 0.27f * sn) * size,
+                    y + (0.05f * sn + 0.27f * c) * size,
+                    0.048f * size, 8);
+        }
+
+        // LASER: plato emisor sobre la espina (tinte frio por nivel).
+        if (laser >= 1) {
+            float plate = 0.55f + 0.09f * laser;
+            s.setColor(0.16f, 0.34f, 0.44f, 0.98f * alpha);
+            s.circle(x + (0.42f * c) * size, y + (0.42f * sn) * size,
+                    0.075f * size, 10);
+            float tint = Math.min(1f, plate);
+            s.setColor(0.35f * tint, 0.75f * tint, 0.95f * tint, 0.95f * alpha);
+            s.circle(x + (0.42f * c) * size, y + (0.42f * sn) * size,
+                    0.042f * size, 8);
+        }
+
+        // TRACTOR: dos aletas emisoras traseras (angulo por nivel).
+        if (tractor >= 1) {
+            float spread = 0.42f + 0.05f * tractor;
+            tri(s, x, y, c, sn, size, -0.46f, 0.10f,
+                    -0.46f - 0.16f, spread, -0.30f, 0.26f,
+                    0.16f, 0.24f, 0.32f, 0.98f * alpha);
+            tri(s, x, y, c, sn, size, -0.46f, -0.10f,
+                    -0.46f - 0.16f, -spread, -0.30f, -0.26f,
+                    0.16f, 0.24f, 0.32f, 0.98f * alpha);
+            s.setColor(0.35f, 1f, 0.78f, 0.5f * alpha);
+            s.circle(x + ((-0.46f - 0.16f) * c - spread * sn) * size,
+                    y + ((-0.46f - 0.16f) * sn + spread * c) * size,
+                    0.028f * size, 8);
+            s.circle(x + ((-0.46f - 0.16f) * c + spread * sn) * size,
+                    y + ((-0.46f - 0.16f) * sn - spread * c) * size,
+                    0.028f * size, 8);
+        }
+    }
 
     /** Silueta del EXPLORADOR: dardo fino de largo alcance (11 puntos). */
     private static final float[] EXPLORER_OUTLINE = {

@@ -333,6 +333,24 @@ class Upgrades {
         return getInt("musicMuted") != 0;
     }
 
+    /** Reduce el movimiento cinetico (shake, hit-stop, zoom de muerte). */
+    boolean reduceMotion() {
+        return getInt("reduceMotion") != 0;
+    }
+
+    void setReduceMotion(boolean enabled) {
+        putInt("reduceMotion", enabled ? 1 : 0);
+    }
+
+    /** Reduce flashes y capas aditivas (sin fogonazos ni pulsos rapidos). */
+    boolean reduceFlash() {
+        return getInt("reduceFlash") != 0;
+    }
+
+    void setReduceFlash(boolean enabled) {
+        putInt("reduceFlash", enabled ? 1 : 0);
+    }
+
     void setMusicMuted(boolean muted) {
         putInt("musicMuted", muted ? 1 : 0);
     }

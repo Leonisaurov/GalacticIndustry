@@ -172,12 +172,15 @@ public class MyGame implements ApplicationListener {
     private boolean navTest;
     private boolean compassTest;
     private boolean brokeTest;
+    private boolean reduceFlashTest;
+    private boolean reduceMotionTest;
     private float telemetryTimer;
     private int lastState = -1;
     private static final String TAG = "AsteroidsTelemetry";
 
 
-    Button btnPlay, btnResume, btnMenu, btnRetry, btnOverMenu, btnMute, btnMusic;
+    Button btnPlay, btnResume, btnMenu, btnRetry, btnOverMenu, btnMute, btnMusic,
+            btnReduceFlash, btnReduceMotion;
     /** Barra de aceleración: su rectángulo es btnThrust.bounds. */
     private Button btnThrust, btnPause;
     /** Recuperar la nave del personaje anterior cuando se está cerca. */
@@ -547,6 +550,12 @@ public class MyGame implements ApplicationListener {
         space = new SpaceBackground(batch, shapes, art);
         session = new GameSession();
         upgrades = session.upgrades();
+        if (reduceFlashTest) {
+            upgrades.setReduceFlash(true);
+        }
+        if (reduceMotionTest) {
+            upgrades.setReduceMotion(true);
+        }
         world = session.sector;
         refreshSkyEnvironment();
         audio = new AudioService(upgrades);
@@ -1029,6 +1038,15 @@ public class MyGame implements ApplicationListener {
         boolean musicOff = audio != null && audio.musicMuted();
         btnMusic = new Button(musicOff ? "MUSICA OFF" : "MUSICA ON",
                 cx, pausePy + 86f * u, bw, 44f * u);
+        boolean rf = upgrades.reduceFlash();
+        boolean rm = upgrades.reduceMotion();
+        float half = bw * 0.36f;
+        float pairW = half * 2f + 12f * u;
+        float pairX = (w - pairW) * 0.5f;
+        btnReduceFlash = new Button(rf ? "MENOS FLASH  ON" : "MENOS FLASH  OFF",
+                pairX, pausePy + 4f * u, half, 36f * u);
+        btnReduceMotion = new Button(rm ? "MENOS MOVIM  ON" : "MENOS MOVIM  OFF",
+                pairX + half + 12f * u, pausePy + 4f * u, half, 36f * u);
 
         joyR = Math.min(70f * u, Math.min(w * 0.155f, h * 0.13f));
         joyCx = pad + joyR * 1.06f;
@@ -1881,6 +1899,8 @@ public class MyGame implements ApplicationListener {
     }
 
     private void updatePlaying(float dt) {
+        Visuals.reduceFlash = upgrades.reduceFlash();
+        Visuals.reduceMotion = upgrades.reduceMotion();
         // La vista del casco sigue al loadout (compra/instalación/retirada) sin allocs.
         world.ship.syncCustomization(upgrades.loadout());
         if (canBuildBase() && tapped(btnBuildBase)) {
@@ -2015,9 +2035,11 @@ public class MyGame implements ApplicationListener {
         c.thrust = throttle;
         c.fire = keyFire || freeTap;
         float worldDt = dt;
-        if (world.hitStop > 0f) {
+        if (world.hitStop > 0f && !Visuals.reduceMotion) {
             world.hitStop = Math.max(0f, world.hitStop - dt);
             worldDt = dt * 0.06f;
+        } else if (Visuals.reduceMotion) {
+            world.hitStop = 0f;
         }
         session.update(worldDt, c);
         // El piloto de estacionamiento puede completar el acople por sí mismo.
@@ -2255,6 +2277,20 @@ public class MyGame implements ApplicationListener {
     }
 
     private void handlePause() {
+        if (tapped(btnReduceFlash)) {
+            upgrades.setReduceFlash(!upgrades.reduceFlash());
+            resetControls();
+            layoutUi();
+            saveRun();
+            return;
+        }
+        if (tapped(btnReduceMotion)) {
+            upgrades.setReduceMotion(!upgrades.reduceMotion());
+            resetControls();
+            layoutUi();
+            saveRun();
+            return;
+        }
         if (tapped(btnMute)) {
             if (audio != null) {
                 audio.toggleMuted();
@@ -2588,6 +2624,11 @@ public class MyGame implements ApplicationListener {
     private void updateAudio(float dt) {
         if (audio == null) {
             return;
+        }
+        if (world != null && world.destroyedAsteroids != lastAsteroidDestroyCount) {
+            lastAsteroidDestroyCount = world.destroyedAsteroids;
+            audio.play(AudioService.Sfx.EXPLOSION,
+                    0.45f + 0.25f * world.lastDestroyedSize);
         }
         audio.setEngine(world.ship.thrusting && !world.ship.docked);
         boolean danger = world.ship.part[Ship.HULL] / Math.max(1f, world.ship.maxHull) < 0.40f
@@ -3007,6 +3048,18 @@ public class MyGame implements ApplicationListener {
         shapes.begin(ShapeRenderer.ShapeType.Filled);
     }
 
+    private int lastAsteroidDestroyCount;
+
+    /** Test: activa reduceFlash en la preferencia (capturas de accesibilidad). */
+    void enableReduceFlashTest() {
+        reduceFlashTest = true;
+    }
+
+    /** Test: activa reduceMotion en la preferencia (capturas de accesibilidad). */
+    void enableReduceMotionTest() {
+        reduceMotionTest = true;
+    }
+
     /** Fija el entorno del cielo (galaxia + perfil del sector) para SpaceBackground. */
     private void refreshSkyEnvironment() {
         SectorDef sector = session.currentSector;
@@ -3016,6 +3069,7 @@ public class MyGame implements ApplicationListener {
         }
         GalaxyDef galaxy = session.universe.galaxyOfSector(sector.id);
         space.setEnvironment(galaxy, sector.profile);
+        lastAsteroidDestroyCount = 0;
     }
 
     private void drawWorld() {
@@ -3027,7 +3081,7 @@ public class MyGame implements ApplicationListener {
         }
         float camX = world.ship.pos.x + sx;
         float camY = world.ship.pos.y + sy;
-        worldCam.zoom = (state == DYING || state == OVER)
+        worldCam.zoom = (state == DYING || state == OVER) && !Visuals.reduceMotion
                 ? 1f + 0.16f * MathUtils.clamp(deathTimer / 1.5f, 0f, 1f)
                 : 1f;
         worldCam.position.set(camX, camY, 0f);

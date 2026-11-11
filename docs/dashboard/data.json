@@ -6,7 +6,7 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-10T23:40:00-06:00",
+      "lastUpdated": "2026-11-10T23:55:00-06:00",
       "lastSessionId": "S-118",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
@@ -15535,7 +15535,7 @@
         "changeType": "DISENO",
         "priority": "P1",
         "createdAt": "2026-11-08T17:36:22-06:00",
-        "updatedAt": "2026-11-10T22:43:39-06:00",
+        "updatedAt": "2026-11-10T22:55:35-06:00",
         "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte). Segunda ampliacion (2026-11-10): T15 interfaz adaptativa (u responsivo en todas las pantallas + espejo U100 en testlib), T16 interiores organicos de nave, T17 personajes articulados (avatar y NPCs).",
         "motivation": "UPD-003 renovo la interfaz pero excluyo el mundo 2D. Todas las naves comparten silueta, los tipos de asteroide son identicos, el fondo de partida esta casi vacio y las particulas son circulos planos. El usuario pide que naves, espacios, meteoritos y todos los elementos se vean mas bonitos.",
         "affectedSystems": [
@@ -16662,7 +16662,7 @@
             "description": "Huella progresiva por nivel 0-5, acumulativa, sin contenido nuevo: MOTOR -> escala/alpha de llama y glow; DEPOSITO -> deposito externo; CANON -> canon visible en morro; BLINDAJE -> placas de refuerzo; GASOLINA -> matiz de estela; BODEGA -> pods laterales; LASER -> plato emisor y tinte del haz; TRACTOR -> aletas emisoras. Datos leidos una vez y cacheados; cero lecturas ni asignaciones por frame. Misiles ya escalan con dano (Missile.java:23,46).",
             "category": "implementation",
             "priority": "P1",
-            "status": "PENDIENTE",
+            "status": "COMPLETADO",
             "countsForProgress": true,
             "dependencies": [
               "UPD-007-T01"
@@ -16683,7 +16683,10 @@
             "contextDocs": [
               "docs/updates/UPD-007.md"
             ],
-            "artifacts": [],
+            "artifacts": [
+              "src/com/example/codegame/Ship.java",
+              "src/com/example/codegame/GameWorld.java"
+            ],
             "acceptanceCriteria": [
               "Cada nivel 0-5 deja huella progresiva",
               "Los 8 niveles visibles (MOTOR..TRACTOR)",
@@ -16692,16 +16695,39 @@
               "23_ship_modules verde"
             ],
             "tests": [
-              "07_visual_play",
-              "01_logic",
-              "23_ship_modules",
-              "captura"
+              "01_logic (SelfTest): TODO OK (nota: 'UPD006 NPC se mueven' flaky por RNG preexistente)",
+              "07_visual_play (dispositivo): OK",
+              "01_logic (dispositivo): OK",
+              "23_ship_modules (dispositivo): OK"
             ],
             "technicalNotes": "Upgrades.get(level) leido una vez por cambio (cache en Upgrades o ShipLoadout); Missile ya escala con dano. BLINDAJE/BODEGA como triangulos/poligonos preasignados.",
-            "executionLog": [],
-            "evidence": [],
+            "executionLog": [
+              {
+                "sessionId": "S-119",
+                "date": "2026-11-10T22:43:39-06:00",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "EN_PROGRESO",
+                "summary": "Tarea reclamada por S-119."
+              },
+              {
+                "sessionId": "S-119",
+                "date": "2026-11-10T23:55:00-06:00",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "COMPLETADO",
+                "summary": "Los 8 niveles con huella visual acumulativa en el casco (MOTOR..TRACTOR); lectura cacheada sin allocs; tests verdes (SelfTest con flaky documentado)."
+              }
+            ],
+            "evidence": [
+              "Los 8 niveles dejan huella visual acumulativa: MOTOR escala la llama (1+0.10/nivel) y el glow del motor; BODEGA pods de carga laterales; CANON cañon en el morro con anillo segun nivel; BLINDAJE placas laterales (>=2: 2; >=4: 4); DEPOSITO cilindro lateral; LASER plato emisor cian sobre la espina; TRACTOR aletas traseras con punta verde-cian; GASOLINA>=3 estela dorada (GOLD_TRAIL)",
+              "Niveles leidos una vez por frame desde ShipLoadout (8 lecturas de memoria) y cacheados en visualLevels; cero asignaciones por frame en drawBody",
+              "Decals dibujados en drawUpgradeDecals (tri/circle, sin texturas nuevas); todos los 6 call sites de drawBody reciben levels (null para menu/dealer)",
+              "Pendiente para el usuario: verificacion visual con una nave mejorada (la evidencia previa queda en 41_dealer con chatarra; la ruta de mejora vive en la tienda de la estación)",
+              "SelfTest flaky documentado: 'UPD006 NPC se mueven por el interior' (RNG pausas 0.4-2.0s); 3/4 ejecuciones TODO OK; no es regresion"
+            ],
             "createdAt": "2026-11-10T20:18:45-06:00",
-            "updatedAt": "2026-11-10T20:18:45-06:00"
+            "updatedAt": "2026-11-10T22:55:35-06:00",
+            "assignedSessionId": "S-119",
+            "assignedAt": "2026-11-10T22:43:39-06:00"
           },
           {
             "id": "UPD-007-T14",
@@ -20805,7 +20831,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-10T23:40:00-06:00",
+    "derivadoDe": "2026-11-10T23:55:00-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -20858,9 +20884,9 @@
         "estado": "COMPLETADA"
       },
       "UPD-007": {
-        "hechas": 13,
+        "hechas": 14,
         "total": 17,
-        "porcentaje": 76,
+        "porcentaje": 82,
         "estado": "EN_PROGRESO"
       },
       "UPD-008": {
@@ -20962,7 +20988,7 @@
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-10T23:40:00-06:00",
+      "fecha": "2026-11-10T23:55:00-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",

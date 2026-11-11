@@ -170,6 +170,18 @@ final class AudioService {
         }
     }
 
+    /** Igual que play pero con volumen explicito (eventos proporcionales al tamano). */
+    void play(Sfx sfx, float volume) {
+        if (muted || sfx == null || sfx == Sfx.ENGINE) {
+            return;
+        }
+        float v = Math.max(0.15f, Math.min(1f, volume));
+        Sound sound = sounds[sfx.ordinal()];
+        if (sound != null) {
+            sound.play(v);
+        }
+    }
+
     /** Bucle de motor mientras la nave acelera. */
     void setEngine(boolean on) {
         Sound sound = sounds[Sfx.ENGINE.ordinal()];

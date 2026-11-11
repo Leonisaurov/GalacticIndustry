@@ -80,6 +80,10 @@ public class MainActivity extends AndroidApplication {
                 && getIntent().getBooleanExtra("compass_test", false);
         boolean brokeTest = getIntent() != null
                 && getIntent().getBooleanExtra("broke_test", false);
+        boolean reduceFlash = getIntent() != null
+                && getIntent().getBooleanExtra("reduce_flash", false);
+        boolean reduceMotion = getIntent() != null
+                && getIntent().getBooleanExtra("reduce_motion", false);
         this.game = new MyGame(testMode, debugDeath, slowDeath, autopilotTest,
                 wingTest, survivalTest, pilotDeathTest, recoveryTest, cargoTest,
                 miningTest, tractorTest, stationTest, dockingTest,
@@ -106,6 +110,12 @@ public class MainActivity extends AndroidApplication {
         }
         if (brokeTest) {
             game.enableBrokeTest();
+        }
+        if (reduceFlash) {
+            game.enableReduceFlashTest();
+        }
+        if (reduceMotion) {
+            game.enableReduceMotionTest();
         }
         initialize(game, cfg);
     }

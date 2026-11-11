@@ -187,6 +187,10 @@ final class OverlayRenderer {
                 soundOn ? Visuals.BTN_SECONDARY : Visuals.BTN_OFF, true);
         ui.drawButton(game.btnMusic,
                 musicOn ? Visuals.BTN_SECONDARY : Visuals.BTN_OFF, true);
+        ui.drawButton(game.btnReduceFlash,
+                game.upgrades.reduceFlash() ? Visuals.BTN_PRIMARY : Visuals.BTN_OFF, true);
+        ui.drawButton(game.btnReduceMotion,
+                game.upgrades.reduceMotion() ? Visuals.BTN_PRIMARY : Visuals.BTN_OFF, true);
         ui.led(px + 34f * u, py + ph - 34f * u, 3f * u, Visuals.WARN);
         // Icons de accion dentro de cada boton, alineados con su borde izquierdo.
         float iconX = game.btnResume.bounds.x + 24f * u;
@@ -209,8 +213,10 @@ final class OverlayRenderer {
         ui.drawButtonText(game.btnMenu, true);
         ui.drawButtonText(game.btnMute, true);
         ui.drawButtonText(game.btnMusic, true);
+        ui.drawButtonText(game.btnReduceFlash, true);
+        ui.drawButtonText(game.btnReduceMotion, true);
         ui.textCenteredMiddle("PARTIDA GUARDADA",
-                w * 0.5f, py + 44f * u, 0.60f * u, Visuals.GOLD);
+                w * 0.5f, py + 48f * u, 0.54f * u, Visuals.GOLD);
         batch.end();
     }
 
