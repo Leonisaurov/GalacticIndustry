@@ -36,6 +36,8 @@ public class MyGame implements ApplicationListener {
     static final int EQUIPMENT = 12;
     static final int DEALER = 13;
     static final int INTRO = 14;
+    static final int PULL_IN = 15;
+    static final int PULL_OUT = 16;
 
     private static final float MIN_W = 480f;
     private static final float MIN_H = 800f;
@@ -168,6 +170,10 @@ public class MyGame implements ApplicationListener {
     /** Arranques de prueba de la etapa fisica (UPD-006-T02..T06). */
     private boolean collisionTest;
     private boolean fieldTest;
+    /** Progreso de la animacion de succion/expulsion de la boca de atraque. */
+    private float pullProgress;
+    private final Vector2 pullStart = new Vector2();
+    private final Vector2 pullTo = new Vector2();
     private boolean manualDockTest;
     private boolean navTest;
     private boolean compassTest;
@@ -679,7 +685,9 @@ public class MyGame implements ApplicationListener {
             state = PLAYING;
             world.asteroids.clear();
             world.fuel.clear();
-            world.ship.pos.set(world.station.pos.x, world.station.pos.y - 330f);
+            // Fuera del radio de succión de la boca (130u); sobre el eje de
+            // entrada para seguir midiendo corredor y desviación lateral.
+            world.ship.pos.set(world.station.pos.x, world.station.pos.y - 480f);
             world.ship.heading = 90f;
             world.ship.dir.set(0f, 1f);
         } else if (dockingTest) {
@@ -1381,6 +1389,8 @@ public class MyGame implements ApplicationListener {
         switch (state) {
             case PLAYING: updatePlaying(dt); break;
             case PAUSED: handlePause(); break;
+            case PULL_IN: updatePullIn(dt); break;
+            case PULL_OUT: updatePullOut(dt); break;
             case DOCKED:
                 if (world.dockedAtPlayer) {
                     managementScreen.handle();
@@ -1413,7 +1423,7 @@ public class MyGame implements ApplicationListener {
         if (state == INTERIOR) {
             drawInterior();
         } else if (state == PLAYING || state == PAUSED || state == OVER
-                || state == DYING) {
+                || state == DYING || state == PULL_IN || state == PULL_OUT) {
             drawWorld();
         }
         drawHud();
@@ -1435,6 +1445,8 @@ public class MyGame implements ApplicationListener {
             case EQUIPMENT: return "EQUIPMENT";
             case DEALER: return "DEALER";
             case INTRO: return "INTRO";
+            case PULL_IN: return "PULL_IN";
+            case PULL_OUT: return "PULL_OUT";
             case OVER: return "OVER";
             case DYING: return "DYING";
             default: return "MENU";
@@ -1907,6 +1919,16 @@ public class MyGame implements ApplicationListener {
         Visuals.reduceMotion = upgrades.reduceMotion();
         // La vista del casco sigue al loadout (compra/instalación/retirada) sin allocs.
         world.ship.syncCustomization(upgrades.loadout());
+        // Entrada automática por la boca de atraque: la nariz roza la boca y la nave
+        // entera es atraida al interior de la nodriza.
+        if (!world.ship.docked && world.station != null && !rescue.active()) {
+            float dx = world.station.dockPoint.x - world.ship.pos.x;
+            float dy = world.station.dockPoint.y - world.ship.pos.y;
+            if (dx * dx + dy * dy < 130f * 130f) {
+                startPullIn();
+                return;
+            }
+        }
         if (canBuildBase() && tapped(btnBuildBase)) {
             ConstructionService.Result built = ConstructionService.buildCore(
                     session, world.ship.pos.x, world.ship.pos.y);
@@ -2362,6 +2384,9 @@ public class MyGame implements ApplicationListener {
             case PAUSED:
                 resumeGame();
                 break;
+            case PULL_IN:
+            case PULL_OUT:
+                break;
             case DOCKED:
                 if (world.dockedAtPlayer) {
                     managementBack();
@@ -2482,11 +2507,16 @@ public class MyGame implements ApplicationListener {
     /** Salir del interior a la nave y desacoplar de la plataforma. */
     void exitInterior() {
         session.saveAvatar(interiorAvatar, false);
-        DockingSystem.undock(world);
         interiorManagement = false;
         interiorScene = null;
         interiorAvatar = null;
         resetControls();
+        if (world.station != null && !world.dockedAtPlayer) {
+            // Salida cinematográfica por la boca de atraque.
+            startPullOut();
+            return;
+        }
+        DockingSystem.undock(world);
         state = PLAYING;
         layoutUi();
         saveRun();
@@ -2726,6 +2756,11 @@ public class MyGame implements ApplicationListener {
             layoutUi();
             return;
         }
+        if (world.station != null && !world.dockedAtPlayer) {
+            // Salida cinematográfica por la boca de atraque.
+            startPullOut();
+            return;
+        }
         playSfx(AudioService.Sfx.DOCK);
         DockingSystem.undock(world);
         resetControls();
@@ -2754,6 +2789,86 @@ public class MyGame implements ApplicationListener {
 
     @Override
     public void resume() {
+    }
+
+
+    private static float smoothstep(float t) {
+        return t * t * (3f - 2f * t);
+    }
+
+    private static float lerpAngle(float from, float to, float alpha) {
+        float diff = ((to - from + 540f) % 360f) - 180f;
+        return from + diff * Math.min(1f, alpha);
+    }
+
+    /** Inicia la succión de la nave hacia la bahía. */
+    private void startPullIn() {
+        pullProgress = 0f;
+        pullStart.set(world.ship.pos);
+        state = PULL_IN;
+        resetControls();
+        layoutUi();
+        logEvent("{\"event\":\"pull_in\"}");
+    }
+
+    /** Animación de entrada: la nave se desliza por la boca hacia el interior. */
+    private void updatePullIn(float dt) {
+        pullProgress = Math.min(1f, pullProgress + dt * 0.72f);
+        float t = smoothstep(pullProgress);
+        world.ship.pos.set(
+                pullStart.x + (world.station.dockPoint.x - pullStart.x) * t,
+                pullStart.y + (world.station.dockPoint.y - pullStart.y) * t);
+        world.ship.heading = lerpAngle(world.ship.heading, world.station.dockHeading(), dt * 4f);
+        world.ship.dir.set(MathUtils.cosDeg(world.ship.heading), MathUtils.sinDeg(world.ship.heading));
+        world.ship.vel.setZero();
+        world.ship.thrusting = false;
+        world.shake = 0f;
+        if (pullProgress >= 1f) {
+            world.ship.docked = true;
+            world.ship.pos.set(world.station.dockPoint);
+            world.ship.vel.setZero();
+            playSfx(AudioService.Sfx.DOCK);
+            enterMothershipInterior();
+            saveRun();
+        }
+    }
+
+    /** Inicia la expulsión de la nave fuera de la bahía. */
+    private void startPullOut() {
+        pullProgress = 0f;
+        pullStart.set(world.ship.pos);
+        pullTo.set(world.station.dockPoint.x + world.station.dockAxis.x * 175f,
+                world.station.dockPoint.y + world.station.dockAxis.y * 175f);
+        state = PULL_OUT;
+        interiorService = false;
+        resetControls();
+        layoutUi();
+        playSfx(AudioService.Sfx.DOCK);
+        saveRun();
+        logEvent("{\"event\":\"pull_out\"}");
+    }
+
+    /** Animación de salida: la nave sale por la boca con eje alineado. */
+    private void updatePullOut(float dt) {
+        pullProgress = Math.min(1f, pullProgress + dt * 0.72f);
+        float t = smoothstep(pullProgress);
+        world.ship.pos.set(
+                pullStart.x + (pullTo.x - pullStart.x) * t,
+                pullStart.y + (pullTo.y - pullStart.y) * t);
+        world.ship.heading = lerpAngle(world.ship.heading, world.station.dockHeading(), dt * 4f);
+        world.ship.dir.set(MathUtils.cosDeg(world.ship.heading), MathUtils.sinDeg(world.ship.heading));
+        world.ship.vel.setZero();
+        world.ship.thrusting = false;
+        world.shake = 0f;
+        if (pullProgress >= 1f) {
+            world.ship.docked = false;
+            world.dockedAtPlayer = false;
+            resetControls();
+            state = PLAYING;
+            layoutUi();
+            saveRun();
+            logEvent("{\"event\":\"pull_out_done\"}");
+        }
     }
 
     private void updateInterior(float dt) {
@@ -2938,6 +3053,11 @@ public class MyGame implements ApplicationListener {
             interiorAvatar = null;
         }
         interiorManagement = false;
+        if (world.station != null && !world.dockedAtPlayer) {
+            // Salida cinematográfica por la boca de atraque.
+            startPullOut();
+            return;
+        }
         world.ship.docked = false;
         world.dockedAtPlayer = false;
         resetControls();

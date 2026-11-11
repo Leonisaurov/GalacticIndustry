@@ -15535,7 +15535,7 @@
         "changeType": "DISENO",
         "priority": "P1",
         "createdAt": "2026-11-08T17:36:22-06:00",
-        "updatedAt": "2026-11-10T23:26:42-06:00",
+        "updatedAt": "2026-11-11T00:30:00-06:00",
         "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte). Segunda ampliacion (2026-11-10): T15 interfaz adaptativa (u responsivo en todas las pantallas + espejo U100 en testlib), T16 interiores organicos de nave, T17 personajes articulados (avatar y NPCs).",
         "motivation": "UPD-003 renovo la interfaz pero excluyo el mundo 2D. Todas las naves comparten silueta, los tipos de asteroide son identicos, el fondo de partida esta casi vacio y las particulas son circulos planos. El usuario pide que naves, espacios, meteoritos y todos los elementos se vean mas bonitos.",
         "affectedSystems": [
@@ -17347,6 +17347,81 @@
             "updatedAt": "2026-11-10T23:26:42-06:00",
             "assignedSessionId": "S-119",
             "assignedAt": "2026-11-10T23:23:46-06:00"
+          },
+          {
+            "id": "UPD-007-T22",
+            "updateId": "UPD-007",
+            "title": "Acople fisico automatico por la boca de la nodriza",
+            "description": "La nodriza debe ser un objeto solido (no atravesable); en cuanto la nariz de la nave entra en el tunel de aterrizaje, la nave entera es atraida automaticamente al interior de la nodriza (con el personaje a pie); al salir, la nave entera sale sola y devuelve el control tal cual. Sentido fisico de entrar/salir (orden de dibujado del labio de la bahia sobre la nave).",
+            "category": "implementation",
+            "priority": "P1",
+            "status": "COMPLETADO",
+            "countsForProgress": true,
+            "dependencies": [
+              "UPD-007-T21"
+            ],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [
+              "src/com/example/codegame/MyGame.java",
+              "src/com/example/codegame/Station.java",
+              "src/com/example/codegame/GameWorld.java",
+              "tools/tests/13_station.sh",
+              "tools/tests/30_docking_physical.sh"
+            ],
+            "contextFiles": [
+              "docs/systems/stations.md"
+            ],
+            "contextDocs": [
+              "docs/updates/UPD-007.md"
+            ],
+            "artifacts": [
+              "src/com/example/codegame/MyGame.java",
+              "src/com/example/codegame/Station.java",
+              "src/com/example/codegame/GameWorld.java"
+            ],
+            "acceptanceCriteria": [
+              "La nodriza actua como casco solido fuera del corredor (collideShipStation empuja y dana segun velocidad relativa)",
+              "Meter la nariz en la boca (dist < 130u del dockPoint) dispara PULL_IN automatico: la nave se desliza por la boca y entra al interior (INTERIOR, docked=true)",
+              "Salir por EXIT de la nodriza / DESPEGAR / ABORDAR NAVE expulsa la nave por la boca (PULL_OUT) y devuelve el control en PLAYING con docked=false",
+              "Orden de dibujado: el labio de la bahia (marco, hojas, patines, boca) se dibuja tras la nave y la ocluye al entrar/salir",
+              "13_station y 30_docking_physical verdes; el resto del suite de acople/interior sin regresiones"
+            ],
+            "tests": [
+              "13_station (dispositivo): OK (T-502 entrada automatica a INTERIOR, pull-out al DESPEGAR)",
+              "30_docking_physical (dispositivo): OK (T06 succion automatica, T02-T05 sin cambios)",
+              "18_interiors, 17_player_station, 02_navigation, 09_wing_damage, 22_ui_polish, 23_ship_modules (dispositivo): OK",
+              "15_agents, 16_universe, 19_audio, 21_music, 20_accessibility (dispositivo): OK"
+            ],
+            "technicalNotes": "Estados PULL_IN=15/PULL_OUT=16 en MyGame (updatePullIn/updatePullOut, smoothstep 1.39s, dt*0.72); trigger en updatePlaying (dist(ship, dockPoint) < 130 && !rescue.active() && !ship.docked); drawWorld incluye PULL_IN/PULL_OUT; handleActionBack ignora ambos; exitInterior/undockFromStation/boardShip usan startPullOut cuando la nodriza esta de por medio y no es la estacion personal. Station.drawBayLip(shapes, time) se dibuja en GameWorld.draw tras ship.draw como oclusor (el fondo de la bahia queda tras la nave, el labio delante). Marco del labio convertido a anillos abiertos (4 barras) porque Visuals.roundRect es relleno y ocultaba la nave. station_test movido a (0,150)->(0,0): fuera del radio de succion (167u).",
+            "executionLog": [
+              {
+                "sessionId": "S-119",
+                "date": "2026-11-10T23:55:00-06:00",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "EN_PROGRESO",
+                "summary": "Tarea reclamada por S-119."
+              },
+              {
+                "sessionId": "S-119",
+                "date": "2026-11-11T00:30:00-06:00",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "COMPLETADO",
+                "summary": "Nodriza solida ya vigente (collideShipStation); succion automatica PULL_IN/PULL_OUT expulsa/atrae la nave por la boca con transicion suave; labio oclusor resuelto (anillo abierto); EXIT/DESPEGAR/ABORDAR usan pull-out; tests verdes; capturas 46/47."
+              }
+            ],
+            "evidence": [
+              "Succion automatica: dist(nose, dockPoint) < 130u dispara PULL_IN (smoothstep 1.39s) hacia dockPoint; en completion: docked=true, enterMothershipInterior() (hangar), sala madre",
+              "Expulsion automatica: EXIT/DESPEGAR/ABORDAR NAVE en la nodriza -> startPullOut() (175u a lo largo del eje de atraque) -> PLAYING con control total",
+              "Orden de dibujado: Station.drawBayLip() pinta marco/hojas/patines/boca DESPUES del ship.draw; el fondo oscuro de la bahia queda DETRAS; la nave se ve entrar/salir ocluida por el labio",
+              "Fix visual: Visuals.roundRect es relleno; el marco del labio se reescribio como anillos abiertos (4 barras) para no ocultar la nave",
+              "Captura 46_pull_in.png: nave dentro de la bahia oscura con el labio por delante; 47_pull_out.png: nave emergiendo por la boca",
+              "Tests: 13_station y 30_docking_physical verdes tras migrar T-502/T06 a INTERIOR; suite de acople/interior sin regresiones"
+            ],
+            "createdAt": "2026-11-10T23:55:00-06:00",
+            "updatedAt": "2026-11-11T00:30:00-06:00",
+            "assignedSessionId": "S-119",
+            "assignedAt": "2026-11-10T23:55:00-06:00"
           }
         ],
         "observations": [
@@ -17361,7 +17436,8 @@
           "2026-11-10: otra inconsistencia ajena detectada (no corregida): D-041 figura en DECISIONS.md/PENDING_DECISIONS.md pero no en tracker.decisions (misma clase que D-025). Los IDs nuevos empiezan en D-042.",
           "2026-11-10 (segunda ampliacion, R-008..R-015): el usuario reporto que en el SM-G781U (1080x2400@480, density 3.0 -> u=3.0 fijo) la UI queda pegada a los bordes; causa raiz: u = density sin normalizar (MyGame.java:992). Añadidos T15 (interfaz adaptativa, G8) y T16/T17 (interiores organicos y personajes articulados, G7). Encuadre: dentro de UPD-007. Prioridad: menus ya. Ajuste de macros de tests con espejo U100.",
           "2026-11-10 T15 COMPLETADA: los 3 fallos device llamados preexistentes (33_equipment, 35_service_ship, 29_first_ship) resultaron ser solapes/macros desfasadas; corregidos y en verde. Nota: las observaciones y evidencias T05 anteriores quedan como historial (correctas en el momento); T15 las supersede.",
-          "2026-11-10 (tercera ampliacion R-016..R-019): pasillos reales entre salas (nodriza y estacion personal, prioridad personal), HUD sin solapes (brujula/MAPA/RADAR vs joystick y acelerador), corredor de acople mas estrecho y dificil (62u/26u), nodriza exterior coherente con el interior (hull poligonal)."
+          "2026-11-10 (tercera ampliacion R-016..R-019): pasillos reales entre salas (nodriza y estacion personal, prioridad personal), HUD sin solapes (brujula/MAPA/RADAR vs joystick y acelerador), corredor de acople mas estrecho y dificil (62u/26u), nodriza exterior coherente con el interior (hull poligonal).",
+          "2026-11-11 (cuarta ampliacion, R-020): la nodriza es solida (collideShipStation empuja fuera del corredor) y la boca ahora succiona automaticamente la nave al entrar el morro (PULL_IN 1.39s, smoothstep); al salir por EXIT/DESPEGAR/ABORDAR NAVE la nave se expulsa sola por la boca (PULL_OUT) y devuelve el control en PLAYING. Orden de dibujado: el labio de la bahia (marco/hojas/boca) se dibuja tras la nave para ocluir el morro al entrar/salir."
         ],
         "implementationLog": [
           {
@@ -17403,6 +17479,11 @@
             "date": "2026-11-10T23:15:00-06:00",
             "sessionId": "S-119",
             "text": "Tercera ampliacion: T18 pasillos reales, T19 HUD sin solapes, T20 corredor dificil, T21 nodriza exterior poligonal; refinamientos R-016..R-019."
+          },
+          {
+            "date": "2026-11-11T00:30:00-06:00",
+            "sessionId": "S-119",
+            "text": "Cuarta ampliacion (R-020): acople fisico automatico por la boca. collideShipStation ya era el casco solido; se agrega succion automatica (PULL_IN/PULL_OUT, smoothstep 1.39s), labio de bahia oclusor (drawBayLip tras la nave), EXIT/DESPEGAR/ABORDAR por la boca. T22 COMPLETADA: tests dispositivo verdes (13_station, 30_docking_physical, 18_interiors, 17_player_station, 02_navigation, 09_wing_damage, 22_ui_polish, 23_ship_modules, 15_agents, 16_universe, 19_audio, 21_music, 20_accessibility); capturas 46_pull_in/47_pull_out."
           }
         ],
         "reviewExports": [],
@@ -17657,6 +17738,19 @@
             ],
             "status": "APLICADO",
             "evidence": "S-119; UPD-007-T21 (exterior poligonal, interior poligonal existente)"
+          },
+          {
+            "id": "R-020",
+            "date": "2026-11-11",
+            "sessionId": "S-119",
+            "quote": "quiero que la nave nodriza sea un objeto solido, no deberias de poder pasar por encima, que en cuanto logres meter la nariz de la nave a el tunel de aterrizaje ya se meta toda tu nave automaticamente y se de la transicion a dentro de la nave nodriza, con tu personaje que se puede mover dentro de la nave nodrisa. Igual al salir, automaticamente se sale toda la nave y ya te da el control de moverlo como quieras. Que literalmente se sienta que se va a meter, trabaja con ese orden de dibujado.",
+            "summary": "Nodriza solida; entrada automatica por la boca de atraque al rasgar el tunel; transicion al interior con el personaje a pie; salida automatica por la boca con control total al terminar.",
+            "impact": [
+              "UPD-007-T22",
+              "G9"
+            ],
+            "status": "APLICADO",
+            "evidence": "S-119; UPD-007-T22 (PULL_IN/PULL_OUT; drawBayLip; capturas 46_pull_in/47_pull_out)"
           }
         ]
       },
@@ -21293,8 +21387,8 @@
         "estado": "COMPLETADA"
       },
       "UPD-007": {
-        "hechas": 20,
-        "total": 21,
+        "hechas": 21,
+        "total": 22,
         "porcentaje": 95,
         "estado": "EN_PROGRESO"
       },

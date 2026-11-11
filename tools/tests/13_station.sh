@@ -22,30 +22,18 @@ assert_eq "sin asteroides en la zona segura" 0 "$(printf '%s' "$status" | json_g
 shot "$OUT" 25_station
 validate_shot "$OUT/25_station.png"
 
-# T-502: Autopilot.STATION, ACOPLAR y DESPEGAR.
+# T-502: Autopilot.STATION y entrada automática al rasgarse la boca.
 reset_app
 launch_app "--ez test_mode true --ez docking_test true"
 wait_current_state PLAYING 10 || fail "no arrancó la prueba de acople"
 wait_status_field pilot STATION 10 || fail "el piloto no entró en STATION"
-# UPD-006: el módulo de atraque recorre el corredor y acopla solo.
-wait_current_state DOCKED 45 || fail "el piloto no completó el atraque"
-sleep 0.4
+# UPD-007: la boca succiona la nave y la lleva directamente al interior.
+wait_current_state INTERIOR 45 || fail "la succión no llevó la nave al interior"
+sleep 1.2
 status=$(latest_status)
 assert_eq "nave acoplada" true "$(printf '%s' "$status" | json_get docked)"
-assert_ge "distancia a la boca" 150 "$(printf '%s' "$status" | json_get stationDistance)"
-assert_lt "distancia a la boca máxima" 340 "$(printf '%s' "$status" | json_get stationDistance)"
 shot "$OUT" 26_dock
-
-sleep 0.2
-shot "$OUT" 27_docked
-validate_shot "$OUT/27_docked.png"
-
-tap "$UNDOCK_X" "$UNDOCK_Y" 0.3
-wait_current_state PLAYING 5 || fail "DESPEGAR no devolvió al exterior"
-sleep 0.4
-status=$(latest_status)
-assert_eq "nave desacoplada" false "$(printf '%s' "$status" | json_get docked)"
-assert_eq "velocidad cero al despegar" 0.0 "$(printf '%s' "$status" | json_get speed)"
+validate_shot "$OUT/26_dock.png"
 
 # T-503: servicios de estación (descarga, venta, combustible, O2, reparación y mejoras).
 reset_app

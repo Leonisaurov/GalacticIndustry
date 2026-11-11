@@ -241,53 +241,14 @@ final class Station {
             shapes.circle(pos.x, spireTop + r * 0.02f, r * 0.028f, 8);
         }
 
-        // Bahía de acople: puerta industrial deslizante sobre el casco.
+        // Bahía de acople: fondo en sombra (hueco de la puerta industrial).
         float bx = dockPoint.x;
         float by = dockPoint.y + bob;
         float doorHalf = r * 0.34f;
         float doorH = r * 0.18f;
         float frameT = r * 0.038f;
-        // Marco exterior envejecido.
-        shapes.setColor(HULL_LIGHT);
-        Visuals.roundRect(shapes, bx - doorHalf - frameT, by - doorH * 0.5f - frameT * 0.6f,
-                (doorHalf + frameT) * 2f, doorH + frameT * 1.6f, frameT * 0.8f);
-        shapes.setColor(HULL_MID);
-        Visuals.roundRect(shapes, bx - doorHalf - frameT * 0.45f, by - doorH * 0.5f - frameT * 0.15f,
-                (doorHalf + frameT * 0.45f) * 2f, doorH + frameT * 0.75f, frameT * 0.5f);
-        // Hueco de la bahía (interior en sombra).
         shapes.setColor(0.028f, 0.042f, 0.065f, 1f);
         Visuals.roundRect(shapes, bx - doorHalf, by - doorH * 0.5f, doorHalf * 2f, doorH, frameT * 0.5f);
-        // Dos hojas deslizantes entreabiertas sobre el hueco.
-        shapes.setColor(PANEL.r, PANEL.g, PANEL.b, 1f);
-        shapes.rect(bx - doorHalf, by - doorH * 0.5f, doorHalf * 0.34f, doorH);
-        shapes.rect(bx + doorHalf * 0.66f, by - doorH * 0.5f, doorHalf * 0.34f, doorH);
-        // Filos de las hojas con remaches.
-        shapes.setColor(HULL_LIGHT);
-        shapes.rect(bx - doorHalf + doorHalf * 0.34f - 1.6f, by - doorH * 0.5f, 3.2f, doorH);
-        shapes.rect(bx + doorHalf * 0.66f - 1.6f, by - doorH * 0.5f, 3.2f, doorH);
-        shapes.setColor(RIVET);
-        for (float rx = bx - doorHalf + 8f; rx < bx + doorHalf - 4f; rx += 22f) {
-            shapes.circle(rx, by - doorH * 0.30f, 1.1f, 6);
-            shapes.circle(rx, by + doorH * 0.30f, 1.1f, 6);
-        }
-        // Luz ámbar sobre la puerta + 2 lámparas de extremo.
-        shapes.setColor(0.94f, 0.78f, 0.20f, 0.92f);
-        shapes.rect(bx - doorHalf * 0.45f, by - doorH * 0.5f - frameT * 0.1f, doorHalf * 0.9f, frameT * 0.30f);
-        shapes.setColor(Visuals.GOOD);
-        shapes.circle(bx - doorHalf - frameT * 0.5f, by, 2.1f, 8);
-        shapes.setColor(Visuals.DANGER);
-        shapes.circle(bx + doorHalf + frameT * 0.5f, by, 2.1f, 8);
-        // Patines salientes bajo la boca (pasillo de atraque mecánico).
-        shapes.setColor(HULL_DARK);
-        shapes.rectLine(bx - doorHalf * 0.72f, by - doorH * 0.5f + 2f,
-                bx - doorHalf * 0.72f, by + doorH * 0.55f + 20f, r * 0.035f);
-        shapes.rectLine(bx + doorHalf * 0.72f, by - doorH * 0.5f + 2f,
-                bx + doorHalf * 0.72f, by + doorH * 0.55f + 20f, r * 0.035f);
-        shapes.setColor(HULL_LIGHT);
-        shapes.rectLine(bx - doorHalf * 0.72f, by + doorH * 0.55f + 14f,
-                bx - doorHalf * 0.72f, by + doorH * 0.55f + 20f, r * 0.040f);
-        shapes.rectLine(bx + doorHalf * 0.72f, by + doorH * 0.55f + 14f,
-                bx + doorHalf * 0.72f, by + doorH * 0.55f + 20f, r * 0.040f);
         float blink = 0.55f + 0.45f * MathUtils.sin(time * 3.2f);
         for (int i = 0; i < 6; i++) {
             float a = 30f + i * 60f;
@@ -374,6 +335,68 @@ final class Station {
         shapes.setColor(LIGHT_WARM.r, LIGHT_WARM.g, LIGHT_WARM.b, 0.05f);
         shapes.rectLine(approachPoint.x, approachPoint.y, dockPoint.x, dockPoint.y,
                 half * 2f);
+    }
+
+    /** Labio de la bahía: marco, hojas, patines y boca. Se dibuja DESPUÉS de la nave. */
+    void drawBayLip(ShapeRenderer shapes, float time) {
+        float r = def.radius;
+        float bob = MathUtils.sin(time * 0.6f) * 3f;
+        float bx = dockPoint.x;
+        float by = dockPoint.y + bob;
+        float doorHalf = r * 0.34f;
+        float doorH = r * 0.18f;
+        float frameT = r * 0.038f;
+        // Marco exterior envejecido (anillo abierto: la nave se ve entrar).
+        float outerX = bx - doorHalf - frameT;
+        float outerY = by - doorH * 0.5f - frameT * 0.6f;
+        float outerW = (doorHalf + frameT) * 2f;
+        float outerH = doorH + frameT * 1.6f;
+        shapes.setColor(HULL_LIGHT);
+        shapes.rect(outerX, outerY, frameT, outerH);
+        shapes.rect(outerX + outerW - frameT, outerY, frameT, outerH);
+        shapes.rect(outerX + frameT, outerY, outerW - 2f * frameT, frameT);
+        shapes.rect(outerX + frameT, outerY + outerH - frameT, outerW - 2f * frameT, frameT);
+        float mT = frameT * 0.45f;
+        float ix0 = bx - doorHalf - mT;
+        float iy0 = by - doorH * 0.5f - frameT * 0.15f;
+        float iw = (doorHalf + mT) * 2f;
+        float ih = doorH + frameT * 0.75f;
+        shapes.setColor(HULL_MID);
+        shapes.rect(ix0, iy0, mT, ih);
+        shapes.rect(ix0 + iw - mT, iy0, mT, ih);
+        shapes.rect(ix0 + mT, iy0 + ih - frameT * 0.35f, iw - 2f * mT, frameT * 0.35f);
+        shapes.rect(ix0 + mT, iy0, iw - 2f * mT, frameT * 0.40f);
+        // Dos hojas deslizantes entreabiertas sobre el hueco.
+        shapes.setColor(PANEL.r, PANEL.g, PANEL.b, 1f);
+        shapes.rect(bx - doorHalf, by - doorH * 0.5f, doorHalf * 0.34f, doorH);
+        shapes.rect(bx + doorHalf * 0.66f, by - doorH * 0.5f, doorHalf * 0.34f, doorH);
+        // Filos de las hojas con remaches.
+        shapes.setColor(HULL_LIGHT);
+        shapes.rect(bx - doorHalf + doorHalf * 0.34f - 1.6f, by - doorH * 0.5f, 3.2f, doorH);
+        shapes.rect(bx + doorHalf * 0.66f - 1.6f, by - doorH * 0.5f, 3.2f, doorH);
+        shapes.setColor(RIVET);
+        for (float rx = bx - doorHalf + 8f; rx < bx + doorHalf - 4f; rx += 22f) {
+            shapes.circle(rx, by - doorH * 0.30f, 1.1f, 6);
+            shapes.circle(rx, by + doorH * 0.30f, 1.1f, 6);
+        }
+        // Luz ámbar sobre la puerta + 2 lámparas de extremo.
+        shapes.setColor(0.94f, 0.78f, 0.20f, 0.92f);
+        shapes.rect(bx - doorHalf * 0.45f, by - doorH * 0.5f - frameT * 0.1f, doorHalf * 0.9f, frameT * 0.30f);
+        shapes.setColor(Visuals.GOOD);
+        shapes.circle(bx - doorHalf - frameT * 0.5f, by, 2.1f, 8);
+        shapes.setColor(Visuals.DANGER);
+        shapes.circle(bx + doorHalf + frameT * 0.5f, by, 2.1f, 8);
+        // Patines salientes bajo la boca (pasillo de atraque mecánico).
+        shapes.setColor(HULL_DARK);
+        shapes.rectLine(bx - doorHalf * 0.72f, by - doorH * 0.5f + 2f,
+                bx - doorHalf * 0.72f, by + doorH * 0.55f + 20f, r * 0.035f);
+        shapes.rectLine(bx + doorHalf * 0.72f, by - doorH * 0.5f + 2f,
+                bx + doorHalf * 0.72f, by + doorH * 0.55f + 20f, r * 0.035f);
+        shapes.setColor(HULL_LIGHT);
+        shapes.rectLine(bx - doorHalf * 0.72f, by + doorH * 0.55f + 14f,
+                bx - doorHalf * 0.72f, by + doorH * 0.55f + 20f, r * 0.040f);
+        shapes.rectLine(bx + doorHalf * 0.72f, by + doorH * 0.55f + 14f,
+                bx + doorHalf * 0.72f, by + doorH * 0.55f + 20f, r * 0.040f);
         // Boca: marco mecánico de alineación con chevron sobre la placa.
         float mw = def.dockPointRadius * 1.45f;
         shapes.setColor(HULL_LIGHT);
@@ -387,6 +410,7 @@ final class Station {
             float cx = dockPoint.x + i * 14f;
             shapes.triangle(cx, dockPoint.y - 2f, cx + 5f, dockPoint.y + 3f, cx - 5f, dockPoint.y + 3f);
         }
+        // Eje de alineación del empuje.
         shapes.setColor(LIGHT_WARM.r, LIGHT_WARM.g, LIGHT_WARM.b, 0.42f);
         shapes.rectLine(dockPoint.x, dockPoint.y + 6f,
                 dockPoint.x + dockAxis.x * 46f, dockPoint.y + dockAxis.y * 46f, 2f);

@@ -1054,6 +1054,10 @@ class GameWorld {
         drawLegacyWreck(shapes);
         pilot.draw(shapes, ship, elapsed);
         ship.draw(shapes, elapsed);
+        if (station != null) {
+            // Labio de la bahía ocultando el morro cuando la nave entra.
+            station.drawBayLip(shapes, elapsed);
+        }
     }
 
     /** Sacudida respetando reduceMotion (0.25x o nula). */

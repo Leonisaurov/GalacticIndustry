@@ -3,6 +3,11 @@
 set -euo pipefail
 source "$(dirname "$0")/testlib.sh"
 
+OUT=${OUT:-build/screens}
+mkdir -p "$OUT"
+
+prepare_device_module
+
 prepare_device_module
 
 # T02: boca, punto de espera, corredor y guias.
@@ -41,20 +46,18 @@ assert_ge "impactos del campo" 1 "$(printf '%s' "$status" | json_get containment
 assert_eq "sin asteroides dentro del radio seguro" 0 "$(printf '%s' "$status" | json_get stationAsteroids)"
 assert_lt "el campo consume energía" 1000 "$(printf '%s' "$status" | json_get stationEnergy)"
 
-# T06: acople manual sin módulo, guiado por la boca.
+# T06: entrada automática al rasgarse la boca: la nave entra sola al interior.
 reset_app
 launch_app "--ez test_mode true --ez manual_dock_test true"
-wait_current_state PLAYING 10 || fail "no arrancó la prueba de acople manual"
-sleep 0.5
+# La succión empieza en el primer frame: no pasa por PLAYING estable.
+wait_current_state INTERIOR 10 || fail "la succión no llevó la nave al interior"
+sleep 1.2
 status=$(latest_status)
-assert_eq "acople disponible" true "$(printf '%s' "$status" | json_get canDock)"
-assert_eq "distancia a la boca" 0.0 "$(printf '%s' "$status" | json_get dockDistanceToMouth)"
-assert_eq "rumbo alineado" 0.0 "$(printf '%s' "$status" | json_get dockAngleError)"
-tap "$DOCK_X" "$DOCK_Y" 0.4
-wait_current_state DOCKED 5 || fail "ACOPLAR manual no abrió la estación"
-sleep 0.3
-status=$(latest_status)
-assert_eq "acople manual completado" true "$(printf '%s' "$status" | json_get docked)"
+assert_eq "rumbo reset" 0.0 "$(printf '%s' "$status" | json_get speed)"
+assert_eq "nave succionada y acoplada" true "$(printf '%s' "$status" | json_get docked)"
+assert_eq "dentro de la nodriza" MOTHERSHIP "$(printf '%s' "$status" | json_get interiorKind)"
+shot "$OUT" 34_pull_in
+validate_shot "$OUT/34_pull_in.png"
 
 check_no_crash
 echo "OK 30_docking_physical: geometría, colisión, contención y acople manual"
