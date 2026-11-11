@@ -435,7 +435,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T23:15:00-06:00",
+    "lastUpdated": "2026-11-10T23:45:00-06:00",
     "lastSessionId": "S-118",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -15964,7 +15964,7 @@
       "changeType": "DISENO",
       "priority": "P1",
       "createdAt": "2026-11-08T17:36:22-06:00",
-      "updatedAt": "2026-11-10T22:15:24-06:00",
+      "updatedAt": "2026-11-10T22:20:25-06:00",
       "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte). Segunda ampliacion (2026-11-10): T15 interfaz adaptativa (u responsivo en todas las pantallas + espejo U100 en testlib), T16 interiores organicos de nave, T17 personajes articulados (avatar y NPCs).",
       "motivation": "UPD-003 renovo la interfaz pero excluyo el mundo 2D. Todas las naves comparten silueta, los tipos de asteroide son identicos, el fondo de partida esta casi vacio y las particulas son circulos planos. El usuario pide que naves, espacios, meteoritos y todos los elementos se vean mas bonitos.",
       "affectedSystems": [
@@ -17236,7 +17236,7 @@
           "description": "Articulacion de 2 huesos en brazos y piernas; casco con visera y reflejo; torso con peto segmentado y seams; manos y botas; mochila con tanque; siluetas por rol diferenciadas por forma (no solo color); avatar y NPCs con el mismo lenguaje; sin asignaciones por frame.",
           "category": "implementation",
           "priority": "P1",
-          "status": "PENDIENTE",
+          "status": "COMPLETADO",
           "countsForProgress": true,
           "dependencies": [
             "UPD-007-T16"
@@ -17255,7 +17255,9 @@
             "docs/updates/UPD-007.md",
             "docs/policies/game-rules.md"
           ],
-          "artifacts": [],
+          "artifacts": [
+            "src/com/example/codegame/InteriorRenderer.java"
+          ],
           "acceptanceCriteria": [
             "Avatar articulado con casco, visera con reflejo, torso segmentado, brazos/piernas de 2 huesos, mochila",
             "NPCs con el mismo lenguaje y silueta por rol (DEALER/TECH/CIVIL)",
@@ -17263,13 +17265,31 @@
             "18_interiors sigue verde"
           ],
           "tests": [
-            "18_interiors"
+            "01_logic (SelfTest): TODO OK",
+            "18_interiors (dispositivo): OK",
+            "29_first_ship (dispositivo): OK",
+            "17_player_station (dispositivo): OK",
+            "30_docking_physical (dispositivo): OK",
+            "12_mining (dispositivo): OK"
           ],
           "technicalNotes": "Cardinal: este detalle no debe romper los asserts de avisos no cromaticos (silueta ademas del color) ni 18_interiors.",
-          "executionLog": [],
-          "evidence": [],
+          "executionLog": [
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T23:45:00-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Personajes articulados compartidos por avatar y NPCs: casco con visera y reflejo, peto segmentado, extremidades de 2 huesos, mochila con tanque, silueta por rol; verificacion en dispositivo verde."
+            }
+          ],
+          "evidence": [
+            "drawCharacter compartido para avatar y NPCs (cero allocs): casco con aro oscuro + domo claro, visera orientada al frente con nucleo brillante y glint blanco diagonal, torso con peto segmentado (costura central + 3 placas transversales), extremidades de 2 huesos (cadera/rodilla/bota y hombro/codo/mano) con balanceo alternado y circulos de articulacion, botas y guantes oscuros, mochila desplazada con 2 cilindros paralelos y LED ambar",
+            "Silueta por rol ademas del color: TECH hombreras grandes + antena con punta parpadeante naranja + visera naranja; DEALER gorra plana (hombreras bajas) + visera dorada; CIVIL hombreras medias + visera cian; avatar jugador con visera cian",
+            "Capturas de cerca revisadas (42_bought a 5x): casco, peto, hombreras y mochila legibles; nada de amebas",
+            "18_interiors 3/2/3 intacto; interiores completos: nave organica (T16) + personajes articulados (T17)"
+          ],
           "createdAt": "2026-11-10T22:35:00-06:00",
-          "updatedAt": "2026-11-10T22:35:00-06:00"
+          "updatedAt": "2026-11-10T22:20:25-06:00"
         }
       ],
       "observations": [
@@ -21116,7 +21136,7 @@
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-10T23:15:00-06:00",
+  "derivadoDe": "2026-11-10T23:45:00-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -21186,8 +21206,8 @@
     },
     "UPD-007": {
       "estado": "EN_PROGRESO",
-      "hechas": 8,
-      "porcentaje": 47,
+      "hechas": 9,
+      "porcentaje": 53,
       "total": 17
     },
     "UPD-008": {
@@ -21270,7 +21290,7 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-10T23:15:00-06:00",
+    "fecha": "2026-11-10T23:45:00-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"

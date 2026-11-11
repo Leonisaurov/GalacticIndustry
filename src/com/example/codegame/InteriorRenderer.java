@@ -763,123 +763,167 @@ final class InteriorRenderer {
         }
     }
 
-    /** Sprite cenital procedural: cabeza, visera, torso, mochila, brazos y piernas. */
-    private void drawAvatar(Avatar avatar, float time) {
-        float c = MathUtils.cosDeg(avatar.facingAngle);
-        float s = MathUtils.sinDeg(avatar.facingAngle);
-        float breathe = avatar.moving ? 0f
-                : MathUtils.sin(avatar.idleTime * 2.2f) * 0.8f;
-        float swing = avatar.moving ? MathUtils.sin(avatar.walkPhase) : 0f;
-        float lift = avatar.moving ? MathUtils.cos(avatar.walkPhase) * 2.2f : 0f;
+    /** Color de traje por rol de NPC (limb/torso/light/helmet). */
+    private static final Color[][] NPC_SUITS = {
+            { new Color(0.34f, 0.24f, 0.17f, 1f), new Color(0.82f, 0.55f, 0.32f, 1f),
+              new Color(0.96f, 0.76f, 0.50f, 1f), new Color(0.92f, 0.88f, 0.80f, 1f) },
+            { new Color(0.17f, 0.32f, 0.24f, 1f), new Color(0.45f, 0.70f, 0.55f, 1f),
+              new Color(0.66f, 0.90f, 0.74f, 1f), new Color(0.92f, 0.88f, 0.80f, 1f) },
+            { new Color(0.24f, 0.20f, 0.36f, 1f), new Color(0.60f, 0.50f, 0.78f, 1f),
+              new Color(0.78f, 0.68f, 0.96f, 1f), new Color(0.92f, 0.88f, 0.80f, 1f) },
+            { new Color(0.30f, 0.28f, 0.15f, 1f), new Color(0.72f, 0.68f, 0.42f, 1f),
+              new Color(0.90f, 0.88f, 0.60f, 1f), new Color(0.92f, 0.88f, 0.80f, 1f) },
+    };
+    private static final Color SUIT_LIMB = new Color(0.16f, 0.22f, 0.30f, 1f);
+    private static final Color SUIT_SEAM = new Color(0.05f, 0.09f, 0.13f, 1f);
+    private static final Color SUIT_BOOT = new Color(0.10f, 0.13f, 0.18f, 1f);
+    private static final Color BACKPACK = new Color(0.13f, 0.17f, 0.25f, 1f);
+    private static final Color TANK = new Color(0.30f, 0.40f, 0.52f, 1f);
+    private static final Color VISOR_PLAYER = new Color(0.10f, 0.62f, 0.82f, 1f);
+    private static final Color VISOR_CIVIL = new Color(0.30f, 0.85f, 0.98f, 1f);
+    private static final Color VISOR_TECH = new Color(1f, 0.56f, 0.16f, 1f);
+    private static final Color VISOR_DEALER = new Color(0.98f, 0.78f, 0.36f, 1f);
 
-        // Sombra elíptica.
+    /** Personaje articulado: extremidades de 2 huesos, casco con visera y mochila con tanque. */
+    private void drawCharacter(float x, float y, float facingAngle, float walkPhase,
+                               boolean moving, float idleTime, Color limb, Color torso,
+                               Color torsoLight, Color helmet, String role,
+                               float time) {
+        float c = MathUtils.cosDeg(facingAngle);
+        float s = MathUtils.sinDeg(facingAngle);
+        float px = -s;
+        float py = c;
+        float swing = moving ? MathUtils.sin(walkPhase) : 0f;
+        float breathe = moving ? 0f : MathUtils.sin(idleTime * 2.2f) * 0.7f;
+
+        // Sombra eliptica.
         shapes.setColor(0f, 0f, 0f, 0.35f);
-        shapes.ellipse(avatar.x - 12f, avatar.y - 10f, 24f, 14f, 20);
+        shapes.ellipse(x - 12f, y - 10f, 24f, 14f, 20);
 
-        // Piernas (dos cápsulas que alternan).
-        float legLen = 9f;
-        float px = -s * 4.2f;
-        float py = c * 4.2f;
-        shapes.setColor(SUIT_DARK);
-        shapes.rectLine(avatar.x - c * 2f + px, avatar.y - s * 2f + py,
-                avatar.x - c * (2f + legLen) + px + c * swing * 2f,
-                avatar.y - s * (2f + legLen) + py + s * swing * 2f, 4.6f);
-        shapes.rectLine(avatar.x - c * 2f - px, avatar.y - s * 2f - py,
-                avatar.x - c * (2f + legLen) - px - c * swing * 2f,
-                avatar.y - s * (2f + legLen) - py - s * swing * 2f, 4.6f);
+        // Piernas: cadera -> rodilla -> bota (2 huesos).
+        drawLeg(x, y, c, s, px, py, 1f, swing, limb);
+        drawLeg(x, y, c, s, px, py, -1f, swing, limb);
 
-        // Mochila.
-        shapes.setColor(SUIT_DARK);
-        shapes.circle(avatar.x - c * 6f, avatar.y - s * 6f, 6.4f + breathe * 0.3f, 14);
-        shapes.setColor(AMBER.r, AMBER.g, AMBER.b, 0.85f);
-        shapes.circle(avatar.x - c * 8f, avatar.y - s * 8f, 1.8f, 8);
+        // Brazos: hombro -> codo -> mano (2 huesos, balanceo opuesto).
+        drawArm(x, y, c, s, px, py, 1f, -swing, limb);
+        drawArm(x, y, c, s, px, py, -1f, swing, limb);
 
-        // Torso.
-        shapes.setColor(SUIT_MID);
-        shapes.circle(avatar.x, avatar.y, 7.2f + breathe * 0.4f, 16);
-        shapes.setColor(SUIT_LIGHT);
-        shapes.rectLine(avatar.x + c * 4f, avatar.y + s * 4f,
-                avatar.x + c * 1f, avatar.y + s * 1f, 2.4f);
+        // Torso con peto segmentado: base, costura central y placas.
+        float breatheR = 7.2f + breathe * 0.4f;
+        shapes.setColor(limb);
+        shapes.circle(x, y, breatheR + 0.9f, 16);
+        shapes.setColor(torso);
+        shapes.circle(x, y, breatheR, 16);
+        // Placas del peto: lineas transversales al frente.
+        shapes.setColor(torsoLight);
+        shapes.rectLine(x + c * 2.6f - px * 4.2f, y + s * 2.6f - py * 4.2f,
+                x + c * 2.6f + px * 4.2f, y + s * 2.6f + py * 4.2f, 1.6f);
+        shapes.setColor(SUIT_SEAM);
+        shapes.rectLine(x + c * 0.4f - px * 5.2f, y + s * 0.4f - py * 5.2f,
+                x + c * 0.4f + px * 5.2f, y + s * 0.4f + py * 5.2f, 1.1f);
+        shapes.rectLine(x + c * 5.0f - px * 3.4f, y + s * 5.0f - py * 3.4f,
+                x + c * 5.0f + px * 3.4f, y + s * 5.0f + py * 3.4f, 1.1f);
+        // Costura central a lo largo del frente.
+        shapes.rectLine(x + c * 1.2f, y + s * 1.2f, x + c * 6.4f, y + s * 6.4f, 1.1f);
 
-        // Brazos con balanceo opuesto a las piernas.
-        float ax = -s * 7f;
-        float ay = c * 7f;
-        shapes.setColor(SUIT_DARK);
-        shapes.rectLine(avatar.x + ax, avatar.y + ay,
-                avatar.x + ax + c * (6f + swing * 2f) + lift,
-                avatar.y + ay + s * (6f + swing * 2f) + lift, 3.4f);
-        shapes.rectLine(avatar.x - ax, avatar.y - ay,
-                avatar.x - ax + c * (6f - swing * 2f) - lift,
-                avatar.y - ay + s * (6f - swing * 2f) - lift, 3.4f);
+        // Mochila con tanque: trasera desplazada, 2 cilindros y LED ambar.
+        shapes.setColor(BACKPACK);
+        shapes.circle(x - c * 6.4f, y - s * 6.4f, 5.6f, 14);
+        shapes.setColor(TANK);
+        shapes.rectLine(x - c * 6.4f - px * 2.3f, y - s * 6.4f - py * 2.3f,
+                x - c * 9.2f - px * 2.3f, y - s * 9.2f - py * 2.3f, 1.9f);
+        shapes.rectLine(x - c * 6.4f + px * 2.3f, y - s * 6.4f + py * 2.3f,
+                x - c * 9.2f + px * 2.3f, y - s * 9.2f + py * 2.3f, 1.9f);
+        shapes.setColor(AMBER);
+        shapes.circle(x - c * 8.2f, y - s * 8.2f, 1.5f, 8);
 
-        // Cabeza y visera orientada.
-        float hx = avatar.x + c * 4.5f;
-        float hy = avatar.y + s * 4.5f;
-        shapes.setColor(0.82f, 0.92f, 1f, 1f);
-        shapes.circle(hx, hy, 5.2f, 16);
-        shapes.setColor(0.10f, 0.55f, 0.75f, 1f);
-        shapes.circle(hx + c * 2.2f, hy + s * 2.2f, 3.2f, 12);
-        shapes.setColor(0.75f, 1f, 1f, 0.9f);
-        shapes.circle(hx + c * 3.2f, hy + s * 3.2f, 1.2f, 8);
+        // Hombreras: mas grandes para TECH, planas para DEALER.
+        float padR = "TECH".equals(role) ? 3.3f : "DEALER".equals(role) ? 2.3f : 2.8f;
+        shapes.setColor(limb);
+        shapes.circle(x + px * 7.4f, y + py * 7.4f, padR, 10);
+        shapes.circle(x - px * 7.4f, y - py * 7.4f, padR, 10);
+        shapes.setColor(torsoLight);
+        shapes.circle(x + px * 7.4f, y + py * 7.4f, padR * 0.55f, 8);
+        shapes.circle(x - px * 7.4f, y - py * 7.4f, padR * 0.55f, 8);
+
+        // Casco: aro oscuro + domo claro.
+        shapes.setColor(SUIT_SEAM);
+        shapes.circle(x + c * 4.6f, y + s * 4.6f, 5.6f, 16);
+        shapes.setColor(helmet);
+        shapes.circle(x + c * 4.6f, y + s * 4.6f, 4.7f, 16);
+        // Visera orientada al frente + reflejo diagonal.
+        Color visor = "TECH".equals(role) ? VISOR_TECH
+                : "DEALER".equals(role) ? VISOR_DEALER : VISOR_CIVIL;
+        if (role == null) {
+            visor = VISOR_PLAYER;
+        }
+        shapes.setColor(SUIT_SEAM);
+        shapes.circle(x + c * 6.7f, y + s * 6.7f, 3.15f, 12);
+        shapes.setColor(visor.r * 0.32f, visor.g * 0.32f, visor.b * 0.32f, 1f);
+        shapes.circle(x + c * 6.7f, y + s * 6.7f, 2.55f, 12);
+        shapes.setColor(visor);
+        shapes.circle(x + c * 6.9f, y + s * 6.9f, 1.5f, 10);
+        shapes.setColor(1f, 1f, 1f, 0.9f);
+        shapes.circle(x + c * 7.3f + 0.55f, y + s * 7.3f + 0.45f, 0.7f, 6);
+
+        // Antena de TECH con punta parpadeante.
+        if ("TECH".equals(role)) {
+            shapes.setColor(TANK);
+            shapes.rectLine(x - c * 8.6f, y - s * 8.6f, x - c * 12.4f, y - s * 12.4f, 1.1f);
+            float tip = 0.4f + 0.6f * (MathUtils.sin(time * 5.4f) > 0f ? 1f : 0.12f);
+            shapes.setColor(VISOR_TECH.r, VISOR_TECH.g, VISOR_TECH.b, tip);
+            shapes.circle(x - c * 12.6f, y - s * 12.6f, 1.05f, 6);
+        }
     }
 
-    /** NPC reducidos: cuerpo distinto y paso suave. */
+    private void drawLeg(float x, float y, float c, float s, float px, float py,
+                         float side, float swing, Color limb) {
+        float step = swing * side;
+        float hipX = x + px * side * 3.9f;
+        float hipY = y + py * side * 3.9f;
+        float kneeX = hipX - c * (4.6f + step * 2.1f);
+        float kneeY = hipY - s * (4.6f + step * 2.1f);
+        float bootX = hipX - c * (9.4f + step * 3.1f) - px * side * 0.6f;
+        float bootY = hipY - s * (9.4f + step * 3.1f) - py * side * 0.6f;
+        shapes.setColor(limb);
+        shapes.rectLine(hipX, hipY, kneeX, kneeY, 3.4f);
+        shapes.rectLine(kneeX, kneeY, bootX, bootY, 2.9f);
+        shapes.setColor(SUIT_BOOT);
+        shapes.circle(kneeX, kneeY, 1.7f, 7);
+        shapes.circle(bootX, bootY, 2.3f, 8);
+    }
+
+    private void drawArm(float x, float y, float c, float s, float px, float py,
+                         float side, float swing, Color limb) {
+        float step = swing * side;
+        float shX = x + px * side * 6.6f;
+        float shY = y + py * side * 6.6f;
+        float elbowX = shX - c * (3.4f - step * 1.8f) + px * side * 0.8f;
+        float elbowY = shY - s * (3.4f - step * 1.8f) + py * side * 0.8f;
+        float handX = shX - c * (7.6f - step * 2.6f) + px * side * 1.5f;
+        float handY = shY - s * (7.6f - step * 2.6f) + py * side * 1.5f;
+        shapes.setColor(limb);
+        shapes.rectLine(shX, shY, elbowX, elbowY, 3f);
+        shapes.rectLine(elbowX, elbowY, handX, handY, 2.5f);
+        shapes.setColor(SUIT_BOOT);
+        shapes.circle(elbowX, elbowY, 1.4f, 7);
+        shapes.circle(handX, handY, 1.9f, 8);
+    }
+
+    private void drawAvatar(Avatar avatar, float time) {
+        drawCharacter(avatar.x, avatar.y, avatar.facingAngle, avatar.walkPhase,
+                avatar.moving, avatar.idleTime,
+                SUIT_LIMB, SUIT_MID, SUIT_LIGHT, SUIT_LIGHT, null, time);
+    }
+
+    /** NPCs con el mismo lenguaje articulado que el avatar; silueta por rol. */
     private void drawNpcs(InteriorScene scene, float time) {
         for (int i = 0; i < scene.npcs.size(); i++) {
             NpcActor npc = scene.npcs.get(i);
-            float c = MathUtils.cosDeg(npc.facingAngle);
-            float s = MathUtils.sinDeg(npc.facingAngle);
-            float bob = npc.moving ? MathUtils.sin(npc.walkPhase) * 1.4f : 0f;
-            shapes.setColor(0f, 0f, 0f, 0.28f);
-            shapes.ellipse(npc.x - 9f, npc.y - 7f, 18f, 10f, 16);
-            float swing = npc.moving ? MathUtils.sin(npc.walkPhase) : 0f;
-            float px = -s * 3.6f;
-            float py = c * 3.6f;
-            // Piernas (alternan) y brazos.
-            shapes.setColor(0.20f, 0.25f, 0.33f, 1f);
-            shapes.rectLine(npc.x + px, npc.y,
-                    npc.x + px - c * (7f + swing * 1.6f), npc.y - s * (7f + swing * 1.6f), 2.4f);
-            shapes.rectLine(npc.x - px, npc.y,
-                    npc.x - px - c * (7f - swing * 1.6f), npc.y - s * (7f - swing * 1.6f), 2.4f);
-            shapes.rectLine(npc.x + px * 1.15f, npc.y - 1.5f,
-                    npc.x + px * 1.15f + c * (6f - swing * 1.4f), npc.y - 1.5f + s * (6f - swing * 1.4f), 2f);
-            shapes.rectLine(npc.x - px * 1.15f, npc.y - 1.5f,
-                    npc.x - px * 1.15f + c * (6f + swing * 1.4f), npc.y - 1.5f + s * (6f + swing * 1.4f), 2f);
-            // Mochila de tecnico: silueta alta y dos LED ambar.
-            if ("TECH".equals(npc.role)) {
-                shapes.setColor(0.16f, 0.19f, 0.26f, 1f);
-                shapes.rect(npc.x - c * 3f - 3.2f, npc.y - s * 3f - 4.4f, 6.4f, 8.8f);
-                shapes.setColor(AMBER.r, AMBER.g, AMBER.b, 0.85f);
-                shapes.circle(npc.x - c * 5.5f, npc.y - s * 5.5f, 0.9f, 6);
-            }
-            // Torso con chaleco.
-            shapes.setColor(NPC_BODY);
-            shapes.circle(npc.x, npc.y + bob * 0.3f, 5.6f, 14);
-            shapes.setColor(npc.color);
-            shapes.circle(npc.x, npc.y + bob * 0.3f, 4.0f, 12);
-            shapes.setColor(0f, 0f, 0f, 0.28f);
-            shapes.circle(npc.x, npc.y + bob * 0.3f, 2.2f, 10);
-            // Cabeza y equipo por rol.
-            shapes.setColor(0.92f, 0.88f, 0.80f, 1f);
-            shapes.circle(npc.x + c * 3.6f, npc.y + s * 3.6f, 3.0f + bob * 0.2f, 10);
-            if ("DEALER".equals(npc.role)) {
-                // Gorra plana dorada: visera + linea.
-                shapes.setColor(0.95f, 0.72f, 0.30f, 1f);
-                shapes.circle(npc.x + c * 3.0f, npc.y + s * 3.0f, 3.0f, 8);
-                shapes.setColor(0.75f, 0.52f, 0.15f, 1f);
-                shapes.circle(npc.x + c * 3.0f - s * 0f, npc.y + s * 3.0f, 3.0f, 8);
-                shapes.setColor(0.95f, 0.72f, 0.30f, 1f);
-                shapes.circle(npc.x + c * 4.4f, npc.y + s * 4.4f, 1.6f, 8);
-            } else if ("TECH".equals(npc.role)) {
-                // Visera naranja alta.
-                shapes.setColor(1f, 0.55f, 0.15f, 0.95f);
-                shapes.rectLine(npc.x + c * 4.2f - s * 1.8f, npc.y + s * 4.2f + c * 1.8f,
-                        npc.x + c * 4.2f + s * 1.8f, npc.y + s * 4.2f - c * 1.8f, 1.6f);
-            } else {
-                // CIVIL: visera cian redonda.
-                shapes.setColor(0.30f, 0.80f, 0.95f, 0.95f);
-                shapes.circle(npc.x + c * 4.4f, npc.y + s * 4.4f, 1.1f, 8);
-            }
+            Color[] suit = NPC_SUITS[Math.floorMod(i, NPC_SUITS.length)];
+            drawCharacter(npc.x, npc.y, npc.facingAngle, npc.walkPhase,
+                    npc.moving, npc.walkPhase * 0.5f + 1.7f,
+                    SUIT_LIMB, suit[1], suit[2], suit[3], npc.role, time);
         }
     }
 
