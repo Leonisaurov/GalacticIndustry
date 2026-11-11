@@ -435,7 +435,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T03:45:00-06:00",
+    "lastUpdated": "2026-11-10T20:18:45-06:00",
     "lastSessionId": "S-118",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -7780,6 +7780,48 @@
         "UPD-013-T05"
       ],
       "updatedAt": "2026-11-10T01:05:00-06:00"
+    },
+    {
+      "id": "D-042",
+      "title": "Niveles de mejora visibles (UPD-007)",
+      "status": "APROBADA",
+      "context": "Los 8 niveles de Upgrades (MOTOR..TRACTOR) no dejan huella visual en el casco; D-028 pide que la personalizacion se vea.",
+      "options": [
+        "Mapeo minimo de 4 niveles",
+        "Los 8 niveles",
+        "Ninguno"
+      ],
+      "recommendation": "Los 8 niveles con progresion por nivel y datos cacheados estaticamente.",
+      "impact": "Ship.java y GameWorld.java (lectura estatica de Upgrades); nueva tarea UPD-007-T13; Missile ya escala con dano. Las tareas de actualizacion referenciadas viven en UPD-007 (affectedUpdates); el campo affectedTasks solo admite IDs base.",
+      "affectedTasks": [],
+      "affectedUpdates": [
+        "UPD-007"
+      ],
+      "decidedBy": "Usuario",
+      "decision": "Los 8 niveles de mejora dejan huella visual en el casco (llama, deposito, canon, blindaje, estela, pods, plato laser, aletas tractor), con progresion por nivel. Respuesta del 2026-11-10: \"Los 8 niveles\".",
+      "createdAt": "2026-11-10",
+      "updatedAt": "2026-11-10T20:18:45-06:00"
+    },
+    {
+      "id": "D-043",
+      "title": "Reduccion de estimulos (UPD-007)",
+      "status": "APROBADA",
+      "context": "T08/T09 añaden hit-stop, fogonazos y capas aditivas sin techo de fotosensibilidad; el juego no tiene reduce-motion ni reduce-flash y F-AUDIO-ACCESIBILIDAD estaba declarada afectada sin cobertura.",
+      "options": [
+        "Toggle reduceMotion/reduceFlash con tests",
+        "Solo SFX y assert de pool",
+        "No tocar accesibilidad"
+      ],
+      "recommendation": "Toggle persistido junto a audioMuted, respetado en shake/flashes/pulsos/vineta/hit-stop; 20_accessibility extendido.",
+      "impact": "Upgrades.java (persistencia), MyGame.java, GameWorld.java, OverlayRenderer.java, Visuals.java (techo aditivo), tools/tests/20_accessibility.sh; nueva tarea UPD-007-T14. Las tareas de actualizacion referenciadas viven en UPD-007 (affectedUpdates); el campo affectedTasks solo admite IDs base.",
+      "affectedTasks": [],
+      "affectedUpdates": [
+        "UPD-007"
+      ],
+      "decidedBy": "Usuario",
+      "decision": "Toggle reduceMotion/reduceFlash persistido; shake, flashes, pulsos, vineta global y hit-stop lo respetan; SFX proporcionales a eventos de combate; 20_accessibility extendido. Respuesta del 2026-11-10: \"Sí, toggle + tests (Recommended)\".",
+      "createdAt": "2026-11-10",
+      "updatedAt": "2026-11-10T20:18:45-06:00"
     }
   ],
   "sessions": [
@@ -10942,6 +10984,19 @@
       "outcome": "COMPLETADO",
       "notes": "Ejecucion autorizada por R-006; se conservaron dependencias y alcance.",
       "document": "docs/sessions/S-118.md"
+    },
+    {
+      "id": "S-119",
+      "date": "2026-11-10T20:15:10-06:00",
+      "agent": "OpenCode / inkling-2-small-free",
+      "title": "UPD-007: refinamiento del plan v0.8 con auditoría y decisión del usuario",
+      "summary": "Sesión abierta; pendiente de cierre.",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "outcome": "EN_PROGRESO",
+      "notes": "Actualización prevista: ninguna.",
+      "document": "docs/sessions/S-119.md"
     }
   ],
   "issues": [
@@ -15909,8 +15964,8 @@
       "changeType": "DISENO",
       "priority": "P1",
       "createdAt": "2026-11-08T17:36:22-06:00",
-      "updatedAt": "2026-11-08T17:58:07-06:00",
-      "description": "Diferenciar las 3 clases de nave existentes y hacer visible la personalizacion (modulos en el casco, desgaste por categoria); preview en concesionario; asteroides C/S/M con vetas; corregir sectores apagados usando los colores de galaxia ya definidos; planetas y polvo en partida; variantes de estacion y campo de contencion visible; particulas con pool, explosiones por capas y glows mejorados sin shaders; pasada grafica completa a interiores (mobiliario, luz, NPCs). Solo render: no cambian mecanicas, balance, guardado ni coordenadas; no se agrega contenido.",
+      "updatedAt": "2026-11-10T20:18:45-06:00",
+      "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte).",
       "motivation": "UPD-003 renovo la interfaz pero excluyo el mundo 2D. Todas las naves comparten silueta, los tipos de asteroide son identicos, el fondo de partida esta casi vacio y las particulas son circulos planos. El usuario pide que naves, espacios, meteoritos y todos los elementos se vean mas bonitos.",
       "affectedSystems": [
         "SYS-PILOTO-NAVE",
@@ -15954,32 +16009,40 @@
         "basis": "Plan perfeccionado con las respuestas del usuario (D-026,D-027,D-028,D-030 aprobadas; D-029 tecnica resuelta). Espera aprobacion global explicita."
       },
       "acceptanceCriteria": [
-        "Las 3 clases de nave existentes se distinguen y la personalizacion se ve en el casco",
-        "La nave se ve antes de comprarla, con su desgaste y modulos reales",
-        "Los asteroides C/S/M se distinguen visualmente y sus vetas reflejan el mineral",
-        "Ningun sector se ve apagado; el espacio usa los colores reales de la galaxia y tiene profundidad",
+        "Las 3 clases de nave se distinguen en vuelo y en TODAS las superficies (menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio)",
+        "La personalizacion se ve en el casco: categoria SCRAP/USED/NEW, modulos en slots y los 8 niveles de mejora con progresion por nivel (D-042)",
+        "La nave se ve antes de comprarla: sin inspeccion no revela desgaste ni modulos; inspeccionada, muestra su desgaste real",
+        "Los asteroides C/S/M se distinguen sin HUD y sus vetas reflejan el mineral",
+        "Ningun sector se ve apagado; el espacio usa los colores reales de la galaxia, con planetas, polvo, cometas, tinte por SectorDef.Profile y vineta global <= 0.30; el mapa muestra identidad galactica",
         "Las estaciones tienen variante por tipo y el campo de contencion se ve",
-        "Las particulas no asignan memoria por spawn y las explosiones tienen capas",
-        "Glows e iluminacion coherentes en todo el mundo, sin shaders ni FBO",
-        "Los interiores tienen mobiliario, luz y NPCs detallados",
-        "No cambian mecanicas, balance, guardado ni coordenadas; no hay contenido nuevo; tests OK",
+        "Las particulas no asignan memoria por spawn; hay presupuesto por categoria; las explosiones tienen capas; hit-stop definido sin afectar a 05_death",
+        "Glows e iluminacion coherentes en todo el mundo, sin shaders ni FBO; reduceMotion/reduceFlash respetados; pulsos periodicos < 3 Hz",
+        "Los interiores tienen mobiliario, luz, profundidad, NPCs con rol y la nave en el hangar; 18_interiors intacto (3/2/3)",
+        "No cambian mecanicas, balance, guardado ni coordenadas; no hay contenido nuevo; toda la suite de logica y dispositivo sigue pasando",
+        "Fondo de espacio unificado: una sola fuente de gradiente en todas las pantallas; cero duplicacion inline",
+        "FPS sin regresion (telemetria 16_universe) tras T05/T09/T13/T14",
+        "F-AUDIO-ACCESIBILIDAD con evidencia real (20_accessibility extendido); SFX proporcionales a los eventos de combate",
         "Capturas antes/despues revisadas por el usuario"
       ],
       "groups": [
         {
           "id": "G1",
-          "name": "Naves",
-          "objective": "Clases existentes diferenciadas y personalizacion visible",
+          "name": "Naves y personalizacion",
+          "objective": "Clases diferenciadas, personalizacion visible y niveles de mejora en todas las superficies",
           "status": "PENDIENTE",
           "taskIds": [
             "UPD-007-T01",
-            "UPD-007-T02"
+            "UPD-007-T02",
+            "UPD-007-T12",
+            "UPD-007-T13"
           ],
           "dependencies": [],
           "tests": [
             "07_visual_play",
             "29_first_ship",
-            "33_equipment"
+            "33_equipment",
+            "23_ship_modules",
+            "06_visual_menu"
           ]
         },
         {
@@ -16000,7 +16063,7 @@
         {
           "id": "G3",
           "name": "Espacio profundo",
-          "objective": "Fondo vivo, sectores con luz e identidad por sistema",
+          "objective": "Fondo vivo unificado en todas las pantallas e identidad galactica en el mapa",
           "status": "PENDIENTE",
           "taskIds": [
             "UPD-007-T05"
@@ -16009,7 +16072,9 @@
           "tests": [
             "07_visual_play",
             "16_universe",
-            "18_map"
+            "18_map",
+            "06_visual_menu",
+            "33_equipment"
           ]
         },
         {
@@ -16030,18 +16095,20 @@
         {
           "id": "G5",
           "name": "Efectos y luz",
-          "objective": "Particulas con pool, explosiones y glows coherentes sin shaders",
+          "objective": "Particulas con pool y cuotas, explosiones por capas, glows y reduce-motion",
           "status": "PENDIENTE",
           "taskIds": [
             "UPD-007-T07",
             "UPD-007-T08",
-            "UPD-007-T09"
+            "UPD-007-T09",
+            "UPD-007-T14"
           ],
           "dependencies": [],
           "tests": [
             "05_death",
             "08_visual_death",
-            "07_visual_play"
+            "07_visual_play",
+            "20_accessibility"
           ]
         },
         {
@@ -16057,20 +16124,26 @@
             "06_visual_menu",
             "07_visual_play",
             "08_visual_death",
-            "22_ui_polish"
+            "22_ui_polish",
+            "31_compass_radar",
+            "32_local_map",
+            "33_equipment",
+            "35_service_ship",
+            "09_wing_damage"
           ]
         },
         {
           "id": "G7",
           "name": "Interiores",
-          "objective": "Salas con mobiliario, luz, profundidad y NPCs reales",
+          "objective": "Salas con mobiliario, luz, profundidad, NPCs con rol y la nave en el hangar",
           "status": "PENDIENTE",
           "taskIds": [
             "UPD-007-T11"
           ],
           "dependencies": [],
           "tests": [
-            "18_interiors"
+            "18_interiors",
+            "30_docking_physical"
           ]
         }
       ],
@@ -16079,7 +16152,7 @@
           "id": "UPD-007-T01",
           "updateId": "UPD-007",
           "title": "Naves existentes diferenciadas y personalizacion visible",
-          "description": "Dar silueta propia a las 3 clases existentes (MINER/EXPLORER/HAULER) sin agregar contenido; estado visual por categoria de ShipSpec (SCRAP parcheado/oxidado, USED desgastado, NEW limpio); dibujar los modulos instalados en el casco usando las posiciones ShipSlotDef.localX/localY que ya existen; eliminar la asignacion por frame del array wings.",
+          "description": "Dar silueta propia a las 3 clases existentes (MINER/EXPLORER/HAULER) sin agregar contenido; estado visual por categoria de ShipSpec (SCRAP parcheado/oxidado, USED desgastado, NEW limpio); modulos instalados en el casco en ShipSlotDef.localX/Y; eliminar asignaciones por frame (wings y wingScale); auditar los 6 call sites de drawBody; glows de NPC diferenciados por clase.",
           "category": "implementation",
           "priority": "P1",
           "status": "PENDIENTE",
@@ -16100,17 +16173,22 @@
             "src/com/example/codegame/ShipSpec.java",
             "src/com/example/codegame/StationTraffic.java"
           ],
-          "contextFiles": [],
+          "contextFiles": [
+            "docs/systems/ship.md",
+            "docs/reference/arquitectura.md"
+          ],
           "contextDocs": [
-            "docs/updates/UPD-007.md"
+            "docs/updates/UPD-007.md",
+            "docs/policies/game-rules.md"
           ],
           "artifacts": [],
           "acceptanceCriteria": [
-            "Las 3 clases existentes se distinguen a simple vista",
+            "Las 3 clases existentes se distinguen a simple vista en vuelo",
             "SCRAP/USED/NEW se ven distintas (desgaste, parches, limpieza)",
             "Los modulos instalados se ven en el casco durante el vuelo",
             "Sin contenido nuevo de naves",
-            "Sin asignaciones de memoria en drawBody",
+            "Sin asignaciones por frame en drawBody (wings ni wingScale)",
+            "Los 6 call sites de drawBody auditados y cubiertos",
             "Mecanicas, dano de alas y fases de muerte intactas"
           ],
           "tests": [
@@ -16118,19 +16196,20 @@
             "01_logic",
             "09_wing_damage",
             "05_death",
-            "captura de diseno"
+            "16_universe",
+            "captura"
           ],
-          "technicalNotes": "Ship.drawBody no acepta parametros de personalizacion hoy (Ship.java:358); ampliarlo con datos que ya existen (shipClass, spec.category, modulos, slots). No crear clases ni ofertas nuevas.",
+          "technicalNotes": "drawBody (Ship.java:358) ampliado con shipClass/spec.category/modulos/slots. Call sites: Ship.draw :309, GameWorld.drawLegacyWreck :1093, StationTraffic :92, OverlayRenderer menu :85 (cubierto en T12), EquipmentScreen :204 (T02), ShipDealerScreen (sin draw hoy, T02). wingScale :419-425 tambien se preasigna. Glows NPC diferenciados por clase en StationTraffic (:97-107). No crear clases ni ofertas nuevas.",
           "executionLog": [],
           "evidence": [],
           "createdAt": "2026-11-08T17:36:22-06:00",
-          "updatedAt": "2026-11-08T17:47:17-06:00"
+          "updatedAt": "2026-11-10T20:18:45-06:00"
         },
         {
           "id": "UPD-007-T02",
           "updateId": "UPD-007",
           "title": "Vista previa de nave en concesionario y equipamiento fiel",
-          "description": "Preview renderizada de la nave ofrecida en ShipDealerScreen (hoy solo texto, :319-356) con desgaste y modulos de la oferta; corregir EquipmentScreen.drawSlots (:235-258) para que los puntos de montaje sigan la silueta real (hoy escalan independientemente).",
+          "description": "Preview fiel en concesionario con contrato de revelado (sin inspeccion: silueta oscura/interrogacion, no revela desgaste ni modulos; inspeccionada: categoria y parts[] reales via ShipOffer.inspected) y en equipamiento: casco real con part[] y ownedShip.category (no PART_MAX); los slots siguen la silueta.",
           "category": "implementation",
           "priority": "P1",
           "status": "PENDIENTE",
@@ -16147,26 +16226,32 @@
             "src/com/example/codegame/EquipmentScreen.java",
             "src/com/example/codegame/LoadoutPreview.java"
           ],
-          "contextFiles": [],
+          "contextFiles": [
+            "docs/systems/ship.md"
+          ],
           "contextDocs": [
             "docs/updates/UPD-007.md"
           ],
           "artifacts": [],
           "acceptanceCriteria": [
-            "La nave se ve antes de comprarla, con su desgaste y modulos reales",
-            "Los slots del preview de equipamiento coinciden con la silueta",
-            "Sin solapes ni regresiones de UI"
+            "Sin inspeccion no se revela condicion ni modulos",
+            "Inspeccionada muestra categoria y desgaste reales",
+            "Equipment dibuja la nave real (part[] reales)",
+            "Los slots siguen la silueta",
+            "ownedShip (GameSession/SaveCodec) alimenta el preview"
           ],
           "tests": [
             "29_first_ship",
             "33_equipment",
-            "captura de diseno"
+            "35_service_ship",
+            "01_logic",
+            "captura"
           ],
-          "technicalNotes": "Esperar a UPD-006 (D-029); coordinar con S-100 para no duplicar el preview de G7.",
+          "technicalNotes": "Datos: ShipOffer.inspected (ShipOffer.java:8), ShipSpec.category/parts[], GameSession.ownedShip (:237,262), SaveCodec (:438-444). LoadoutPreview.preview() por frame -> memoizar por estado.",
           "executionLog": [],
           "evidence": [],
           "createdAt": "2026-11-08T17:36:22-06:00",
-          "updatedAt": "2026-11-08T17:47:27-06:00"
+          "updatedAt": "2026-11-10T20:18:45-06:00"
         },
         {
           "id": "UPD-007-T03",
@@ -16188,7 +16273,10 @@
             "src/com/example/codegame/Asteroid.java",
             "src/com/example/codegame/Visuals.java"
           ],
-          "contextFiles": [],
+          "contextFiles": [
+            "docs/systems/mining.md",
+            "docs/systems/universe.md"
+          ],
           "contextDocs": [
             "docs/updates/UPD-007.md"
           ],
@@ -16208,7 +16296,7 @@
           "executionLog": [],
           "evidence": [],
           "createdAt": "2026-11-08T17:36:22-06:00",
-          "updatedAt": "2026-11-08T17:36:22-06:00"
+          "updatedAt": "2026-11-10T20:18:45-06:00"
         },
         {
           "id": "UPD-007-T04",
@@ -16233,7 +16321,9 @@
             "src/com/example/codegame/GameWorld.java",
             "src/com/example/codegame/Missile.java"
           ],
-          "contextFiles": [],
+          "contextFiles": [
+            "docs/systems/mining.md"
+          ],
           "contextDocs": [
             "docs/updates/UPD-007.md"
           ],
@@ -16251,13 +16341,13 @@
           "executionLog": [],
           "evidence": [],
           "createdAt": "2026-11-08T17:36:22-06:00",
-          "updatedAt": "2026-11-08T17:36:22-06:00"
+          "updatedAt": "2026-11-10T20:18:45-06:00"
         },
         {
           "id": "UPD-007-T05",
           "updateId": "UPD-007",
           "title": "Fondo de juego vivo y correccion de sectores apagados",
-          "description": "Renderizar GalaxyDef.nebulaColor/starColor (ya existen en GameData.java:99,124,144 pero nunca se dibujan), variacion por semilla de sistema/sector, subir cobertura y alpha de nebulosas (hoy 0.08-0.18 con 28% de celdas vacias), planetas lejanos en partida, polvo estelar con parallax y cometas ocasionales. Corregir el gradiente fijo casi negro que apaga todos los sectores.",
+          "description": "Fondo vivo y correccion de sectores apagados en TODAS las pantallas (fuente unica de gradiente con luz): ShipDealer/Equipment heredan estrellas, IntroSequence sale del negro, paletas FLOOR unificadas. Mapa con nebulosa de fondo e identidad galactica en nodos (nebulaColor halo/disco, starColor). GalaxyDef.nebulaColor/starColor renderizados; gradiente de partida con tinte por SectorDef.Profile; variacion por GalaxyDef/SystemDef/SectorDef.seed; planetas lejanos, polvo con parallax, cometas; vineta global 0.55 -> 0.30; vineta roja acoplada a dano reciente. FPS medidos en 16_universe.",
           "category": "implementation",
           "priority": "P1",
           "status": "PENDIENTE",
@@ -16268,37 +16358,54 @@
           ],
           "decisionIds": [
             "D-026",
-            "D-029"
+            "D-030"
           ],
           "files": [
             "src/com/example/codegame/SpaceBackground.java",
             "src/com/example/codegame/Visuals.java",
             "src/com/example/codegame/MyGame.java",
-            "src/com/example/codegame/OverlayRenderer.java"
+            "src/com/example/codegame/OverlayRenderer.java",
+            "src/com/example/codegame/MapScreen.java",
+            "src/com/example/codegame/StationScreen.java",
+            "src/com/example/codegame/MarketScreen.java",
+            "src/com/example/codegame/StationManagementScreen.java",
+            "src/com/example/codegame/ShipDealerScreen.java",
+            "src/com/example/codegame/EquipmentScreen.java",
+            "src/com/example/codegame/IntroSequence.java",
+            "src/com/example/codegame/LocalMapScreen.java",
+            "src/com/example/codegame/RadarScreen.java"
           ],
-          "contextFiles": [],
+          "contextFiles": [
+            "docs/systems/universe.md"
+          ],
           "contextDocs": [
             "docs/updates/UPD-007.md"
           ],
           "artifacts": [],
           "acceptanceCriteria": [
-            "Ningun sector se ve apagado o vacio",
-            "La nebulosa y estrellas usan los colores reales de la galaxia",
-            "Cada sistema tiene identidad visual derivada de su semilla",
-            "Hay planetas lejanos y polvo en partida",
-            "FPS estable; menu y mapa conservan su aspecto"
+            "Una unica fuente de gradiente consumida por todas las pantallas; cero rects inline SKY duplicados",
+            "GalaxyDef.nebulaColor/starColor renderizados (partida y mapa)",
+            "Mapa con nebulosa e identidad galactica en nodos",
+            "Cobertura y alpha de nebulosas suben; tinte por SectorDef.Profile",
+            "Vineta global <= 0.30; pulso rojo acoplado a dano reciente",
+            "16_universe fps >= 30 antes/despues"
           ],
           "tests": [
             "07_visual_play",
             "16_universe",
             "18_map",
-            "captura de diseno"
+            "06_visual_menu",
+            "33_equipment",
+            "32_local_map",
+            "15_agents",
+            "08_visual_death",
+            "captura"
           ],
-          "technicalNotes": "GalaxyDef.nebulaColor/starColor solo se validan hoy (SelfTest.java:2761); SystemDef.seed y SectorDef.seed/profile son los drivers de variacion. No agregar datos de contenido.",
+          "technicalNotes": "Resolver la galaxia via session.universe.galaxyOfSector(world.sector.id); cachear por sector (nunca por frame). RadarScreen/LocalMapScreen: paletas FLOOR/FLOOR_C reducidas u unificadas con la fuente unica. ShipDealerScreen/EquipmentScreen: heredar estrellas de la fuente unica. IntroSequence: salir del negro plano.",
           "executionLog": [],
           "evidence": [],
           "createdAt": "2026-11-08T17:36:22-06:00",
-          "updatedAt": "2026-11-08T17:47:27-06:00"
+          "updatedAt": "2026-11-10T20:18:45-06:00"
         },
         {
           "id": "UPD-007-T06",
@@ -16323,7 +16430,9 @@
             "src/com/example/codegame/PlayerStation.java",
             "src/com/example/codegame/ContainmentField.java"
           ],
-          "contextFiles": [],
+          "contextFiles": [
+            "docs/systems/stations.md"
+          ],
           "contextDocs": [
             "docs/updates/UPD-007.md"
           ],
@@ -16343,13 +16452,13 @@
           "executionLog": [],
           "evidence": [],
           "createdAt": "2026-11-08T17:36:22-06:00",
-          "updatedAt": "2026-11-08T17:36:22-06:00"
+          "updatedAt": "2026-11-10T20:18:45-06:00"
         },
         {
           "id": "UPD-007-T07",
           "updateId": "UPD-007",
           "title": "Pool de particulas y particulas sprite",
-          "description": "Pool fijo sin new por spawn en Effects, texturas Pixmap de chispa/humo/esquirla/fogonazo generadas en Visuals.create(), API compatible con las llamadas actuales.",
+          "description": "Pool fijo sin new por spawn; texturas de chispa/humo/esquirla/fogonazo; API compatible; cuotas por categoria (motor, misil, fuga, colision, muerte) con recorte silencioso documentado; SelfTest assert: spawn masivo de 10 000 particulas -> particleCount() <= 520.",
           "category": "implementation",
           "priority": "P1",
           "status": "PENDIENTE",
@@ -16361,35 +16470,40 @@
           ],
           "files": [
             "src/com/example/codegame/Effects.java",
-            "src/com/example/codegame/Visuals.java"
+            "src/com/example/codegame/Visuals.java",
+            "src/com/example/codegame/SelfTest.java"
           ],
-          "contextFiles": [],
+          "contextFiles": [
+            "docs/systems/flight.md",
+            "docs/systems/audio.md"
+          ],
           "contextDocs": [
             "docs/updates/UPD-007.md"
           ],
           "artifacts": [],
           "acceptanceCriteria": [
-            "Cero asignaciones por spawn en regimen establecido",
-            "Las llamadas existentes siguen funcionando",
-            "Mas riqueza visual con el mismo presupuesto (max 520)"
+            "Cero allocs por spawn",
+            "Pool <= 520 con cuotas por categoria documentadas",
+            "SelfTest: spawn masivo no excede el limite",
+            "API compatible con consumidores"
           ],
           "tests": [
             "01_logic",
             "07_visual_play",
             "08_visual_death",
-            "captura de diseno"
+            "captura"
           ],
-          "technicalNotes": "Effects.java es disjunto de UPD-006; Visuals.java se coordina (D-029).",
+          "technicalNotes": "MAX_PARTICLES=520 (Effects.java:12). Cuotas: documentar en Effects.java; recorte silencioso cuando la cuota se llena. particleCount() consumido por SelfTest:749.",
           "executionLog": [],
           "evidence": [],
           "createdAt": "2026-11-08T17:36:22-06:00",
-          "updatedAt": "2026-11-08T17:36:22-06:00"
+          "updatedAt": "2026-11-10T20:18:45-06:00"
         },
         {
           "id": "UPD-007-T08",
           "updateId": "UPD-007",
           "title": "Explosiones, trails y feedback de impacto",
-          "description": "Explosion de muerte por capas (fogonazo, esquirlas, humo, onda), trails de motor con desvanecimiento y hit-stop breve en impactos fuertes.",
+          "description": "Muerte por capas (fogonazo, esquirlas, humo, onda); trails con desvanecido; hit-stop definido: dt efectivo de mundo ~0.05 durante ~90 ms, SOLO en updatePlaying, nunca en updateDying ni en deathTimer (deathTimer >= 2.45f -> OVER intacto, 05_death verdes). Eventos incorporados al pool: pickup de combustible/mineral, muzzle al disparar, systemDown (componente a 0), destello de warp al completar el viaje (flash breve + Sfx.WARP existente). Vineta acoplada a dano reciente (un solo sitio, con T05).",
           "category": "implementation",
           "priority": "P1",
           "status": "PENDIENTE",
@@ -16404,35 +16518,44 @@
           "files": [
             "src/com/example/codegame/GameWorld.java",
             "src/com/example/codegame/Effects.java",
-            "src/com/example/codegame/MyGame.java"
+            "src/com/example/codegame/MyGame.java",
+            "src/com/example/codegame/OverlayRenderer.java"
           ],
-          "contextFiles": [],
+          "contextFiles": [
+            "docs/systems/damage.md",
+            "docs/systems/flight.md"
+          ],
           "contextDocs": [
-            "docs/updates/UPD-007.md"
+            "docs/updates/UPD-007.md",
+            "docs/policies/game-rules.md"
           ],
           "artifacts": [],
           "acceptanceCriteria": [
-            "La muerte es espectacular sin romper fases ni duraciones",
-            "Trails y hit-stop ligados a eventos visibles",
-            "FPS estable"
+            "Explosion con >= 4 capas",
+            "Hit-stop activo solo en updatePlaying; deathTimer intacto",
+            "Eventos pickup/muzzle/systemDown/warpFlash en el pool",
+            "Vineta roja acoplada a dano reciente",
+            "05_death verde sin cambios en fases"
           ],
           "tests": [
             "05_death",
             "08_visual_death",
             "07_visual_play",
-            "captura de diseno"
+            "12_mining",
+            "13_tractor",
+            "captura"
           ],
-          "technicalNotes": "Esperar a UPD-006 (D-029). Si cambian fases de muerte, ajustar 05_death y 08_visual_death.",
+          "technicalNotes": "Hit-stop: escalar dt de world.update(dt*0.05f) durante ~90 ms wall-clock; no incluir updateDying ni el watchdog (MyGame.java:2054-2058). GAME se pausa, hit-stop solo en PLAYING. Sfx.WARP ya existe (MyGame.java:2230). Asfixia conserva fx.clear (decision documentada).",
           "executionLog": [],
           "evidence": [],
           "createdAt": "2026-11-08T17:36:22-06:00",
-          "updatedAt": "2026-11-08T17:36:22-06:00"
+          "updatedAt": "2026-11-10T20:18:45-06:00"
         },
         {
           "id": "UPD-007-T09",
           "updateId": "UPD-007",
           "title": "Glows mejorados e iluminacion coherente (sin shaders)",
-          "description": "Mejores texturas Pixmap de glow (mas suaves, con nucleo), glows aditivos por capas en motor/laser/estacion/fragmentos, y direccion de luz unificada (135 grados) en nave, asteroides, fragmentos y estaciones para que todo se sienta organico. Sin bloom, sin FBO, sin shaders (D-027).",
+          "description": "Glows mas suaves con nucleo, capas aditivas, direccion de luz unificada en todos los elementos. Sustituye al bloom rechazado (D-027). Techo anti-flashes (D-043): alpha aditiva acotada; ningun pulso periodico > 3 Hz; las capas nuevas respetan reduceFlash con una unica fuente de verdad (Visuals o Effects).",
           "category": "implementation",
           "priority": "P1",
           "status": "PENDIENTE",
@@ -16442,8 +16565,8 @@
           ],
           "relatedTaskIds": [],
           "decisionIds": [
-            "D-026",
-            "D-027"
+            "D-027",
+            "D-043"
           ],
           "files": [
             "src/com/example/codegame/Visuals.java",
@@ -16452,35 +16575,38 @@
             "src/com/example/codegame/Station.java",
             "src/com/example/codegame/OreFragment.java"
           ],
-          "contextFiles": [],
+          "contextFiles": [
+            "docs/systems/flight.md",
+            "docs/systems/universe.md"
+          ],
           "contextDocs": [
             "docs/updates/UPD-007.md"
           ],
           "artifacts": [],
           "acceptanceCriteria": [
-            "Glows visiblemente mas ricos sin shaders ni FBO",
-            "Todos los elementos comparten direccion de luz y temperatura",
-            "Sin caida perceptible de FPS",
-            "Cero dependencias nuevas"
+            "Glows suaves con direccion de luz unificada",
+            "Alpha aditiva acotada; pulsos < 3 Hz",
+            "reduceFlash respetado (fuente unica)",
+            "Sin shaders ni FBO"
           ],
           "tests": [
             "07_visual_play",
             "08_visual_death",
             "13_station",
             "22_ui_polish",
-            "captura comparativa"
+            "captura"
           ],
           "technicalNotes": "Sustituye al bloom rechazado por el usuario. Reutilizar la pasada aditiva existente (GameWorld.drawGlow).",
           "executionLog": [],
           "evidence": [],
           "createdAt": "2026-11-08T17:36:22-06:00",
-          "updatedAt": "2026-11-08T17:47:17-06:00"
+          "updatedAt": "2026-11-10T20:18:45-06:00"
         },
         {
           "id": "UPD-007-T10",
           "updateId": "UPD-007",
           "title": "Pasada final de calidad y capturas comparativas",
-          "description": "Recorrido completo (menu, comprar nave, personalizarla, minar 3 tipos, misiles, acoplar, caminar por interiores, morir, nueva partida) verificando coherencia organica de todo el apartado grafico; capturas antes/despues; ajuste de testlib.sh solo si cambia geometria.",
+          "description": "Pasada final de coherencia y capturas: menu -> comprar nave -> personalizarla -> minar 3 tipos -> misiles -> acoplar -> caminar por interiores -> morir -> nueva partida. Checklist extendida: menu con tu nave; regla inspeccion/sin-inspeccion en dealer; equipment con tu nave; mapa con nebulosa e identidad galactica; taller con silueta danada; hangar con la nave; toggle reduceFlash/reduceMotion con captura; FPS antes/despues de T05/T09/T13/T14.",
           "category": "implementation",
           "priority": "P1",
           "status": "PENDIENTE",
@@ -16495,7 +16621,10 @@
             "UPD-007-T07",
             "UPD-007-T08",
             "UPD-007-T09",
-            "UPD-007-T11"
+            "UPD-007-T11",
+            "UPD-007-T12",
+            "UPD-007-T13",
+            "UPD-007-T14"
           ],
           "relatedTaskIds": [
             "T-1110"
@@ -16508,13 +16637,15 @@
           ],
           "contextFiles": [],
           "contextDocs": [
-            "docs/updates/UPD-007.md"
+            "docs/updates/UPD-007.md",
+            "docs/reference/pruebas.md"
           ],
           "artifacts": [],
           "acceptanceCriteria": [
-            "Sin solapes ni regresiones en ninguna pantalla",
-            "Capturas antes/despues archivadas y revisadas",
-            "Suite visual completa OK"
+            "Checklist extendida completa",
+            "Capturas antes/despues aprobadas por el usuario",
+            "Suite logica y dispositivo verde",
+            "FPS sin regresion"
           ],
           "tests": [
             "06_visual_menu",
@@ -16522,19 +16653,25 @@
             "08_visual_death",
             "13_station",
             "18_map",
-            "22_ui_polish"
+            "18_interiors",
+            "22_ui_polish",
+            "31_compass_radar",
+            "32_local_map",
+            "33_equipment",
+            "35_service_ship",
+            "09_wing_damage"
           ],
           "technicalNotes": "testlib.sh solo se toca si la geometria cambia; no mover elementos de UI.",
           "executionLog": [],
           "evidence": [],
           "createdAt": "2026-11-08T17:36:22-06:00",
-          "updatedAt": "2026-11-08T17:47:17-06:00"
+          "updatedAt": "2026-11-10T20:18:45-06:00"
         },
         {
           "id": "UPD-007-T11",
           "updateId": "UPD-007",
           "title": "Pulido grafico de interiores: salas, mobiliario, luz y NPCs",
-          "description": "Dar profundidad y detalle a las salas (hoy rectangulos planos con rayas, InteriorRenderer.java:48-67): mobiliario y props derivados de Room.module y Interactable.Action (datos existentes), paredes y suelos con sombreado, pasada de luz/glow en interiores, NPCs con cuerpo real (hoy 3 circulos planos, :180-197) reutilizando el detalle del avatar, puertas y senalizacion pulidas.",
+          "description": "Pasada grafica de interiores: mobiliario y props estaticos por Interactable.Action (STORAGE contenedores/palets; REPAIR banco/gruía; REFINERY criol luminoso; MARKET mostrador/carteles; EXIT esclusa; BUY_SHIP escritorio+silueta; EQUIP racks con slots; FUEL surtidores/tanque; CONTRACTS tablon; REST literas); fix ZONA DE DESCANSO (Action.REST en Interactable.java; InteriorScene.java:259); NPCs con cuerpo y rol derivado del origen (NpcActor.role: DEALER/WORKSHOP/TECH/CIVIL) diferenciados por silueta ademas del matiz; hangar con la nave poseida (drawBody con clase/categoria/alas si session.hasShip); paredes/suelos con sombreado; pasada aditiva de luz; pulsos < 3 Hz; 18_interiors intacto (3 habitaciones / 2 puertas / 3 interactuables).",
           "category": "implementation",
           "priority": "P1",
           "status": "PENDIENTE",
@@ -16550,29 +16687,193 @@
             "src/com/example/codegame/InteriorScene.java",
             "src/com/example/codegame/NpcActor.java",
             "src/com/example/codegame/Avatar.java",
-            "src/com/example/codegame/MyGame.java"
+            "src/com/example/codegame/MyGame.java",
+            "src/com/example/codegame/Interactable.java"
           ],
-          "contextFiles": [],
+          "contextFiles": [
+            "docs/systems/interiors.md"
+          ],
           "contextDocs": [
             "docs/updates/UPD-007.md"
           ],
           "artifacts": [],
           "acceptanceCriteria": [
-            "Las salas tienen detalle y mobiliario coherente con su funcion",
-            "Los NPCs dejan de ser circulos planos",
-            "Hay luz y profundidad en interiores",
-            "Mismas mecanicas de camino, puertas e interaccion"
+            "Mobiliario y props por accion (tabla cerrada)",
+            "NPCs con rol y cuerpo diferenciado",
+            "La nave del jugador se ve en el hangar",
+            "ZONA DE DESCANSO deja de reutilizar Action.MARKET",
+            "18_interiors 3/2/3 intacto",
+            "Pasada de luz interior"
           ],
           "tests": [
             "18_interiors",
             "30_docking_physical",
-            "captura de diseno"
+            "captura"
           ],
-          "technicalNotes": "UPD-006 ya dejo avatar detallado (:120-177); reutilizar su lenguaje para NPCs. Room.module/moduleSlot (Room.java:12-14) e Interactable.Action guian el props sin contenido nuevo.",
+          "technicalNotes": "Props estaticos por roomId/Action como constantes; ids de sala (hub, hangar...) fragiles -> constantes compartidas. NPCs: silueta ademas del color (avisos no cromaticos). Action.REST es un valor de enum, no contenido nuevo.",
           "executionLog": [],
           "evidence": [],
           "createdAt": "2026-11-08T17:47:17-06:00",
-          "updatedAt": "2026-11-08T17:47:27-06:00"
+          "updatedAt": "2026-11-10T20:18:45-06:00"
+        },
+        {
+          "id": "UPD-007-T12",
+          "updateId": "UPD-007",
+          "title": "Superficies de la nave fuera del mundo",
+          "description": "Menu principal con la nave poseida (clase, categoria, alas) reutilizando el preview compartido; icono de clase en minimapa y radar; taller de reparacion con silueta danada (part[] reales) en el header e iconos de modulos coherentes con el casco (StationScreen.drawModuleRowIcon compartido con EquipmentScreen); naufragio legado (drawLegacyWreck) con categoria SCRAP.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-007-T01",
+            "UPD-007-T02"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [
+            "D-028"
+          ],
+          "files": [
+            "src/com/example/codegame/OverlayRenderer.java",
+            "src/com/example/codegame/LocalMapScreen.java",
+            "src/com/example/codegame/RadarScreen.java",
+            "src/com/example/codegame/StationScreen.java",
+            "src/com/example/codegame/GameWorld.java",
+            "src/com/example/codegame/EquipmentScreen.java"
+          ],
+          "contextFiles": [
+            "docs/systems/ship.md",
+            "docs/systems/navigation.md"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-007.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "Menu con la nave poseida (clase, categoria, alas danadas)",
+            "Minimapa y radar muestran la silueta de la clase",
+            "Taller muestra la nave danada (part[] reales)",
+            "Iconos de modulos coherentes con el casco",
+            "Wreck legado con categoria SCRAP",
+            "09_wing_damage verde (macro ST_ROW5_Y actualizada si cambian filas)"
+          ],
+          "tests": [
+            "06_visual_menu",
+            "31_compass_radar",
+            "32_local_map",
+            "09_wing_damage",
+            "16_universe",
+            "captura"
+          ],
+          "technicalNotes": "Riesgo conocido: la macro ST_ROW5_Y de 09_wing_damage.sh depende del layout de StationScreen; si el header mueve filas, actualizar la macro en la misma tarea. drawLegacyWreck (GameWorld.java:1088) recibe SCRAP dummy explicito.",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T20:18:45-06:00",
+          "updatedAt": "2026-11-10T20:18:45-06:00"
+        },
+        {
+          "id": "UPD-007-T13",
+          "updateId": "UPD-007",
+          "title": "Los 8 niveles de mejora visibles en el casco",
+          "description": "Huella progresiva por nivel 0-5, acumulativa, sin contenido nuevo: MOTOR -> escala/alpha de llama y glow; DEPOSITO -> deposito externo; CANON -> canon visible en morro; BLINDAJE -> placas de refuerzo; GASOLINA -> matiz de estela; BODEGA -> pods laterales; LASER -> plato emisor y tinte del haz; TRACTOR -> aletas emisoras. Datos leidos una vez y cacheados; cero lecturas ni asignaciones por frame. Misiles ya escalan con dano (Missile.java:23,46).",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-007-T01"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [
+            "D-042"
+          ],
+          "files": [
+            "src/com/example/codegame/Ship.java",
+            "src/com/example/codegame/GameWorld.java",
+            "src/com/example/codegame/Upgrades.java",
+            "src/com/example/codegame/Missile.java"
+          ],
+          "contextFiles": [
+            "docs/systems/ship.md"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-007.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "Cada nivel 0-5 deja huella progresiva",
+            "Los 8 niveles visibles (MOTOR..TRACTOR)",
+            "Cero lecturas/asignaciones por frame (cache estatico)",
+            "Mecanicas intactas; sin contenido nuevo",
+            "23_ship_modules verde"
+          ],
+          "tests": [
+            "07_visual_play",
+            "01_logic",
+            "23_ship_modules",
+            "captura"
+          ],
+          "technicalNotes": "Upgrades.get(level) leido una vez por cambio (cache en Upgrades o ShipLoadout); Missile ya escala con dano. BLINDAJE/BODEGA como triangulos/poligonos preasignados.",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T20:18:45-06:00",
+          "updatedAt": "2026-11-10T20:18:45-06:00"
+        },
+        {
+          "id": "UPD-007-T14",
+          "updateId": "UPD-007",
+          "title": "Reduccion de estimulos y audio proporcionado",
+          "description": "Flags persistidos junto a audioMuted/musicMuted: reduceMotion (shake x0.25 -> 0, sin zoom forzado de muerte, sin hit-stop) y reduceFlash (sin fogonazo blanco: fundido; capas aditivas con techo; vineta roja atenuada; pulsos desactivados). Audio: destroyAsteroid con SFX proporcional al tamano (IMPACT/EXPLOSION); muzzle al disparar. 20_accessibility.sh extendido con --ez reduce_flash true (patron test_mode existente) y captura de pausa + muerte con el modo activo. Evidencia real para F-AUDIO-ACCESIBILIDAD.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-007-T07",
+            "UPD-007-T08",
+            "UPD-007-T09"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [
+            "D-043"
+          ],
+          "files": [
+            "src/com/example/codegame/Upgrades.java",
+            "src/com/example/codegame/MyGame.java",
+            "src/com/example/codegame/GameWorld.java",
+            "src/com/example/codegame/OverlayRenderer.java",
+            "tools/tests/20_accessibility.sh"
+          ],
+          "contextFiles": [
+            "docs/systems/accessibility.md",
+            "docs/systems/audio.md"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-007.md",
+            "docs/policies/game-rules.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "reduceMotion/reduceFlash persistidos junto a muted",
+            "reduceMotion: shake 0/pulsos off/hit-stop off",
+            "reduceFlash: sin fogonazo blanco; capas aditivas con techo",
+            "destroyAsteroid con SFX proporcional al tamano",
+            "muzzle al disparar",
+            "20_accessibility.sh con --ez reduce_flash",
+            "F-AUDIO-ACCESIBILIDAD con evidencia"
+          ],
+          "tests": [
+            "20_accessibility",
+            "05_death",
+            "08_visual_death",
+            "01_logic",
+            "22_ui_polish"
+          ],
+          "technicalNotes": "Persistencia junto a Upgrades.audioMuted/musicMuted (Upgrades.java:324-339). El techo aditivo vive en Visuals/Effects (fuente unica, con T09). Pulsos periodicos < 3 Hz en Interiores y vignette. Hit-stop: desactivado bajo reduceMotion.",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-10T20:18:45-06:00",
+          "updatedAt": "2026-11-10T20:18:45-06:00"
         }
       ],
       "observations": [
@@ -16580,7 +16881,11 @@
         "Auditoria detecto inconsistencia ajena: D-025 figura en PENDING_DECISIONS.md pero no en tracker.decisions; no se corrige aqui y los IDs nuevos empiezan en D-026.",
         "UPD-003 excluyo explicitamente el mundo 2D; esta propuesta cubre ese hueco sin reabrir UPD-003.",
         "2026-11-08: S-100 cerro UPD-006 como COMPLETADA durante la preparacion de UPD-007; los archivos compartidos quedan libres. D-029 sigue pendiente como decision de orden, pero ya no hay bloqueo real.",
-        "2026-11-08: el usuario respondio D-026 (mundo mas realista manteniendo estilo, corregir sectores apagados), D-027 (solo glows, sin bloom), D-028 (no agregar naves; diferenciar existentes y hacer visible la personalizacion) y D-030 (incluir interiores). Plan revisado: T09 reconvertida a glows/iluminacion, nueva T11 de interiores, T05 ampliada a sectores apagados."
+        "2026-11-08: el usuario respondio D-026 (mundo mas realista manteniendo estilo, corregir sectores apagados), D-027 (solo glows, sin bloom), D-028 (no agregar naves; diferenciar existentes y hacer visible la personalizacion) y D-030 (incluir interiores). Plan revisado: T09 reconvertida a glows/iluminacion, nueva T11 de interiores, T05 ampliada a sectores apagados.",
+        "2026-11-10: S-119 (OpenCode) reasignada la ejecucion por instruccion del usuario; S-101 queda como preparacion. Auditoria profunda: menu con nave fija, minimapa/radar genericos, taller sin silueta, hangar vacio, wreck sin categoria, 8 niveles de mejora invisibles, fondos inline en 10+ pantallas, mapa sin identidad galactica, vineta global 0.55, ZONA DE DESCANSO reutilizando Action.MARKET, audio de destroyAsteroid silencioso, hit-stop sin definir, sin reduce-motion/anti-flashes y F-AUDIO-ACCESIBILIDAD sin cobertura.",
+        "2026-11-10: refinamientos R-001..R-007 (citas literales del usuario) aplicados; D-042 (los 8 niveles visibles) y D-043 (reduce-motion/reduce-flashes) aprobadas; el plan sube de 11 a 14 tareas (T12 superficies fuera del mundo, T13 niveles, T14 reduce-motion/audio) y vuelve a PENDIENTE_APROBACION global.",
+        "2026-11-10: hallazgo escalado y NO incluido en UPD-007: el worldgen de asteroides (GameWorld.java:950) ignora SectorDef.seed y produce layout identico entre sectores; cambiarlo altera el mundo y requiere propuesta aparte con aprobacion explicita.",
+        "2026-11-10: otra inconsistencia ajena detectada (no corregida): D-041 figura en DECISIONS.md/PENDING_DECISIONS.md pero no en tracker.decisions (misma clase que D-025). Los IDs nuevos empiezan en D-042."
       ],
       "implementationLog": [
         {
@@ -16597,9 +16902,115 @@
           "date": "2026-11-08T17:58:07-06:00",
           "sessionId": "S-101",
           "text": "UPD-007 pasa a PENDIENTE_APROBACION con el plan perfeccionado (11 tareas)."
+        },
+        {
+          "date": "2026-11-10T20:18:45-06:00",
+          "sessionId": "S-119",
+          "text": "UPD-007 refinado con el usuario: 14 tareas (T12/T13/T14 nuevas), criterios 14, grupos actualizados, R-001..R-007 con cita literal, decisiones D-042/D-043. Vuelve a PENDIENTE_APROBACION global."
         }
       ],
-      "reviewExports": []
+      "reviewExports": [],
+      "refinements": [
+        {
+          "id": "R-001",
+          "date": "2026-11-10",
+          "sessionId": "S-119",
+          "quote": "primero ve si puedes mejorar algo de la propuesta, agregar/abordar mas cosas",
+          "summary": "El usuario pidio ampliar y mejorar UPD-007 antes de aprobarlo.",
+          "impact": [
+            "UPD-007",
+            "T05",
+            "T07",
+            "T08",
+            "T09",
+            "T11",
+            "T12",
+            "T13",
+            "T14"
+          ],
+          "status": "APLICADO",
+          "evidence": "S-119; docs/updates/UPD-007.md refinado el 2026-11-10 (14 tareas)"
+        },
+        {
+          "id": "R-002",
+          "date": "2026-11-10",
+          "sessionId": "S-119",
+          "quote": "Todo lo visible (Recommended+)",
+          "summary": "Superficies de nave fuera del mundo dentro del alcance: menu, dealer, equipment, hangar, minimapa, radar, taller de reparacion.",
+          "impact": [
+            "UPD-007-T02",
+            "UPD-007-T11",
+            "UPD-007-T12"
+          ],
+          "status": "APLICADO",
+          "evidence": "S-119; UPD-007.md §3.4/§7 (T12)"
+        },
+        {
+          "id": "R-003",
+          "date": "2026-11-10",
+          "sessionId": "S-119",
+          "quote": "Los 8 niveles",
+          "summary": "Los 8 niveles de mejora (MOTOR..TRACTOR) dejan huella visual en el casco, con progresion por nivel.",
+          "impact": [
+            "UPD-007-T13",
+            "D-042"
+          ],
+          "status": "APLICADO",
+          "evidence": "S-119; UPD-007.md §7 (T13), D-042"
+        },
+        {
+          "id": "R-004",
+          "date": "2026-11-10",
+          "sessionId": "S-119",
+          "quote": "Sí, todo (Recommended)",
+          "summary": "T05 ampliada: fondo comun en todas las pantallas con rect inline, mapa con nebulosa e identidad galactica, vineta global 0.30.",
+          "impact": [
+            "UPD-007-T05"
+          ],
+          "status": "APLICADO",
+          "evidence": "S-119; UPD-007.md §7 (T05)"
+        },
+        {
+          "id": "R-005",
+          "date": "2026-11-10",
+          "sessionId": "S-119",
+          "quote": "Sí, toggle + tests (Recommended)",
+          "summary": "Toggle reduceMotion/reduceFlash persistido; respetado en shake/flashes/pulsos/hit-stop; 20_accessibility extendido; cubre F-AUDIO-ACCESIBILIDAD.",
+          "impact": [
+            "UPD-007-T14",
+            "D-043",
+            "UPD-007-T07"
+          ],
+          "status": "APLICADO",
+          "evidence": "S-119; UPD-007.md §7 (T14), D-043"
+        },
+        {
+          "id": "R-006",
+          "date": "2026-11-10",
+          "sessionId": "S-119",
+          "quote": "Hit-stop definido + eventos menores (Recommended)",
+          "summary": "Hit-stop definido (solo mundo, nunca updateDying/deathTimer) y eventos pickup/muzzle/systemDown/destello de warp en el pool.",
+          "impact": [
+            "UPD-007-T08",
+            "UPD-007-T14"
+          ],
+          "status": "APLICADO",
+          "evidence": "S-119; UPD-007.md §7 (T08)"
+        },
+        {
+          "id": "R-007",
+          "date": "2026-11-10",
+          "sessionId": "S-119",
+          "quote": "Los dos (Recommended)",
+          "summary": "Tinte por SectorDef.Profile en gradiente/nebulosa y destello de warp al completar el viaje.",
+          "impact": [
+            "UPD-007-T05",
+            "UPD-007-T08"
+          ],
+          "status": "APLICADO",
+          "evidence": "S-119; UPD-007.md §7 (T05, T08)"
+        }
+      ]
     },
     {
       "id": "UPD-008",
@@ -20192,7 +20603,7 @@
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-10T03:45:00-06:00",
+  "derivadoDe": "2026-11-10T20:18:45-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -20264,7 +20675,7 @@
       "estado": "PENDIENTE_APROBACION",
       "hechas": 0,
       "porcentaje": 0,
-      "total": 11
+      "total": 14
     },
     "UPD-008": {
       "estado": "COMPLETADA",
@@ -20318,6 +20729,15 @@
       "sinDocumento": false,
       "sinTarea": true,
       "titulo": "Propuesta UPD-007: renovacion grafica del mundo"
+    },
+    {
+      "agente": "OpenCode / inkling-2-small-free",
+      "documento": "docs/sessions/S-119.md",
+      "fecha": "2026-11-10T20:15:10-06:00",
+      "id": "S-119",
+      "sinDocumento": false,
+      "sinTarea": true,
+      "titulo": "UPD-007: refinamiento del plan v0.8 con auditoría y decisión del usuario"
     }
   ],
   "siguienteAccion": {
@@ -20337,7 +20757,7 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-10T03:45:00-06:00",
+    "fecha": "2026-11-10T20:18:45-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"

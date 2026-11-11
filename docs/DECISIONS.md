@@ -52,6 +52,8 @@ Este archivo explica el **contexto** y la **respuesta** de cada decisión. El es
 | D-030 | Interiores en UPD-007 | **APROBADA** | Incluirlos: pasada gráfica a salas, mobiliario, luz, avatar y NPCs, por cómo quedaron tras UPD-006. |
 | D-040 | Commit por tarea o plan aprobado | **APROBADA** | Commitear el trabajo terminado de cada tarea o del plan aprobado ya completo. Si quedan tareas pendientes, no hay commit de cierre ni se presenta el plan como terminado. Las propuestas las define el usuario; pueden registrarse y commitearse como documentación, pero no se aprueban ni se implementan sin su confirmación explícita. |
 | D-041 | Aprobación final explícita y evidencia | **APROBADA** | Ningún plan se implementa sin `approval.explicit=true` y `approval.evidence` con la cita del usuario. Las propuestas nacen con `explicit=false`; las actualizaciones anteriores a D-041 quedan como legado (`legacy=true`, `explicit=false`, `COMPLETADA`) sin falsear su historial. `claim` y `doctor` aplican el gate en T08. |
+| D-042 | Niveles de mejora visibles (UPD-007) | **APROBADA** | Los 8 niveles de `Upgrades` (MOTOR, DEPÓSITO, CANON, BLINDAJE, GASOLINA, BODEGA, LASER, TRACTOR) dejan huella visual en el casco, con progresión por nivel: llama, depósito externo, cañón, placas, matiz de estela, pods laterales, plato emisor y aletas. Sin contenido nuevo; datos leídos una vez y cacheados. |
+| D-043 | Reducción de estímulos (UPD-007) | **APROBADA** | Opción `reduceMotion`/`reduceFlash` persistida junto a `audioMuted`/`musicMuted`: shake, flashes, pulsos < 3 Hz, viñeta roja, vineta global acotada y hit-stop la respetan. SFX proporcionales a eventos de combate; `20_accessibility` extendido con `--ez reduce_flash`. Cubre `F-AUDIO-ACCESIBILIDAD` con evidencia. |
 
 ---
 
@@ -1284,6 +1286,17 @@ Esta decisión sustituye la frase «los commits no son automáticos» de `D-014`
 se aplica a `AGENTS.md` y `docs/CONCURRENCY.md`.
 
 ---
+
+## D-042 y D-043 — Renovación gráfica del mundo (refinamiento 2026-11-10, S-119)
+
+| ID | Pregunta | Estado | Respuesta / recomendación |
+|---|---|---|---|
+| `D-042` | ¿Los 8 niveles de mejora dejan huella visual en el casco? | Aprobada (usuario) — "Los 8 niveles" | **Los 8** (MOTOR…TRACTOR) dejan huella progresiva por nivel. Datos leídos una vez y cacheados; sin asignaciones por frame; sin contenido nuevo. Tarea `UPD-007-T13`. |
+| `D-043` | ¿UPD-007 añade reduce-motion / anti-flashes con cobertura de `F-AUDIO-ACCESIBILIDAD`? | Aprobada (usuario) — "Sí, toggle + tests (Recommended)" | Toggle `reduceMotion`/`reduceFlash` persistido junto a `audioMuted`; shake, fogonazos, pulsos (< 3 Hz), viñeta y hit-stop lo respetan; SFX proporcionales; `20_accessibility` extendido con `--ez reduce_flash`. Tarea `UPD-007-T14`. |
+
+Registradas en `tracker.decisions` y citadas en `updates/UPD-007.md` §11.
+Detalle del refinamiento (14 tareas, `R-001`…`R-007`) en
+[`updates/UPD-007.md`](updates/UPD-007.md) y `docs/sessions/S-119.md`.
 
 ## Decisiones técnicas durante una tarea
 
