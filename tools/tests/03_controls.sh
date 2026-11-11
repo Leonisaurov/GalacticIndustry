@@ -18,7 +18,7 @@ assert_eq "modo inmortal" true "$(printf '%s' "$status" | json_get immortal)"
 fuel_before=$(printf '%s' "$status" | json_get fuel)
 hull_before=$(printf '%s' "$status" | json_get hull)
 
-ensure_throttle "$((W - PAD - 30 * U))" "$((H * 78 / 100))" 60 \
+ensure_throttle "$((W - PAD - 30 * U100 / 100))" "$((H * 78 / 100))" 60 \
     || fail "el gesto del acelerador no se registró"
 status=$(latest_status)
 assert_lt "el acelerador consume combustible" "$fuel_before" "$(printf '%s' "$status" | json_get fuel)"

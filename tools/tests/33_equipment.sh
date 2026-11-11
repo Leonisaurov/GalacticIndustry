@@ -14,8 +14,8 @@ wait_current_state DOCKED 10 || fail "no arrancó la estación de servicios"
 sleep 0.5
 
 equip_w=$((W * 26 / 100))
-[ "$equip_w" -gt $((120 * U)) ] && equip_w=$((120 * U))
-tap "$((8 * U + 20 * U + equip_w / 2))" "$((H - (8 * U + 34 * U + 26 * U)))" 0.5
+[ "$equip_w" -gt $((120 * U100 / 100)) ] && equip_w=$((120 * U100 / 100))
+tap "$((8 * U100 / 100 + 20 * U100 / 100 + equip_w / 2))" "$((H - (8 * U100 / 100 + 34 * U100 / 100 + 26 * U100 / 100)))" 0.5
 wait_current_state EQUIPMENT 5 || fail "VISTA NAVE no abrió el equipamiento"
 sleep 0.5
 shot "$OUT" 45_equipment
@@ -23,7 +23,11 @@ validate_shot "$OUT/45_equipment.png"
 
 # Ranura 2 (PROPULSION) y modulo PROPULSION (fila 4).
 tap "$((W / 2 - 204))" "$((H - (H * 62 / 100)))" 0.4
-row3_y=$((H - (H * 38 / 100 - 3 * (46 * U + 5 * U) - 46 * U / 2)))
+rows=$(python3 -c 'import json;print(7)')
+rowH=$(python3 -c "u=$U100/100.0; print(int(min(46*u, $H*0.28/$rows)))")
+gap=$((5 * U100 / 100))
+top=$((H * 38 / 100))
+row3_y=$((H - (top - 3 * (rowH + gap) - rowH / 2)))
 tap "$((W / 2))" "$row3_y" 0.4
 sleep 0.5
 status=$(latest_status)
@@ -42,12 +46,12 @@ if not float(sys.argv[2]) > float(sys.argv[1]):
 PY
 
 # Instalar (200 CR) y retirar sin reembolso.
-tap "$((8 * U + 22 * U + 150))" "$((H - (8 * U + 16 * U + 25 * U)))" 0.5
+tap "$((8 * U100 / 100 + 22 * U100 / 100 + 150))" "$((H - (8 * U100 / 100 + 16 * U100 / 100 + 25 * U100 / 100)))" 0.5
 sleep 0.4
 status=$(latest_status)
 assert_eq "modulo instalado" 1 "$(printf '%s' "$status" | json_get shipModules)"
 assert_eq "creditos tras instalar" 0 "$(printf '%s' "$status" | json_get coins)"
-tap "$((8 * U + 22 * U + 150))" "$((H - (8 * U + 16 * U + 25 * U)))" 0.5
+tap "$((8 * U100 / 100 + 22 * U100 / 100 + 150))" "$((H - (8 * U100 / 100 + 16 * U100 / 100 + 25 * U100 / 100)))" 0.5
 sleep 0.4
 status=$(latest_status)
 assert_eq "modulo retirado" 0 "$(printf '%s' "$status" | json_get shipModules)"

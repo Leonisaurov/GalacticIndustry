@@ -21,9 +21,9 @@ assert_ge "distancia a la nodriza" 2000 "$(printf '%s' "$status" | json_get comp
 
 # T43: radar circular con módulo instalado.
 nav_w=$((W * 20 / 100))
-[ "$nav_w" -gt $((100 * U)) ] && nav_w=$((100 * U))
-radar_x=$((W / 2 + 2 * U + nav_w / 2))
-radar_y=$((H - (16 * U + 22 * U)))
+[ "$nav_w" -gt $((100 * U100 / 100)) ] && nav_w=$((100 * U100 / 100))
+radar_x=$((W / 2 + 2 * U100 / 100 + nav_w / 2))
+radar_y=$((H - (16 * U100 / 100 + 22 * U100 / 100)))
 tap "$radar_x" "$radar_y" 0.5
 wait_current_state RADAR 5 || fail "RADAR no abrió el radar"
 sleep 0.5
@@ -45,7 +45,7 @@ case "$nav_label" in
 esac
 
 # Volver y comprobar brújula avanzada con el objetivo fijado.
-tap "$((W / 2))" "$((H - 53 * U))" 0.4
+tap "$((W / 2))" "$((H - 53 * U100 / 100))" 0.4
 wait_current_state PLAYING 5 || fail "VOLVER no cerró el radar"
 sleep 0.4
 status=$(latest_status)

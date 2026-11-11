@@ -15,8 +15,8 @@ wait_current_state MAP 5 || fail "MAPA no abrió el mapa"
 sleep 0.3
 # Cambiar WARP -> CONVENCIONAL.
 mode_w=$((W * 40 / 100))
-[ "$mode_w" -gt $((160 * U)) ] && mode_w=$((160 * U))
-tap "$((8 * U + 24 * U + mode_w / 2))" "$((H - (8 * U + 190 * U + 19 * U)))" 0.4
+[ "$mode_w" -gt $((160 * U100 / 100)) ] && mode_w=$((160 * U100 / 100))
+tap "$((8 * U100 / 100 + 24 * U100 / 100 + mode_w / 2))" "$((H - (8 * U100 / 100 + 190 * U100 / 100 + 19 * U100 / 100)))" 0.4
 sleep 0.3
 tap "$MAP_TRAVEL_X" "$MAP_TRAVEL_Y" 0.6
 wait_current_state PLAYING 5 || fail "VIAJAR convencional no cerró el mapa"

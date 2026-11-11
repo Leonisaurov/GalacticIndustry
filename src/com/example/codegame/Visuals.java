@@ -180,6 +180,18 @@ class Visuals {
         batch.draw(vignette, 0f, 0f, w, h);
     }
 
+    /**
+     * Escala de interfaz adaptativa: dp de diseno (430x760) que siempre cabe.
+     * En un telefono denso encoge la UI para que nada quede pegado a los bordes;
+     * en pantallas grandes crece con un tope. Una sola fuente para juego y tests.
+     */
+    static float fitU(float w, float h, float density) {
+        density = Math.max(1f, density);
+        float fit = Math.min(w / (430f * density), h / (760f * density));
+        fit = MathUtils.clamp(fit, 0.72f, 1.15f);
+        return density * fit;
+    }
+
     // ---------- formas ----------
 
     /** Rectángulo con esquinas redondeadas sin solapar rellenos (la transparencia queda uniforme). */

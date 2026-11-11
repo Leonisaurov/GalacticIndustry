@@ -44,7 +44,7 @@ final class IntroSequence {
     }
 
     void layout(float w, float h) {
-        float u = Math.max(1f, Gdx.graphics.getDensity());
+        float u = Visuals.fitU(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), Gdx.graphics.getDensity());
         btnContinue.bounds.set((w - Math.min(w * 0.6f, 260f * u)) * 0.5f,
                 h * 0.26f, Math.min(w * 0.6f, 260f * u), 52f * u);
     }
@@ -77,7 +77,7 @@ final class IntroSequence {
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         Visuals.skyGradient(shapes, 0f, 0f, w, h);
-        float u = Math.max(1f, Gdx.graphics.getDensity());
+        float u = Visuals.fitU(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), Gdx.graphics.getDensity());
         float pw = Math.min(w * 0.88f, 430f * u);
         float ph = Math.min(h * 0.46f, 420f * u);
         float px = (w - pw) * 0.5f;

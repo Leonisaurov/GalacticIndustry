@@ -18,10 +18,10 @@ wait_current_state MAP 5 || fail "MAPA no abrió el mapa"
 sleep 0.3
 # Boton LOCAL del mapa de navegacion.
 local_w=$((W * 28 / 100))
-[ "$local_w" -gt $((120 * U)) ] && local_w=$((120 * U))
-local_x=$((W - 16 * U - local_w - 22 * U + local_w / 2))
-local_y=$((H - (16 * U + (H - 74 * U) + 20 * U)))
-tap "$local_x" "$((H - (H - 74 * U + 20 * U)))" 0.4
+[ "$local_w" -gt $((120 * U100 / 100)) ] && local_w=$((120 * U100 / 100))
+local_x=$((W - 16 * U100 / 100 - local_w - 22 * U100 / 100 + local_w / 2))
+local_y=$((H - (16 * U100 / 100 + (H - 74 * U100 / 100) + 20 * U100 / 100)))
+tap "$local_x" "$((H - (H - 74 * U100 / 100 + 20 * U100 / 100)))" 0.4
 wait_current_state LOCAL_MAP 5 || fail "LOCAL no abrió el mapa local"
 sleep 0.5
 status=$(latest_status)
@@ -41,8 +41,8 @@ case "$selected" in
 esac
 
 # T11/T12: zoom.
-zoom_x=$((W - 39 * U))
-zoom_y=$((H - (H - 130 * U + 23 * U)))
+zoom_x=$((W - 39 * U100 / 100))
+zoom_y=$((H - (H - 130 * U100 / 100 + 23 * U100 / 100)))
 tap "$zoom_x" "$zoom_y" 0.3
 sleep 0.3
 scale1=$(latest_status | json_get localMapScale)
@@ -53,10 +53,10 @@ if not b > a:
     raise SystemExit(f"zoom no aumento: {a} -> {b}")
 PY
 bw=$((W * 44 / 100))
-[ "$bw" -gt $((180 * U)) ] && bw=$((180 * U))
-x0=$(( (W - bw * 2 - 6 * U) / 2 ))
+[ "$bw" -gt $((180 * U100 / 100)) ] && bw=$((180 * U100 / 100))
+x0=$(( (W - bw * 2 - 6 * U100 / 100) / 2 ))
 pin_x=$((x0 + bw * 12 / 10 / 2))
-pin_y=$((H - (16 * U + 12 * U + 44 * U + 6 * U + 22 * U)))
+pin_y=$((H - (16 * U100 / 100 + 12 * U100 / 100 + 44 * U100 / 100 + 6 * U100 / 100 + 22 * U100 / 100)))
 tap "$pin_x" "$pin_y" 0.4
 sleep 0.4
 status=$(latest_status)

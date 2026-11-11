@@ -16,7 +16,7 @@ wait_current_state PLAYING 5 || fail "no empezó la partida"
 sleep 0.7
 shot "$OUT" 03_play
 
-ensure_throttle "$((W - PAD - 30 * U))" "$((H * 78 / 100))" 60 \
+ensure_throttle "$((W - PAD - 30 * U100 / 100))" "$((H * 78 / 100))" 60 \
     || fail "el gesto del acelerador no se registró"
 sleep 0.6
 shot "$OUT" 04_play_thrust

@@ -989,7 +989,7 @@ public class MyGame implements ApplicationListener {
     public void resize(int width, int height) {
         worldView.update(width, height, true);
         hudView.update(width, height, true);
-        u = Math.max(1f, Gdx.graphics.getDensity());
+        u = Visuals.fitU(width, height, Gdx.graphics.getDensity());
         if (ui != null) {
             ui.u = u;
         }

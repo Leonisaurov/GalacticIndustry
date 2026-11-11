@@ -88,14 +88,16 @@ final class StationScreen {
             rowButtons.add(new Button("", px + 24f * u, top - rowH,
                     pw - 48f * u, rowH));
         }
-        float undockW = Math.min(w * 0.6f, 280f * u);
-        btnUndock = new Button("DESPEGAR", (w - undockW) * 0.5f,
+        // Fila inferior sin solapes: repartir el ancho entre los tres botones.
+        float rowGap2 = 12f * u;
+        float equipW = Math.min(132f * u, (pw - 2f * rowGap2) * 0.30f);
+        float enterW = Math.min(120f * u, (pw - 2f * rowGap2) * 0.27f);
+        float undockW = Math.max(120f * u, pw - equipW - enterW - 2f * rowGap2);
+        btnEquip = new Button("VISTA NAVE", px + pad, py + 34f * u, equipW, 52f * u);
+        btnUndock = new Button("DESPEGAR", px + pad + equipW + rowGap2,
                 py + 34f * u, undockW, 52f * u);
-        float enterW = Math.min(110f * u, w * 0.22f);
-        btnEnter = new Button("ENTRAR", w - pad - enterW - 8f * u,
+        btnEnter = new Button("ENTRAR", px + pad + equipW + rowGap2 + undockW + rowGap2,
                 py + 34f * u, enterW, 52f * u);
-        btnEquip = new Button("VISTA NAVE", px + 20f * u, py + 34f * u,
-                Math.min(120f * u, pw * 0.26f), 52f * u);
     }
 
     private float rowTop(int index) {

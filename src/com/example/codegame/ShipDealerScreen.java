@@ -63,11 +63,18 @@ final class ShipDealerScreen {
         ph = h - pad;
         rows.clear();
         int count = market() == null ? 0 : market().size();
-        float rowH = Math.min(52f * u, (h * 0.34f) / Math.max(1, count));
         float gap = 5f * u;
-        float top = h * 0.49f;
+        float dividerY = h - 92f * u;
+        float detailTop = dividerY - 14f * u;
+        float detailH = 196f * u;
+        float detailBottom = detailTop - detailH;
+        float rowsTop = detailBottom - 12f * u;
+        float rowsBottom = py + 156f * u;
+        float avail = Math.max(40f * u, rowsTop - rowsBottom);
+        float rowH = count == 0 ? 56f * u
+                : Math.min(56f * u, (avail - (count - 1) * gap) / count);
         for (int i = 0; i < count; i++) {
-            rows.add(new Button("", px + 20f * u, top - (i + 1) * rowH - i * gap,
+            rows.add(new Button("", px + 20f * u, rowsTop - (i + 1) * rowH - i * gap,
                     pw - 40f * u, rowH));
         }
         float bw = Math.min(w * 0.30f, 132f * u);
@@ -363,8 +370,9 @@ final class ShipDealerScreen {
     /** Fondo del panel de detalle; se dibuja en la pasada de formas. */
     private void drawDetailPanel(float h) {
         float u = game.u;
-        float top = h * 0.49f + 18f * u;
-        float bottom = py + 196f * u;
+        float dividerY = h - 92f * u;
+        float top = dividerY - 14f * u;
+        float bottom = top - 196f * u;
         ui.panel(px + 20f * u, bottom, pw - 40f * u,
                 Math.max(0f, top - bottom), 6f * u, CARD_C, EDGE_C);
     }
@@ -372,14 +380,15 @@ final class ShipDealerScreen {
     private void drawDetail(float w, float h) {
         float u = game.u;
         ShipOffer offer = offer();
-        float top = h * 0.49f + 18f * u;
+        float dividerY = h - 92f * u;
+        float top = dividerY - 22f * u;
         if (offer == null) {
             ui.textLeft("SIN OFERTAS", px + 32f * u, top - 24f * u,
                     0.66f * u, Visuals.TEXT_OFF);
             return;
         }
         ShipSpec spec = offer.spec;
-        float y = top - 24f * u;
+        float y = top - 6f * u;
         ui.textLeftFit(spec.label, px + 32f * u, y, 0.72f * u,
                 pw - 64f * u, Visuals.TEXT);
         ui.textRight(offer.inspected ? "INSPECCIONADA" : "SIN INSPECCION",

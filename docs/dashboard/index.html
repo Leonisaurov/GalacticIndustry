@@ -435,7 +435,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T22:35:00-06:00",
+    "lastUpdated": "2026-11-10T22:55:00-06:00",
     "lastSessionId": "S-118",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -15964,7 +15964,7 @@
       "changeType": "DISENO",
       "priority": "P1",
       "createdAt": "2026-11-08T17:36:22-06:00",
-      "updatedAt": "2026-11-10T22:35:00-06:00",
+      "updatedAt": "2026-11-10T22:04:04-06:00",
       "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte). Segunda ampliacion (2026-11-10): T15 interfaz adaptativa (u responsivo en todas las pantallas + espejo U100 en testlib), T16 interiores organicos de nave, T17 personajes articulados (avatar y NPCs).",
       "motivation": "UPD-003 renovo la interfaz pero excluyo el mundo 2D. Todas las naves comparten silueta, los tipos de asteroide son identicos, el fondo de partida esta casi vacio y las particulas son circulos planos. El usuario pide que naves, espacios, meteoritos y todos los elementos se vean mas bonitos.",
       "affectedSystems": [
@@ -17086,7 +17086,7 @@
           "description": "u unico adaptativo: Visuals.fitU(w, h, density) = density x clamp(min(w/430dp, h/760dp), 0.72, 1.15). En el SM-G781U (1080x2400@480, density 3.0, 360x800 dp) nada queda pegado a los bordes ni desborda; en tableta crece con tope. Pasada pantalla por pantalla con capturas; macros de tests sensibles al tamano ajustadas con espejo U100 en tools/tests/testlib.sh; los 3 fallos preexistentes se conservan salvo que la tarea los toque.",
           "category": "implementation",
           "priority": "P1",
-          "status": "PENDIENTE",
+          "status": "COMPLETADO",
           "countsForProgress": true,
           "dependencies": [],
           "relatedTaskIds": [],
@@ -17103,7 +17103,17 @@
           "contextDocs": [
             "docs/updates/UPD-007.md"
           ],
-          "artifacts": [],
+          "artifacts": [
+            "src/com/example/codegame/Visuals.java",
+            "src/com/example/codegame/MyGame.java",
+            "src/com/example/codegame/IntroSequence.java",
+            "src/com/example/codegame/StationScreen.java",
+            "src/com/example/codegame/MarketScreen.java",
+            "src/com/example/codegame/ShipDealerScreen.java",
+            "tools/tests/testlib.sh",
+            "tools/tests/33_equipment.sh",
+            "tools/tests/35_service_ship.sh"
+          ],
           "acceptanceCriteria": [
             "Una unica fuente de escala (Visuals.fitU) para juego y tests (espejo U100)",
             "En el SM-G781U nada queda pegado a los bordes ni desborda en menu, HUD, pausa, fin, tienda, equipamiento, mercado, mapa, radar, mapa local e interiores",
@@ -17112,17 +17122,39 @@
             "Capturas antes/despues en este telefono revisadas"
           ],
           "tests": [
-            "06_visual_menu",
-            "22_ui_polish",
-            "02_navigation",
-            "03_controls",
-            "07_visual_play"
+            "01_logic (SelfTest): TODO OK",
+            "Dispositivo RFCNB036HWV: 02_navigation 03_controls 05_death 06_visual_menu 07_visual_play 09_wing_damage 12_mining 13_station 14_market 15_agents 16_universe 17_player_station 18_interiors 18_map 19_audio 20_accessibility 21_music 22_ui_polish 23_ship_modules 29_first_ship 30_docking_physical 31_compass_radar 32_local_map 33_equipment 34_conventional_travel 35_service_ship — TODOS OK"
           ],
           "technicalNotes": "MyGame.java:992 antes u = density fijo. El fix unifica juego y testlib con la MISMA formula exacta (mirror). Revisar PlayHud y todas las pantallas: sin min(w*..,...) ausentes; posiciones con pad saturados.",
-          "executionLog": [],
-          "evidence": [],
+          "executionLog": [
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T21:41:45-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Tarea reclamada por S-119."
+            },
+            {
+              "sessionId": "S-119",
+              "date": "2026-11-10T22:55:00-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "u responsivo (Visuals.fitU + espejo U100 en testlib), auditoria de todas las pantallas (estacion/mercado/concesionario arreglados) y los 3 fallos preexistentes corregidos y verdes; 26 device tests OK."
+            }
+          ],
+          "evidence": [
+            "Visuals.fitU(w, h, density) unica fuente: density(=getDensity) * clamp(min(w/(430dp), h/(760dp)), 0.72, 1.15); en SM-G781U (1080x2400@480, density 3.0, 360x800dp) u=2.51 y la UI deja de quedar pegada a los bordes",
+            "Espejo exacto en tools/tests/testlib.sh (U100 fixed-point); bug detectado y corregido: usaba density cruda (480) en vez de density/160",
+            "Auditoria pantalla por pantalla con capturas: menu, partida (HUD), pausa, fin, tienda, equipamiento, mercado, mapa, radar, mapa local — sin solapes; DOCKED (estacion): fila inferior VISTA NAVE/DESPEGAR/ENTRAR repartida sin solapes (estaba rota con solapes preexistentes)",
+            "Mercado: cabecera MERCADO/CR/BODEGA separada del boton VOLVER; filas STOCK+uso en lineas propias sin chocar con columnas de precio",
+            "Concesionario: layout reescrito con altura completa (panel de detalle bajo el divisor + lista de ofertas hasta los botones); se desbordaba y estaba inutilizable; ahora equilibrado",
+            "Los 3 fallos antes llamados PREEXISTENTES (33_equipment, 35_service_ship, 29_first_ship) eran solapes/macros mal calibradas que el layout nuevo reveló; TODOS EN VERDE ahora (33 tap fila PROPULSION corregido a rowH real; 35 toque al centro real del boton de rescate; 29 pasa solo con el concesionario arreglado)",
+            "Capturas revisadas: 01_menu, 03_play, 05_pause, 10_gameover, 27_docked, 29_market, 41_dealer, 45_equipment — todas limpias"
+          ],
           "createdAt": "2026-11-10T22:35:00-06:00",
-          "updatedAt": "2026-11-10T22:35:00-06:00"
+          "updatedAt": "2026-11-10T22:04:04-06:00",
+          "assignedSessionId": "S-119",
+          "assignedAt": "2026-11-10T21:41:45-06:00"
         },
         {
           "id": "UPD-007-T16",
@@ -17220,7 +17252,8 @@
         "2026-11-10: refinamientos R-001..R-007 (citas literales del usuario) aplicados; D-042 (los 8 niveles visibles) y D-043 (reduce-motion/reduce-flashes) aprobadas; el plan sube de 11 a 14 tareas (T12 superficies fuera del mundo, T13 niveles, T14 reduce-motion/audio) y vuelve a PENDIENTE_APROBACION global.",
         "2026-11-10: hallazgo escalado y NO incluido en UPD-007: el worldgen de asteroides (GameWorld.java:950) ignora SectorDef.seed y produce layout identico entre sectores; cambiarlo altera el mundo y requiere propuesta aparte con aprobacion explicita.",
         "2026-11-10: otra inconsistencia ajena detectada (no corregida): D-041 figura en DECISIONS.md/PENDING_DECISIONS.md pero no en tracker.decisions (misma clase que D-025). Los IDs nuevos empiezan en D-042.",
-        "2026-11-10 (segunda ampliacion, R-008..R-015): el usuario reporto que en el SM-G781U (1080x2400@480, density 3.0 -> u=3.0 fijo) la UI queda pegada a los bordes; causa raiz: u = density sin normalizar (MyGame.java:992). Añadidos T15 (interfaz adaptativa, G8) y T16/T17 (interiores organicos y personajes articulados, G7). Encuadre: dentro de UPD-007. Prioridad: menus ya. Ajuste de macros de tests con espejo U100."
+        "2026-11-10 (segunda ampliacion, R-008..R-015): el usuario reporto que en el SM-G781U (1080x2400@480, density 3.0 -> u=3.0 fijo) la UI queda pegada a los bordes; causa raiz: u = density sin normalizar (MyGame.java:992). Añadidos T15 (interfaz adaptativa, G8) y T16/T17 (interiores organicos y personajes articulados, G7). Encuadre: dentro de UPD-007. Prioridad: menus ya. Ajuste de macros de tests con espejo U100.",
+        "2026-11-10 T15 COMPLETADA: los 3 fallos device llamados preexistentes (33_equipment, 35_service_ship, 29_first_ship) resultaron ser solapes/macros desfasadas; corregidos y en verde. Nota: las observaciones y evidencias T05 anteriores quedan como historial (correctas en el momento); T15 las supersede."
       ],
       "implementationLog": [
         {
@@ -21053,7 +21086,7 @@
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-10T22:35:00-06:00",
+  "derivadoDe": "2026-11-10T22:55:00-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -21123,8 +21156,8 @@
     },
     "UPD-007": {
       "estado": "EN_PROGRESO",
-      "hechas": 6,
-      "porcentaje": 35,
+      "hechas": 7,
+      "porcentaje": 41,
       "total": 17
     },
     "UPD-008": {
@@ -21207,7 +21240,7 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-10T22:35:00-06:00",
+    "fecha": "2026-11-10T22:55:00-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"

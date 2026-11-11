@@ -329,13 +329,14 @@ final class MarketScreen {
         ui.textRight("VENTA", px + pw - 150f * u, headY, 0.54f * u, Visuals.TEXT_OFF);
         ui.textRight("CARGA", px + pw - 62f * u, headY, 0.54f * u, Visuals.TEXT_OFF);
         ui.textLeft("MERCADO " + game.marketName(),
-                px + 26f * u, h - 32f * u, 0.94f * u, Visuals.TEXT);
+                px + 26f * u, h - 32f * u, 0.84f * u, Visuals.TEXT);
+        ui.textRight(game.upgrades.coins() + " CR",
+                btnBack.bounds.x - 12f * u, h - 34f * u, 0.80f * u, Visuals.GOLD);
         ui.textLeft("CONTRATOS DE COMPRA Y VENTA", px + 26f * u, h - 54f * u,
-                0.54f * u, Visuals.TEXT_OFF);
-        ui.textRight("CREDITOS " + game.upgrades.coins()
-                        + "   BODEGA " + Math.round(game.world.ship.cargo().usedMass())
+                0.52f * u, Visuals.TEXT_OFF);
+        ui.textRight("BODEGA " + Math.round(game.world.ship.cargo().usedMass())
                         + "/" + Math.round(game.world.ship.cargo().capacity()) + " UM",
-                btnBack.bounds.x - 18f * u, h - 34f * u, 0.66f * u, Visuals.TEXT_DIM);
+                btnBack.bounds.x - 12f * u, h - 52f * u, 0.52f * u, Visuals.TEXT_DIM);
         drawRows();
         drawControls();
         ui.drawButtonText(btnBack, true);
@@ -363,8 +364,10 @@ final class MarketScreen {
                     b.bounds.width * 0.34f, Visuals.TEXT);
             int stock = market.stock(c);
             int target = market.target(c);
-            ui.textLeftFit("STOCK " + stock + "/" + target + "  " + c.use,
-                    x, descY, 0.58f * u, b.bounds.width * 0.40f, Visuals.TEXT_DIM);
+            ui.textLeftFit("STOCK " + stock + "/" + target,
+                    x, descY, 0.54f * u, b.bounds.width * 0.22f, Visuals.TEXT_DIM);
+            ui.textLeftFit(c.use,
+                    x, descY - 24f * u, 0.48f * u, b.bounds.width * 0.38f, Visuals.TEXT_OFF);
             ui.textRight(String.format(java.util.Locale.US, "%.2f", market.buyPrice(c)),
                     b.bounds.x + b.bounds.width - 228f * u, mid + 9f * u,
                     0.76f * u, Visuals.TEXT);
