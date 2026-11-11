@@ -20,7 +20,8 @@ final class InteriorRenderer {
     private static final Color FLOOR_HUB = new Color(0.100f, 0.155f, 0.250f, 1f);
     private static final Color WALL = new Color(0.28f, 0.52f, 0.82f, 0.85f);
     private static final Color WALL_INNER = new Color(0.10f, 0.20f, 0.34f, 1f);
-    private static final Color DOOR_C = new Color(0.35f, 0.95f, 0.85f, 0.9f);
+    /** Verde de seguridad industrial (OSHA) para SALIDA/egress. */
+    private static final Color DOOR_C = new Color(0.30f, 0.85f, 0.48f, 0.9f);
     private static final Color AVATAR_C = new Color(0.45f, 0.95f, 1f, 1f);
     private static final Color TEXT_C = new Color(0.82f, 0.92f, 1f, 1f);
     private static final Color TEXT_DIM = new Color(0.55f, 0.70f, 0.85f, 1f);
@@ -733,34 +734,87 @@ final class InteriorRenderer {
     }
 
     /** Puertas que se abren al acercarse, sin bloquear el movimiento. */
+    /** Color del pasillo: placas de suelo continuas como el resto del casco. */
+    private static final Color FLOOR_CORRIDOR = new Color(0.088f, 0.128f, 0.195f, 1f);
+    private static final Color GUIDE_DASH = new Color(0.94f, 0.78f, 0.20f, 0.65f);
+
+    /**
+     * Vanos de paso tipo pasillo: suelo continuo, marco de placas con remaches
+     * y dintel con luz cálida. Sin círculos de glow ni portal de teletransporte.
+     */
     private void drawDoors(InteriorScene scene, Avatar avatar, float time) {
         for (int i = 0; i < scene.doors.size(); i++) {
             Door door = scene.doors.get(i);
+            Room a = scene.room(door.fromRoomId);
+            Room b = scene.room(door.toRoomId);
+            boolean axisX = a == null || b == null
+                    || Math.abs(a.x - b.x) >= Math.abs(a.y - b.y);
             float open = 0f;
             if (avatar != null) {
-                float d = avatar.x == door.x && avatar.y == door.y ? 0f
-                        : (float) Math.sqrt((avatar.x - door.x) * (avatar.x - door.x)
-                        + (avatar.y - door.y) * (avatar.y - door.y));
-                open = MathUtils.clamp(1f - d / 140f, 0f, 1f);
+                float dx = avatar.x - door.x;
+                float dy = avatar.y - door.y;
+                float d = (float) Math.sqrt(dx * dx + dy * dy);
+                open = MathUtils.clamp(1f - d / 150f, 0f, 1f);
             }
-            float pulse = 0.65f + 0.35f * MathUtils.sin(time * 2.4f + i);
-            shapes.setColor(DOOR_C.r, DOOR_C.g, DOOR_C.b, 0.20f + 0.25f * open);
-            shapes.circle(door.x, door.y, 22f, 18);
-            float spread = 5f + open * 9f;
-            // Postes de la puerta.
-            shapes.setColor(0.22f, 0.34f, 0.46f, 1f);
-            shapes.rect(door.x - spread - 6f, door.y - 14f, 3f, 28f);
-            shapes.rect(door.x + spread + 3f, door.y - 14f, 3f, 28f);
-            shapes.setColor(DOOR_C);
-            shapes.rect(door.x - spread - 3f, door.y - 12f, 6f, 24f);
-            shapes.rect(door.x + spread - 3f, door.y - 12f, 6f, 24f);
-            // LED de estado: verde si abierta, cian si cerrada.
-            shapes.setColor(open > 0.5f ? 0.35f : DOOR_C.r, open > 0.5f ? 0.95f : DOOR_C.g,
-                    open > 0.5f ? 0.45f : DOOR_C.b, 0.55f + 0.35f * pulse);
-            shapes.circle(door.x, door.y + 10f, 1.6f, 8);
-            shapes.setColor(1f, 1f, 1f, 0.25f + 0.35f * pulse);
-            shapes.circle(door.x, door.y, 2.4f, 8);
+            float half = 12.5f + open * 2.5f;
+            float wallT = 21f;
+            float jambT = 6.5f;
+
+            if (axisX) {
+                // Pasillo en horizontal: hueco en el muro vertical.
+                shapes.setColor(FLOOR_CORRIDOR);
+                shapes.rect(door.x - wallT, door.y - half, wallT * 2f, half * 2f);
+                // Marco: vigas superior e inferior con remaches.
+                drawDoorJamb(door.x - wallT - 2f, door.y + half, wallT * 2f + 4f, jambT, false);
+                drawDoorJamb(door.x - wallT - 2f, door.y - half - jambT, wallT * 2f + 4f, jambT, false);
+                // Junta de suelo discontinua (señal industrial) a lo largo del paso.
+                shapes.setColor(GUIDE_DASH);
+                for (int k = -1; k <= 1; k++) {
+                    shapes.rect(door.x + k * 10f - 3f, door.y - 1.1f, 6f, 2.2f);
+                }
+            } else {
+                // Pasillo en vertical: hueco en el muro horizontal.
+                shapes.setColor(FLOOR_CORRIDOR);
+                shapes.rect(door.x - half, door.y - wallT, half * 2f, wallT * 2f);
+                // Marco: vigas a ambos lados con remaches.
+                drawDoorJamb(door.x + half, door.y - wallT - 2f, jambT, wallT * 2f + 4f, true);
+                drawDoorJamb(door.x - half - jambT, door.y - wallT - 2f, jambT, wallT * 2f + 4f, true);
+                shapes.setColor(GUIDE_DASH);
+                for (int k = -1; k <= 1; k++) {
+                    shapes.rect(door.x - 1.1f, door.y + k * 10f - 3f, 2.2f, 6f);
+                }
+            }
+
+            // Dintel con luz cálida (ámbar), más viva con el avatar cerca.
+            float lamp = 0.45f + 0.55f * open;
+            shapes.setColor(0.30f, 0.24f, 0.12f, 1f);
+            if (axisX) {
+                shapes.rect(door.x - 7f, door.y + half + jambT, 14f, 2.6f);
+                shapes.setColor(AMBER.r, AMBER.g, AMBER.b, lamp);
+                shapes.circle(door.x, door.y + half + jambT + 1.3f, 1.35f, 8);
+            } else {
+                shapes.rect(door.x + half + jambT, door.y - 7f, 2.6f, 14f);
+                shapes.setColor(AMBER.r, AMBER.g, AMBER.b, lamp);
+                shapes.circle(door.x + half + jambT + 1.3f, door.y, 1.35f, 8);
+            }
         }
+    }
+
+    private void drawDoorJamb(float x, float y, float w, float h, boolean vertical) {
+        shapes.setColor(HULL_PLATE);
+        shapes.rect(x, y, w, h);
+        shapes.setColor(0.10f, 0.17f, 0.27f, 1f);
+        if (vertical) {
+            shapes.rect(x + 1.6f, y + 3f, w - 3.2f, h - 6f);
+        } else {
+            shapes.rect(x + 3f, y + 1.6f, w - 6f, h - 3.2f);
+        }
+        shapes.setColor(RIVET);
+        float inset = 2.4f;
+        shapes.circle(x + inset, y + inset, 1f, 6);
+        shapes.circle(x + w - inset, y + inset, 1f, 6);
+        shapes.circle(x + inset, y + h - inset, 1f, 6);
+        shapes.circle(x + w - inset, y + h - inset, 1f, 6);
     }
 
     /** Color de traje por rol de NPC (limb/torso/light/helmet). */
