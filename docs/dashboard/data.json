@@ -6,7 +6,7 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-10T23:15:00-06:00",
+      "lastUpdated": "2026-11-10T23:17:31-06:00",
       "lastSessionId": "S-118",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
@@ -15535,7 +15535,7 @@
         "changeType": "DISENO",
         "priority": "P1",
         "createdAt": "2026-11-08T17:36:22-06:00",
-        "updatedAt": "2026-11-10T23:15:00-06:00",
+        "updatedAt": "2026-11-10T23:19:23-06:00",
         "description": "Renovacion grafica del mundo con acabado mas realista y organico, conservando el estilo industrial: 3 clases de naves diferenciadas y personalizacion visible en TODAS las superficies (vuelo, menu, concesionario, equipamiento, minimapa, radar, taller, hangar, naufragio); los 8 niveles de mejora con huella visual (D-042); asteroides por tipo con vetas; fragmentos/laser/tractor; fondo vivo unificado en todas las pantallas y mapa con identidad galactica; estaciones con variantes; particulas con pool, cuotas por categoria y explosiones por capas con hit-stop definido; glows sin shaders; reduccion de estimulos y audio proporcionado (D-043); pasada completa a interiores. 14 tareas, sin contenido nuevo, sin cambios a mecanicas/balance/economia/guardado/coordenadas. NO toca worldgen de asteroides (escalado aparte). Segunda ampliacion (2026-11-10): T15 interfaz adaptativa (u responsivo en todas las pantallas + espejo U100 en testlib), T16 interiores organicos de nave, T17 personajes articulados (avatar y NPCs).",
         "motivation": "UPD-003 renovo la interfaz pero excluyo el mundo 2D. Todas las naves comparten silueta, los tipos de asteroide son identicos, el fondo de partida esta casi vacio y las particulas son circulos planos. El usuario pide que naves, espacios, meteoritos y todos los elementos se vean mas bonitos.",
         "affectedSystems": [
@@ -16481,7 +16481,7 @@
             "description": "Pasada final de coherencia y capturas: menu -> comprar nave -> personalizarla -> minar 3 tipos -> misiles -> acoplar -> caminar por interiores -> morir -> nueva partida. Checklist extendida: menu con tu nave; regla inspeccion/sin-inspeccion en dealer; equipment con tu nave; mapa con nebulosa e identidad galactica; taller con silueta danada; hangar con la nave; toggle reduceFlash/reduceMotion con captura; FPS antes/despues de T05/T09/T13/T14.",
             "category": "implementation",
             "priority": "P1",
-            "status": "EN_PROGRESO",
+            "status": "PENDIENTE",
             "countsForProgress": true,
             "dependencies": [
               "UPD-007-T01",
@@ -16541,11 +16541,18 @@
                 "agent": "OpenCode / inkling-2-small-free",
                 "status": "EN_PROGRESO",
                 "summary": "Tarea reclamada por S-119."
+              },
+              {
+                "sessionId": "S-119",
+                "date": "2026-11-10T23:20:00-06:00",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "PENDIENTE",
+                "summary": "Verificacion completa y capturas finales tomadas; en espera de la revision del usuario (criterio 14). Se trabajara en T18-T21 y se re-reclamara T10 al final."
               }
             ],
             "evidence": [],
             "createdAt": "2026-11-08T17:36:22-06:00",
-            "updatedAt": "2026-11-10T23:02:26-06:00",
+            "updatedAt": "2026-11-10T23:17:31-06:00",
             "assignedSessionId": "S-119",
             "assignedAt": "2026-11-10T23:02:26-06:00"
           },
@@ -17093,7 +17100,7 @@
             "description": "Salas actualmente cortadas/separadas por un vacio; dibujar corredores reales entre cada par de salas por puerta (puente de suelo + vigas laterales con remaches, determinsta por puerta, ritmo coherente con T16), cubriendo la pared en el vano. Prioridad a la estacion personal: modulos colocables donde sea, el corredor debe adaptarse. Movimiento ya es libre; la correccion es visual y coherente.",
             "category": "implementation",
             "priority": "P1",
-            "status": "PENDIENTE",
+            "status": "COMPLETADO",
             "countsForProgress": true,
             "dependencies": [
               "UPD-007-T16"
@@ -17110,7 +17117,9 @@
               "docs/updates/UPD-007.md",
               "docs/policies/game-rules.md"
             ],
-            "artifacts": [],
+            "artifacts": [
+              "src/com/example/codegame/InteriorRenderer.java"
+            ],
             "acceptanceCriteria": [
               "Cada puerta tiene un corredor continuo que toca ambas salas",
               "Vano sin pared que corte el paso visualmente",
@@ -17118,14 +17127,36 @@
               "18_interiors 3/2/3 intacto; sin cambios de topologia"
             ],
             "tests": [
-              "18_interiors",
-              "30_docking_physical"
+              "18_interiors (dispositivo): OK (3/2/3 intacto)",
+              "29_first_ship (dispositivo): OK (captura hangar con pasillos y NPC)"
             ],
             "technicalNotes": "Calcular el vano desde Room A/B en cada Door; dibujar el puente tras las salas; las guarniciones remaches por tramo.",
-            "executionLog": [],
-            "evidence": [],
+            "executionLog": [
+              {
+                "sessionId": "S-119",
+                "date": "2026-11-10T23:17:31-06:00",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "EN_PROGRESO",
+                "summary": "Tarea reclamada por S-119."
+              },
+              {
+                "sessionId": "S-119",
+                "date": "2026-11-10T23:17:31-06:00",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "COMPLETADO",
+                "summary": "Pasillos reales entre salas de la nodriza y de la estacion personal: puente de suelo + vigas + remaches + junta de piso; se adaptan a cualquier modulo; 18_interiors intacto."
+              }
+            ],
+            "evidence": [
+              "drawRoomCorridors/drawCorridor: puente de suelo FLOOR_CORRIDOR entre los vanos de cada puerta, vigas laterales HULL_PLATE+PANEL_DARK con remaches (paso 13f), junta de suelo GUIDE_DASH discontinua en el eje",
+              "Corredores calculados por puerta y salas (fromRoomId/toRoomId); se adaptan a cualquier combinacion de modulos de la estacion personal y a los 7 salas de la nodriza",
+              "Captura 36_interior (estacion: ALMACEN-NUCLEO y NUCLEO-TALLER unidos por pasillos con vigas y remaches) y 42_bought (nodriza: HANGAR-PASILLO y PASILLO-CONCESIONARIO, NPC caminando por el corredor)",
+              "18_interiors 3/2/3 intacto; sin cambios de topologia, movimiento ni mecanicas"
+            ],
             "createdAt": "2026-11-10T23:15:00-06:00",
-            "updatedAt": "2026-11-10T23:15:00-06:00"
+            "updatedAt": "2026-11-10T23:19:23-06:00",
+            "assignedSessionId": "S-119",
+            "assignedAt": "2026-11-10T23:17:31-06:00"
           },
           {
             "id": "UPD-007-T19",
@@ -21136,7 +21167,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-10T23:15:00-06:00",
+    "derivadoDe": "2026-11-10T23:17:31-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -21189,9 +21220,9 @@
         "estado": "COMPLETADA"
       },
       "UPD-007": {
-        "hechas": 16,
+        "hechas": 17,
         "total": 21,
-        "porcentaje": 76,
+        "porcentaje": 81,
         "estado": "EN_PROGRESO"
       },
       "UPD-008": {
@@ -21243,11 +21274,11 @@
       "id": "UPD-007-T10",
       "titulo": "Pasada final de calidad y capturas comparativas",
       "origen": "UPD-007",
-      "estado": "EN_PROGRESO",
+      "estado": "PENDIENTE",
       "sessions": [
         "S-119"
       ],
-      "detalle": "Recuperala antes de empezar otra."
+      "detalle": "Siguiente tarea ejecutable de la actualizacion."
     },
     "sesionesAbiertas": [
       {
@@ -21265,7 +21296,7 @@
         "agente": "OpenCode / inkling-2-small-free",
         "fecha": "2026-11-10T20:15:10-06:00",
         "documento": "docs/sessions/S-119.md",
-        "sinTarea": false,
+        "sinTarea": true,
         "sinDocumento": false
       }
     ],
@@ -21295,7 +21326,7 @@
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-10T23:15:00-06:00",
+      "fecha": "2026-11-10T23:17:31-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",

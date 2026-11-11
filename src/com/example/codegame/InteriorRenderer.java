@@ -85,6 +85,7 @@ final class InteriorRenderer {
             }
         }
         drawProps(scene, time);
+        drawRoomCorridors(scene);
         drawDoors(scene, avatar, time);
         Interactable near = avatar == null ? null
                 : scene.nearest(avatar.x, avatar.y);
@@ -730,6 +731,91 @@ final class InteriorRenderer {
         shapes.setColor(0.16f, 0.22f, 0.32f, 1f);
         for (float lx = left + 30f; lx < left + 48f; lx += 5f) {
             shapes.rect(lx, bottom + 31f, 1.4f, 11f);
+        }
+    }
+
+
+    /**
+     * Pasillos que literalmente conectan las salas: puente de suelo entre los
+     * vanos de cada puerta con vigas laterales remachadas. Se adapta a cualquier
+     * combinacion de modulos de la estacion personal y a la nodriza.
+     */
+    private void drawRoomCorridors(InteriorScene scene) {
+        if (scene == null) {
+            return;
+        }
+        for (int i = 0; i < scene.doors.size(); i++) {
+            Door door = scene.doors.get(i);
+            Room a = scene.room(door.fromRoomId);
+            Room b = scene.room(door.toRoomId);
+            if (a == null || b == null) {
+                continue;
+            }
+            boolean axisX = Math.abs(a.x - b.x) >= Math.abs(a.y - b.y);
+            if (axisX) {
+                float x1 = a.x < b.x ? a.x + a.width * 0.5f - 12f : b.x + b.width * 0.5f - 12f;
+                float x2 = a.x < b.x ? b.x - b.width * 0.5f + 12f : a.x - a.width * 0.5f + 12f;
+                drawCorridor(a, b, true, x1, x2, door.y);
+            } else {
+                float y1 = a.y < b.y ? a.y + a.height * 0.5f - 12f : b.y + b.height * 0.5f - 12f;
+                float y2 = a.y < b.y ? b.y - b.height * 0.5f + 12f : a.y - a.height * 0.5f + 12f;
+                drawCorridor(a, b, false, y1, y2, door.x);
+            }
+        }
+    }
+
+    /** Puente de suelo entre dos salas en el vano de una puerta. */
+    private void drawCorridor(Room a, Room b, boolean axisX, float from, float to, float center) {
+        float len = Math.abs(to - from);
+        if (len <= 1f) {
+            return;
+        }
+        float lo = Math.min(from, to);
+        float half = 13.5f;
+        float vigaT = 6.5f;
+        // Suelo continuo.
+        shapes.setColor(FLOOR_CORRIDOR);
+        if (axisX) {
+            shapes.rect(lo, center - half, len, half * 2f);
+        } else {
+            shapes.rect(center - half, lo, half * 2f, len);
+        }
+        // Vigas laterales con remaches.
+        shapes.setColor(HULL_PLATE);
+        if (axisX) {
+            shapes.rect(lo - 2f, center + half, len + 4f, vigaT);
+            shapes.rect(lo - 2f, center - half - vigaT, len + 4f, vigaT);
+        } else {
+            shapes.rect(center + half, lo - 2f, vigaT, len + 4f);
+            shapes.rect(center - half - vigaT, lo - 2f, vigaT, len + 4f);
+        }
+        shapes.setColor(PANEL_DARK);
+        if (axisX) {
+            shapes.rect(lo, center + half + 2f, len, vigaT - 4f);
+            shapes.rect(lo, center - half - vigaT + 2f, len, vigaT - 4f);
+        } else {
+            shapes.rect(center + half + 2f, lo, vigaT - 4f, len);
+            shapes.rect(center - half - vigaT + 2f, lo, vigaT - 4f, len);
+        }
+        shapes.setColor(RIVET);
+        float step = 13f;
+        for (float t = lo + 7f; t < lo + len - 2f; t += step) {
+            if (axisX) {
+                shapes.circle(t, center + half + vigaT * 0.5f, 1f, 6);
+                shapes.circle(t, center - half - vigaT * 0.5f, 1f, 6);
+            } else {
+                shapes.circle(center + half + vigaT * 0.5f, t, 1f, 6);
+                shapes.circle(center - half - vigaT * 0.5f, t, 1f, 6);
+            }
+        }
+        // Junta de suelo discontinua (guia industrial) en el eje del pasillo.
+        shapes.setColor(GUIDE_DASH);
+        for (float t = lo + 5f; t < lo + len - 3f; t += 11f) {
+            if (axisX) {
+                shapes.rect(t, center - 1.1f, 5.5f, 2.2f);
+            } else {
+                shapes.rect(center - 1.1f, t, 2.2f, 5.5f);
+            }
         }
     }
 

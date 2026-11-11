@@ -6,12 +6,12 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-10T23:15:00-06:00 |
+| Última actualización | 2026-11-10T23:17:31-06:00 |
 | Última sesión registrada | S-118 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
 | Próxima tarea disponible | Ninguna |
-| Próxima acción | UPD-007-T10 — Pasada final de calidad y capturas comparativas (EN_PROGRESO; UPD-007; Recuperala antes de empezar otra.) |
+| Próxima acción | UPD-007-T10 — Pasada final de calidad y capturas comparativas (PENDIENTE; UPD-007; Siguiente tarea ejecutable de la actualizacion.) |
 | Progreso del plan base | 82/82 (100 %) |
 | Tareas base completadas | 91 |
 | Tareas base pendientes | 0 |
@@ -20,17 +20,17 @@
 | Tareas base bloqueadas | 0 |
 | Tareas base pospuestas | 2 |
 | Tareas base que requieren decisión | 0 |
-| Tareas de actualización completadas | 108/113 |
-| Tareas de actualización pendientes | 5 |
+| Tareas de actualización completadas | 109/113 |
+| Tareas de actualización pendientes | 4 |
 | Actualizaciones pendientes de aprobación | 0 (ninguna) |
 | Decisiones pendientes | 0 (ninguna) |
 | Versión inicial | v0.1 — Implementación inicial |
-| Actualización actual | `UPD-007` — Renovacion grafica del mundo: naves, asteroides, espacio y efectos (EN_PROGRESO, 16/21) |
+| Actualización actual | `UPD-007` — Renovacion grafica del mundo: naves, asteroides, espacio y efectos (EN_PROGRESO, 17/21) |
 
 ## Sesiones activas
 
 - `S-101` · Propuesta UPD-007: renovacion grafica del mundo · Qoder / Claude · sin tarea activa
-- `S-119` · UPD-007: refinamiento del plan v0.8 con auditoría y decisión del usuario · OpenCode / inkling-2-small-free
+- `S-119` · UPD-007: refinamiento del plan v0.8 con auditoría y decisión del usuario · OpenCode / inkling-2-small-free · sin tarea activa
 
 ## Actualizaciones registradas
 
@@ -40,7 +40,7 @@
 - `UPD-004` · v0.5 · Compra e instalación de módulos de nave · COMPLETADA · 1/1 (100 %)
 - `UPD-005` · v0.6 · Dashboard por versiones, selector y línea de tiempo · COMPLETADA · 1/1 (100 %)
 - `UPD-006` · v0.7 · Exploracion, navegacion, personaje y comienzo de partida · COMPLETADA · 40/40 (100 %)
-- `UPD-007` · v0.8 · Renovacion grafica del mundo: naves, asteroides, espacio y efectos · EN_PROGRESO · 16/21 (76 %)
+- `UPD-007` · v0.8 · Renovacion grafica del mundo: naves, asteroides, espacio y efectos · EN_PROGRESO · 17/21 (81 %)
 - `UPD-008` · v0.9 · Rediseno y organizacion del dashboard de continuidad · COMPLETADA · 6/6 (100 %)
 - `UPD-009` · v0.10 · Scroll interno en listas largas y pulido final del panel · COMPLETADA · 1/1 (100 %)
 - `UPD-010` · v0.11 · Reconstruccion visual del panel de continuidad · COMPLETADA · 6/6 (100 %)
