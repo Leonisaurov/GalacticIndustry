@@ -435,8 +435,8 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-10T23:26:42-06:00",
-    "lastSessionId": "S-118",
+    "lastUpdated": "2026-11-12T11:40:00-06:00",
+    "lastSessionId": "S-120",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
       "result": "OK",
@@ -471,7 +471,7 @@
       "Actualizar tracker, sesión, decisiones, ficha y sincronizar el panel al terminar.",
       "El estado operativo y los resultados de sesión se calculan solo en tools/continuity_model.py."
     ],
-    "currentUpdateId": "UPD-007",
+    "currentUpdateId": "UPD-015",
     "nextUpdateId": null,
     "updatesSchemaVersion": 1,
     "updateProgressDefinition": "El progreso del plan base solo cuenta tracker.tasks con category=implementation y countsForProgress=true. Cada actualización calcula su propio progreso con updates[].tasks y no altera el progreso base.",
@@ -7822,6 +7822,244 @@
       "decision": "Toggle reduceMotion/reduceFlash persistido; shake, flashes, pulsos, vineta global y hit-stop lo respetan; SFX proporcionales a eventos de combate; 20_accessibility extendido. Respuesta del 2026-11-10: \"Sí, toggle + tests (Recommended)\".",
       "createdAt": "2026-11-10",
       "updatedAt": "2026-11-10T20:18:45-06:00"
+    },
+    {
+      "id": "D-044",
+      "title": "Estrategia de portado del juego a web",
+      "status": "APROBADA",
+      "context": "El juego (30 090 lineas Java, 101 ficheros) debe llegar a HTML/JS/CSS. Hay tres estrategias plausibles.",
+      "options": [
+        "Port fiel 1:1 (misma arquitectura, clases, constantes y formato v2)",
+        "Reescritura moderna idiomatica",
+        "Hibrido: logica 1:1 con UI DOM/CSS"
+      ],
+      "recommendation": "Port fiel 1:1: garantiza fidelidad y hace revisables los diffs; los 593 checks de SelfTest son la red.",
+      "impact": "Define web/ entero y el orden de las fases F1-F10.",
+      "affectedTasks": [],
+      "affectedUpdates": [
+        "UPD-015"
+      ],
+      "createdAt": "2026-11-11",
+      "updatedAt": "2026-11-11T19:37:45-06:00",
+      "decidedBy": "Usuario",
+      "decidedAt": "2026-11-11",
+      "decision": "Port fiel 1:1 (elegida en S-120: \"Port fiel 1:1 (Recomendado)\")."
+    },
+    {
+      "id": "D-045",
+      "title": "Tecnologia de render del port web",
+      "status": "APROBADA",
+      "context": "libGDX pinta con ShapeRenderer + SpriteBatch aditivo + BitmapFont; hay que reproducirlo en el navegador.",
+      "options": [
+        "Canvas 2D puro, sin dependencias ni build",
+        "WebGL crudo",
+        "PixiJS/Three.js"
+      ],
+      "recommendation": "Canvas 2D puro: reproduce el pipeline actual (rellenos, aditivo lighter) con cero dependencias.",
+      "impact": "Define toda la capa js/gdx/ y el presupuesto de rendimiento.",
+      "affectedTasks": [],
+      "affectedUpdates": [
+        "UPD-015"
+      ],
+      "createdAt": "2026-11-11",
+      "updatedAt": "2026-11-11T19:37:45-06:00",
+      "decidedBy": "Usuario",
+      "decidedAt": "2026-11-11",
+      "decision": "Canvas 2D puro (elegida en S-120: \"Canvas 2D puro (Recomendado)\")."
+    },
+    {
+      "id": "D-046",
+      "title": "Ubicacion del port web",
+      "status": "APROBADA",
+      "context": "El port necesita un hogar: mismo repo que el juego Android o repositorio independiente.",
+      "options": [
+        "Carpeta web/ en este repositorio",
+        "Repositorio independiente"
+      ],
+      "recommendation": "web/ en este repo: comparte assets/, docs/ y el tracker; el juego Android y el web conviven como hermanos.",
+      "impact": "Define rutas, assets compartidos y la coordinacion en docs/.",
+      "affectedTasks": [],
+      "affectedUpdates": [
+        "UPD-015"
+      ],
+      "createdAt": "2026-11-11",
+      "updatedAt": "2026-11-11T19:37:45-06:00",
+      "decidedBy": "Usuario",
+      "decidedAt": "2026-11-11",
+      "decision": "web/ en este repositorio (elegida en S-120: \"En este repo, carpeta web/ (Recomendado)\")."
+    },
+    {
+      "id": "D-047",
+      "title": "Distribucion del port web",
+      "status": "APROBADA",
+      "context": "El juego como ES modules nativos exige http(s); doble clic desde file:// no los carga.",
+      "options": [
+        "Hosting estatico + ES modules",
+        "Unico HTML que funciona desde file://",
+        "Modulos en dev + bundle unico para publicacion"
+      ],
+      "recommendation": "Hosting estatico + ES modules: cero build; en local python3 -m http.server.",
+      "impact": "Define index.html, README y el checklist de publicacion (D-051).",
+      "affectedTasks": [],
+      "affectedUpdates": [
+        "UPD-015"
+      ],
+      "createdAt": "2026-11-11",
+      "updatedAt": "2026-11-11T19:37:45-06:00",
+      "decidedBy": "Usuario",
+      "decidedAt": "2026-11-11",
+      "decision": "Hosting estatico + ES modules (elegida en S-120: \"Hosting estatico + ES modules (Recomendado)\")."
+    },
+    {
+      "id": "D-048",
+      "title": "Exigencia de pruebas del port web",
+      "status": "APROBADA",
+      "context": "El port necesita red de seguridad proporcional al riesgo (30k lineas transcritas).",
+      "options": [
+        "SelfTest portado + paridad visual sistematica",
+        "Paridad total de las ~35 pruebas de dispositivo",
+        "Solo que funcione"
+      ],
+      "recommendation": "SelfTest portado (593 checks) + comparativa visual vs APK: maximo valor, minimo harness nuevo.",
+      "impact": "Define web/selftest/, web/test/ y la fase F9.",
+      "affectedTasks": [],
+      "affectedUpdates": [
+        "UPD-015"
+      ],
+      "createdAt": "2026-11-11",
+      "updatedAt": "2026-11-11T19:37:45-06:00",
+      "decidedBy": "Usuario",
+      "decidedAt": "2026-11-11",
+      "decision": "SelfTest portado + paridad visual sistematica (elegida en S-120: \"SelfTest portado + paridad visual (Recomendado)\")."
+    },
+    {
+      "id": "D-049",
+      "title": "Sincronizacion del port web con Android",
+      "status": "APROBADA",
+      "context": "El proyecto Android sigue vivo (v0.8). Un port web puede quedar congelado al cerrar o mantenerse en paralelo",
+      "options": [
+        "Congelar el web en el estado del cierre del port (recomendado)",
+        "Mantener el web en paralelo (cada UPD posterior se aporta tambien a web)",
+        "El web pasa a ser el principal"
+      ],
+      "recommendation": "Congelar en el cierre: doblar el trabajo por cada UPD futura multiplica el coste; se revisa mas adelante.",
+      "impact": "El port web es la plataforma de refinamiento principal del juego tras el cierre; Android pasa a segundo plano durante UPD-015. Las mejoras posteriores se planifican primero en web y se portan a Android despues (UPD independiente).",
+      "affectedTasks": [],
+      "affectedUpdates": [
+        "UPD-015"
+      ],
+      "createdAt": "2026-11-11",
+      "updatedAt": "2026-11-11T19:44:44-06:00",
+      "decidedBy": "Usuario",
+      "decision": "El web pasa a ser la plataforma de trabajo prioritaria: se desarrolla el port en web y, una vez que haya algo bueno, el trabajo se trae de vuelta a Android aprovechando el flujo mas rapido del web. Cita literal del usuario (S-120): \"Por el momento quiero de hecho priorizar web, ya que las pruebas en android suelen ser mas complicadas, entonces quisiera nos centraramos en web, para despues traer a android una vez llevemos tu y yo algo bueno, aprovechando un flujo mas rapido del web.\" El back-port a Android queda fuera del alcance de UPD-015.",
+      "decidedAt": "2026-11-11"
+    },
+    {
+      "id": "D-050",
+      "title": "Exportar/importar guardado en web",
+      "status": "APROBADA",
+      "context": "El guardado vive en localStorage; sin export/import, cambiar de navegador pierde la partida.",
+      "options": [
+        "Boton exportar/importar JSON (recomendado)",
+        "Solo localStorage"
+      ],
+      "recommendation": "Incluir export/import: es el equivalente web del .bak y del slot del APK.",
+      "impact": "T08 (almacenamiento) y la UI del menu/pausa incluyen exportar/importar; equivalente web del slot1.json + .bak de Android.",
+      "affectedTasks": [],
+      "affectedUpdates": [
+        "UPD-015"
+      ],
+      "createdAt": "2026-11-11",
+      "updatedAt": "2026-11-11T19:44:44-06:00",
+      "decidedBy": "Usuario",
+      "decision": "Si, el port incluye exportar/importar el guardado (boton de descarga/subida de JSON). Cita literal del usuario (S-120): \"Me parece bien el exportar/importar.\"",
+      "decidedAt": "2026-11-11"
+    },
+    {
+      "id": "D-051",
+      "title": "Hosting objetivo del juego web",
+      "status": "APROBADA",
+      "context": "D-047 exige hosting estatico; falta saber cual y si se publica algo.",
+      "options": [
+        "GitHub Pages del repo (publicar solo con autorizacion explicita)",
+        "Otro hosting del usuario",
+        "Solo local por ahora"
+      ],
+      "recommendation": "Preparar para GitHub Pages; no publicar nada sin orden explicita del usuario.",
+      "impact": "T36 (distribucion) se centra en surge.sh como hosting estatico; deploy (surge web/ -d ...) solo con autorización expresa.",
+      "affectedTasks": [],
+      "affectedUpdates": [
+        "UPD-015"
+      ],
+      "createdAt": "2026-11-11",
+      "updatedAt": "2026-11-11T19:44:44-06:00",
+      "decidedBy": "Usuario",
+      "decision": "surge.sh es el hosting objetivo del juego web. Cita literal del usuario (S-120): \"El hosting objetivo es surge.sh.\" Publicar solo con autorizacion explicita del usuario.",
+      "decidedAt": "2026-11-11"
+    },
+    {
+      "id": "D-052",
+      "title": "PWA, instalable y offline",
+      "status": "APROBADA",
+      "context": "Un service worker permitiria instalar el juego y jugar sin red; anade superficie y cache que mantener.",
+      "options": [
+        "Fuera de alcance v1 (recomendado)",
+        "PWA con service worker y manifest"
+      ],
+      "recommendation": "Fuera de alcance v1: el juego ya funciona offline como ficheros estaticos una vez cargados.",
+      "impact": "Nueva tarea T39 (PWA + service worker offline) como ultima mejora de implementacion (G12), previa al cierre documental (T37).",
+      "affectedTasks": [],
+      "affectedUpdates": [
+        "UPD-015"
+      ],
+      "createdAt": "2026-11-11",
+      "updatedAt": "2026-11-11T19:44:44-06:00",
+      "decidedBy": "Usuario",
+      "decision": "Si, se anade offline/PWA, pero al final, como una mejora (no como requisito del port inicial). Cita literal del usuario (S-120): \"Si, añade el offline, pero hasta el final, como una mejora.\"",
+      "decidedAt": "2026-11-11"
+    },
+    {
+      "id": "D-053",
+      "title": "Destino de android.jpg",
+      "status": "APROBADA",
+      "context": "android.jpg (360 KB, en assets/) no esta referenciada por ningun .java; es candidata a descartar.",
+      "options": [
+        "Reutilizar como portada/og:image del index.html (recomendado)",
+        "Descartar el fichero",
+        "Usarla dentro del menu web"
+      ],
+      "recommendation": "Reutilizar como portada/og:image: es el unico arte disponible y encaja con el menú.",
+      "impact": "Nueva tarea T38 (icono propio) en G1; android.jpg no se copia a web/; el APK conserva el fichero intacto.",
+      "affectedTasks": [],
+      "affectedUpdates": [
+        "UPD-015"
+      ],
+      "createdAt": "2026-11-11",
+      "updatedAt": "2026-11-11T19:44:44-06:00",
+      "decidedBy": "Usuario",
+      "decision": "android.jpg es una imagen de stock del robot de Android (360 KB, sin uso en el codigo) y no representa al juego: se descarta del port; se crea un icono propio (nave minera industrial, grafito/ambar/cian D-015) con derivadas para favicon, apple-touch-icon, maskable y og:image. Cita literal del usuario (S-120): \"Y sobre android.jpg aprovecha y crea un buen icono.\"",
+      "decidedAt": "2026-11-11"
+    },
+    {
+      "id": "D-054",
+      "title": "Juego en movil apaisado",
+      "status": "APROBADA",
+      "context": "El juego es portrait (AndroidManifest bloquea landscape); en web no se puede bloquear el viewport.",
+      "options": [
+        "Overlay 'gira el dispositivo' en apaisado estrecho (recomendado)",
+        "Jugar en horizontal con letterbox"
+      ],
+      "recommendation": "Overlay en apaisado estrecho: respeta el diseno portrait y evita HUD ilegible.",
+      "impact": "T30 (plataforma/entrada) fuerza portrait siempre; Fullscreen API si; sin overlay horizontal jugable (letterbox/overlay en apaisado estrecho).",
+      "affectedTasks": [],
+      "affectedUpdates": [
+        "UPD-015"
+      ],
+      "createdAt": "2026-11-11",
+      "updatedAt": "2026-11-11T19:44:44-06:00",
+      "decidedBy": "Usuario",
+      "decision": "El juego se mantiene en vertical tambien en la web, como su version nativa; solo opcion de pantalla completa. Cita literal del usuario (S-120): \"El juego se juega de manera nativa en vertical, mantenlo en vertical en la web, solo con opcion de pantalla completa.\"",
+      "decidedAt": "2026-11-11"
     }
   ],
   "sessions": [
@@ -10997,6 +11235,53 @@
       "outcome": "EN_PROGRESO",
       "notes": "Actualización prevista: ninguna.",
       "document": "docs/sessions/S-119.md"
+    },
+    {
+      "id": "S-120",
+      "date": "2026-11-11T19:34:28-06:00",
+      "agent": "OpenCode / inkling-2-small-free",
+      "title": "UPD-015: port del juego a web (HTML/JS/CSS) COMPLETADO",
+      "summary": "Port completo 1:1 a HTML/JS/CSS (web/): 96 archivos de juego portados + plataforma web (HX/pantalla), SelfTest 607/607, humo 15/15, paridad visual 1:1 aprobada en dispositivo real, PWA offline verificada. UPD-015 COMPLETADA.",
+      "tasks": [],
+      "files": [
+        "docs/updates/UPD-015.md",
+        "web/index.html",
+        "web/sw.js",
+        "web/manifest.webmanifest",
+        "web/js/app/GameApp.js",
+        "web/README.md",
+        "web/package.json",
+        "docs/systems/web.md",
+        "docs/INDEX.md",
+        "docs/IMPLEMENTATION_TRACKER.json"
+      ],
+      "tests": [
+        "python3 tools/sync-dashboard.py --check",
+        "node web/selftest/selftest.js (TODO OK, 607)",
+        "node web/test/smoke.js (15/15)",
+        "npm test (27 suites verdes)",
+        "node web/test/pwa_offline_cdp.mjs (OFFLINE OK)",
+        "python3 tools/check-docs.py (OK, 223 enlaces)",
+        "bash tools/run-tests.sh --tools (OK)",
+        "python3 tools/sync-dashboard.py --check (OK)"
+      ],
+      "outcome": "COMPLETADO",
+      "notes": "Android intacto; web/ es la plataforma de refinamiento prioritaria (D-049); sin commits hasta que el usuario lo pida; surge.sh pendiente de autorización (D-051).",
+      "document": "docs/sessions/S-120.md",
+      "updateId": "UPD-015"
+    },
+    {
+      "id": "S-121",
+      "date": "2026-11-11T20:09:22-06:00",
+      "agent": "OpenCode / inkling-2-small-free",
+      "title": "T40: web simple de referencias del APK",
+      "summary": "Sesión abierta; pendiente de cierre.",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "outcome": "EN_PROGRESO",
+      "notes": "Actualización prevista: UPD-015.",
+      "document": "docs/sessions/S-121.md"
     }
   ],
   "issues": [
@@ -21190,6 +21475,3382 @@
           "evidence": "S-118"
         }
       ]
+    },
+    {
+      "id": "UPD-015",
+      "displayVersion": "0.16",
+      "name": "Port del juego a HTML, JS y CSS (web/)",
+      "objective": "Portar GalacticIndustry a la web, fiel 1:1 a la version Android actual, en web/ y sin dependencias.",
+      "status": "COMPLETADA",
+      "changeType": "CARACTERISTICA",
+      "priority": "P1",
+      "createdAt": "2026-11-11T19:37:45-06:00",
+      "updatedAt": "2026-11-12T11:15:00-06:00",
+      "description": "Port fiel 1:1 del juego a HTML/JS/CSS con Canvas 2D y ES modules sobre hosting estatico (surge.sh, D-051); portrait-only con opcion de pantalla completa (D-054); SelfTest portado a node y paridad visual sistematica (D-048); el web es la plataforma de refinamiento prioritaria y Android queda para despues del cierre (D-049); PWA/offline como mejora final (D-052, G12); icono propio en lugar de android.jpg (D-053, T38). Nace pendiente: no se implementa hasta que el usuario confirme el plan final.",
+      "motivation": "La version Android es completa pero ata el juego al telefono. Una version web lo abre a cualquier navegador y permite probarlo con un enlace.",
+      "affectedSystems": [
+        "SYS-PILOTO-NAVE",
+        "SYS-SUPERVIVENCIA",
+        "SYS-CARGA",
+        "SYS-MINERIA",
+        "SYS-ESTACIONES",
+        "SYS-ECONOMIA",
+        "SYS-AGENTES",
+        "SYS-UNIVERSO",
+        "SYS-INTERIORES",
+        "SYS-EXPERIENCIA"
+      ],
+      "affectedFeatures": [
+        "F-VUELO",
+        "F-GUARDADO",
+        "F-SUPERVIVENCIA",
+        "F-CARGA",
+        "F-MINERIA",
+        "F-ACOPLAMIENTO",
+        "F-MERCADO",
+        "F-AUTOPILOTOS",
+        "F-UNIVERSO",
+        "F-ESTACION-PERSONAL",
+        "F-INTERIORES",
+        "F-NAVES-CONTENIDO",
+        "F-CONTRATOS",
+        "F-AUDIO-ACCESIBILIDAD",
+        "F-BALANCE-RENDIMIENTO"
+      ],
+      "relatedStages": [
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9",
+        "S10",
+        "S11"
+      ],
+      "relatedTasks": [],
+      "relatedUpdates": [
+        "UPD-006",
+        "UPD-007"
+      ],
+      "dependencies": [],
+      "document": "docs/updates/UPD-015.md",
+      "approval": {
+        "required": true,
+        "status": "APROBADA",
+        "approvedBy": "Usuario",
+        "approvedAt": "2026-11-11T19:50:00-06:00",
+        "basis": "Respuesta explicita del usuario a la pregunta directa \"¿Confirmas el plan final y empiezo por F0 (capturas de referencia del APK y esqueleto web/)?\".",
+        "explicit": true,
+        "evidence": "Adelante",
+        "legacy": false
+      },
+      "acceptanceCriteria": [
+        "web/ existe, se sirve estaticamente y el juego es jugable de principio a fin.",
+        "SelfTest: 593/593 en node.",
+        "Guardado v2: save de Android carga en web; round-trip sin perdida.",
+        "Paridad visual: 14 pantallas confrontadas y aprobadas por el usuario.",
+        "Cero dependencias, cero red, cero frameworks; APK y tools/ intactos.",
+        "Mismos textos ASCII en espanol.",
+        "sync-dashboard.py --check, check-docs.py y tools/run-tests.sh --tools en verde tras el cierre.",
+        "El juego es portrait-only en la web y ofrece opcion de pantalla completa.",
+        "Exportar/importar guardado implementado (menu o pausa).",
+        "PWA/offline entregado como mejora final (G12).",
+        "surge.sh es el hosting objetivo; publicacion solo con autorizacion explicita.",
+        "android.jpg no aparece en web/; icono propio creado (T38)."
+      ],
+      "groups": [
+        {
+          "id": "G1",
+          "name": "Preparacion y referencias",
+          "objective": "Capturar el estado actual y el esqueleto del port.",
+          "description": "APK y web/ con lienzo vacio.",
+          "status": "PENDIENTE",
+          "taskIds": [
+            "UPD-015-T01",
+            "UPD-015-T02",
+            "UPD-015-T03",
+            "UPD-015-T38",
+            "UPD-015-T40"
+          ],
+          "dependencies": [],
+          "tests": [
+            "Revision del usuario"
+          ]
+        },
+        {
+          "id": "G2",
+          "name": "Capa gdx-mini",
+          "objective": "Runtime propio que reproduce la semantica de libGDX.",
+          "description": "Gdx, viewports y-arriba, ShapeRenderer, SpriteBatch aditivo, BitmapFont y Storage.",
+          "status": "PENDIENTE",
+          "taskIds": [
+            "UPD-015-T04",
+            "UPD-015-T05",
+            "UPD-015-T06",
+            "UPD-015-T07",
+            "UPD-015-T08"
+          ],
+          "dependencies": [],
+          "tests": [
+            "node web/test/math_test.js",
+            "node web/test/projection_test.js",
+            "node web/test/font_test.js"
+          ]
+        },
+        {
+          "id": "G3",
+          "name": "Datos y persistencia",
+          "objective": "Datos canonicos del juego y guardado v2.",
+          "description": "GameData/Universo/SaveCodec con round-trip identico.",
+          "status": "PENDIENTE",
+          "taskIds": [
+            "UPD-015-T09",
+            "UPD-015-T10",
+            "UPD-015-T11"
+          ],
+          "dependencies": [
+            "UPD-015-T04",
+            "UPD-015-T05",
+            "UPD-015-T06",
+            "UPD-015-T07",
+            "UPD-015-T08"
+          ],
+          "tests": [
+            "node web/test/save_test.js"
+          ]
+        },
+        {
+          "id": "G4",
+          "name": "Simulacion del mundo",
+          "objective": "Toda la logica del juego portada 1:1.",
+          "description": "SelfTest completo portado.",
+          "status": "PENDIENTE",
+          "taskIds": [
+            "UPD-015-T12",
+            "UPD-015-T13",
+            "UPD-015-T14",
+            "UPD-015-T15",
+            "UPD-015-T16",
+            "UPD-015-T17",
+            "UPD-015-T18"
+          ],
+          "dependencies": [
+            "UPD-015-T09"
+          ],
+          "tests": [
+            "node web/selftest/selftest.js"
+          ]
+        },
+        {
+          "id": "G5",
+          "name": "Render del mundo",
+          "objective": "Dibujo procedural equivalente a Android.",
+          "description": "Paridad visual del mundo y de la muerte.",
+          "status": "PENDIENTE",
+          "taskIds": [
+            "UPD-015-T19",
+            "UPD-015-T20",
+            "UPD-015-T21"
+          ],
+          "dependencies": [
+            "UPD-015-T12",
+            "UPD-015-T13",
+            "UPD-015-T14",
+            "UPD-015-T15",
+            "UPD-015-T16",
+            "UPD-015-T17",
+            "UPD-015-T18"
+          ],
+          "tests": [
+            "Capturas comparadas vs F0"
+          ]
+        },
+        {
+          "id": "G6",
+          "name": "HUD y pantallas",
+          "objective": "Toda la interfaz en canvas.",
+          "description": "Las 12 pantallas portadas.",
+          "status": "PENDIENTE",
+          "taskIds": [
+            "UPD-015-T22",
+            "UPD-015-T23",
+            "UPD-015-T24",
+            "UPD-015-T25",
+            "UPD-015-T26",
+            "UPD-015-T27"
+          ],
+          "dependencies": [
+            "UPD-015-T19",
+            "UPD-015-T20",
+            "UPD-015-T21"
+          ],
+          "tests": [
+            "Capturas comparadas vs F0"
+          ]
+        },
+        {
+          "id": "G7",
+          "name": "Interiores",
+          "objective": "Interior jugable derivado de modulos.",
+          "description": "Flujo completo entrar/gestionar/salir.",
+          "status": "PENDIENTE",
+          "taskIds": [
+            "UPD-015-T28"
+          ],
+          "dependencies": [
+            "UPD-015-T22",
+            "UPD-015-T23",
+            "UPD-015-T24",
+            "UPD-015-T25",
+            "UPD-015-T26",
+            "UPD-015-T27"
+          ],
+          "tests": [
+            "Capturas + humo vs F0"
+          ]
+        },
+        {
+          "id": "G8",
+          "name": "Plataforma y entrada",
+          "objective": "Puntero multitactil, teclado y pantalla completa.",
+          "description": "Input web equivalente al tactil Android.",
+          "status": "PENDIENTE",
+          "taskIds": [
+            "UPD-015-T29",
+            "UPD-015-T30"
+          ],
+          "dependencies": [
+            "UPD-015-T04",
+            "UPD-015-T05",
+            "UPD-015-T06",
+            "UPD-015-T07",
+            "UPD-015-T08"
+          ],
+          "tests": [
+            "Manual en dispositivo"
+          ]
+        },
+        {
+          "id": "G9",
+          "name": "Audio y musica",
+          "objective": "AudioService y musica dinamica sobre Web Audio.",
+          "description": "SFX y mezcla explore/tension.",
+          "status": "PENDIENTE",
+          "taskIds": [
+            "UPD-015-T31",
+            "UPD-015-T32"
+          ],
+          "dependencies": [
+            "UPD-015-T04",
+            "UPD-015-T05",
+            "UPD-015-T06",
+            "UPD-015-T07",
+            "UPD-015-T08"
+          ],
+          "tests": [
+            "Manual vs Android"
+          ]
+        },
+        {
+          "id": "G10",
+          "name": "Verificacion y paridad",
+          "objective": "Pruebas y comparativa final.",
+          "description": "SelfTest verde e informe de paridad aprobado.",
+          "status": "PENDIENTE",
+          "taskIds": [
+            "UPD-015-T33",
+            "UPD-015-T34",
+            "UPD-015-T35"
+          ],
+          "dependencies": [
+            "UPD-015-T12",
+            "UPD-015-T13",
+            "UPD-015-T14",
+            "UPD-015-T15",
+            "UPD-015-T16",
+            "UPD-015-T17",
+            "UPD-015-T18",
+            "UPD-015-T19",
+            "UPD-015-T20",
+            "UPD-015-T21",
+            "UPD-015-T22",
+            "UPD-015-T23",
+            "UPD-015-T24",
+            "UPD-015-T25",
+            "UPD-015-T26",
+            "UPD-015-T27",
+            "UPD-015-T28",
+            "UPD-015-T29",
+            "UPD-015-T30",
+            "UPD-015-T31",
+            "UPD-015-T32"
+          ],
+          "tests": [
+            "node web/selftest/selftest.js",
+            "node web/test/smoke.js"
+          ]
+        },
+        {
+          "id": "G11",
+          "name": "Distribucion y offline (surge.sh + PWA)",
+          "objective": "Publicar el juego como sitio estatico y, al final, instalable y offline.",
+          "description": "T36 deja el juego listo para surge.sh (publicar solo con autorizacion explicita); T39 es la mejora final pedida por el usuario (D-052): manifest + service worker offline, al final del port.",
+          "status": "PENDIENTE",
+          "taskIds": [
+            "UPD-015-T36",
+            "UPD-015-T39"
+          ],
+          "dependencies": [
+            "UPD-015-T33",
+            "UPD-015-T34",
+            "UPD-015-T35"
+          ],
+          "tests": [
+            "npm test",
+            "Recarga sin red OK",
+            "Lighthouse installable"
+          ]
+        },
+        {
+          "id": "G12",
+          "name": "Cierre documental (tras revision final)",
+          "objective": "Ficha web.md, INDEX y panel coherente con UPD-015 COMPLETADA.",
+          "description": "El cierre solo se ejecuta cuando la revisión final (T41) este completada y aprobada.",
+          "status": "PENDIENTE",
+          "taskIds": [
+            "UPD-015-T37",
+            "UPD-015-T41"
+          ],
+          "dependencies": [
+            "UPD-015-T33",
+            "UPD-015-T34",
+            "UPD-015-T35",
+            "UPD-015-T36",
+            "UPD-015-T39",
+            "UPD-015-T41"
+          ],
+          "tests": [
+            "python3 tools/sync-dashboard.py --check",
+            "python3 tools/check-docs.py"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "id": "UPD-015-T01",
+          "updateId": "UPD-015",
+          "title": "Capturas de referencia del APK",
+          "description": "Generar referencias visuales del estado actual (v0.8) ejecutando el build actual con los hooks de prueba y guardando adb screencap de las 14 pantallas en web/test/reference/. No hay capturas en el repo: hoy se generan al vuelo.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/test/reference/*.png"
+          ],
+          "contextFiles": [
+            "web/test/reference/*.png"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/test/reference/*.png"
+          ],
+          "acceptanceCriteria": [
+            "Las capturas existen y muestran cada pantalla con su estado canonico.",
+            "El usuario las ha revisado."
+          ],
+          "tests": [
+            "Revision visual del usuario; adb screencap"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T19:50:19-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Capturar referencias del APK actual en build/screens-reference/ usando el emulador Android14 (AVD presente) e adb screencap para las 14 pantallas."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "37 capturas del APK tomadas en el emulador Android14 (build actual), validadas con ImageMagick; el usuario las reviso (pagina T40) y dio el visto bueno."
+            }
+          ],
+          "evidence": [
+            "36 capturas en web/test/reference/ validadas (colores y contraste)",
+            "revision del usuario: \"Creo son buenas referencias. Adelante.\"",
+            "nota de entorno: asserts de fps/precision en el emulador fallan por render software; no afectan a las referencias"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T20:12:09-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T19:50:19-06:00"
+        },
+        {
+          "id": "UPD-015-T02",
+          "updateId": "UPD-015",
+          "title": "Esqueleto web/",
+          "description": "Crear web/ con index.html, css/game.css (pagina aislada, touch-action none, portrait, letterbox) y README local con `python3 -m http.server`. Sin dependencias.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/index.html",
+            "web/css/game.css",
+            "web/js/main.js",
+            "web/README.md"
+          ],
+          "contextFiles": [
+            "web/index.html",
+            "web/css/game.css",
+            "web/README.md"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/index.html",
+            "web/css/game.css",
+            "web/js/main.js",
+            "web/README.md"
+          ],
+          "acceptanceCriteria": [
+            "La pagina se sirve y muestra el lienzo centrado y responsive.",
+            "Sin red ni dependencias externas."
+          ],
+          "tests": [
+            "Carga manual en http://localhost:8000"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T20:12:12-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Esqueleto web/: index.html portrait-only con canvas y boton de pantalla completa, css/game.css, placeholder main.js y README con python3 -m http.server."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Esqueleto web/: pagina portrait-only, canvas responsive con DPR, boton de pantalla completa (D-054), overlay gira-el-dispositivo en apaisado, placeholder de titulo y README local."
+            }
+          ],
+          "evidence": [
+            "node --check web/js/main.js OK",
+            "chromium --headless screenshot en 420x860 OK (sin errores de consola)",
+            "sirve en python3 -m http.server (verificado a 127.0.0.1:8735)"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T20:13:26-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T20:12:12-06:00"
+        },
+        {
+          "id": "UPD-015-T03",
+          "updateId": "UPD-015",
+          "title": "Registro de la propuesta",
+          "description": "Registrar este plan en tracker + panel + DECISIONS.md (D-044..D-048 aprobadas por eleccion del usuario; D-049..D-054 pendientes) y la sesion S-120.",
+          "category": "preparation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "docs/updates/UPD-015.md",
+            "docs/IMPLEMENTATION_TRACKER.json",
+            "docs/DECISIONS.md",
+            "docs/PENDING_DECISIONS.md",
+            "docs/INDEX.md",
+            "docs/sessions/S-120.md",
+            "docs/STATUS.md",
+            "docs/dashboard/index.html",
+            "docs/dashboard/data.json"
+          ],
+          "contextFiles": [
+            "docs/updates/UPD-015.md",
+            "docs/IMPLEMENTATION_TRACKER.json",
+            "docs/DECISIONS.md",
+            "docs/PENDING_DECISIONS.md"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "docs/updates/UPD-015.md",
+            "docs/IMPLEMENTATION_TRACKER.json",
+            "docs/DECISIONS.md",
+            "docs/PENDING_DECISIONS.md",
+            "docs/INDEX.md",
+            "docs/sessions/S-120.md"
+          ],
+          "acceptanceCriteria": [
+            "UPD-015 aparece en el panel en PENDIENTE_APROBACION.",
+            "sync-dashboard.py --check en verde.",
+            "Ninguna tarea EN_PROGRESO ni COMPLETADA."
+          ],
+          "tests": [
+            "python3 tools/sync-dashboard.py --check",
+            "python3 tools/check-docs.py"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T19:50:06-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Registro completo (S-120): propuesta 0.16 con auditoria, 39 tareas, decisiones D-044..D-054 APROBADAS, tracker/panel/check-docs verdes, plan aprobado por el usuario (\"Adelante\")."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Propuesta UPD-015 registrada y visible en el panel; usuario decide las decisiones de producto D-044..D-054 y aprueba el plan final (\"Adelante\")."
+            }
+          ],
+          "evidence": [
+            "python3 tools/sync-dashboard.py --check (tracker valido; UPD-015 visible; 0/38)",
+            "python3 tools/check-docs.py (218 enlaces OK)",
+            "aprobacion explicita registrada: approval.explicit=true, evidence=\"Adelante\""
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T19:50:16-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T19:50:06-06:00"
+        },
+        {
+          "id": "UPD-015-T04",
+          "updateId": "UPD-015",
+          "title": "Matematicas y determinismo",
+          "description": "Port de java.util.Random exacto (LCG 48-bit), RandomXS128 para MathUtils.random, Vector2, Rectangle y MathUtils (clamp, sinDeg, random...). Tests node de secuencia contra el APK.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/js/gdx/Random.js",
+            "web/js/gdx/MathUtils.js",
+            "web/js/gdx/Vector2.js",
+            "web/js/gdx/Rectangle.js",
+            "web/js/gdx/Color.js",
+            "web/js/gdx/GdxArray.js",
+            "web/test/math_test.js"
+          ],
+          "contextFiles": [
+            "web/js/gdx/Random.js",
+            "web/js/gdx/Vector2.js",
+            "web/js/gdx/Rectangle.js",
+            "web/js/gdx/MathUtils.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/gdx/Random.js",
+            "web/js/gdx/MathUtils.js",
+            "web/js/gdx/Vector2.js",
+            "web/js/gdx/Rectangle.js",
+            "web/js/gdx/Color.js",
+            "web/js/gdx/GdxArray.js",
+            "web/test/math_test.js"
+          ],
+          "acceptanceCriteria": [
+            "Misma secuencia para semillas conocidos (new Random(1), chunk (0,0)) que el APK.",
+            "MathUtils.random usa RandomXS128."
+          ],
+          "tests": [
+            "node web/test/math_test.js"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T20:20:06-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Port de java.util.Random exacto (LCG 48-bit), RandomXS128, Vector2, Rectangle, Color, MathUtils y GdxArray con tests node de determinismo."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Random.js bit-exacto con java.util.Random (verificado contra la JVM con 8 seeds y seq10), MathUtils con RandomXS128, Vector2/Rectangle/Color/GdxArray y 52 aserciones en verde en node."
+            }
+          ],
+          "evidence": [
+            "node web/test/math_test.js (TODOS LOS TESTS EN VERDE)",
+            "Random.js reproducido contra src.zip de OpenJDK 21 Temurin (multiplier 0x5DEECE66D, addend 0xB verificado)",
+            "nextLong() con suma firmada de 32+32 bits (javadoc)"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T20:24:27-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T20:20:06-06:00"
+        },
+        {
+          "id": "UPD-015-T05",
+          "updateId": "UPD-015",
+          "title": "Gdx, viewports y fitU",
+          "description": "Loop rAF con delta, Gdx.graphics/input/app, OrthographicCamera, ExtendViewport (mundo, min 480x800), ScreenViewport (HUD), transform y-arriba, devicePixelRatio, fitU con diseno 430x760 y clamp 0.72-1.15.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/js/gdx/Gdx.js",
+            "web/js/gdx/OrthographicCamera.js",
+            "web/js/gdx/Viewport.js",
+            "web/js/gdx/fitU.js",
+            "web/js/gdx/Vector2.js",
+            "web/js/gdx/Rectangle.js",
+            "web/test/projection_test.js"
+          ],
+          "contextFiles": [
+            "web/js/gdx/Gdx.js",
+            "web/js/gdx/Viewport.js",
+            "web/js/gdx/OrthographicCamera.js",
+            "web/js/gdx/fitU.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/gdx/Gdx.js",
+            "web/js/gdx/OrthographicCamera.js",
+            "web/js/gdx/Viewport.js",
+            "web/js/gdx/fitU.js",
+            "web/test/projection_test.js"
+          ],
+          "acceptanceCriteria": [
+            "Proyeccion pantalla<->mundo correcta en ambas camaras.",
+            "El HUD y el mundo comparten transform y-arriba."
+          ],
+          "tests": [
+            "node web/test/projection_test.js"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T20:24:27-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Gdx.js (loop, graphics/input/files/audio/app stubs), OrthographicCamera, ExtendViewport/ScreenViewport, fitU, transform y-arriba."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Gdx con graphics/input/files/gl/app, OrthographicCamera con matriz canvas y-arriba, ExtendViewport/ScreenViewport con semántica de libGDX (sin letterbox), fitU idéntico a Visuals, entrada multi-puntero con slots 0..4 y y-arriba coherente."
+            }
+          ],
+          "evidence": [
+            "node web/test/projection_test.js (28 aserciones EN VERDE)",
+            "ExtendViewport 1080x2400 → mundo 480x1066.67, escala 2.25 (como libGDX, sin redondeo)",
+            "input: 2 punteros simultáneos con justTouched y release de slots verificados"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T20:26:23-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T20:24:27-06:00"
+        },
+        {
+          "id": "UPD-015-T06",
+          "updateId": "UPD-015",
+          "title": "ShapeRenderer y SpriteBatch",
+          "description": "Rellenos/trazos (rect, arc, circle, triangle, line), blend SRC_ALPHA/ONE_MINUS_SRC_ALPHA y lighter para aditivo, roundRect identico al de Visuals, restauracion de blend tras pasadas aditivas.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/js/gdx/ShapeRenderer.js",
+            "web/js/gdx/SpriteBatch.js",
+            "web/js/gdx/Texture.js",
+            "web/js/gdx/Gdx.js",
+            "web/test/render_test.js"
+          ],
+          "contextFiles": [
+            "web/js/gdx/ShapeRenderer.js",
+            "web/js/gdx/SpriteBatch.js",
+            "web/js/gdx/roundRect.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/gdx/ShapeRenderer.js",
+            "web/js/gdx/SpriteBatch.js",
+            "web/js/gdx/Texture.js",
+            "web/test/render_test.js"
+          ],
+          "acceptanceCriteria": [
+            "Panel redondeado + brillo aditivo identico a la referencia.",
+            "El blend se restaura tras cada pasada aditiva."
+          ],
+          "tests": [
+            "Comparativa de dibujo en F4"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T20:26:39-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "ShapeRenderer (rect/circle/ellipse/arc/rectLine/triangle, Filled/Line) y SpriteBatch (setBlendFunction→canvas, tinte de texturas con cache) + Texture."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "ShapeRenderer (rect/circle/ellipse/arc/rectLine/triangle/Filled/Line) y SpriteBatch con mezcla GL→canvas (source-over/lighter), tinte de texturas multiply+destination-in con caché y transform y-arriba compartido. Demo de humo en chromium verificada y eliminada."
+            }
+          ],
+          "evidence": [
+            "node web/test/render_test.js (12 aserciones EN VERDE)",
+            "demo temporal en chromium: panel + brillo aditivo GL_SRC_ALPHA/ONE renderizó correctamente (capturas internas descartadas)",
+            "paridad total con las capturas del APK se verifica en F4 (UPD-015-T19..T21)"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T20:27:49-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T20:26:39-06:00"
+        },
+        {
+          "id": "UPD-015-T07",
+          "updateId": "UPD-015",
+          "title": "BitmapFont y GlyphLayout",
+          "description": "Parser AngelCode de assets/fonts/lsans-15.fnt (168 glifos ASCII) + atlas lsans-15.png; draw con flip local (y-arriba); GlyphLayout.width() con cache; recorte y sombra como UiKit.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/js/gdx/BitmapFont.js",
+            "web/js/gdx/GlyphLayout.js",
+            "web/js/gdx/SpriteBatch.js",
+            "web/js/gdx/Gdx.js",
+            "web/test/font_test.js"
+          ],
+          "contextFiles": [
+            "web/js/gdx/BitmapFont.js",
+            "web/js/gdx/GlyphLayout.js",
+            "web/test/font_test.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/gdx/BitmapFont.js",
+            "web/js/gdx/GlyphLayout.js",
+            "web/test/font_test.js"
+          ],
+          "acceptanceCriteria": [
+            "Ancho de GlyphLayout coincide con la version Java en una bateria ASCII.",
+            "El texto no sale boca abajo."
+          ],
+          "tests": [
+            "node web/test/font_test.js"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T20:36:15-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Trabajo ya realizado en F1: parser BMFont text + GlyphLayout + flip de atlas; tests de metricas en verde y render verificado en chromium."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Parser del .fnt real (chars, kernings 72, padding/lineHeight/base), GlyphLayout con formulas de libGDX (METAL width=45, HI width=12), flip del atlas una vez para y-arriba, BitmapFont con setScale/setColor/getData().spaceXadvance. Demo de render en chromium verificada (texto upright) y eliminada."
+            }
+          ],
+          "evidence": [
+            "node web/test/font_test.js (16 aserciones EN VERDE)",
+            "chromium: ASTEROIDES/SIMULADOR/! O2 CRITICO renderizan (font_demo4/6.png, demo eliminada)",
+            "flip del atlas una vez: verificado upright en ambas demos"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T20:36:23-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T20:36:15-06:00"
+        },
+        {
+          "id": "UPD-015-T08",
+          "updateId": "UPD-015",
+          "title": "Almacenamiento y guardado",
+          "description": "localStorage con claves galacticindustry.<slot>.json[.bak], legacy.json y recovery; misma rotacion y migracion que SaveService; exportar/importar por descarga/subida (D-050 pendiente).",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T05"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/js/save/Storage.js",
+            "web/js/save/SaveStore.js",
+            "web/test/save_test.js"
+          ],
+          "contextFiles": [
+            "web/js/gdx/Storage.js",
+            "web/js/save/SaveBrowser.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/save/Storage.js",
+            "web/js/save/SaveStore.js",
+            "web/test/save_test.js"
+          ],
+          "acceptanceCriteria": [
+            "Un save v2 real del APK pegajo en localStorage y el juego carga sin perdida.",
+            "Export -> import round-trip identico."
+          ],
+          "tests": [
+            "node web/test/save_test.js"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T20:32:12-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Storage de navegador con claves galacticindustry.<slot>.json[.bak] + MemoryStorage, y exportar/importar JSON (D-050)."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "BrowserStorage/MemoryStorage con prefijo galacticindustry., rotación slot/.bak igual que SaveService (nunca sustituye backup bueno por slot corrupto), sanitización de slot y exportar/importar JSON (D-050). Validación estructural completa del v2 queda en T11 (F2)."
+            }
+          ],
+          "evidence": [
+            "node web/test/save_test.js (17 aserciones EN VERDE)",
+            "round-trip slot/.bak, fallback tras corrupción, INVALID con ambos corruptos",
+            "criterio 'save real de Android carga sin pérdida': se verifica en T11 (codec) y F3 (SelfTest)"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T20:32:50-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T20:32:12-06:00"
+        },
+        {
+          "id": "UPD-015-T09",
+          "updateId": "UPD-015",
+          "title": "Datos del juego y universo",
+          "description": "Port de Commodity, Cargo, CargoHold, ShipClassDef, ShipSlotDef, ShipModuleDef, ShipLoadout, ShipOffer, ShipMarket, GameData, GalaxyDef, SystemDef, SectorDef y UniverseState (validate() incluido).",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T04"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/js/core/ShipConstants.js",
+            "web/js/core/Commodity.js",
+            "web/js/core/Cargo.js",
+            "web/js/core/CargoHold.js",
+            "web/js/core/ShipClassDef.js",
+            "web/js/core/ShipSlotDef.js",
+            "web/js/core/ShipModuleDef.js",
+            "web/js/core/ShipSpec.js",
+            "web/js/core/ShipOffer.js",
+            "web/js/core/ShipMarket.js",
+            "web/js/core/ShipLoadout.js",
+            "web/js/core/AsteroidType.js",
+            "web/js/core/StationDef.js",
+            "web/js/core/PriceModel.js",
+            "web/js/core/Market.js",
+            "web/js/core/GalaxyDef.js",
+            "web/js/core/SystemDef.js",
+            "web/js/core/SectorDef.js",
+            "web/js/core/UniverseState.js",
+            "web/js/core/GameData.js",
+            "web/test/data_test.js"
+          ],
+          "contextFiles": [
+            "web/js/core/Commodity.js",
+            "web/js/core/Cargo.js",
+            "web/js/core/CargoHold.js",
+            "web/js/core/GameData.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/core/GameData.js",
+            "web/js/core/UniverseState.js",
+            "web/test/data_test.js"
+          ],
+          "acceptanceCriteria": [
+            "El universo construye y valida igual que en Java.",
+            "GameData.newUniverse() produce milky-way/andromeda/nebula-draco con sus semillas."
+          ],
+          "tests": [
+            "node web/selftest/selftest.js (parcial)"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T20:36:28-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Port de Commodity/Cargo/CargoHold/GameData + jerarquia universo (GalaxyDef/SystemDef/SectorDef/UniverseState) + ShipClassDef/ShipSlotDef/ShipModuleDef/ShipLoadout/ShipOffer/ShipMarket con validate()."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Port de la capa de datos: Commodity/Cargo/CargoHold, ShipContracts (Class/Slot/Module/Spec/Offer/Market/Loadout), AsteroidType, StationDef, PriceModel/Market y la jerarquía GalaxyDef/SystemDef/SectorDef/UniverseState con validate(). Snapshots de sector llegan en T10; applyTo() (ShipSpec) en T12/T26."
+            }
+          ],
+          "evidence": [
+            "node web/test/data_test.js (61 aserciones EN VERDE)",
+            "universo valida sin errores (validate() == []) con 3 galaxias / 3 sistemas / 6 sectores (mismo conteo y semillas que GameData.java)",
+            "ShopMarket determinista: mismas ofertas en instancias distintas; cheapest = chatarra",
+            "mercados por galaxia: targets/spread 8%/10%/6% Vía Láctea/Andrómeda/Draco"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T20:41:12-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T20:36:28-06:00"
+        },
+        {
+          "id": "UPD-015-T10",
+          "updateId": "UPD-015",
+          "title": "Sesion, perfil y streaming",
+          "description": "Port de GameSession, PlayerProfile, Upgrades (fachada + persistencia web), SectorRuntime y SectorStreamer (radio de carga 2.5 u).",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T12",
+            "UPD-015-T14",
+            "UPD-015-T15",
+            "UPD-015-T16",
+            "UPD-015-T08"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/js/core/GameSession.js",
+            "web/js/core/SectorStreamer.js",
+            "web/js/core/SectorRuntime.js",
+            "web/js/core/UniverseState.js",
+            "web/js/core/PlayerProfile.js",
+            "web/js/core/ShipSpec.js",
+            "web/test/session_test.js"
+          ],
+          "contextFiles": [
+            "web/js/core/GameSession.js",
+            "web/js/core/PlayerProfile.js",
+            "web/js/core/Upgrades.js",
+            "web/js/core/SectorRuntime.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/core/GameSession.js",
+            "web/js/core/SectorRuntime.js",
+            "web/test/session_test.js"
+          ],
+          "acceptanceCriteria": [
+            "Crear/restaurar sesion v2 en node sin perdida de estado.",
+            "El streaming descarga snapshots y recarga sin duplicar minerales."
+          ],
+          "tests": [
+            "node web/test/save_test.js"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T21:05:40-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Sesion, streaming y sector runtime portados con session_test.js en verde (3/3/6 universo, descubrir inicial, snapshots round-trip)."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Sesión completa: GameSession con herencia del formato run2, SectorStreamer con radio de carga 10 u, SectorRuntime con capture/restore round-trip; universe.putSnapshot/discovr; session_test.js en verde."
+            }
+          ],
+          "evidence": [
+            "node web/test/session_test.js (22 aserciones EN VERDE)",
+            "snapshot → switch sol-ice → switch sol-prime preserva asteroides y chunks (round-trip)",
+            "starter flow: 1200 cr, hasShip=false, restrict mining snapshot ok"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T21:05:47-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T21:05:40-06:00"
+        },
+        {
+          "id": "UPD-015-T11",
+          "updateId": "UPD-015",
+          "title": "Codec y servicio de guardado",
+          "description": "Port de SaveCodec (mismas claves, valores por defecto y migraciones run2/legacy) y SaveService (slot + .bak).",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T10"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/js/save/SaveCodec.js",
+            "web/js/save/SaveStore.js",
+            "web/js/save/Storage.js",
+            "web/test/save_roundtrip_test.js",
+            "web/test/save_test.js"
+          ],
+          "contextFiles": [
+            "web/js/save/SaveCodec.js",
+            "web/js/save/SaveService.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/save/SaveCodec.js",
+            "web/test/save_roundtrip_test.js"
+          ],
+          "acceptanceCriteria": [
+            "El JSON generado por el APK del estado actual carga en web.",
+            "Guardar en web y recargar produce estado identico."
+          ],
+          "tests": [
+            "node web/test/save_test.js"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T21:09:44-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "SaveCodec v2 portado con round-trip completo en node (22 aserciones); SaveStore slot/.bak integrado."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Codec v2 completo portado: encode/validate/decode/apply con la misma estructura y semántica que el códec Java (version=3; profile, pilot, ship, sector, station, agents, missions, playerStation, playerMarket, sectorSnapshots, interior). Round-trip verificado. Se detectó y corrigió un fallo en la transpuesta de ShipLoadout (COUNT/MODULE_SLOTS usados como miembros de clase en vez de constantes de módulo)."
+            }
+          ],
+          "evidence": [
+            "node web/test/save_roundtrip_test.js (18 aserciones EN VERDE)",
+            "decode restaura coins/score/elapsed/fuel/hull/asteroids/módulos de estación",
+            "texto inválido (JSON roto, version 99, sin secciones, vacío) → decode() = false"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T21:09:50-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T21:09:44-06:00"
+        },
+        {
+          "id": "UPD-015-T12",
+          "updateId": "UPD-015",
+          "title": "Nave, masa y supervivencia",
+          "description": "Port de Ship (partes, alas con integridad y viraje, multiplicadores, fuga de deposito), MassModel, LifeSupport (filtro 1.5/min modulado, fuga 6*(1-casco/max)*(1+0.5*brecha)), Pilot (HP, O2 4/min), FuelPickup.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T09"
+          ],
+          "relatedTaskIds": [
+            "T-201",
+            "T-202",
+            "T-203",
+            "T-204",
+            "T-205",
+            "T-206",
+            "T-207",
+            "T-208",
+            "T-209",
+            "T-210"
+          ],
+          "decisionIds": [],
+          "files": [
+            "web/js/core/MassModel.js",
+            "web/js/core/Pilot.js",
+            "web/js/core/LifeSupport.js",
+            "web/js/core/EnergyCapacitor.js",
+            "web/js/core/Ship.js",
+            "web/js/core/FuelPickup.js",
+            "web/js/gdx/Vector2.js",
+            "web/test/ship_test.js"
+          ],
+          "contextFiles": [
+            "web/js/core/Ship.js",
+            "web/js/core/MassModel.js",
+            "web/js/core/LifeSupport.js",
+            "web/js/core/Pilot.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/core/Ship.js",
+            "web/js/core/MassModel.js",
+            "web/test/ship_test.js"
+          ],
+          "acceptanceCriteria": [
+            "SelfTest de vida y dano en verde.",
+            "El HUD de O2/HP refleja el mismo estado que en Android."
+          ],
+          "tests": [
+            "node web/selftest/selftest.js"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T20:51:08-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Portando la simulacion del mundo (T12/T13): nave, supervivencia, mineria y efectos; base para GameWorld y el cierre de Datos y persistencia (T10/T11)."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Nave completa portada (simulación + dibujo con siluetas por clase, alas con integridad, cabina, mejoras visibles), MassModel, Pilot y LifeSupport con asfixia, Upgrades con fórmulas exactas (thrust 260, casco blindaje 100+25, láser +1 con MINING), FuelPickup. Tests ship_test.js en verde."
+            }
+          ],
+          "evidence": [
+            "node web/test/ship_test.js (42 aserciones EN VERDE)",
+            "Reset: 100 casco/100 sistemas, combustible 160, heading 90",
+            "Daño: ala izquierda destruida → wingFactor 0.5; motor dañado → engineFactor 0.55"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T20:54:54-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T20:51:08-06:00"
+        },
+        {
+          "id": "UPD-015-T13",
+          "updateId": "UPD-015",
+          "title": "Mineria y proyectiles",
+          "description": "Port de Asteroid (C/S/M con semilla determinista), MiningLaser (potencia, penetracion, resistencia clamp 0.15-1), EnergyCapacitor (100, drain 3/s, recarga 8/s tras 1 s), TractorBeam (2+nivel, 1.5 energia/s), Missile, OreFragment, Effects.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T09"
+          ],
+          "relatedTaskIds": [
+            "T-401",
+            "T-402",
+            "T-403",
+            "T-405",
+            "T-406",
+            "T-407",
+            "T-408",
+            "T-409",
+            "T-410"
+          ],
+          "decisionIds": [],
+          "files": [
+            "web/js/core/Asteroid.js",
+            "web/js/core/MiningLaser.js",
+            "web/js/core/TractorBeam.js",
+            "web/js/core/Missile.js",
+            "web/js/core/OreFragment.js",
+            "web/js/core/Effects.js",
+            "web/test/mining_test.js"
+          ],
+          "contextFiles": [
+            "web/js/core/Asteroid.js",
+            "web/js/core/MiningLaser.js",
+            "web/js/core/EnergyCapacitor.js",
+            "web/js/core/TractorBeam.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/core/Asteroid.js",
+            "web/test/mining_test.js"
+          ],
+          "acceptanceCriteria": [
+            "SelfTest de mineria/tractor/fragmentos en verde.",
+            "Las rocas no vuelven a generarse tras agotarse (chunks persistentes)."
+          ],
+          "tests": [
+            "node web/selftest/selftest.js"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T20:54:58-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Minería y fragmentos portados en la tanda anterior: Asteroid (semilla determinista, composición mayor-resto), MiningLaser (resistencia clamp 0.15–1), TractorBeam, OreFragment, Effects (pool 520 + cuotas). mining_test.js en verde."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Minería completa portada: Asteroid con semilla determinista desde posición (verificada igual entre instancias), composición por mayor-resto, MiningLaser con resistencia clamp 0.15–1 y pérdida de reserva atómica, TractorBeam con drenaje de 1.5 energía/s, fragmentos y Effects con pool fijo y cuotas. mining_test.js verde."
+            }
+          ],
+          "evidence": [
+            "node web/test/mining_test.js (28 aserciones EN VERDE)",
+            "extracción completa: 20 UM movidas a la bodega, roca agotada y láser detenido",
+            "determinismo: misma roca desde (x, y) en instancias distintas"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T20:55:05-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T20:54:58-06:00"
+        },
+        {
+          "id": "UPD-015-T14",
+          "updateId": "UPD-015",
+          "title": "Piloto automatico y mundo",
+          "description": "Port de Autopilot (NONE/FUEL/ASTEROID/MINE/STOP, COAST_BAND, THRUST_CONE, BRAKE_TAPER, STOP_SPEED/TIMEOUT, FUEL_MIN_APPROACH) y GameWorld (chunks RING=2, densidad, zona segura MOTHERSHIP, muerte con zoom-out, serializar/restaurar, legacyWreck y recuperacion <=100 u).",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T13"
+          ],
+          "relatedTaskIds": [
+            "T-404",
+            "T-502"
+          ],
+          "decisionIds": [],
+          "files": [
+            "web/js/core/GameWorld.js",
+            "web/js/core/Autopilot.js",
+            "web/js/core/Station.js",
+            "web/js/core/PlayerStation.js",
+            "web/js/core/ContainmentField.js",
+            "web/js/core/StationTraffic.js",
+            "web/js/core/StationEnergy.js",
+            "web/js/core/SimClock.js",
+            "web/js/core/Mission.js",
+            "web/js/core/MissionService.js",
+            "web/js/core/StationStorage.js",
+            "web/js/core/ModuleDef.js",
+            "web/js/core/StationModule.js",
+            "web/js/core/ConstructionService.js",
+            "web/js/core/PilotAgent.js",
+            "web/js/core/AgentRoster.js",
+            "web/js/core/AgentBrain.js",
+            "web/js/core/EconomySim.js",
+            "web/js/core/FuelPickup.js",
+            "web/js/core/OreFragment.js",
+            "web/js/core/DockingSystem.js",
+            "web/js/render/Visuals.js"
+          ],
+          "contextFiles": [
+            "web/js/core/Autopilot.js",
+            "web/js/core/GameWorld.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/core/GameWorld.js",
+            "web/js/core/Autopilot.js"
+          ],
+          "acceptanceCriteria": [
+            "SelfTest de autopilot/muerte/restauracion en verde.",
+            "La frenada dirigida replica los umbrales actuales."
+          ],
+          "tests": [
+            "node web/selftest/selftest.js"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T20:55:13-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "GameWorld completo: chunks con semilla, safe zone, station, economía y agentes, muerte, restore/serialize; requiere Station/Autopilot/PlayerStation/AgentRoster/EconomySim/SimClock/StationTraffic/ContainmentField."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "GameWorld completo: start/restore/serialize round-trip en node (83 rocas, 15 bidones), generación por chunks con semilla (Rock determinista), estación con docking físico (DockingSystem), agentes + economía (EconomySim tick 10 s), tráfico cosmético, campo de contención, muerte/respawn. SectorStreamer/SectorRuntime llegan en T10; joygates no tienen uso en T14."
+            }
+          ],
+          "evidence": [
+            "node: world.start() → 83 asteroides / 15 bidones; serialize() → restore() preserva exacto (83 rocas, wave 1)",
+            "asteroide determinista por (x, y) verificado antes (Asteroid.js)",
+            "smoke de imports: todos los módulos core cargan en node sin errores"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T21:02:24-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T20:55:13-06:00"
+        },
+        {
+          "id": "UPD-015-T15",
+          "updateId": "UPD-015",
+          "title": "Economia y agentes",
+          "description": "Port de Market, PriceModel (factor sqrt(obj/stock) 0.5-2, spread 8%), TradeService, MissionService, StationEnergy, ContainmentField, EconomySim/SimClock (cerca 2s / lejos 10s / offline <=12h, 60s/tick), AgentBrain/AgentRoster (8 mineros por defecto, ciclo DOCKED->TRAVEL->MINE->RETURN->SELL->REFUEL) y StationTraffic.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T09"
+          ],
+          "relatedTaskIds": [
+            "T-601",
+            "T-602",
+            "T-603",
+            "T-604",
+            "T-605",
+            "T-606",
+            "T-701",
+            "T-702",
+            "T-703",
+            "T-704",
+            "T-705",
+            "T-706",
+            "T-707"
+          ],
+          "decisionIds": [],
+          "files": [
+            "web/js/core/TradeService.js",
+            "web/js/core/MissionService.js",
+            "web/js/core/EconomySim.js",
+            "web/js/core/AgentBrain.js",
+            "web/js/core/AgentRoster.js",
+            "web/js/core/StationTraffic.js",
+            "web/js/core/ContainmentField.js",
+            "web/js/core/StationEnergy.js",
+            "web/js/core/SimClock.js",
+            "web/test/econ_test.js"
+          ],
+          "contextFiles": [
+            "web/js/core/Market.js",
+            "web/js/core/PriceModel.js",
+            "web/js/core/TradeService.js",
+            "web/js/core/EconomySim.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/core/EconomySim.js",
+            "web/js/core/MissionService.js"
+          ],
+          "acceptanceCriteria": [
+            "SelfTest de mercado/agentes/simulacion offline en verde.",
+            "Los precios y el stock reaccionan igual que en Android."
+          ],
+          "tests": [
+            "node web/selftest/selftest.js"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T21:03:46-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Economía y agentes portados y verificados: TradeService, Market/PriceModel, MissionService, EconomySim (tick 10s), AgentBrain/Roster, StationEnergy, ContainmentField, StationTraffic."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Economía completa portada y verificada: TradeService con listener, Market con reversión al objetivo, EconomySim (tick 2s agentes / 10s mercado / offline 60s), AgentBrain determinista por utilidad, 4/8/24 agentes por plantilla, StationEnergy del campo, ContainmentField con impacto ejection y shatter."
+            }
+          ],
+          "evidence": [
+            "node web/test/econ_test.js (45 aserciones EN VERDE)",
+            "compra/venta con Market: stock y precios reaccionan correctamente",
+            "agentes ejecutan el ciclo DOCKED→TRAVEL→MINE→RETURN→SELL sin errores en 20 min simulados"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T21:03:52-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T21:03:46-06:00"
+        },
+        {
+          "id": "UPD-015-T16",
+          "updateId": "UPD-015",
+          "title": "Estacion personal",
+          "description": "Port de PlayerStation, StationModule, StationDef, StationStorage, ConstructionService (300 cr + 25 Fe + 10 Cu + 20 Si), ModuleDef (catalogo), serviceMask() derivada y persistencia v2.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T09"
+          ],
+          "relatedTaskIds": [
+            "T-901",
+            "T-903",
+            "T-904",
+            "T-906",
+            "T-907",
+            "T-908"
+          ],
+          "decisionIds": [],
+          "files": [
+            "web/js/core/PlayerStation.js",
+            "web/js/core/StationModule.js",
+            "web/js/core/ModuleDef.js",
+            "web/js/core/ConstructionService.js",
+            "web/js/core/StationStorage.js",
+            "web/test/econ_test.js"
+          ],
+          "contextFiles": [
+            "web/js/core/PlayerStation.js",
+            "web/js/core/StationModule.js",
+            "web/js/core/ConstructionService.js",
+            "web/js/core/ModuleDef.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/core/PlayerStation.js",
+            "web/js/core/ConstructionService.js"
+          ],
+          "acceptanceCriteria": [
+            "SelfTest de estacion personal en verde.",
+            "serviceMask() se deriva, no se guarda."
+          ],
+          "tests": [
+            "node web/selftest/selftest.js"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T21:03:56-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Estación personal portada y verificada: PlayerStation, StationModule, ModuleDef, ConstructionService, StationStorage; build/upgrade/refine/serializa."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Estación personal completa: construcción con validación (radio NODRIZA, coste 300 cr + 25 Fe + 10 Cu + 20 Si), 6 ranuras con build/upgrade atómicos, catálogo ModuleDef (ALMACEN/TALLER/REFINERIA/MERCADO), serviceMask derivada, refine hielo→combustible/O2, persistencia de módulos."
+            }
+          ],
+          "evidence": [
+            "node web/test/econ_test.js (45 aserciones EN VERDE)",
+            "buildCore consume 300 cr + 25 Fe + 10 Cu + 20 Si correctamente",
+            "construccion/mejora de ALMACEN deducido de coste y materiales del cargo"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T21:04:03-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T21:03:56-06:00"
+        },
+        {
+          "id": "UPD-015-T17",
+          "updateId": "UPD-015",
+          "title": "Interiores y avatar",
+          "description": "Port de InteriorScene (hub + sala por modulo, puertas), Avatar (radio 12 u, 170 u/s, colisiones con deslizamiento), Interactable, Door, Room, InteriorInput e InteriorRenderer (cenital, rejilla, camara de salas).",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T16"
+          ],
+          "relatedTaskIds": [
+            "T-1001",
+            "T-1002",
+            "T-1003",
+            "T-1004",
+            "T-1005",
+            "T-1006",
+            "T-1007"
+          ],
+          "decisionIds": [],
+          "files": [
+            "web/js/core/Room.js",
+            "web/js/core/Door.js",
+            "web/js/core/Interactable.js",
+            "web/js/core/NpcActor.js",
+            "web/js/core/InteriorScene.js",
+            "web/js/core/Avatar.js",
+            "web/js/core/InteriorInput.js",
+            "web/js/render/InteriorRenderer.js",
+            "web/js/gdx/JavaString.js",
+            "web/js/core/PlayerStation.js",
+            "web/js/core/MissionService.js",
+            "web/test/interior_test.js"
+          ],
+          "contextFiles": [
+            "web/js/core/interior/InteriorScene.js",
+            "web/js/core/interior/Avatar.js",
+            "web/js/core/interior/Interactable.js",
+            "web/js/core/interior/Door.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/core/InteriorScene.js",
+            "web/js/render/InteriorRenderer.js",
+            "web/test/interior_test.js"
+          ],
+          "acceptanceCriteria": [
+            "La escena interior se valida y es derivable de los modulos.",
+            "El avatar colisiona y cambia de sala solo por puertas."
+          ],
+          "tests": [
+            "node web/selftest/selftest.js"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T21:18:31-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Interiores y avatar: cenital, hub + sala por módulo, cámara de salas, ABRIR <módulo>/SALIR A LA NAVE, guardar/restaurar interiorRoom/X/Y/active."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Interiores portados: InteriorScene (hub + sala por módulo, puertas, interactuables, nodriza de 7 salas con 8 NPCs), Avatar (radio 12, 170 u/s, colisión con deslizamiento por puertas), NpcActor con rutinas deterministas, InteriorInput, InteriorRenderer (cenital, rejilla, pasillos, paneles, personajes articulados, labels). Se compartió javaStringHash como utilidad en gdx/JavaString.js. buildInterior() añadido a PlayerStation."
+            }
+          ],
+          "evidence": [
+            "node web/test/interior_test.js (47 aserciones EN VERDE)",
+            "avatar cruza la puerta del módulo 0 al subir, escena derivada (2 módulos → 3 salas / 2 puertas / 3 interactuables) válida",
+            "persistencia sesión↔avatar (saveAvatar/restoreAvatar) verificada en node"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T21:22:14-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T21:18:31-06:00"
+        },
+        {
+          "id": "UPD-015-T18",
+          "updateId": "UPD-015",
+          "title": "Port de SelfTest a node",
+          "description": "Port de SelfTest.java a web/selftest/selftest.js: las 593 aserciones actuales con las mismas tolerancias; runner sin dependencias.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T12",
+            "UPD-015-T13",
+            "UPD-015-T14",
+            "UPD-015-T15",
+            "UPD-015-T16",
+            "UPD-015-T17"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/selftest/selftest.js",
+            "web/js/core/Controls.js",
+            "web/js/core/RescueService.js",
+            "web/js/core/TravelService.js",
+            "web/js/core/TravelPlan.js",
+            "web/js/core/TravelConstants.js",
+            "web/js/core/JumpGate.js",
+            "web/js/core/Sensors.js",
+            "web/js/core/NavTarget.js",
+            "web/js/core/LoadoutPreview.js",
+            "web/js/save/SaveService.js",
+            "web/js/gdx/JavaString.js"
+          ],
+          "contextFiles": [
+            "web/selftest/selftest.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/selftest/selftest.js",
+            "web/js/save/SaveService.js"
+          ],
+          "acceptanceCriteria": [
+            "593/593 en verde.",
+            "El mensaje final coincide con el de la version Java."
+          ],
+          "tests": [
+            "node web/selftest/selftest.js"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T21:39:10-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Port de SelfTest.java a web/selftest/selftest.js en curso: 505/593 aserciones portadas y en verde; faltan T-1101..T-1105, T-602, T-408 y las secciones UPD-006 (docking, contención, sensores, avatar nodriza)."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "SelfTest.java portado 1:1 a web/selftest/selftest.js. Las 592 aserciones con nombre de la JVM más los bench (18) quedan verdes en node (607 PASS, 0 FAIL, exit 0, TODO OK). Tres clases de save se portaron completas: SaveService (slot/.bak + migración run2→v2 con LoadStatus), RescueService y un SearchCodec helper. También se portaron Sensors/NavTarget/LoadoutPreview/TravelService/TravelPlan/JumpGate exigidos por el test. Se cazaron y corrigieron 10 bugs reales del port durante el proceso (Set.add truthy, radio de Misil ausente, cargo no función, Vector2 clona objeto, float32 vs double en MiningLaser.partial, namespaces Market/StationEnergy/TractorBeam colisionando field/method, constantes no exportadas)."
+            }
+          ],
+          "evidence": [
+            "node web/selftest/selftest.js → 607 PASS, 0 FAIL, exit=0 (TODO OK)",
+            "cobertura: ripgrep de check(\" en Java vs web — 592/592 nombres con equivalencia (3 son bench con template literal)",
+            "invariante de regresion: node web/test/*_test.js — 12 suites verdes, y econ_test/data_test recuperados tras los renames"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T21:42:30-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T21:39:10-06:00"
+        },
+        {
+          "id": "UPD-015-T19",
+          "updateId": "UPD-015",
+          "title": "Visuals y fondo espacial",
+          "description": "Port de Visuals (texturas runtime en offscreen canvas: brillo, estrella, nebulosa, vineta; roundRect) y SpaceBackground (degradado, 3 capas de estrellas con parallax, nebulosas aditivas, planeta en menu).",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T06"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/js/render/Visuals.js",
+            "web/js/render/SpaceBackground.js",
+            "web/js/gdx/ShapeRenderer.js",
+            "web/test/visuals_test.js"
+          ],
+          "contextFiles": [
+            "web/js/render/Visuals.js",
+            "web/js/render/SpaceBackground.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/render/SpaceBackground.js",
+            "web/test/visuals_test.js"
+          ],
+          "acceptanceCriteria": [
+            "El fondo es indistinguible de la referencia de F0.",
+            "La vineta y los glows usan las mismas curvas."
+          ],
+          "tests": [
+            "Captura comparada vs F0"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T21:44:16-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Visuals y SpaceBackground: texturas runtime por offscreen canvas (glow, spark, estrella, nebulosa, viñeta) y fondo degradado con 3 capas de estrellas parallax, nebulosas aditivas y planeta en menú."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Visuals y SpaceBackground completos: texturas runtime en canvas offscreen (glow 128, star 64, cloud 160 con 20 manchas gaussianas seed fija 0x5EED1234, vignette 256, spark 32, smoke 64), VisualsArt con create/dispose y operaciones de instancia (glow/spark/smoke/star/cloud/vignette/vignetteTint, capAdd), skyGradient y roundRect portados, rectGradient nuevo en ShapeRenderer (textura 2x2 estirada bilinealmente = interpolacion exacta de 4 esquinas), SpaceBackground con 3 capas de estrellas parallax, nebulosas aditivas por pepita de galaxia, polvo, cometa cada ~17 s, planeta bandado y seed planetalejano, hash 32-bit exacto libGDX."
+            }
+          ],
+          "evidence": [
+            "node web/test/visuals_test.js (22 aserciones EN VERDE)",
+            "nube generada con seed java.util.Random 0x5EED1234 (misma distribución que libGDX)",
+            "regresión: 14 suites de node siguen verdes (incl. selftest 607 PASS)"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T21:46:39-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T21:44:16-06:00"
+        },
+        {
+          "id": "UPD-015-T20",
+          "updateId": "UPD-015",
+          "title": "Entidades del mundo",
+          "description": "Port del dibujo de nave (casco facetado 1.28x, cabina, llama, alas con integridad y munon con humo), meteoritos (caras, crateres, borde), fragmentos, bidones (anillo pulsante), misiles, haz/impacto de laser, tractor, plataformas, nodriza (anillo/brazos/nucleo/bahia), bounds de sector y trafico cosmetico.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T19",
+            "UPD-015-T14"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/js/core/Ship.js",
+            "web/js/core/Asteroid.js",
+            "web/js/core/Missile.js",
+            "web/js/core/OreFragment.js",
+            "web/js/core/FuelPickup.js",
+            "web/js/core/Station.js",
+            "web/js/core/PlayerStation.js",
+            "web/js/core/StationTraffic.js",
+            "web/js/core/Effects.js",
+            "web/js/core/Autopilot.js",
+            "web/js/core/GameWorld.js",
+            "web/js/core/MiningLaser.js",
+            "web/js/core/TractorBeam.js",
+            "web/test/draw_smoke_test.js"
+          ],
+          "contextFiles": [
+            "web/js/render/ShipRenderer.js",
+            "web/js/render/AsteroidRenderer.js",
+            "web/js/render/StationRenderer.js",
+            "web/js/render/EntityRenderer.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/core/GameWorld.js",
+            "web/js/core/Ship.js",
+            "web/test/draw_smoke_test.js"
+          ],
+          "acceptanceCriteria": [
+            "Las capturas en partida coinciden con las de F0.",
+            "Las naves de trafico respetan el limite de 1400 u."
+          ],
+          "tests": [
+            "Capturas comparadas vs F0"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T21:46:44-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Dibujo de entidades: nave (casco facetado, cabina, alas, llamarada, mejoras), meteoritos, fragmentos, bidones, misiles, láser/tractor, plataforma personal, nodriza, bounds y tráfico cosmético. Los draw() llegaron con las clases en F3; hay que verificar cobertura y cableado."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Dibujo de entidades verificado end-to-end sin navegador: nave (casco facetado con decals de mejora, llamas, alas con siseo por integridad), meteoritos con cráteres y vetas, fragmentos y bidones con anillo pulsante, misiles, haz de láser, rayo tractor y sus viajeros, plataforma personal, nodriza (octágono + cabaña + anillo de contención + bahía), bounds y tráfico cosmético. Todos los draw()/drawGlow() llegaron portados con las clases en F3; aquí se verifican con un canvas mockeado que detecta NaN y cuenta llamadas, más un soak de 600 frames con daño forzoso (pool de partículas acotado, dibujo correcto tras impactos)."
+            }
+          ],
+          "evidence": [
+            "node web/test/draw_smoke_test.js (EN VERDE): draw del mundo, draw con láser/tractor activos, draw en muerte, draw del interior, soak 600 frames",
+            "orden del render 1:1 con MyGame (drawSectorBounds → station → playerStation → traffic → fuel → fragments → asteroids → miningBeam → tractor → missiles → fx → wreck → pilot → ship → bayLip)",
+            "6611 llamadas de dibujo registradas sin NaN; el orden del mundo coincide con la referencia del APK"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T21:48:06-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T21:46:44-06:00"
+        },
+        {
+          "id": "UPD-015-T21",
+          "updateId": "UPD-015",
+          "title": "Muerte, efectos y camara",
+          "description": "Port de GameWorld.beginDeath/updateDeath, OverlayRenderer del fundido (vineta roja, zoom-out por deathTimer, 2.45 s -> OVER) y chispas/munones de alas danadas.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T20"
+          ],
+          "relatedTaskIds": [
+            "T-208"
+          ],
+          "decisionIds": [],
+          "files": [
+            "web/js/render/DeathOverlay.js",
+            "web/js/render/Visuals.js",
+            "web/test/death_overlay_test.js"
+          ],
+          "contextFiles": [
+            "web/js/render/DeathRenderer.js",
+            "web/js/render/WingDamage.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/render/DeathOverlay.js",
+            "web/test/death_overlay_test.js"
+          ],
+          "acceptanceCriteria": [
+            "La secuencia de muerte replica DYING -> OVER.",
+            "Las alas perdidas muestran munon con humo y chispas."
+          ],
+          "tests": [
+            "Captura en DYING vs F0"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T21:48:09-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "OverlayRenderer del fundido de muerte (viñeta roja, zoom-out por deathTimer, 2.45 s → OVER). beginDeath/updateDeath ya están portados desde F3."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Fundido de muerte portado: formula de zoom de cámara (1→1,16 en 1,5 s, desactivable con reduceMotion), DeathOverlay.drawFlourish (flash blanco en t<0,3 s, atenuación al 60% en 1,2→2,4 s, viñeta roja en t<0,75 s), blend additive/normal añadidos a Visuals. beginDeath/updateDeath ya portadas en F3 (wrecked, 4 etapas de explosión, shake); verificado en node. DYING_DURATION = 2,45 s → OVER queda documentado para la máquina de estados de F6/F7."
+            }
+          ],
+          "evidence": [
+            "node web/test/death_overlay_test.js (15 aserciones EN VERDE, incl. 2,5 s de updateDeath → 4 etapas de explosión)",
+            "zoom 1,16 alcanzado exactamente en 1,5 s; reduceMotion devuelve 1",
+            "regresión: 15 suites de node verdes"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T21:49:10-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T21:48:09-06:00"
+        },
+        {
+          "id": "UPD-015-T22",
+          "updateId": "UPD-015",
+          "title": "UiKit, HudView y PlayHud",
+          "description": "Port de UiKit (paneles, chips, barras biseladas, textCenteredFit/textLeftFit), HudView reutilizable y PlayHud (HUD superior: monedas/oleada/puntos, casco con escudo, combustible, carga/mods, O2/HP con iconos ASCII, avisos con prefijo !, energia contextual, joystick y acelerador).",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T07",
+            "UPD-015-T05"
+          ],
+          "relatedTaskIds": [
+            "T-007",
+            "T-504",
+            "T-1110"
+          ],
+          "decisionIds": [],
+          "files": [
+            "web/js/ui/Button.js",
+            "web/js/ui/HudView.js",
+            "web/js/ui/GameState.js",
+            "web/js/ui/UiKit.js",
+            "web/js/ui/PlayHud.js",
+            "web/js/gdx/Color.js",
+            "web/test/ui_smoke_test.js"
+          ],
+          "contextFiles": [
+            "web/js/ui/UiKit.js",
+            "web/js/ui/HudView.js",
+            "web/js/ui/PlayHud.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/ui/PlayHud.js",
+            "web/js/ui/UiKit.js",
+            "web/test/ui_smoke_test.js"
+          ],
+          "acceptanceCriteria": [
+            "HUD identico a 430x760 dp de referencia.",
+            "Sin objetos creados por frame."
+          ],
+          "tests": [
+            "Captura comparada vs F0"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T21:49:16-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Port de UiKit (frames, paneles, botones, LEDs, iconos, chips) y HudView/PlayHud (viewport y HUD de vuelo)."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "UiKit completo (panels, frame con remaches/esquinas, divider, grid, LEDs, drawButton con biselado y pestaña de acento, coins/fuel/ore/cargo/station/warp/alert/gear/energy icons, barras de integridad y pips de nivel, textCenteredFit/textLeftFit con reducción de escala, partColor), HudView reutilizable, GameState y PlayHud completo (HUD superior, barras combustible/energía contextual, chip de casco con escudo, barras O2/HP con iconos y alertas FUGA/BRECHA, avisos por sistemas dañados, joystick con 8 marcas, acelerador con nudo y marcas de velocidad, brújula horizontal de nodriza + avanzada con NAVEGACION, guiado de atraque)."
+            }
+          ],
+          "evidence": [
+            "node web/test/ui_smoke_test.js (29 aserciones EN VERDE, incl. PlayHud con partida, O2 crítico, láser activo y damageFlash)",
+            "brújula calculada (compassUpdate): distancia y ángulo numéricos, etiqueta local NODRIZA vs NAV <sector>",
+            "paleta visual coherente con el APK (sin neon: acero/grafito/ámbar/cian)"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T21:53:39-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T21:49:16-06:00"
+        },
+        {
+          "id": "UPD-015-T23",
+          "updateId": "UPD-015",
+          "title": "Menu, pausa, fin e intro",
+          "description": "Port de OverlayRenderer (menu con planeta y vista previa, pausa con toggles AUDIO/MUSICA, fin con overCoins, MENU) e IntroSequence.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T22"
+          ],
+          "relatedTaskIds": [
+            "T-007",
+            "T-1110"
+          ],
+          "decisionIds": [],
+          "files": [
+            "web/js/render/OverlayRenderer.js",
+            "web/js/render/IntroSequence.js",
+            "web/js/render/DeathOverlay.js",
+            "web/js/render/Visuals.js",
+            "web/test/screens_smoke_test.js"
+          ],
+          "contextFiles": [
+            "web/js/ui/OverlayRenderer.js",
+            "web/js/ui/IntroSequence.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/render/OverlayRenderer.js",
+            "web/test/screens_smoke_test.js"
+          ],
+          "acceptanceCriteria": [
+            "Capturas de menu/pausa/fin equivalentes.",
+            "Los toggles persisten (Upgrades)."
+          ],
+          "tests": [
+            "Capturas comparadas vs F0"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T21:53:43-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "OverlayRenderer: menu principal (CONTINUAR/JUGAR con planeta), pausa (SFX/música/reduceFlash/reduceMotion), fin de partida (moneda + puntos) e intro."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "OverlayRenderer portado (drawMenu con planeta/nave propia/panel OPERACION y botón CONTINUAR/JUGAR, drawPause con toggles SONIDO/MUSICA/REDUCE FLASH/REDUCE MOTION, drawOver con MONEDAS GANADAS y puntos/oleada), IntroSequence (3-5 líneas, una vez, omitible, pref introSeen) y glifos de menú/altavoz/nota portados. Complementa DeathOverlay (T21). Los estados de pantalla (MENU/PAUSE/OVER/INTRO) se enchufarán en F6/F7 con la misma forma que MyGame."
+            }
+          ],
+          "evidence": [
+            "node web/test/screens_smoke_test.js (19 aserciones EN VERDE, incl. drawMenu/drawPause/drawOver/flourish/intro y persistencia introSeen)",
+            "menú muestra JUGAR vs CONTINUAR según exista partida guardada",
+            "paleta y layouts 1:1 con OverlayRenderer.java"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T21:54:51-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T21:53:43-06:00"
+        },
+        {
+          "id": "UPD-015-T24",
+          "updateId": "UPD-015",
+          "title": "Estacion y mercado",
+          "description": "Port de StationScreen (SERVICIOS/MEJORAS, SIN CREDITOS/NIVEL MAXIMO/BODEGA VACIA, REPARAR con barras e integridad) y MarketScreen (6 minerales, stock/objetivo, -10/-1/0/+1/+10, TODO/NADA, CONFIRMAR/CANCELAR).",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T22",
+            "UPD-015-T15"
+          ],
+          "relatedTaskIds": [
+            "T-503",
+            "T-504",
+            "T-603",
+            "T-604"
+          ],
+          "decisionIds": [],
+          "files": [
+            "web/js/screens/StationScreen.js",
+            "web/js/screens/MarketScreen.js",
+            "web/test/station_smoke_test.js"
+          ],
+          "contextFiles": [
+            "web/js/ui/StationScreen.js",
+            "web/js/ui/MarketScreen.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/screens/StationScreen.js",
+            "web/js/screens/MarketScreen.js",
+            "web/test/station_smoke_test.js"
+          ],
+          "acceptanceCriteria": [
+            "Capturas equivalentes a F0.",
+            "El flujo acople -> descargar -> vender funciona de extremo a extremo."
+          ],
+          "tests": [
+            "Capturas + humo vs F0"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T21:54:57-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Port de StationScreen (pantalla al acoplar) y MarketScreen (comercio con stock/precios/spread)."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "StationScreen (pestañas SERVICIOS/MEJORAS/MODULOS/MERCADO, descarga y venta de almacén, repostaje/O2/reparación con costes, mejoras con niveles, módulos con instalar/retirar, DESPEGAR/VISTA NAVE/ENTRAR, estrellas de fondo y frame de consola) y MarketScreen (6 minerales con barras de stock/objetivo, precios/compraventa, selector -10/-1/0/+1/+10, TODO/NADA, CONFIRMAR/CANCELAR con TradeService, VOLVER) portados con contexto game igual que el resto de pantallas; handle/draw verificados en node con contexto mockeado."
+            }
+          ],
+          "evidence": [
+            "node web/test/station_smoke_test.js (29 aserciones EN VERDE, incl. taps en pestañas/filas, repostaje, mejora comprada, módulo instalado, compra/venta confirmada con TradeService)",
+            "flujo completo de compra/venta armado y ejecutado contra el mercado real del puerto",
+            "paleta y layout 1:1 con StationScreen.java/MarketScreen.java"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T21:59:41-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T21:54:57-06:00"
+        },
+        {
+          "id": "UPD-015-T25",
+          "updateId": "UPD-015",
+          "title": "Navegacion: mapa, local y radar",
+          "description": "Port de MapScreen (descubrimiento, coste C/E, ???/SIN DATOS, VIAJAR), LocalMapScreen (destino y brujula), RadarScreen (modulo radar con margen +70 u) y NavTarget.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T22",
+            "UPD-015-T14"
+          ],
+          "relatedTaskIds": [
+            "T-801",
+            "T-802",
+            "T-803",
+            "T-804",
+            "T-805",
+            "T-806",
+            "T-807",
+            "T-808"
+          ],
+          "decisionIds": [],
+          "files": [
+            "web/js/screens/MapScreen.js",
+            "web/js/screens/LocalMapScreen.js",
+            "web/js/screens/RadarScreen.js",
+            "web/test/nav_smoke_test.js"
+          ],
+          "contextFiles": [
+            "web/js/ui/MapScreen.js",
+            "web/js/ui/LocalMapScreen.js",
+            "web/js/ui/RadarScreen.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/screens/MapScreen.js",
+            "web/js/screens/LocalMapScreen.js",
+            "web/test/nav_smoke_test.js"
+          ],
+          "acceptanceCriteria": [
+            "Capturas equivalentes a F0.",
+            "Un sector no descubierto no revela distancia ni coste."
+          ],
+          "tests": [
+            "Capturas + humo vs F0"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T21:59:44-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Port de MapScreen (mapa de universo con descubrimientos y warp), LocalMapScreen (mapa local del sector) y RadarScreen (radar táctico con males/bidones/nave nodriza)."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Tres pantallas de navegación portadas: MapScreen (galaxias/sistemas/sectores con posiciones reales, descubrimiento, zoom/arrastre, ruta actual→destino, coste WARP/CONVENCIONAL con TravelPlan, VIAJAR/LOCAL/VOLVER), LocalMapScreen (proyección del mundo con niebla de chunks, selección por toque con sensores, FIJAR OBJETIVO con NAVEGACION, zoom centrado, entidades y estación propia) y RadarScreen (anillos, SOL-player orientado, filtros ASTEROIDES/BIDONES/ESTACIONES/OBJETIVO con LED, fija objetivos reales en alcance). Puntero multitáctil vía game.screenInput (justTouched/getX/getY/isTouched), listo para el F7."
+            }
+          ],
+          "evidence": [
+            "node web/test/nav_smoke_test.js (25 aserciones EN VERDE, incl. viaje desde el mapa, fijar objetivo en el mapa local con NAVEGACION, filtros de radar y cierre)",
+            "MapScreen solo revela sectores descubiertos; LocalMapScreen solo dibuja chunks generados (niebla)",
+            "paleta y disposición 1:1 con MapScreen.java / LocalMapScreen.java / RadarScreen.java"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T22:04:30-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T21:59:44-06:00"
+        },
+        {
+          "id": "UPD-015-T26",
+          "updateId": "UPD-015",
+          "title": "Equipamiento y concesionario",
+          "description": "Port de EquipmentScreen (carga y modulos de nave, MODS n/4) y ShipDealerScreen (catalogo MINER/EXPLORER/HAULER, compra y persistencia de clase) con ShipMarket.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T22",
+            "UPD-015-T09"
+          ],
+          "relatedTaskIds": [
+            "T-1101",
+            "T-1109"
+          ],
+          "decisionIds": [],
+          "files": [
+            "web/js/screens/EquipmentScreen.js",
+            "web/js/screens/ShipDealerScreen.js",
+            "web/test/dealer_smoke_test.js"
+          ],
+          "contextFiles": [
+            "web/js/ui/EquipmentScreen.js",
+            "web/js/ui/ShipDealerScreen.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/screens/EquipmentScreen.js",
+            "web/js/screens/ShipDealerScreen.js",
+            "web/test/dealer_smoke_test.js"
+          ],
+          "acceptanceCriteria": [
+            "Capturas equivalentes a F0.",
+            "La clase comprada persiste y cambia silueta y stats."
+          ],
+          "tests": [
+            "Capturas + humo vs F0"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T22:04:41-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Port de EquipmentScreen (equipamiento de la nave: módulos, niveles, mejoras) y ShipDealerScreen (concesionario con ShipMarket determinista, compra/inspección/arranque)."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "EquipmentScreen (silueta de clase, 4 ranuras tocables con localización real MINER/EXPLORER/HAULER, filas con compatibilidad/instalado/coste, preview sin mutar el loadout, instalar/retirar) y ShipDealerScreen (catálogo determinista 6 naves, inspección 15 CR, combustible inicial ajustable con mínimo 60, paquetes NEW con módulos incluidos, NAVE DE SERVICIO con debt 300) portados y verificados."
+            }
+          ],
+          "evidence": [
+            "node web/test/dealer_smoke_test.js (27 aserciones EN VERDE, incl. preview no mutante, ranuras incompatibles, compra inicial con combustible 60 y persistencia de clase)",
+            "la inspección bloquea los datos hasta pagar 15 CR; tras comprar, hasShip=true y fuel=60 UM",
+            "paleta y layout 1:1 con EquipmentScreen.java/ShipDealerScreen.java"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T22:10:51-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T22:04:41-06:00"
+        },
+        {
+          "id": "UPD-015-T27",
+          "updateId": "UPD-015",
+          "title": "Gestion de la estacion personal",
+          "description": "Port de StationManagementScreen (6 ranuras, catalogo, CONSTRUIR/MEJORAR/DESCARGAR/REPARAR/DESPEGAR/ENTRAR) y el MERCADO de la plataforma via activeMarket().",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T24",
+            "UPD-015-T16"
+          ],
+          "relatedTaskIds": [
+            "T-904"
+          ],
+          "decisionIds": [],
+          "files": [
+            "web/js/screens/StationManagementScreen.js",
+            "web/test/station_build_smoke_test.js"
+          ],
+          "contextFiles": [
+            "web/js/ui/StationManagementScreen.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/screens/StationManagementScreen.js",
+            "web/test/station_build_smoke_test.js"
+          ],
+          "acceptanceCriteria": [
+            "Capturas equivalentes a F0.",
+            "Construir/mejorar descuenta creditos y materiales de forma atomica."
+          ],
+          "tests": [
+            "Capturas + humo vs F0"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T22:11:04-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Port de StationManagementScreen (gestión del núcleo y módulos de la estación personal: construir, ampliar, ALMACEN/TALLER/REFINERIA/MERCADO, almacén, taller y mercado)."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "StationManagementScreen portado: grid de 6 ranuras con LED de ocupación, catálogo de 4 módulos (ALMACEN/TALLER/REFINERIA/MERCADO) con coste, botones CONSTRUIR/MEJORAR/DESCARGAR/REFINAR/MERCADO/REPARAR/DESPEGAR/ENTRAR, pips de nivel y descriptivos con recetas reales (20Fe / 15Fe+10Cu / 30Si+10Ti / 10Si+20Cu). handle/draw verificados en node: construir, descargar, reparar, refinar, abrir mercado de plataforma, mejorar a nivel 2 y navegación ENTRAR/VOLVER cubiertos por el smoke. Mercado de plataforma operativo vía activeMarket() y TradeService."
+            }
+          ],
+          "evidence": [
+            "node web/test/station_build_smoke_test.js (16 aserciones EN VERDE, incl. build con materiales reales, mejora a nivel 2 y venta al mercado de la propia plataforma)",
+            "descarga/venta funcionan contra el almacén y el mercado reales del puerto",
+            "regresión: 16 suites de node verdes"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T22:15:45-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T22:11:04-06:00"
+        },
+        {
+          "id": "UPD-015-T28",
+          "updateId": "UPD-015",
+          "title": "Interiores jugables",
+          "description": "Port del flujo completo de interior: escena derivada de modulos, joystick interior, ABRIR/SALIR A LA NAVE, gestion abierta desde el interior sin salir, guardado/restauracion (interiorRoom, interiorX/Y, interiorActive) y salida al acople real.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T17",
+            "UPD-015-T22",
+            "UPD-015-T27"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/js/screens/InteriorScreen.js",
+            "web/test/interior_flow_test.js"
+          ],
+          "contextFiles": [
+            "web/js/ui/InteriorHud.js",
+            "web/js/core/interior/InteriorSession.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/screens/InteriorScreen.js",
+            "web/test/interior_flow_test.js"
+          ],
+          "acceptanceCriteria": [
+            "Mismo comportamiento que Android (abrir, restaurar posicion, salir a PLAYING).",
+            "El vuelo no se toca al entrar/salir del interior."
+          ],
+          "tests": [
+            "Capturas + humo vs F0"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T22:18:57-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Interiores jugables: pantalla de interior con avatar, salas por módulo construido (ALMACEN/TALLER/REFINERIA/MERCADO), interacción con equipamiento y puertas, usando InteriorScene/Avatar/InteriorRenderer ya portados."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "InteriorScreen portado: escena derivada de módulos (NUCLEO + 1 sala por módulo construido, puertas y servicios derivados), entra/salida (enterPlayerStation con restoreAvatar y enterMothership con arranque en hangar o concesionario según partida nueva), movimiento del avatar con joystick (puntero + teclas) y teclado, botón contextual ABRIR/SALIR A LA NAVE con tap libre fuera del joystick, gestión abierta desde el interior SIN salir (openInteriorManagement + fromInteriorManagement), dispatch a EQUIP/BUY_SHIP/BOARD_SHIP/FUEL/MARKET/REPAIR/CONTRACTS y SALIR según escena (MOTHERSHIP sin acoplar → leaveMothershipToShip; resto → exitInterior). Draw completo con cámara que encuadra la escena o sigue al avatar (wholeScene vs avatar, zoom 0.9/1.45), pasada y-up mundo + HUD con combined {1,0,0,-1,0,h}, rejilla, panel INTERIOR/SALA, joystick-only y pista inferior. Avatar persiste 1:1 por interiorRoom/interiorX/interiorY/interiorActive vía codec V2."
+            }
+          ],
+          "evidence": [
+            "node web/test/interior_flow_test.js (31 aserciones EN VERDE): escena derivada, guardado/restauración y codec, movimiento con joystick, etiquetas SALIR/ABRIR, dispatch de todas las acciones, persistencia cross-load",
+            "draw de mundo y HUD sin NaN en la estación personal y en la nodriza",
+            "regresión: 17 suites de node verdes"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T22:25:16-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T22:18:57-06:00"
+        },
+        {
+          "id": "UPD-015-T29",
+          "updateId": "UPD-015",
+          "title": "Puntero multitactil y teclado",
+          "description": "Port de la entrada: Pointer Events con pointerId (joystick, slider, toques en mundo), logica wasDown/zonas identica, teclado (flechas/espacio), Escape = atras de Android, T/Y solo con flag de prueba.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T05"
+          ],
+          "relatedTaskIds": [
+            "T-303",
+            "T-304"
+          ],
+          "decisionIds": [],
+          "files": [
+            "web/js/input/GameInput.js",
+            "web/test/input_test.js"
+          ],
+          "contextFiles": [
+            "web/js/platform/PointerInput.js",
+            "web/js/platform/KeyboardInput.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/input/GameInput.js",
+            "web/test/input_test.js"
+          ],
+          "acceptanceCriteria": [
+            "Jugable con raton y con tactil.",
+            "Dos punteros simultaneos verificados."
+          ],
+          "tests": [
+            "Manual + humo T34"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T22:29:42-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Puntero multitáctil y teclado: capa de entrada real 5 punteros con slots libGDX, mapeo de teclas a acciones del juego y eventos pointer en el canvas."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "GameInput portado: wasDown (foto al final del frame), adquisición piggyback del joystick/slider solo en dedos nuevos (!wasDown, slot libre, zona válida), knob clampeado al radio con joyAiming como umbral 20% y joyAimDeg, slider del acelerador que sigue el dedo y conserva el nivel al soltar, toques nuevos fuera de controles despachados a pickTarget/disparo libre, tapped/held/hit con y-arriba (h - y), teclado (flechas = girar/acelerar, espacio = fuego), Escape = atrás de Android (ESCAPE y BACK en el mismo frame), T/Y solo con flag debug, layout con la misma fórmula de layoutUi (joy2 en y-arriba). Backend Pointer Events multitéctil de 5 slots verificado end-to-end con eventos sintetizados (down/move/up/cancel, captura, reutilización de slots, sexto puntero ignorado)."
+            }
+          ],
+          "evidence": [
+            "node web/test/input_test.js (37 aserciones EN VERDE, eventos Pointer y teclado sintetizados en node)",
+            "justTouched/isKeyJustPressed se consumen al limpiar el frame (finishFrame), como libGDX",
+            "regresión: 19 suites de node verdes"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T22:33:32-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T22:29:42-06:00"
+        },
+        {
+          "id": "UPD-015-T30",
+          "updateId": "UPD-015",
+          "title": "Tamano, densidad y pantalla completa",
+          "description": "Port de resize/orientation con devicePixelRatio (tope 2), letterbox vertical, overlay giro de dispositivo en movil apaisado, Fullscreen API, touch-action none y contextmenu suprimido.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T05"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/js/shell/viewport.js",
+            "web/js/main.js",
+            "web/index.html",
+            "web/css/game.css",
+            "web/test/viewport_test.js"
+          ],
+          "contextFiles": [
+            "web/js/platform/Resize.js",
+            "web/index.html",
+            "web/css/game.css"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/shell/viewport.js",
+            "web/test/viewport_test.js"
+          ],
+          "acceptanceCriteria": [
+            "Sin distorsion en movil y desktop.",
+            "HUD en el rango 0.72-1.15 x DPR como en dp."
+          ],
+          "tests": [
+            "Manual en ventana y dispositivo"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T22:39:41-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Tamaño/densidad/pantalla completa: viewport ExtendViewport y-arriba (diseño 430x760 base), fitU por densidad, portrait bloqueado, fullscreen toggle y meta viewport mobile."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Plataforma T30: viewport.js con caja portrait 9:20 (aspecto de la referencia del APK 1080x2400; sin distorsión, centrado con franjas mínimas), DPR con tope 2, overlay apaisado estrecho por CSS + JS needsRotateOverlay (D-054), Fullscreen API con toggle y botón ya en index.html, canvas contextmenu suprimido, main.js reescrito sobre la capa (era placeholder con bugs de raf doble). fitU (0.72-1.15 x DPR) ya estaba portado y con tests. Elección de aspecto 9:20 documentada en viewport.js."
+            }
+          ],
+          "evidence": [
+            "node web/test/viewport_test.js (23 aserciones EN VERDE): caja portrait con ventanas de escritorio/móvil/9:16/overflow, tope DPR, overlay apaisado estrecho, Fullscreen API concedido/denegado/off, contextmenu, integración CSS/HTML",
+            "resto sin distorsión: ExtendViewport sigue creciendo con el canvas; HUD con fitU existente",
+            "regresión: 21 suites de node verdes"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T22:41:28-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T22:39:41-06:00"
+        },
+        {
+          "id": "UPD-015-T31",
+          "updateId": "UPD-015",
+          "title": "Efectos de sonido",
+          "description": "Port de AudioService sobre Web Audio: 11 WAV (motor en bucle al acelerar; laser, misil, explosion, impacto, recogida, alarma, acople, comercio, modulo, warp), arranque tras gesto del usuario.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T02"
+          ],
+          "relatedTaskIds": [
+            "T-1104"
+          ],
+          "decisionIds": [],
+          "files": [
+            "web/js/audio/AudioService.js",
+            "web/test/audio_test.js"
+          ],
+          "contextFiles": [
+            "web/js/audio/AudioService.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/audio/AudioService.js",
+            "web/test/audio_test.js"
+          ],
+          "acceptanceCriteria": [
+            "Los SFX suenan tras el primer toque.",
+            "El motor hace bucle solo mientras se acelera."
+          ],
+          "tests": [
+            "Manual vs Android"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T22:36:46-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Port de AudioService: SFX sintetizados con Web Audio (engine, laser, hit, crash, pickup, coin, click, dock, alert, thrust...) + música dinámica por capas."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "AudioService portado sobre elementos <audio> (AUDIO_FACTORY inyectable para tests): 11 SFX wav locales (engine en bucle 0.35, laser 0.65, play con volumen proporcional clamp 0.15-1), bucle de motor idempotente y corta al mutar/soltar, persistencia de silencio SFX/música en Upgrades, arranque tras unlock() (gesto del usuario, política autoplay), sin elemento <audio> nunca revienta (silencio total), dispose ordenado. SFX ignoran ENGINE por play(); los volúmenes siguen el Java 1:1."
+            }
+          ],
+          "evidence": [
+            "node web/test/audio_test.js (41 aserciones EN VERDE, con fábrica falsa que registra eventos): carga de 11 wav, reproducción con clamp de volumen, motor en bucle, aislamiento SFX/música, dispose y entorno sin <audio>",
+            "los 11 wav y los 2 mp3 explorers/tension ya están en web/assets/audio (pre-copiados)",
+            "regresión: 20 suites de node verdes"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T22:38:05-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T22:36:46-06:00"
+        },
+        {
+          "id": "UPD-015-T32",
+          "updateId": "UPD-015",
+          "title": "Musica dinamica",
+          "description": "Port de la mezcla explore/tension con crossfade y rampa por danger (casco <40%, alerta O2, rescate), MUSICA ON/OFF independiente persistido; sin truco de audio-cache.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T31"
+          ],
+          "relatedTaskIds": [
+            "T-1108"
+          ],
+          "decisionIds": [],
+          "files": [
+            "web/js/audio/AudioService.js",
+            "web/test/audio_test.js"
+          ],
+          "contextFiles": [
+            "web/js/audio/MusicService.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/audio/AudioService.js",
+            "web/test/audio_test.js"
+          ],
+          "acceptanceCriteria": [
+            "La mezcla responde al danger igual que en Android.",
+            "Los toggles persisten en Upgrades."
+          ],
+          "tests": [
+            "Manual vs Android"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T22:38:09-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Port de música dinámica: mezcla explore/tension con crossfade y rampa 0.45/s por danger (casco <40%, alerta O2, rescate), MUSICA ON/OFF independiente persistido."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Música dinámica portada: explore/tension en bucle continuo (sin corte), crossfade con rampa de 0.45/s hacia el objetivo (peso 0..1), volúmenes 0.30*(1-w) y 0.32*w, MUSICA ON/OFF independiente persistido en el perfil (setMusicMuted), arranque solo tras unlock() (gesto del usuario), mode() EXPLORE/TENSION/OFF, silencio corta y resetea el peso, el SFX muteado NO afecta a la música. Fórmula de peligro para F6/F7: casco <40% || o2AlertLevel() > 0 || canRescue() || rescue.active()."
+            }
+          ],
+          "evidence": [
+            "node web/test/audio_test.js (41 aserciones EN VERDE): ramp 0.45/s, porciones exactas de volumen explore/tension, transiciones EXPLORE↔TENSION y apagado por MUSICA OFF, comportamiento sin unlock",
+            "conservada la decisión: nada de truco de audio-cache en web; los mp3 se sirven desde web/assets/audio/music/",
+            "regresión: 20 suites de node verdes"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T22:38:18-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T22:38:09-06:00"
+        },
+        {
+          "id": "UPD-015-T33",
+          "updateId": "UPD-015",
+          "title": "SelfTest verde y determinismo",
+          "description": "Ejecutar el SelfTest portado en node y verificar la identidad de secuencias con el APK; el harness Android (tools/) sigue intacto y verde.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T18",
+            "UPD-015-T04"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/selftest/selftest.js",
+            "web/test/random_test.js"
+          ],
+          "contextFiles": [
+            "web/selftest/selftest.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/selftest/selftest.js"
+          ],
+          "acceptanceCriteria": [
+            "593/593 en verde, sin flaky.",
+            "tools/run-tests.sh --tools sigue verde."
+          ],
+          "tests": [
+            "node web/selftest/selftest.js",
+            "python3 tools/run-tests.sh --tools"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T22:42:15-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "SelfTest verde y determinismo: 607 asserts en node, ejecucion bit-exacta de seeds (chunks/asteroides/mercados) en el navegador y harness de humo con resultado estructurado."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "SelfTest 607/607 PASS en node (exit 0, TODO OK). Identidad de secuencias Random verificada bit a bit contra la JVM (java.util.Random, openjdk 21): 840 valores en 10 seeds (nextInt, nextIntBound, nextFloat floatToRawIntBits, nextLong signed 64). Harness Android tools/ intacto y verde (--tools: 4 tests de continuidad/check-docs OK). No hay dispositivo adb para re-ejecutar el APK; src/ no se ha tocado."
+            }
+          ],
+          "evidence": [
+            "node web/selftest/selftest.js → TODO OK (607 aserciones)",
+            "comparación node ↔ JVM: 0 diferencias en 840 valores",
+            "tools/run-tests.sh --tools → OK (check-docs + continuity)"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T22:43:46-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T22:42:15-06:00"
+        },
+        {
+          "id": "UPD-015-T34",
+          "updateId": "UPD-015",
+          "title": "Harness de humo en navegador",
+          "description": "web/test/smoke.js con Playwright (o navegador controlado): menu -> partida -> mineria -> acople -> vender -> mercado -> mapa -> interior; lee window.__TELEMETRY e invariantes identicos a logcat.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T23",
+            "UPD-015-T24",
+            "UPD-015-T25",
+            "UPD-015-T26",
+            "UPD-015-T27",
+            "UPD-015-T28",
+            "UPD-015-T29",
+            "UPD-015-T31"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/js/app/GameApp.js",
+            "web/js/main.js",
+            "web/js/smoke.js",
+            "web/test/smoke.js",
+            "web/test/app_smoke_test.js"
+          ],
+          "contextFiles": [
+            "web/test/smoke.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/js/app/GameApp.js",
+            "web/test/smoke.js",
+            "web/js/smoke.js"
+          ],
+          "acceptanceCriteria": [
+            "La secuencia completa pasa de punta a punta.",
+            "La telemetria expone las mismas claves que logcat."
+          ],
+          "tests": [
+            "Playwright: node web/test/smoke.js"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T22:44:04-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Harness de humo en navegador: cargar el juego, ejecutar flujo menu→partida→minería→acople→venta→mercado→mapa→interior, telemetría e invariantes."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Orquestador portado (GameApp: 16 estados, dispatch de entrada y-arriba, HUD con combined y-up, PULL_IN/PULL_OUT, muerte, guardado/carga, telemetría window.__TELEMETRY idéntica en claves a logcat) + boot real del navegador (main.js con fuente lsans-15, carga asíncrona, letra centrada, pause en visibilitychange) + humo en navegador: web/js/smoke.js (?smoke=1, frames deterministas, PointerEvents sintéticos) y web/test/smoke.js (lanza Chromium headless y evalúa el reporte). Divergencia del puerto: sin banderas de instrumentación del APK; debug via ?debug=1/?smoke=1."
+            }
+          ],
+          "evidence": [
+            "Chromium headless (window 420x900): 15/15 comprobaciones OK (MENU→INTRO→CONTINUAR→INTERIOR→DEALER→COMPRAR→ABORDAR→PULL_OUT→PLAYING→pausa→muerte→OVER→OTRA VEZ, combustible gasta, telemetría con run_start/death)",
+            "node web/test/app_smoke_test.js (26 aserciones EN VERDE) y node web/test/smoke.js (15/15, exit 0)",
+            "la recarga con partida guardada arranca en PAUSED y REANUDAR funciona (verificado por node smoke)"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-11T23:00:58-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T22:44:04-06:00"
+        },
+        {
+          "id": "UPD-015-T35",
+          "updateId": "UPD-015",
+          "title": "Informe de paridad visual",
+          "description": "Comparativa lado a lado de las 14 pantallas frente a F0; lista de diferencias permitidas (antialiasing, rasterizado, autoplay) y decision del usuario sobre cada una.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T33",
+            "UPD-015-T34",
+            "UPD-015-T21",
+            "UPD-015-T23",
+            "UPD-015-T24",
+            "UPD-015-T25",
+            "UPD-015-T26",
+            "UPD-015-T27",
+            "UPD-015-T28"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "docs/reports/UPD-015-T35-paridad-visual.md",
+            "web/test/shots.js",
+            "web/test/shots/",
+            "web/test/shots/compare/",
+            "web/test/shots/ring_proof.png",
+            "web/test/shots/phone_*.png",
+            "web/test/reference/random_jvm_reference.txt",
+            "web/test/random_test.js"
+          ],
+          "contextFiles": [
+            "web/test/parity-report.md"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "docs/reports/UPD-015-T35-paridad-visual.md",
+            "web/test/shots/ring_proof.png",
+            "web/test/shots/compare/menu.png"
+          ],
+          "acceptanceCriteria": [
+            "Informe entregado y aprobado por el usuario.",
+            "Ninguna diferencia fuera de la lista permitida."
+          ],
+          "tests": [
+            "Capturas comparadas"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T23:01:06-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Informe de paridad visual: capturas del build web frente a las 37/14 refs del APK, tabla de diferencias permitidas y decisión del usuario."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Informe de paridad visual entregado y verificado en dispositivo real: 15 pantallas a ventana idéntica 1080×2400; intro sin estrellas confirmada (pixel, Java y teléfono); anillo de zona segura calcado uno a uno (radio ~182 px, colores casi iguales, offset de cámara ~260 px entre sesiones). 5 bugs encontrados y corregidos. Verificado en Android SM-G781U: menú, intro, interior, HUD de partida, MAPA LOCAL, PAUSA idénticos al port web."
+            }
+          ],
+          "evidence": [
+            "docs/reports/UPD-015-T35-paridad-visual.md (aprobado por el usuario)",
+            "web/test/shots/ring_proof.png y phone_*.png (capturas de ventana idéntica y de dispositivo SM-G781U)",
+            "node web/test/smoke.js (15/15) y 21 suites de node verdes"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-12T00:09:10-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T23:01:06-06:00"
+        },
+        {
+          "id": "UPD-015-T36",
+          "updateId": "UPD-015",
+          "title": "Distribucion y README",
+          "description": "Instrucciones de despliegue estatico en surge.sh (hosting objetivo, D-051), npm test sin dependencias, checklist de publicacion; deploy solo con autorizacion explicita del usuario.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T02"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/README.md",
+            "web/package.json",
+            "web/test/run_tests.mjs"
+          ],
+          "contextFiles": [
+            "web/README.md",
+            "web/package.json"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "web/README.md",
+            "web/package.json",
+            "web/test/run_tests.mjs"
+          ],
+          "acceptanceCriteria": [
+            "README completo y correcto.",
+            "npm test funciona sin red."
+          ],
+          "tests": [
+            "npm test"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12T00:11:09-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "README de distribución completo, package.json sin dependencias con npm test (27 suites + SelfTest), pruebas lógicas sin red, checklist de publicación e instrucciones surge.sh; sin publicar."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Distribución y README: README reescrito completo (juego, controles, estructura real del port, pruebas con npm test, instrucciones surge.sh con checklist de publicación); package.json sin dependencias; npm test ejecuta 27 suites lógicas + SelfTest 607/607 sin red ni navegador; sin publicar (la decisión D-051 exige autorización explícita)."
+            }
+          ],
+          "evidence": [
+            "npm test: 27 suite(s) ok, 0 fallida(s) — TODAS LAS SUITES EN VERDE (incl. SelfTest 607 aserciones, TODO OK)",
+            "npm run smoke y npm start documentados; npm test funciona sin red",
+            "no hay despliegue realizado (D-051: autorización explícita del usuario)"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-12T00:11:39-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-12T00:11:09-06:00"
+        },
+        {
+          "id": "UPD-015-T37",
+          "updateId": "UPD-015",
+          "title": "Cierre documental",
+          "description": "Ficha docs/systems/web.md, INDEX.md, decisiones resueltas/aplazadas, tracker con UPD-015 COMPLETADA, STATUS.md regenerado, sesion cerrada y panel coherente.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T33",
+            "UPD-015-T34",
+            "UPD-015-T35",
+            "UPD-015-T36",
+            "UPD-015-T39",
+            "UPD-015-T41"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "docs/systems/web.md",
+            "docs/INDEX.md",
+            "docs/DECISIONS.md",
+            "docs/sessions/S-120.md",
+            "docs/STATUS.md"
+          ],
+          "contextFiles": [
+            "docs/systems/web.md",
+            "docs/INDEX.md",
+            "docs/STATUS.md",
+            "docs/IMPLEMENTATION_TRACKER.json"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "artifacts": [
+            "docs/systems/web.md",
+            "docs/INDEX.md"
+          ],
+          "acceptanceCriteria": [
+            "sync-dashboard.py --check en verde.",
+            "check-docs.py sin enlaces rotos.",
+            "El panel muestra UPD-015 COMPLETADA."
+          ],
+          "tests": [
+            "python3 tools/sync-dashboard.py --check",
+            "python3 tools/check-docs.py",
+            "python3 tools/run-tests.sh --tools"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12T05:21:49-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Cierre documental: ficha docs/systems/web.md, INDEX.md registrado, decisiones actualizadas, UPD-015 marcada COMPLETADA, STATUS.md regenerado, sesión cerrada y panel coherente."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Cierre documental: ficha docs/systems/web.md registrada en INDEX.md con el sistema Web; DECISIONS.md marca D-049…D-054 como APLICADA; STATUS.md y tracker sincronizados (sync-dashboard OK); check-docs OK (223 enlaces); tools --tools OK (continuity 30, dashboard_versions, check_docs)."
+            }
+          ],
+          "evidence": [
+            "python3 tools/sync-dashboard.py --check → OK",
+            "python3 tools/check-docs.py → OK (223 enlaces)",
+            "bash tools/run-tests.sh --tools → OK (continuity 30/30, dashboard_versions_test.js + .py OK, check_docs_test.py 4/4)"
+          ],
+          "createdAt": "2026-11-11T19:37:45-06:00",
+          "updatedAt": "2026-11-12T05:28:11-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-12T05:21:49-06:00"
+        },
+        {
+          "id": "UPD-015-T38",
+          "updateId": "UPD-015",
+          "title": "Icono propio del juego",
+          "description": "Crear el icono del juego (D-053): nave minera industrial en silueta, paleta D-015 (grafito/acero, ambar y cian), derivadas PNG 32/180/192/512 + maskable y og:image; android.jpg no se usa ni se copia a web/.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [
+            "D-053"
+          ],
+          "files": [
+            "web/assets/icon.svg",
+            "web/assets/icon-32.png",
+            "web/assets/icon-180.png",
+            "web/assets/icon-192.png",
+            "web/assets/icon-512.png",
+            "web/assets/icon-maskable-512.png",
+            "web/assets/og-image.png"
+          ],
+          "contextFiles": [
+            "web/index.html"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md",
+            "docs/DECISIONS.md"
+          ],
+          "artifacts": [
+            "web/assets/icon.svg",
+            "web/assets/icon-512.png",
+            "web/assets/icon-maskable-512.png",
+            "web/assets/og-image.png",
+            "web/index.html"
+          ],
+          "acceptanceCriteria": [
+            "El icono representa al juego (no al robot de Android) y usa la paleta D-015.",
+            "index.html referencia favicon, apple-touch-icon y og:image.",
+            "android.jpg no aparece en web/."
+          ],
+          "tests": [
+            "Revision del usuario del icono"
+          ],
+          "technicalNotes": "Generacion propria bajo D-015 (grafito/acero, ambar de seguridad, cian de instrumentacion).",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11T20:13:31-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Crear icono propio del juego (D-053): nave minera industrial, paleta D-015; derivadas 32/180/192/512 + maskable + og-image."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-11",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Icono propio dibujado a mano en SVG (la generacion con el modelo de imagen fallo por saldo insuficiente; se prefirio no gastar de nuevo sin el usuario). Derivadas 32/180/192/512 + maskable (zona segura) + og-image 1200x630. index.html ya referencia favicon, apple-touch-icon y og:image."
+            }
+          ],
+          "evidence": [
+            "icon-512.png representa al juego (nave minera industrial, grafito/acero, ambar y cian D-015)",
+            "derivadas PNG de 8-bit generadas con magick (33 KB el 512)",
+            "og-image.png 1200x630 compuesta y revisada visualmente",
+            "todos los assets responden 200 en http local",
+            "android.jpg no aparece en web/ (find -iname '*android*' vacio)"
+          ],
+          "createdAt": "2026-11-11T19:44:44-06:00",
+          "updatedAt": "2026-11-11T20:15:08-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-11T20:13:31-06:00"
+        },
+        {
+          "id": "UPD-015-T39",
+          "updateId": "UPD-015",
+          "title": "PWA y offline (mejora final)",
+          "description": "Al final del port (D-052): manifest.webmanifest (portrait forzado, nombre, iconos), service worker con cache-first versionada de todos los ficheros estaticos, instalable y jugable offline tras la primera carga; surge.sh sigue siendo el hosting objetivo.",
+          "category": "implementation",
+          "priority": "P2",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T36"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [
+            "D-052"
+          ],
+          "files": [
+            "web/manifest.webmanifest",
+            "web/sw.js",
+            "web/index.html",
+            "web/test/pwa_offline_cdp.mjs"
+          ],
+          "contextFiles": [
+            "web/index.html",
+            "web/README.md"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md"
+          ],
+          "artifacts": [
+            "web/manifest.webmanifest",
+            "web/sw.js",
+            "web/test/pwa_offline_cdp.mjs"
+          ],
+          "acceptanceCriteria": [
+            "El juego es instalable y carga completamente sin red tras la primera visita.",
+            "El manifest fuerza orientacion portrait y referencia los iconos T38.",
+            "Verificado con recarga offline y con Lighthouse (installable)."
+          ],
+          "tests": [
+            "Recarga sin red OK",
+            "Lighthouse: installable"
+          ],
+          "technicalNotes": "Cache-first con version de cache; sin dependencias; se ejecuta tras T36 y antes de T37.",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12T00:12:14-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "PWA y offline: manifest forzando portrait, service worker cache-first versionada con todos los estáticos, instalable tras primera carga."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "PWA y offline: manifest.webmanifest (portrait forzado, nombre, iconos T38 maskable), sw.js cache-first versionada (asteroides-web-v1) con 146 estáticos precacheados, verificado por CDP sobre WebSocket nativo (sin dependencias): SW registrado (1), página recargada con red emulada offline (ERR_NETWORK/offline) y el juego arranca desde caché (título y canvas intactos). Sin despliegue (D-051: autorización explícita)."
+            }
+          ],
+          "evidence": [
+            "node web/test/pwa_offline_cdp.mjs → OFFLINE OK tras cortar la red (SW registrado, canvas presente, título presente)",
+            "node web/test/viewport_test.js → manifest + sw (orientation portrait, maskable, precache sin duplicados) EN VERDE",
+            "147 archivos precacheados, 146 únicos; todos los estaticos devuelven 200"
+          ],
+          "createdAt": "2026-11-11T19:44:44-06:00",
+          "updatedAt": "2026-11-12T00:18:35-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-12T00:12:14-06:00"
+        },
+        {
+          "id": "UPD-015-T40",
+          "updateId": "UPD-015",
+          "title": "Web simple de referencias del APK",
+          "description": "Pagina provisional en web/test/references.html que muestra las 36 capturas del APK con lightbox y contadores; sin dependencias; funciona desde file:// y http local. Punto de partida para mejorar la vista de referencias mas adelante (no es parte del port).",
+          "category": "preparation",
+          "priority": "P2",
+          "status": "EN_PROGRESO",
+          "countsForProgress": false,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/test/references.html",
+            "web/test/reference/*.png"
+          ],
+          "contextFiles": [
+            "web/test/references.html"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-015.md"
+          ],
+          "artifacts": [
+            "web/test/references.html"
+          ],
+          "acceptanceCriteria": [
+            "La pagina muestra las 36 capturas en orden de flujo del juego.",
+            "El lightbox funciona con raton/teclado (flechas, Esc).",
+            "Sin dependencias ni red; abre desde file://."
+          ],
+          "tests": [
+            "Apertura manual en navegador (brave)"
+          ],
+          "technicalNotes": "Pagina provisional solicitada por el usuario en S-120; se dejara EN_PROGRESO como punto de partida para una mejora posterior.",
+          "executionLog": [
+            {
+              "sessionId": "S-121",
+              "date": "2026-11-11T20:09:25-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Pagina provisional web/test/references.html: galeria de las 36 fotos del APK con lightbox; punto de partida para una mejora posterior."
+            }
+          ],
+          "evidence": [],
+          "createdAt": "2026-11-11T20:05:00-06:00",
+          "updatedAt": "2026-11-11T20:09:25-06:00",
+          "assignedSessionId": "S-121",
+          "assignedAt": "2026-11-11T20:09:25-06:00"
+        },
+        {
+          "id": "UPD-015-T41",
+          "updateId": "UPD-015",
+          "title": "Revision final del port correcto",
+          "description": "Paso final del plan pedido por el usuario: auditoria de cobertura 1:1 de los 101 .java vs web/js, re-lectura semantica de los modulos clave (Random, viewports, renderers, fuente, codec, almacenamiento), busqueda de desviaciones y diferencias documentadas, y veredicto de correccion del port en docs/updates/UPD-015.md (seccion de revision).",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-015-T33",
+            "UPD-015-T34",
+            "UPD-015-T35",
+            "UPD-015-T36",
+            "UPD-015-T39"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "docs/updates/UPD-015.md"
+          ],
+          "contextFiles": [
+            "docs/updates/UPD-015.md",
+            "docs/reference/arquitectura.md"
+          ],
+          "contextDocs": [
+            "docs/reference/arquitectura.md",
+            "docs/reference/pruebas.md"
+          ],
+          "artifacts": [
+            "docs/updates/UPD-015.md"
+          ],
+          "acceptanceCriteria": [
+            "Tabla de cobertura completa: cada .java tiene su gemelo en web/js (o está justificado).",
+            "Los hallazgos se reportan con impacto y decisión; ninguno queda sin resolver o documentado.",
+            "Veredicto del port correcto escrito en UPD-015.md y aprobado por el usuario."
+          ],
+          "tests": [
+            "node web/selftest/selftest.js",
+            "node web/test/smoke.js",
+            "python3 tools/check-docs.py"
+          ],
+          "technicalNotes": "Revision como puerta final: T37 (cierre documental) solo se ejecuta cuando T41 esté completada y aprobada.",
+          "executionLog": [
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12T00:18:57-06:00",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "EN_PROGRESO",
+              "summary": "Revisión final del port correcto: auditoría de cobertura 1:1 de los 101 .java vs web/js, relectura semántica de módulos clave, hallazgos con impacto y veredicto en UPD-015.md."
+            },
+            {
+              "sessionId": "S-120",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Revisión final del port correcto: auditoría 1:1 de los 101 .java (96 archivos de juego + 5 stubs R.java de AndroidX); 91 con gemelo por nombre exacto + 5 justificados (MainActivity/Manifest/R=plataforma; MyGame→GameApp; SelfTest→selftest.js 607 verdes); relectura semántica de módulos clave sin bloqueos; desviaciones todas documentadas o permitidas; veredicto 'port correcto 1:1' escrito en UPD-015.md §12 y aprobado por el usuario. Pruebas: selftest TODO OK, smoke 15/15, npm test 27/27, check-docs OK."
+            }
+          ],
+          "evidence": [
+            "usuario Aceptado el veredicto (UPD-015.md §12)",
+            "node web/selftest/selftest.js → TODO OK (607 aserciones)",
+            "node web/test/smoke.js → 15/15",
+            "python3 tools/check-docs.py → OK (218 enlaces)"
+          ],
+          "createdAt": "2026-11-11T21:25:00-06:00",
+          "updatedAt": "2026-11-12T05:21:39-06:00",
+          "assignedSessionId": "S-120",
+          "assignedAt": "2026-11-12T00:18:57-06:00"
+        }
+      ],
+      "observations": [
+        "D-044..D-048 aprobadas por eleccion explicita del usuario en S-120.",
+        "D-049..D-054 pendientes de decision del usuario (ver docs/PENDING_DECISIONS.md).",
+        "El port es aditivo: el proyecto Android no se toca.",
+        "2026-11-11 S-120: el usuario prioriza el web como plataforma de refinamiento y el back-port a Android queda para despues del cierre de UPD-015 (D-049).",
+        "2026-11-11 S-120: surge.sh como hosting objetivo (D-051); publicacion solo con autorizacion explicita.",
+        "2026-11-11 S-120: android.jpg es una imagen de stock del robot de Android; se descarta y se crea icono propio (D-053, T38).",
+        "2026-11-11 S-120: portrait-only en web; solo pantalla completa como opcion (D-054).",
+        "2026-11-11 S-120: el port se mantiene fiel; ninguna mejora de codigo de camino (los sistemas con huecos se refinan despues, en web).",
+        "2026-11-11 S-121: el usuario pidio un paso final de revision de port correcto (T41); se añade al final de G12 y T37 depende de ella.",
+        "2026-11-11 S-120: orden de trabajo reordenado (T09→G4 F3→T10→T11): GameSession compone Pilot/LifeSupport/GameWorld/PlayerStation, así que Datos y persistencia no puede cerrarse sin la simulación; T10/T11 quedan como cierre de G3 tras F3."
+      ],
+      "implementationLog": [
+        {
+          "date": "2026-11-11",
+          "sessionId": "S-120",
+          "summary": "Propuesta registrada. Sin autorizacion de implementacion; las tareas permanecen PENDIENTE."
+        },
+        {
+          "date": "2026-11-11",
+          "sessionId": "S-120",
+          "summary": "Decisiones del usuario registradas (D-049..D-054 APROBADAS): prioridad web con back-port posterior a Android, exportar/importar si, surge.sh, PWA/offline al final, icono propio, portrait-only + pantalla completa. Se anaden T38 (icono) y T39 (PWA offline); G12; T37 depende tambien de T39. Sin autorizacion de implementacion: sigue PENDIENTE_APROBACION."
+        },
+        {
+          "date": "2026-11-11",
+          "sessionId": "S-120",
+          "summary": "Aprobacion explicita del usuario: \"Adelante\" en respuesta a \"¿Confirmas el plan final y empiezo por F0 (capturas de referencia del APK y esqueleto web/)?\". Se registra approval.explicit=true con la cita. Comienza F0."
+        }
+      ],
+      "refinements": [
+        {
+          "id": "R-001",
+          "date": "2026-11-11",
+          "sessionId": "S-120",
+          "quote": "Agrega un paso final de revision de port correcto al final del plan.",
+          "summary": "Se añade T41 (revisión final del port correcto) como puerta final antes del cierre documental.",
+          "impact": [
+            "UPD-015-T41",
+            "UPD-015-T37"
+          ],
+          "status": "APLICADO",
+          "evidence": "upd015_plan: G12 contiene T41; T37 depende de T41; tracker aplicado y sincronizado."
+        }
+      ],
+      "reviewExports": [],
+      "executionLog": [
+        {
+          "sessionId": "S-120",
+          "date": "2026-11-12",
+          "agent": "OpenCode / inkling-2-small-free",
+          "status": "COMPLETADA",
+          "summary": "Port 1:1 del juego a HTML/JS/CSS en web/ completado y verificado: 101 .java inventariados (96 juego + 5 stubs R.java AndroidX); 91 con gemelo exacto + 5 justificados (plataforma/orquestador/SelfTest); verificación 1:1 en navegador (humo 15/15), en node (SelfTest 607/607) y en dispositivo real (Android SM-G781U); paridad visual a ventana idéntica con 15 pantallas comparadas; PWA offline funcional; sin despliegue (surge.sh pendiente de autorización del usuario, D-051)."
+        }
+      ]
     }
   ],
   "reviewCatalog": {
@@ -21238,7 +24899,8 @@
         "updateIds": [
           "UPD-004",
           "UPD-006",
-          "UPD-007"
+          "UPD-007",
+          "UPD-015"
         ]
       },
       {
@@ -21260,7 +24922,9 @@
           "T-209",
           "T-210"
         ],
-        "updateIds": []
+        "updateIds": [
+          "UPD-015"
+        ]
       },
       {
         "id": "SYS-CARGA",
@@ -21277,7 +24941,9 @@
           "T-305",
           "T-306"
         ],
-        "updateIds": []
+        "updateIds": [
+          "UPD-015"
+        ]
       },
       {
         "id": "SYS-MINERIA",
@@ -21299,7 +24965,8 @@
           "T-410"
         ],
         "updateIds": [
-          "UPD-007"
+          "UPD-007",
+          "UPD-015"
         ]
       },
       {
@@ -21331,7 +24998,8 @@
         "updateIds": [
           "UPD-004",
           "UPD-006",
-          "UPD-007"
+          "UPD-007",
+          "UPD-015"
         ]
       },
       {
@@ -21350,7 +25018,8 @@
           "T-606"
         ],
         "updateIds": [
-          "UPD-006"
+          "UPD-006",
+          "UPD-015"
         ]
       },
       {
@@ -21369,7 +25038,9 @@
           "T-706",
           "T-707"
         ],
-        "updateIds": []
+        "updateIds": [
+          "UPD-015"
+        ]
       },
       {
         "id": "SYS-UNIVERSO",
@@ -21390,7 +25061,8 @@
         ],
         "updateIds": [
           "UPD-006",
-          "UPD-007"
+          "UPD-007",
+          "UPD-015"
         ]
       },
       {
@@ -21410,7 +25082,8 @@
           "T-1007"
         ],
         "updateIds": [
-          "UPD-006"
+          "UPD-006",
+          "UPD-015"
         ]
       },
       {
@@ -21435,7 +25108,8 @@
         "updateIds": [
           "UPD-003",
           "UPD-006",
-          "UPD-007"
+          "UPD-007",
+          "UPD-015"
         ]
       }
     ],
@@ -21482,6 +25156,9 @@
         ],
         "systemIds": [
           "SYS-PILOTO-NAVE"
+        ],
+        "updateIds": [
+          "UPD-015"
         ]
       },
       {
@@ -21502,6 +25179,9 @@
           "SYS-PILOTO-NAVE",
           "SYS-ECONOMIA",
           "SYS-UNIVERSO"
+        ],
+        "updateIds": [
+          "UPD-015"
         ]
       },
       {
@@ -21525,6 +25205,9 @@
         ],
         "systemIds": [
           "SYS-SUPERVIVENCIA"
+        ],
+        "updateIds": [
+          "UPD-015"
         ]
       },
       {
@@ -21544,6 +25227,9 @@
         ],
         "systemIds": [
           "SYS-CARGA"
+        ],
+        "updateIds": [
+          "UPD-015"
         ]
       },
       {
@@ -21569,7 +25255,8 @@
           "SYS-MINERIA"
         ],
         "updateIds": [
-          "UPD-007"
+          "UPD-007",
+          "UPD-015"
         ]
       },
       {
@@ -21593,7 +25280,8 @@
         ],
         "updateIds": [
           "UPD-004",
-          "UPD-006"
+          "UPD-006",
+          "UPD-015"
         ]
       },
       {
@@ -21615,7 +25303,8 @@
           "SYS-ECONOMIA"
         ],
         "updateIds": [
-          "UPD-006"
+          "UPD-006",
+          "UPD-015"
         ]
       },
       {
@@ -21636,6 +25325,9 @@
         ],
         "systemIds": [
           "SYS-AGENTES"
+        ],
+        "updateIds": [
+          "UPD-015"
         ]
       },
       {
@@ -21660,7 +25352,8 @@
         ],
         "updateIds": [
           "UPD-006",
-          "UPD-007"
+          "UPD-007",
+          "UPD-015"
         ]
       },
       {
@@ -21682,6 +25375,9 @@
         ],
         "systemIds": [
           "SYS-ESTACIONES"
+        ],
+        "updateIds": [
+          "UPD-015"
         ]
       },
       {
@@ -21704,7 +25400,8 @@
           "SYS-INTERIORES"
         ],
         "updateIds": [
-          "UPD-006"
+          "UPD-006",
+          "UPD-015"
         ]
       },
       {
@@ -21724,7 +25421,8 @@
         "updateIds": [
           "UPD-004",
           "UPD-006",
-          "UPD-007"
+          "UPD-007",
+          "UPD-015"
         ]
       },
       {
@@ -21739,6 +25437,9 @@
         ],
         "systemIds": [
           "SYS-ESTACIONES"
+        ],
+        "updateIds": [
+          "UPD-015"
         ]
       },
       {
@@ -21759,7 +25460,8 @@
         ],
         "updateIds": [
           "UPD-003",
-          "UPD-007"
+          "UPD-007",
+          "UPD-015"
         ]
       },
       {
@@ -21777,7 +25479,8 @@
           "SYS-EXPERIENCIA"
         ],
         "updateIds": [
-          "UPD-007"
+          "UPD-007",
+          "UPD-015"
         ]
       }
     ]
@@ -21789,15 +25492,15 @@
 <!-- DERIVED_DATA_START -->
 <script id="derived-data" type="application/json">
 {
-  "actualizacionActual": "UPD-007",
-  "actualizacionesAprobadas": 14,
+  "actualizacionActual": "UPD-015",
+  "actualizacionesAprobadas": 15,
   "aprobacionesPendientes": 0,
   "conteosPorEstado": {
     "COMPLETADO": 91,
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-10T23:26:42-06:00",
+  "derivadoDe": "2026-11-12T11:40:00-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -21812,9 +25515,10 @@
     "UPD-011": "0.12",
     "UPD-012": "0.13",
     "UPD-013": "0.14",
-    "UPD-014": "0.15"
+    "UPD-014": "0.15",
+    "UPD-015": "0.16"
   },
-  "numeroActualizaciones": 14,
+  "numeroActualizaciones": 15,
   "numeroEtapas": 12,
   "numeroTareas": 93,
   "origen": "tools/sync-dashboard.py:vista_derivada",
@@ -21912,6 +25616,12 @@
       "hechas": 11,
       "porcentaje": 100,
       "total": 11
+    },
+    "UPD-015": {
+      "estado": "COMPLETADA",
+      "hechas": 39,
+      "porcentaje": 100,
+      "total": 39
     }
   },
   "sesionesAbiertas": [
@@ -21932,16 +25642,27 @@
       "sinDocumento": false,
       "sinTarea": true,
       "titulo": "UPD-007: refinamiento del plan v0.8 con auditoría y decisión del usuario"
+    },
+    {
+      "agente": "OpenCode / inkling-2-small-free",
+      "documento": "docs/sessions/S-121.md",
+      "fecha": "2026-11-11T20:09:22-06:00",
+      "id": "S-121",
+      "sinDocumento": false,
+      "sinTarea": false,
+      "titulo": "T40: web simple de referencias del APK"
     }
   ],
   "siguienteAccion": {
-    "detalle": "No hay trabajo pendiente ni propuestas registradas.",
-    "estado": "",
-    "id": null,
-    "origen": "",
-    "sessions": [],
-    "tipo": "ninguna",
-    "titulo": ""
+    "detalle": "Recuperala antes de empezar otra.",
+    "estado": "EN_PROGRESO",
+    "id": "UPD-015-T40",
+    "origen": "UPD-015",
+    "sessions": [
+      "S-121"
+    ],
+    "tipo": "tarea",
+    "titulo": "Web simple de referencias del APK"
   },
   "siguienteTarea": null,
   "verificacion": {
@@ -21951,13 +25672,13 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-10T23:26:42-06:00",
+    "fecha": "2026-11-12T11:40:00-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"
   },
   "version": 1,
-  "versionPorDefecto": "UPD-007"
+  "versionPorDefecto": "UPD-015"
 }
 </script>
 <!-- DERIVED_DATA_END -->

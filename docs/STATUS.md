@@ -6,12 +6,12 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-10T23:26:42-06:00 |
-| Última sesión registrada | S-118 |
+| Última actualización | 2026-11-12T11:40:00-06:00 |
+| Última sesión registrada | S-120 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
 | Próxima tarea disponible | Ninguna |
-| Próxima acción | Ninguna. |
+| Próxima acción | UPD-015-T40 — Web simple de referencias del APK (EN_PROGRESO; UPD-015; Recuperala antes de empezar otra.) |
 | Progreso del plan base | 82/82 (100 %) |
 | Tareas base completadas | 91 |
 | Tareas base pendientes | 0 |
@@ -20,17 +20,18 @@
 | Tareas base bloqueadas | 0 |
 | Tareas base pospuestas | 2 |
 | Tareas base que requieren decisión | 0 |
-| Tareas de actualización completadas | 114/114 |
+| Tareas de actualización completadas | 153/153 |
 | Tareas de actualización pendientes | 0 |
 | Actualizaciones pendientes de aprobación | 0 (ninguna) |
 | Decisiones pendientes | 0 (ninguna) |
 | Versión inicial | v0.1 — Implementación inicial |
-| Actualización actual | `UPD-007` — Renovacion grafica del mundo: naves, asteroides, espacio y efectos (COMPLETADA, 22/22) |
+| Actualización actual | `UPD-015` — Port del juego a HTML, JS y CSS (web/) (COMPLETADA, 39/39) |
 
 ## Sesiones activas
 
 - `S-101` · Propuesta UPD-007: renovacion grafica del mundo · Qoder / Claude · sin tarea activa
 - `S-119` · UPD-007: refinamiento del plan v0.8 con auditoría y decisión del usuario · OpenCode / inkling-2-small-free · sin tarea activa
+- `S-121` · T40: web simple de referencias del APK · OpenCode / inkling-2-small-free
 
 ## Actualizaciones registradas
 
@@ -48,12 +49,13 @@
 - `UPD-012` · v0.13 · Homogeneizacion del harness y estado operativo unico · COMPLETADA · 1/1 (100 %)
 - `UPD-013` · v0.14 · Salud, trazabilidad y acabado del harness · COMPLETADA · 6/6 (100 %)
 - `UPD-014` · v0.15 · Aprobacion final y politicas especializadas · COMPLETADA · 11/11 (100 %)
+- `UPD-015` · v0.16 · Port del juego a HTML, JS y CSS (web/) · COMPLETADA · 39/39 (100 %)
 
 ## Últimas sesiones
 
+- `S-121` · 2026-11-11T20:09:22-06:00 · T40: web simple de referencias del APK · [registro](sessions/S-121.md)
+- `S-120` · 2026-11-11T19:34:28-06:00 · UPD-015: port del juego a web (HTML/JS/CSS) COMPLETADO · [registro](sessions/S-120.md)
 - `S-119` · 2026-11-10T20:15:10-06:00 · UPD-007: refinamiento del plan v0.8 con auditoría y decisión del usuario · [registro](sessions/S-119.md)
-- `S-118` · 2026-11-10T03:17:58-06:00 · UPD-014: cierre completo del plan · [registro](sessions/S-118.md)
-- `S-117` · 2026-11-10T02:24:18-06:00 · UPD-014-T01: registro de aprobacion final · [registro](sessions/S-117.md)
 
 ## Referencias
 

@@ -5,7 +5,8 @@ pruebas**. No es un plan maestro ni una segunda fuente de verdad. La primera
 tabla basta para localizar un sistema; las fichas de `docs/systems/` contienen el
 detalle que necesita un agente antes de abrir código.
 
-- **Código fuente:** `src/com/example/codegame/`
+- **Código fuente (Android):** `src/com/example/codegame/`
+- **Código fuente (Web):** `web/` — ver [Sistema Web](systems/web.md)
 - **Estado operativo:** `docs/IMPLEMENTATION_TRACKER.json` (fuente canónica)
 - **Resumen generado:** `docs/STATUS.md`
 - **Especificación histórica:** `docs/MASTER_PLAN.md`
@@ -55,6 +56,7 @@ No leas todas las fichas ni todo `MASTER_PLAN.md` para una sola tarea.
 | Interfaz, HUD y render | Implementado | [ui](systems/ui.md) | `MyGame.java`, `UiKit.java`, `PlayHud.java`, `OverlayRenderer.java` | `reference/arquitectura.md` §Interfaz, §Render; `reference/convenciones.md` | D-002, D-015 | T-007, T-504, T-1110, UPD-003 | `06_visual_menu`, `07_visual_play`, `08_visual_death`, `13_station`, `14_market`, `17_player_station`, `18_interiors`, `18_map`, `22_ui_polish` |
 | Audio y música | Implementado (local) | [audio](systems/audio.md) | `AudioService.java`, `assets/audio/` | `MASTER_PLAN.md` §11.5 | D-009 | T-1104, T-1108 | `19_audio`, `21_music` |
 | Persistencia y guardado | Implementado | [persistence](systems/persistence.md) | `SaveService.java`, `SaveCodec.java`, `GameSession.java` | `MASTER_PLAN.md` §11.3 | D-008 | T-104, T-505, T-605, T-803, T-905 | `01_logic`, `16_universe` |
+| Web (port 1:1) | Implementado | [web](systems/web.md) | `web/js/**` (gdx-mini, core, render, screens, ui, app, shell, audio, input) | `web/README.md`, `updates/UPD-015.md` | D-049…D-054 | UPD-015 (T01…T41) | `node web/selftest/selftest.js`, `npm test`, `node web/test/smoke.js` |
 | Accesibilidad y localización | Parcial | [accessibility](systems/accessibility.md) | `MyGame.java`, `UiKit.java` | `reference/arquitectura.md` §Accesibilidad; `reference/convenciones.md` | — | T-1106 | `20_accessibility`, `22_ui_polish` |
 | Facciones, combate y online | Aplazado | [deferred](systems/deferred.md) | — (no implementado) | `MASTER_PLAN.md` §11.6 | D-012 | T-107, T-1103 | — |
 
@@ -79,6 +81,7 @@ y en el tracker; aquí solo se enlaza el plan de cada actualización.
 | `UPD-012` | 0.13 | Homogeneización del harness y estado operativo único. | [`UPD-012.md`](updates/UPD-012.md) |
 | `UPD-013` | 0.14 | Salud, trazabilidad y acabado del harness. | [`UPD-013.md`](updates/UPD-013.md) |
 | `UPD-014` | 0.15 | Aprobacion final, politicas, contexto, panel y refinamientos. | [`UPD-014.md`](updates/UPD-014.md) |
+| `UPD-015` | 0.16 | Port del juego a HTML, JS y CSS (web/) — COMPLETADA. | [`UPD-015.md`](updates/UPD-015.md) |
 
 ## Documentos de referencia
 
@@ -100,6 +103,7 @@ y en el tracker; aquí solo se enlaza el plan de cada actualización.
 | [`updates/UPD-012.md`](updates/UPD-012.md) | Homogeneización del harness y estado operativo único. |
 | [`updates/UPD-013.md`](updates/UPD-013.md) | Salud, trazabilidad y acabado del harness. |
 | [`updates/UPD-014.md`](updates/UPD-014.md) | Aprobacion final, politicas, contexto, panel y refinamientos. |
+| [`updates/UPD-015.md`](updates/UPD-015.md) | Port del juego a HTML, JS y CSS en `web/` (COMPLETADA 2026-11-12, S-120). |
 | [`CONCURRENCY.md`](CONCURRENCY.md) | Bloqueos, escrituras atómicas y coordinación. |
 | [`policies/`](policies/) | Reglas permanentes: arranque, continuidad, commits, actualizaciones, refinamiento, documentación, pruebas y juego. |
 | [`start/README.md`](start/README.md) | Recorrido mínimo de 5 minutos. |

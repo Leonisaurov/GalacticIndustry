@@ -1,6 +1,6 @@
 # REGISTRO DE DECISIONES — GalacticIndustry
 
-**Última actualización:** 2026-11-08T15:35:00-06:00  
+**Última actualización:** 2026-11-11T19:47:00-06:00  
 **Fuente canónica de estado:** `docs/IMPLEMENTATION_TRACKER.json`  
 **Plan maestro:** `docs/MASTER_PLAN.md`  
 **Preguntas para conversar con otro agente:** `docs/PENDING_DECISIONS.md`
@@ -54,6 +54,17 @@ Este archivo explica el **contexto** y la **respuesta** de cada decisión. El es
 | D-041 | Aprobación final explícita y evidencia | **APROBADA** | Ningún plan se implementa sin `approval.explicit=true` y `approval.evidence` con la cita del usuario. Las propuestas nacen con `explicit=false`; las actualizaciones anteriores a D-041 quedan como legado (`legacy=true`, `explicit=false`, `COMPLETADA`) sin falsear su historial. `claim` y `doctor` aplican el gate en T08. |
 | D-042 | Niveles de mejora visibles (UPD-007) | **APROBADA** | Los 8 niveles de `Upgrades` (MOTOR, DEPÓSITO, CANON, BLINDAJE, GASOLINA, BODEGA, LASER, TRACTOR) dejan huella visual en el casco, con progresión por nivel: llama, depósito externo, cañón, placas, matiz de estela, pods laterales, plato emisor y aletas. Sin contenido nuevo; datos leídos una vez y cacheados. |
 | D-043 | Reducción de estímulos (UPD-007) | **APROBADA** | Opción `reduceMotion`/`reduceFlash` persistida junto a `audioMuted`/`musicMuted`: shake, flashes, pulsos < 3 Hz, viñeta roja, vineta global acotada y hit-stop la respetan. SFX proporcionales a eventos de combate; `20_accessibility` extendido con `--ez reduce_flash`. Cubre `F-AUDIO-ACCESIBILIDAD` con evidencia. |
+| D-044 | Estrategia de portado del juego a web | **APROBADA** | Port fiel 1:1 (arquitectura, clases, constantes, fórmulas y guardado v2). Decisión de producto tomada por el usuario en S-120. |
+| D-045 | Tecnología de render del port web | **APROBADA** | Canvas 2D puro, sin dependencias ni build. Decisión de producto tomada por el usuario en S-120. |
+| D-046 | Ubicación del port web | **APROBADA** | Carpeta `web/` en este repositorio. Decisión de producto tomada por el usuario en S-120. |
+| D-047 | Distribución del port web | **APROBADA** | Hosting estático + ES modules. Decisión de producto tomada por el usuario en S-120. |
+| D-048 | Exigencia de pruebas del port web | **APROBADA** | SelfTest portado a node + paridad visual sistemática contra el APK. Decisión de producto tomada por el usuario en S-120. |
+| D-049 | El web es la plataforma prioritaria | **APROBADA** (aplicada UPD-015 COMPLETADA 2026-11-12) | El port web se desarrolla primero; Android queda para después del cierre, como UPD separada de back-port. Decisión de producto tomada por el usuario en S-120. |
+| D-050 | Exportar/importar guardado en web | **APROBADA** (aplicada UPD-015 COMPLETADA 2026-11-12) | Sí: descarga/subida de JSON en menú o pausa. Decisión de producto tomada por el usuario en S-120. |
+| D-051 | Hosting objetivo del juego web | **APROBADA** (aplicada UPD-015 COMPLETADA 2026-11-12) | surge.sh; publicar solo con autorización explícita. Decisión de producto tomada por el usuario en S-120. |
+| D-052 | PWA, instalable y offline | **APROBADA** (aplicada UPD-015 COMPLETADA 2026-11-12) | Sí, pero al final, como mejora (G12/T39). Decisión de producto tomada por el usuario en S-120. |
+| D-053 | Destino de `android.jpg` | **APROBADA** (aplicada UPD-015 COMPLETADA 2026-11-12) | Imagen de stock del robot de Android, fuera de la identidad del juego; se descarta y se crea icono propio (T38). Decisión de producto tomada por el usuario en S-120. |
+| D-054 | Portrait-only en la web | **APROBADA** (aplicada UPD-015 COMPLETADA 2026-11-12) | Se mantiene vertical como el nativo; solo opción de pantalla completa. Decisión de producto tomada por el usuario en S-120. |
 
 ---
 
@@ -1297,6 +1308,29 @@ se aplica a `AGENTS.md` y `docs/CONCURRENCY.md`.
 Registradas en `tracker.decisions` y citadas en `updates/UPD-007.md` §11.
 Detalle del refinamiento (14 tareas, `R-001`…`R-007`) en
 [`updates/UPD-007.md`](updates/UPD-007.md) y `docs/sessions/S-119.md`.
+
+## D-044…D-054 — UPD-015: port del juego a web (registro 2026-11-11, S-120)
+
+Registro de decisiones de producto tomadas o pendientes a raíz de la propuesta
+[`UPD-015.md`](updates/UPD-015.md) (port a HTML/JS/CSS en `web/`). Las cinco
+primeras las eligió el usuario explícitamente en S-120 al responder el
+análisis (cita literal de cada elección); las seis siguientes tambien las cerro el usuario en S-120 (S-120, segunda parte).
+
+| ID | Pregunta | Estado | Respuesta / recomendación |
+|---|---|---|---|
+| `D-044` | ¿Port fiel 1:1, reescritura moderna o híbrido? | **APROBADA** (usuario) — "Port fiel 1:1 (Recomendado)" | Misma arquitectura, clases, constantes, fórmulas y guardado v2. Los 593 checks de SelfTest son la red; los diffs son revisables. |
+| `D-045` | ¿Canvas 2D, WebGL crudo o PixiJS/Three.js? | **APROBADA** (usuario) — "Canvas 2D puro (Recomendado)" | Canvas 2D vanilla, sin dependencias ni build; `lighter` reproduce el blend aditivo; `roundRect` idéntico al de `Visuals`. |
+| `D-046` | ¿`web/` en este repo o repositorio independiente? | **APROBADA** (usuario) — "En este repo, carpeta web/ (Recomendado)" | Comparte `assets/`, `docs/` y el tracker; el APK queda intacto; el port es aditivo. |
+| `D-047` | ¿Hosting estático + ES modules, un solo HTML para `file://`, o módulos en dev + bundle? | **APROBADA** (usuario) — "Hosting estático + ES modules (Recomendado)" | Ninguna dependencia; en local `python3 -m http.server`. El juego no funciona por doble clic desde `file://` (módulos); es la distribución estándar. |
+| `D-048` | ¿SelfTest portado + paridad visual, paridad total de dispositivo, o solo que funcione? | **APROBADA** (usuario) — "SelfTest portado + paridad visual (Recomendado)" | `web/selftest/selftest.js` con las 593 aserciones en verde en node + comparativa de 14 pantallas contra capturas del APK. |
+| `D-049` | ¿El web queda congelado en v0.8 al cerrar el port, se mantiene en paralelo, o el web pasa a ser la plataforma principal? | **APROBADA** (usuario) — "Por el momento quiero de hecho priorizar web, ya que las pruebas en android suelen ser mas complicadas, entonces quisiera nos centraramos en web, para despues traer a android una vez llevemos tu y yo algo bueno, aprovechando un flujo mas rapido del web." | El web es la plataforma principal de refinamiento tras el cierre; Android queda para después, como UPD separada de back-port (fuera del alcance de UPD-015). Además: "Por el momento no intentes mejorar nada del codigo, mi intencion con hacerlo web es poder tener un mejor workflow contigo y asi podemos refinar todos esos sistemas con huecos de hoy." |
+| `D-050` | ¿Exportar/importar guardado desde la web? | **APROBADA** (usuario) — "Me parece bien el exportar/importar." | Botón exportar/importar JSON en la pausa/menú; equivalente del `.bak` del APK (T08, T23). |
+| `D-051` | ¿GitHub Pages del repo, otro hosting, o solo local? | **APROBADA** (usuario) — "El hosting objetivo es surge.sh." | surge.sh como hosting estático; publicar solo con autorización explícita; README con instrucciones (T36). |
+| `D-052` | ¿PWA/instalable/offline (service worker)? | **APROBADA** (usuario) — "Si, añade el offline, pero hasta el final, como una mejora." | Se implementa al final (G12 / T39), tras T36 y antes del cierre; nunca como requisito del port inicial. |
+| `D-053` | ¿Qué hacer con `android.jpg` (360 KB, sin uso en el código)? | **APROBADA** (usuario) — "Y sobre android.jpg aprovecha y crea un buen icono." | Es stock del robot de Android: se descarta del port y se crea icono propio (T38): nave minera industrial con la paleta D-015 + derivadas favicon/touch/maskable/og:image. |
+| `D-054` | ¿Overlay "gira el dispositivo" en apaisado o permitir horizontal? | **APROBADA** (usuario) — "El juego se juega de manera nativa en vertical, mantenlo en vertical en la web, solo con opcion de pantalla completa." | Portrait-only siempre (aviso en apaisado); la única concesión es Fullscreen API (T30). |
+
+---
 
 ## Decisiones técnicas durante una tarea
 
