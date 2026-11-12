@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <!-- Fondos -->
+    <radialGradient id="bgGlow" cx="50%" cy="42%" r="75%">
+      <stop offset="0%" stop-color="#131a24"/>
+      <stop offset="55%" stop-color="#0a0e15"/>
+      <stop offset="100%" stop-color="#04060a"/>
+    </radialGradient>
+    <radialGradient id="amberHalo" cx="50%" cy="46%" r="42%">
+      <stop offset="0%" stop-color="#e0a32e" stop-opacity="0.32"/>
+      <stop offset="60%" stop-color="#e0a32e" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#e0a32e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cyanNebula" cx="18%" cy="82%" r="55%">
+      <stop offset="0%" stop-color="#57c7d4" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#57c7d4" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Acero del casco -->
+    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3d4654"/>
+      <stop offset="45%" stop-color="#2a323d"/>
+      <stop offset="100%" stop-color="#161c25"/>
+    </linearGradient>
+    <linearGradient id="hullWing" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#333c48"/>
+      <stop offset="55%" stop-color="#232a34"/>
+      <stop offset="100%" stop-color="#131820"/>
+    </linearGradient>
+    <linearGradient id="engine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c343f"/>
+      <stop offset="100%" stop-color="#10151c"/>
+    </linearGradient>
+
+    <!-- Luces -->
+    <radialGradient id="engineGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#9be8f0"/>
+      <stop offset="45%" stop-color="#57c7d4" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#57c7d4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cockpit" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#d8fbff"/>
+      <stop offset="45%" stop-color="#57c7d4"/>
+      <stop offset="100%" stop-color="#1d5f6b"/>
+    </radialGradient>
+
+    <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="14" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="bigGlow" x="-120%" y="-120%" width="340%" height="340%">
+      <feGaussianBlur stdDeviation="26" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Fondo -->
+  <rect width="1024" height="1024" fill="url(#bgGlow)"/>
+  <rect width="1024" height="1024" fill="url(#cyanNebula)"/>
+
+  <!-- Estrellas -->
+  <g fill="#ffffff">
+    <circle cx="140" cy="180" r="4" opacity="0.85"/>
+    <circle cx="815" cy="140" r="3" opacity="0.7"/>
+    <circle cx="910" cy="360" r="2.4" opacity="0.5"/>
+    <circle cx="205" cy="330" r="2.6" opacity="0.6"/>
+    <circle cx="118" cy="560" r="2.2" opacity="0.45"/>
+    <circle cx="905" cy="620" r="3.4" opacity="0.75"/>
+    <circle cx="285" cy="115" r="2" opacity="0.5"/>
+    <circle cx="690" cy="80" r="2.8" opacity="0.6"/>
+  </g>
+
+  <rect width="1024" height="1024" fill="url(#amberHalo)"/>
+
+  <!-- ===== NAVE ===== -->
+  <g stroke-linejoin="round">
+
+    <!-- Silueta: fuselaje + alas + motores -->
+    <path fill="url(#hullWing)" stroke="#4b5666" stroke-width="6" stroke-opacity="0.7" d="
+      M 512 148
+      L 596 344
+      L 706 470
+      L 862 612
+      L 862 716
+      L 652 656
+      L 652 782
+      L 560 762
+      L 512 706
+      L 464 762
+      L 372 782
+      L 372 656
+      L 162 716
+      L 162 612
+      L 318 470
+      L 428 344
+      Z"/>
+
+    <!-- Fuselaje central -->
+    <path fill="url(#hull)" stroke="#525e6e" stroke-width="5" stroke-opacity="0.85" d="
+      M 512 148
+      L 588 338
+      L 640 470
+      L 512 560
+      L 384 470
+      L 436 338
+      Z"/>
+
+    <!-- Línea de panel central -->
+    <path d="M 512 200 L 512 540" stroke="#0b0f15" stroke-width="4" stroke-opacity="0.55"/>
+    <path d="M 512 200 L 512 540" stroke="#5a6675" stroke-width="1.2" stroke-opacity="0.5"/>
+
+    <!-- Anillos de taladro en la nariz (industria) -->
+    <path d="M 478 268 L 546 268" stroke="#e0a32e" stroke-width="10" stroke-opacity="0.95"/>
+    <path d="M 470 300 L 554 300" stroke="#e0a32e" stroke-width="6" stroke-opacity="0.55"/>
+
+    <!-- Cabina (cian encendido) -->
+    <path fill="url(#cockpit)" filter="url(#softGlow)" d="
+      M 512 330
+      L 540 392
+      L 512 424
+      L 484 392
+      Z"/>
+
+    <!-- Chevrones ámbar de seguridad en las alas -->
+    <path fill="#e0a32e" d="M 300 492 L 372 530 L 300 568 L 322 530 Z"/>
+    <path fill="#e0a32e" d="M 724 492 L 796 530 L 724 568 L 746 530 Z" opacity="0.96"/>
+    <path fill="#ffd166" d="M 300 492 L 372 530 L 340 542 L 288 508 Z" opacity="0.5"/>
+    <path fill="#ffd166" d="M 724 492 L 796 530 L 764 542 L 712 508 Z" opacity="0.5"/>
+
+    <!-- Luces de ala -->
+    <circle cx="180" cy="664" r="9" fill="#e0a32e" filter="url(#softGlow)"/>
+    <circle cx="844" cy="664" r="9" fill="#e0a32e" filter="url(#softGlow)"/>
+
+    <!-- Motores -->
+    <path fill="url(#engine)" stroke="#39424f" stroke-width="4" d="M 372 656 L 462 672 L 448 762 L 372 782 Z"/>
+    <path fill="url(#engine)" stroke="#39424f" stroke-width="4" d="M 652 656 L 562 672 L 576 762 L 652 782 Z"/>
+    <ellipse cx="410" cy="756" rx="17" ry="9" fill="url(#engineGlow)" filter="url(#bigGlow)"/>
+    <ellipse cx="614" cy="756" rx="17" ry="9" fill="url(#engineGlow)" filter="url(#bigGlow)"/>
+
+    <!-- Remaches del fuselaje -->
+    <g fill="#55606f" opacity="0.85">
+      <circle cx="512" cy="228" r="3.2"/><circle cx="512" cy="470" r="3.2"/>
+      <circle cx="496" cy="446" r="2.4"/><circle cx="528" cy="446" r="2.4"/>
+    </g>
+  </g>
+</svg>

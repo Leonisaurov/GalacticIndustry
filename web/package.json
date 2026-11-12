@@ -1,0 +1,13 @@
+{
+  "name": "asteroides-web",
+  "version": "0.16.0",
+  "description": "Versión web de ASTEROIDES / GalacticIndustry portada 1:1 desde el código Android (libGDX) a HTML + JavaScript + CSS con Canvas 2D, sin dependencias ni build.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node test/run_tests.mjs",
+    "selftest": "node selftest/selftest.js",
+    "smoke": "node test/smoke.js"
+  }
+}

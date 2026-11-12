@@ -1,0 +1,1623 @@
+// Orquestador del juego (equivalente web de MyGame.java): máquina de 16
+// estados, bucle de frame con y-arriba, dispatch de entrada y telemetría.
+// Las banderas de instrumentación del APK (wingTest, marketTest, …) no se
+// portan: el cableado de pruebas vive en node y en --debug=1 (ver T34).
+import { Gdx, Keys } from "../gdx/Gdx.js";
+import { OrthographicCamera } from "../gdx/OrthographicCamera.js";
+import { ExtendViewport, ScreenViewport } from "../gdx/Viewport.js";
+import { ShapeRenderer, ShapeType } from "../gdx/ShapeRenderer.js";
+import { SpriteBatch } from "../gdx/SpriteBatch.js";
+import { fitU } from "../gdx/fitU.js";
+import { Vector2 } from "../gdx/Vector2.js";
+import { MathUtils } from "../gdx/MathUtils.js";
+import { VisualsArt } from "../render/Visuals.js";
+import { SpaceBackground } from "../render/SpaceBackground.js";
+import { Visuals, ACCENT, BTN_PRIMARY, BTN_SECONDARY, BTN_WARM, BTN_OFF,
+         GOOD, GOLD, TEXT, TEXT_DIM, TEXT_OFF, O2, WARN, DANGER,
+         BTN_SECONDARY as BTN_SEC,
+         } from "../render/Visuals.js";
+import { GameSession } from "../core/GameSession.js";
+import { Controls } from "../core/Controls.js";
+import { Ship } from "../core/Ship.js";
+import { PART, PART_COUNT, PART_NAMES } from "../core/ShipConstants.js";
+import { DockingSystem } from "../core/DockingSystem.js";
+import { RescueService } from "../core/RescueService.js";
+import { ConstructionService } from "../core/ConstructionService.js";
+import { UiKit } from "../ui/UiKit.js";
+import { PlayHud } from "../ui/PlayHud.js";
+import { HudView } from "../ui/HudView.js";
+import { GAME_STATE } from "../ui/GameState.js";
+import { Button } from "../ui/Button.js";
+import { OverlayRenderer } from "../render/OverlayRenderer.js";
+import { IntroSequence } from "../render/IntroSequence.js";
+import { DeathOverlay } from "../render/DeathOverlay.js";
+import { InteriorRenderer } from "../render/InteriorRenderer.js";
+import { InteriorScreen } from "../screens/InteriorScreen.js";
+import { StationScreen } from "../screens/StationScreen.js";
+import { MarketScreen } from "../screens/MarketScreen.js";
+import { MapScreen } from "../screens/MapScreen.js";
+import { RadarScreen } from "../screens/RadarScreen.js";
+import { LocalMapScreen } from "../screens/LocalMapScreen.js";
+import { EquipmentScreen } from "../screens/EquipmentScreen.js";
+import { ShipDealerScreen } from "../screens/ShipDealerScreen.js";
+import { StationManagementScreen } from "../screens/StationManagementScreen.js";
+import { GameInput } from "../input/GameInput.js";
+import { AudioService, Sfx } from "../audio/AudioService.js";
+import { SaveService, LoadStatus } from "../save/SaveService.js";
+import { BrowserStorage, MemoryStorage } from "../save/Storage.js";
+import { GlyphLayout } from "../gdx/GlyphLayout.js";
+import { PlayerProfile } from "../core/PlayerProfile.js";
+import { PilotStatus } from "../core/Pilot.js";
+import { TravelService } from "../core/TravelService.js";
+import { GameWorld } from "../core/GameWorld.js";
+import { TRAVEL_MODE } from "../core/TravelPlan.js";
+import { Color } from "../gdx/Color.js";
+const WHITE_COLOR = new Color(1, 1, 1, 1);
+
+export const MENU = 0;
+export const PLAYING = 1;
+export const PAUSED = 2;
+export const OVER = 4;
+export const DYING = 5;
+export const DOCKED = 6;
+export const MARKET = 7;
+export const MAP = 8;
+export const INTERIOR = 9;
+export const RADAR = 10;
+export const LOCAL_MAP = 11;
+export const EQUIPMENT = 12;
+export const DEALER = 13;
+export const INTRO = 14;
+export const PULL_IN = 15;
+export const PULL_OUT = 16;
+
+export const GameState = Object.freeze({
+  MENU, PLAYING, PAUSED, OVER, DYING, DOCKED, MARKET, MAP,
+  INTERIOR, RADAR, LOCAL_MAP, EQUIPMENT, DEALER, INTRO, PULL_IN, PULL_OUT,
+});
+
+const MIN_W = 480;
+const MIN_H = 800;
+
+const smoothstep = (t) => t * t * (3 - 2 * t);
+const lerpAngle = (from, to, alpha) => {
+  const diff = ((to - from + 540) % 360) - 180;
+  return from + diff * Math.min(1, alpha);
+};
+
+export class GameApp {
+  /**
+   * @param opts.storage almacenamiento de guardado (BrowserStorage por defecto; MemoryStorage en tests)
+   * @param opts.font fuente BitmapFont cargada (lsans-15)
+   * @param opts.debug true en el harness de humo: activa telemetría y T/Y
+   */
+  constructor({ storage = null, font = null, debug = false } = {}) {
+    if (!font) {
+      throw new Error("GameApp requiere la fuente (lsans-15) cargada");
+    }
+    // --- viewports y cámaras ---
+    this.worldCam = new OrthographicCamera();
+    this.worldView = new ExtendViewport(MIN_W, MIN_H, this.worldCam);
+    this.hudCam = new OrthographicCamera();
+    this.hudView = new ScreenViewport(this.hudCam);
+
+    // --- render ---
+    this.shapes = new ShapeRenderer();
+    this.batch = new SpriteBatch();
+    this.art = new VisualsArt();
+    this.art.create();
+    this.font = font;
+    // La fuente trae un espacio muy estrecho; se ensancha en el HUD.
+    this.font.data.spaceXadvance = 7;
+    this.layoutGlyph = new GlyphLayout();
+    this.ui = new UiKit(this.batch, this.shapes, this.font, this.layoutGlyph);
+    this.ui.pressed = { is: (b) => this.held(b) };
+    this.space = new SpaceBackground(this.batch, this.shapes, this.art);
+
+    // --- sesión, mundo y servicios ---
+    this.session = new GameSession();
+    this.upgrades = this.session.upgrades();
+    this.world = this.session.sector;
+    this.refreshSkyEnvironment();
+    this.audio = new AudioService(this.upgrades);
+
+    this.hud = new HudView();
+    this.playHud = new PlayHud(this.ui, this.world, this.session, this.upgrades,
+      this.batch, this.shapes, this.art, this.hud);
+    this.stationScreen = new StationScreen(this, this.ui, this.batch, this.shapes, this.space);
+    this.marketScreen = new MarketScreen(this, this.ui, this.batch, this.shapes, this.space);
+    this.mapScreen = new MapScreen(this, this.ui, this.batch, this.shapes, this.space);
+    this.radarScreen = new RadarScreen(this, this.ui, this.batch, this.shapes, this.space);
+    this.localMapScreen = new LocalMapScreen(this, this.ui, this.batch, this.shapes, this.space);
+    this.equipmentScreen = new EquipmentScreen(this, this.ui, this.batch, this.shapes);
+    this.dealerScreen = new ShipDealerScreen(this, this.ui, this.batch, this.shapes);
+    this.managementScreen = new StationManagementScreen(this, this.ui, this.batch, this.shapes, this.space);
+    this.interiorScreen = new InteriorScreen(this, this.ui, this.batch, this.shapes, this.art);
+    this.interiorRenderer = new InteriorRenderer(this.shapes, this.batch, this.font);
+    this.overlay = new OverlayRenderer(this, this.ui, this.batch, this.shapes, this.art);
+    this.intro = new IntroSequence();
+    this.gameInput = new GameInput(debug);
+    this.rescue = new RescueService();
+
+    this.world.immortal = false;
+
+    // --- guardado (1:1 Slot + .bak; slots: partida, mundo legado) ---
+    this.saves = new SaveService(storage ?? new BrowserStorage(), this.upgrades);
+    this.legacySaves = new SaveService(storage ?? new BrowserStorage(), this.upgrades,
+      SaveService.LEGACY_SLOT);
+
+    // --- estado ---
+    this.state = MENU;
+    this.time = 0;
+    this.u = 1;
+    this.deathTimer = 0;
+    this.overCoins = 0;
+    this.runActive = false;
+    this.pullProgress = 0;
+    this.pullStart = new Vector2(0, 0);
+    this.pullTo = new Vector2(0, 0);
+    this.telemetryTimer = 0;
+    this.lastState = -1;
+    this.interiorManagement = false;
+    this.interiorService = false;
+    this.marketFromPlayer = false;
+    this.starterTest = true; // nueva partida → flujo de arranque a pie (como MyGame en modo real)
+    this.laserWasActive = false;
+    this.lastMissiles = 0;
+    this.debug = debug;
+
+    // botones del HUD y overlays
+    this.layout(1, 1); // tamaño real llega en resize()
+
+    // --- cargar partida guardada (si existe) o menu ---
+    this.loadRun();
+
+    this.refreshSkyEnvironment();
+  }
+
+  // ================= layout (posiciones de botones) =================
+
+  layout(w2, h2) {
+    const w = w2 ?? this.hudView.getWorldWidth();
+    const h = h2 ?? this.hudView.getWorldHeight();
+    const u = this.u;
+    const pad = 16 * u;
+    const bw = Math.min(w * 0.72, 290 * u);
+    const bh = 56 * u;
+    const gap = 18 * u;
+    const cx = (w - bw) * 0.5;
+
+    // Menú: un único botón centrado sobre la línea h*0.33.
+    const menuCy = h * 0.33;
+    this.btnPlay = new Button(this.runActive ? "CONTINUAR" : "JUGAR", cx, menuCy, bw, bh);
+
+    // Pausa: panel centrado de 440u; acciones y audio en bloques separados.
+    const pausePh = 440 * u;
+    const pausePy = (h - pausePh) * 0.5;
+    const pauseMuted = this.audio != null && this.audio.muted();
+    const musicMuted = this.audio != null && this.audio.musicMuted();
+    const reduceFlash = this.upgrades.reduceFlash();
+    const reduceMotion = this.upgrades.reduceMotion();
+    this.btnResume = new Button("CONTINUAR", cx, pausePy + 270 * u, bw, 56 * u);
+    this.btnMenu = new Button("MENU", cx, pausePy + 200 * u, bw, 52 * u);
+    this.btnMute = new Button(pauseMuted ? "SONIDO OFF" : "SONIDO ON",
+      cx, pausePy + 142 * u, bw, 44 * u);
+    this.btnMusic = new Button(musicMuted ? "MUSICA OFF" : "MUSICA ON",
+      cx, pausePy + 86 * u, bw, 44 * u);
+    const half = bw * 0.36;
+    const pairW = half * 2 + 12 * u;
+    const pairX = (w - pairW) * 0.5;
+    this.btnReduceFlash = new Button(reduceFlash ? "MENOS FLASH  ON" : "MENOS FLASH  OFF",
+      pairX, pausePy + 4 * u, half, 36 * u);
+    this.btnReduceMotion = new Button(reduceMotion ? "MENOS MOVIM  ON" : "MENOS MOVIM  OFF",
+      pairX + half + 12 * u, pausePy + 4 * u, half, 36 * u);
+
+    // Fin de partida: panel centrado de 400u.
+    const overPh = 400 * u;
+    const overPy = (h - overPh) * 0.5;
+    this.btnRetry = new Button("NUEVO PERSONAJE", cx, overPy + 144 * u, bw, 56 * u);
+    this.btnOverMenu = new Button("MENU", cx, overPy + 86 * u, bw, 52 * u);
+
+    // HUD de partida
+    this.btnThrust = new Button("", w - pad - 60 * u, pad + 6 * u, 60 * u,
+      Math.min(300 * u, h * 0.44));
+    this.btnPause = new Button("", w - pad - 54 * u, h - 94 * u, 54 * u, 54 * u);
+    this.btnRecover = new Button("RECUPERAR NAVE", cx + bw * 0.05, h * 0.30,
+      bw * 0.9, 46 * u);
+    this.btnDock = new Button("ACOPLAR", cx + bw * 0.05, h * 0.38,
+      bw * 0.9, 46 * u);
+    this.btnUndock = new Button("DESPEGAR", cx + bw * 0.05, h * 0.30,
+      bw * 0.9, 46 * u);
+    this.btnRescue = new Button("PEDIR RESCATE", cx + bw * 0.05, h * 0.46,
+      bw * 0.9, 46 * u);
+    const navZoneL = this.gameInput.joyCx + this.gameInput.joyR * 1.1;
+    const navZoneR = w - pad - 60 * u;
+    const navMid = (navZoneL + navZoneR) * 0.5;
+    const navBtnW = Math.min(88 * u, (navZoneR - navZoneL) * 0.36);
+    this.btnMap = new Button("MAPA", navMid - navBtnW - 3 * u, pad, navBtnW, 44 * u);
+    this.btnRadar = new Button("RADAR", navMid + 3 * u, pad, navBtnW, 44 * u);
+    this.btnBuildBase = new Button("CONSTRUIR BASE", cx + bw * 0.05, h * 0.54,
+      bw * 0.9, 46 * u);
+
+    // Botón contextual del interior
+    const interiorW = Math.min(w * 0.62, 300 * u);
+    this.btnInteriorAction = new Button("", (w - interiorW) * 0.5, pad + 18 * u,
+      interiorW, 52 * u);
+
+    this.gameInput.layout(w, h, u, this.btnThrust.bounds);
+    this.intro.layout(w, h, Gdx.graphics.getWidth(), Gdx.graphics.getHeight(),
+      Gdx.graphics.getDensity());
+
+    // Re-layout de todas las pantallas
+    this.stationScreen.layout(w, h);
+    this.marketScreen.layout(w, h);
+    this.mapScreen.layout(w, h);
+    this.radarScreen.layout(w, h);
+    this.localMapScreen.layout(w, h);
+    this.equipmentScreen.layout(w, h);
+    this.dealerScreen.layout(w, h);
+    this.managementScreen.layout(w, h);
+    this.interiorScreen.layout(w, h);
+  }
+
+  // ================= redimensión / densidad =================
+
+  /** Resize con devicePixelRatio (tope 2) y densidad fitU. */
+  resize(width, height) {
+    if (width <= 0 || height <= 0) return;
+    this.worldView.update(width, height, true);
+    this.hudView.update(width, height, true);
+    this.u = fitU(width, height, Gdx.graphics.getDensity());
+    if (this.ui) this.ui.u = this.u;
+    if (Gdx.ctx) {
+      // dfy: la cámara de pantalla conservará el tamaño; actualizar u basta
+    }
+    this.layout(width, height);
+  }
+
+  // ================= helpers de contexto =================
+
+  get worldWidth() { return this.hudView.getWorldWidth(); }
+  get worldHeight() { return this.hudView.getWorldHeight(); }
+
+  /** Entorno del cielo según galaxia y perfil del sector. */
+  refreshSkyEnvironment() {
+    const sector = this.session.currentSector;
+    if (!sector) {
+      this.space.setEnvironment(null, null);
+      return;
+    }
+    const galaxy = this.session.universe.galaxyOfSector(sector.id);
+    this.space.setEnvironment(galaxy, sector.profile);
+  }
+
+  logEvent(json) {
+    if (this.debug && typeof console !== "undefined") {
+      console.log("[telemetry] " + json);
+    }
+    if (typeof window !== "undefined") {
+      const t = (window.__TELEMETRY ??= { events: [] });
+      t.events.push(json);
+      if (t.events.length > 200) t.events.shift();
+    }
+  }
+
+  tapped(btn) { return this.gameInput.tapped(btn); }
+  held(btn) { return this.gameInput.held(btn); }
+
+  /** Entrada y-arriba para las pantallas (y: h - y canvas). */
+  get screenInput() {
+    if (!this._screenInput) {
+      this._screenInput = {
+        justTouched: () => Gdx.input.justTouched(),
+        isTouched: (i) => Gdx.input.isTouched(i),
+        getX: (i = 0) => Gdx.input.getX(i),
+        getY: (i = 0) => this.worldHeight - Gdx.input.getY(i),
+      };
+    }
+    return this._screenInput;
+  }
+
+  audioMuted() { return this.audio.muted(); }
+  musicMuted() { return this.audio.musicMuted(); }
+
+  // ================= guardado / partida =================
+
+  /** Si hay una partida guardada, la carga en pausa. */
+  loadRun() {
+    const status = this.saves.load(this.session);
+    if (status === LoadStatus.V2 || status === LoadStatus.BACKUP
+        || status === LoadStatus.MIGRATED) {
+      this.runActive = true;
+      this.state = PAUSED;
+      if (status !== LoadStatus.V2) {
+        this.logEvent("{\"event\":\"save_recovered\",\"source\":\""
+          + String(status).toLowerCase() + "\"}");
+      }
+    } else if (status === LoadStatus.INVALID) {
+      this.logEvent("{\"event\":\"save_invalid\"}");
+    }
+  }
+
+  /** Guarda la partida en curso (la pausa, la tienda y el cierre la llaman). */
+  saveRun() {
+    if (this.runActive && !this.world.isOver()) {
+      this._syncInteriorState();
+      this.saves.save(this.session);
+    }
+  }
+
+  _syncInteriorState() {
+    const avatar = this.interiorScreen.avatar;
+    if (avatar != null && (this.state === INTERIOR || this.interiorManagement)) {
+      this.session.saveAvatar(avatar, true);
+    }
+  }
+
+  clearRun() {
+    this.saves.clear();
+    this.session.clearRun();
+    this.runActive = false;
+  }
+
+  /** Reanuda la partida guardada o empieza una nueva si no hay ninguna. */
+  startRun() {
+    const resume = this.runActive;
+    this.resetControls();
+    this.world.pilot.cancel();
+    this.deathTimer = 0;
+    this.overCoins = 0;
+    this.worldCam.zoom = 1;
+    if (!this.runActive) {
+      if (this.legacySaves != null && this.legacySaves.hasSave()) {
+        this.startNewCharacter();
+        return;
+      }
+      // La partida real empieza a pie en la nodriza (UPD-006-T27).
+      this.startStarterFlow(true);
+      return;
+    }
+    if (!this.session.hasShip) {
+      this.enterMothershipInterior();
+      return;
+    }
+    this.state = PLAYING;
+    if (this.world.ship.docked) {
+      this.state = DOCKED;
+      if (this.world.dockedAtPlayer) {
+        this.managementScreen.enter();
+      } else {
+        this.stationScreen.enter();
+      }
+      this.layout();
+    }
+    this.logEvent("{\"event\":\"run_start\",\"resume\":" + resume + "}");
+  }
+
+  /** Arranque aprobado: a pie en la nodriza, sin nave y con presupuesto. */
+  startStarterFlow(freshWorld) {
+    this.session.beginStarterFlow(freshWorld);
+    this.world = this.session.sector;
+    this.refreshSkyEnvironment();
+    this.playHud.setWorld(this.world);
+    this.runActive = true;
+    if (this.intro.seen(this.upgrades)) {
+      this.enterMothershipInterior();
+    } else {
+      this.intro.enter();
+      this.state = INTRO;
+      this.layout();
+    }
+    this.saveRun();
+    this.logEvent("{\"event\":\"run_start\",\"starter\":true}");
+  }
+
+  /** Crea un personaje nuevo (carga el mundo legado si existe). */
+  startNewCharacter() {
+    this.resetControls();
+    this.world.pilot.cancel();
+    this.deathTimer = 0;
+    this.overCoins = 0;
+    this.worldCam.zoom = 1;
+    const legacyLoaded = this.loadLegacyWorld();
+    this.session.profile.startNewCharacter(this._nextCharacterId(), PlayerProfile.DEFAULT_NAME);
+    this.session.beginStarterFlow(!legacyLoaded);
+    this.world = this.session.sector;
+    this.refreshSkyEnvironment();
+    this.playHud.setWorld(this.world);
+    this.runActive = true;
+    this.intro.markSeen(this.upgrades);
+    this.enterMothershipInterior();
+    this.saves.save(this.session);
+    if (legacyLoaded && this.legacySaves != null) {
+      this.legacySaves.clear();
+    }
+    this.logEvent("{\"event\":\"new_character\",\"legacy\":" + legacyLoaded
+      + ",\"hasShip\":false}");
+  }
+
+  _nextCharacterId() {
+    return String((this._characterSerial = (this._characterSerial ?? 0) + 1));
+  }
+
+  loadLegacyWorld() {
+    if (this.legacySaves == null || !this.legacySaves.hasSave()) {
+      return false;
+    }
+    const status = this.legacySaves.load(this.session);
+    if (status === LoadStatus.V2 || status === LoadStatus.BACKUP
+        || status === LoadStatus.MIGRATED) {
+      this.world = this.session.sector;
+      this.refreshSkyEnvironment();
+      this.playHud.setWorld(this.world);
+      this.runActive = true;
+      return true;
+    }
+    return false;
+  }
+
+  resetControls() {
+    this.gameInput.resetControls();
+    this.throttle = 0;
+  }
+
+  get throttle() { return this.gameInput.thrustLevel; }
+  set throttle(v) { /* el slider del acelerador vive en GameInput */ }
+
+  /** Viaja al sector indicado (WARP/CONVENCIONAL); actualiza mundo y UI. */
+  travelTo(id, mode) {
+    const result = TravelService.travelMode(this.session, id, mode ?? TRAVEL_MODE.WARP);
+    if (!result.ok) {
+      this.logEvent("{\"event\":\"warp_fail\",\"error\":\"" + result.error + "\"}");
+      return false;
+    }
+    this.world = this.session.sector;
+    this.refreshSkyEnvironment();
+    this.playHud.setWorld(this.world);
+    this.world.fx.flash(0, -220, WHITE_COLOR, 30, 0.30);
+    this.logEvent("{\"event\":\"warp_arrived\",\"sector\":\"" + id + "\"}");
+    return true;
+  }
+
+  // ================= bucle de frame =================
+
+  /** Un frame completo; dt ya viene clampeado por el bucle. */
+  renderFrame(dt) {
+    this.time += dt;
+    this.space.time = this.time;
+    if (this.ui != null) this.ui.u = this.u;
+
+    const back = this.gameInput.backRequested();
+    if (back) this.handleBack();
+
+    const w = this.worldWidth;
+    const h = this.worldHeight;
+    switch (this.state) {
+      case PLAYING: this._updatePlaying(dt); break;
+      case PAUSED: this._handlePause(); break;
+      case PULL_IN: this._updatePullIn(dt); break;
+      case PULL_OUT: this._updatePullOut(dt); break;
+      case DOCKED:
+        if (this.world.dockedAtPlayer) this.managementScreen.handle();
+        else this.stationScreen.handle();
+        break;
+      case MARKET: this.marketScreen.handle(); break;
+      case MAP: this.mapScreen.handle(); break;
+      case RADAR: this.radarScreen.handle(); break;
+      case LOCAL_MAP: this.localMapScreen.handle(); break;
+      case EQUIPMENT: this.equipmentScreen.handle(); break;
+      case DEALER: this.dealerScreen.handle(); break;
+      case INTRO:
+        if (this.intro.handle(this._introTaps(), w, h)) {
+          this.intro.markSeen(this.upgrades);
+          this.enterMothershipInterior();
+        }
+        break;
+      case INTERIOR:
+        if (this.interiorManagement) this.managementScreen.handle();
+        else this._updateInterior(dt);
+        break;
+      case OVER: this._handleOver(); break;
+      case DYING: this._updateDying(dt); break;
+      default: this._handleMenu(); break;
+    }
+
+    if (this.audio != null && this.state !== PLAYING) {
+      this.audio.setEngine(false);
+    }
+    if (this.state === INTERIOR) {
+      this.interiorScreen.draw(w, h);
+    } else if ([PLAYING, PAUSED, OVER, DYING, PULL_IN, PULL_OUT].includes(this.state)) {
+      this._drawWorld();
+    }
+    this._drawHud(w, h);
+    this.gameInput.updateTouchState();
+    this._telemetry(dt);
+    Gdx.finishFrame();
+  }
+
+  _introTaps() {
+    const pts = [];
+    if (!Gdx.input.justTouched()) return pts;
+    for (let i = 0; i < 5; i++) {
+      if (!Gdx.input.isTouched(i)) continue;
+      pts.push({ x: Gdx.input.getX(i), y: this.worldHeight - Gdx.input.getY(i) });
+    }
+    return pts;
+  }
+
+  // ---------- handlers de estado ----------
+
+  _handleMenu() {
+    if (this.tapped(this.btnPlay)) {
+      this.startRun();
+    }
+  }
+
+  _handlePause() {
+    if (this.tapped(this.btnReduceFlash)) {
+      this.upgrades.setReduceFlash(!this.upgrades.reduceFlash());
+      this.resetControls();
+      this.layout();
+      this.saveRun();
+      return;
+    }
+    if (this.tapped(this.btnReduceMotion)) {
+      this.upgrades.setReduceMotion(!this.upgrades.reduceMotion());
+      this.resetControls();
+      this.layout();
+      this.saveRun();
+      return;
+    }
+    if (this.tapped(this.btnMute)) {
+      this.audio.toggleMuted();
+      this.resetControls();
+      this.layout();
+      this.saveRun();
+      return;
+    }
+    if (this.tapped(this.btnMusic)) {
+      this.audio.toggleMusicMuted();
+      this.resetControls();
+      this.layout();
+      this.saveRun();
+      return;
+    }
+    if (this.tapped(this.btnResume)) {
+      this.resumeGame();
+    } else if (this.tapped(this.btnMenu)) {
+      this.state = MENU;
+      this.saveRun();
+    }
+  }
+
+  resumeGame() {
+    if (!this.session.hasShip) {
+      this.enterMothershipInterior();
+      return;
+    }
+    if (this.world.ship.docked) {
+      this.state = DOCKED;
+      if (this.world.dockedAtPlayer) {
+        this.managementScreen.enter();
+      } else {
+        this.stationScreen.enter();
+      }
+      this.layout();
+      return;
+    }
+    this.state = PLAYING;
+    this.layout();
+  }
+
+  _handleOver() {
+    if (this.tapped(this.btnRetry)) {
+      this.startNewCharacter();
+    } else if (this.tapped(this.btnOverMenu)) {
+      this.state = MENU;
+    }
+  }
+
+  _updateDying(dt) {
+    this.deathTimer += dt;
+    this.world.updateDeath(dt);
+    if (this.deathTimer >= 2.45) {
+      this.state = OVER;
+    }
+  }
+
+  triggerDeath() {
+    this.playSfx("EXPLOSION");
+    this.finishRun(true, "hull");
+  }
+
+  triggerPilotDeath() {
+    this.finishRun(false, "pilot");
+  }
+
+  finishRun(shipExploded, cause) {
+    this.overCoins = this.world.coinsEarned;
+    this.bankCoins();
+    this.resetControls();
+    if (shipExploded) {
+      this.world.ship.part[PART.HULL] = 0;
+    }
+    this.session.pilot.health = 0;
+    this.session.pilot.status = PilotStatus.DEAD
+    this.world.markLegacyWreck(this.world.ship);
+    if (this.legacySaves != null) {
+      this.legacySaves.save(this.session);
+    }
+    this.clearRun();
+    if (shipExploded) {
+      this.world.beginDeath();
+    } else {
+      this.world.pilot.cancel();
+      this.world.fx.clear();
+      this.world.ship.wrecked = true;
+      this.world.shake = 0;
+    }
+    this.deathTimer = 0;
+    this.state = DYING;
+    this.logEvent("{\"event\":\"death\",\"cause\":\"" + cause
+      + "\",\"coins\":" + this.overCoins
+      + ",\"score\":" + Math.round(this.world.score)
+      + ",\"wave\":" + this.world.wave
+      + ",\"legacyX\":" + this.world.legacyWreckPos.x.toFixed(1)
+      + ",\"legacyY\":" + this.world.legacyWreckPos.y.toFixed(1)
+      + "}");
+  }
+
+  bankCoins() {
+    this.upgrades.addCoins(this.world.coinsEarned);
+    this.world.coinsEarned = 0;
+    this.upgrades.payDebt(this.upgrades.coins());
+  }
+
+  // ---------- PULL_IN / PULL_OUT ----------
+
+  startPullIn() {
+    this.pullProgress = 0;
+    this.pullStart.set(this.world.ship.pos.x, this.world.ship.pos.y);
+    this.state = PULL_IN;
+    this.resetControls();
+    this.layout();
+    this.logEvent("{\"event\":\"pull_in\"}");
+  }
+
+  _updatePullIn(dt) {
+    this.pullProgress = Math.min(1, this.pullProgress + dt * 0.72);
+    const t = smoothstep(this.pullProgress);
+    this.world.ship.pos.set(
+      this.pullStart.x + (this.world.station.dockPoint.x - this.pullStart.x) * t,
+      this.pullStart.y + (this.world.station.dockPoint.y - this.pullStart.y) * t);
+    const dockHeading = this.world.station.dockHeading();
+    this.world.ship.heading = lerpAngle(this.world.ship.heading, dockHeading, dt * 4);
+    this.world.ship.dir.set(MathUtils.cosDeg(this.world.ship.heading),
+      MathUtils.sinDeg(this.world.ship.heading));
+    this.world.ship.vel.setZero();
+    this.world.ship.thrusting = false;
+    this.world.shake = 0;
+    if (this.pullProgress >= 1) {
+      this.world.ship.docked = true;
+      this.world.ship.pos.set(this.world.station.dockPoint.x,
+        this.world.station.dockPoint.y);
+      this.world.ship.vel.setZero();
+      this.playSfx("DOCK");
+      this.enterMothershipInterior();
+      this.saveRun();
+    }
+  }
+
+  startPullOut() {
+    this.pullProgress = 0;
+    this.pullStart.set(this.world.ship.pos.x, this.world.ship.pos.y);
+    const station = this.world.station;
+    this.pullTo.set(station.dockPoint.x + station.dockAxis.x * 175,
+      station.dockPoint.y + station.dockAxis.y * 175);
+    this.world.ship.heading = station.exitHeading();
+    this.world.ship.dir.set(MathUtils.cosDeg(this.world.ship.heading),
+      MathUtils.sinDeg(this.world.ship.heading));
+    this.state = PULL_OUT;
+    this.interiorService = false;
+    this.resetControls();
+    this.layout();
+    this.playSfx("DOCK");
+    this.saveRun();
+    this.logEvent("{\"event\":\"pull_out\"}");
+  }
+
+  _updatePullOut(dt) {
+    this.pullProgress = Math.min(1, this.pullProgress + dt * 0.72);
+    const t = smoothstep(this.pullProgress);
+    this.world.ship.pos.set(
+      this.pullStart.x + (this.pullTo.x - this.pullStart.x) * t,
+      this.pullStart.y + (this.pullTo.y - this.pullStart.y) * t);
+    const exitHeading = this.world.station.exitHeading();
+    this.world.ship.heading = lerpAngle(this.world.ship.heading, exitHeading, dt * 6);
+    this.world.ship.dir.set(MathUtils.cosDeg(this.world.ship.heading),
+      MathUtils.sinDeg(this.world.ship.heading));
+    this.world.ship.vel.setZero();
+    this.world.ship.thrusting = false;
+    this.world.shake = 0;
+    if (this.pullProgress >= 1) {
+      this.world.ship.docked = false;
+      this.world.dockedAtPlayer = false;
+      this.resetControls();
+      this.state = PLAYING;
+      this.layout();
+      this.saveRun();
+      this.logEvent("{\"event\":\"pull_out_done\"}");
+    }
+  }
+
+  // ---------- PLAYING ----------
+
+  _updatePlaying(dt) {
+    // Entrada automática por la boca de atraque
+    if (this._isDockAuto()) {
+      this.state = DOCKED;
+      this.layout();
+      this.playSfx("DOCK");
+      this.saveRun();
+      this.logEvent("{\"event\":\"dock\",\"auto\":true}");
+      return;
+    }
+    this.gameInput.updateJoystick();
+    this.gameInput.updateSlider();
+    const pilotWasActive = this.world.pilot.active();
+
+    // Cualquier mando manual cancela el piloto automático.
+    const keys = this.gameInput.keys();
+    const keyTurn = keys.turnLeft || keys.turnRight;
+    const keyThrust = keys.thrust;
+    const keyFire = keys.fire;
+    const sliderHeld = this.gameInput.sliderPointer >= 0 && this.gameInput.thrustLevel > 0.01;
+    if (this.gameInput.joyAiming || keyTurn || keyThrust || keyFire || sliderHeld) {
+      this.world.pilot.cancel();
+      this.world.ship.laser.stop();
+    }
+    this.worldCam.position.set(this.world.ship.pos.x, this.world.ship.pos.y);
+    this.worldCam.update();
+    const freeTap = this.gameInput.handleTaps(
+      (i) => this._onControl(i),
+      (i) => this._worldPoint(i),
+      (p) => this._pickTarget(p));
+
+    const controls = new Controls();
+    controls.turn = (keys.turnLeft ? 1 : 0) - (keys.turnRight ? 1 : 0);
+    controls.aiming = this.gameInput.joyAiming;
+    controls.aimDeg = this.gameInput.joyAimDeg;
+    controls.thrust = this.gameInput.throttle();
+    controls.fire = keyFire || freeTap;
+    let worldDt = dt;
+    if (this.world.hitStop > 0 && !this.upgrades.reduceMotion()) {
+      this.world.hitStop = Math.max(0, this.world.hitStop - dt);
+      worldDt = dt * 0.06;
+    } else if (this.upgrades.reduceMotion()) {
+      this.world.hitStop = 0;
+    }
+    this.session.update(worldDt, controls);
+
+    // El piloto de estacionamiento puede completar el acople por sí mismo.
+    if (this.world.ship.docked && this.state === PLAYING) {
+      this.resetControls();
+      this.bankCoins();
+      this.state = DOCKED;
+      if (this.world.dockedAtPlayer) {
+        this.managementScreen.enter();
+      } else {
+        this.stationScreen.enter();
+      }
+      this.layout();
+      this.playSfx("DOCK");
+      this.saveRun();
+      this.logEvent("{\"event\":\"dock\",\"auto\":true}");
+      return;
+    }
+    this._updateAudio(dt);
+    if (this.world.pilot.active()) {
+      this.hud.throttle = controls.thrust;
+    } else if (pilotWasActive && this.gameInput.sliderPointer < 0 && !keyThrust) {
+      this.gameInput.thrustLevel = 0;
+      this.hud.throttle = 0;
+    }
+
+    // Botones contextuales (ACOPLAR / RESCATE / RECUPERAR / BASE) y pausa.
+    if (this._canRecoverLegacy() && this.tapped(this.btnRecover)) {
+      const salvage = this.world.recoverLegacyWreck(this.world.ship.pos);
+      if (salvage >= 0) {
+        this.world.coinsEarned += salvage;
+        this.saveRun();
+        this.logEvent("{\"event\":\"legacy_recovered\",\"salvage\":" + salvage + "}");
+      }
+      return;
+    }
+    if (this._canRescue() && this.tapped(this.btnRescue)) {
+      this.bankCoins();
+      if (this.rescue.request(this.world, this.session.pilot)) {
+        this.resetControls();
+        this.saveRun();
+        this.logEvent("{\"event\":\"rescue_request\"}");
+      }
+      return;
+    }
+    if (this.rescue.active()) {
+      if (this.rescue.update(dt, this.world, this.upgrades, this.session.pilot)) {
+        this.saveRun();
+        this.logEvent("{\"event\":\"rescue\",\"paid\":" + this.rescue.paid()
+          + ",\"cargoLost\":" + this.rescue.lost()
+          + ",\"fullPayment\":" + this.rescue.fullPayment()
+          + ",\"coins\":" + this.upgrades.coins() + "}");
+      }
+      this.session.update(dt, new Controls());
+      this.hud.throttle = 0;
+      this.gameInput.thrustLevel = 0;
+      if (this.world.isOver()) {
+        this.triggerDeath();
+      } else if (!this.session.pilot.alive()) {
+        this.triggerPilotDeath();
+      }
+      return;
+    }
+    if (this._canBuildBase() && this.tapped(this.btnBuildBase)) {
+      const result = ConstructionService.canBuild(this.session,
+        this.world.ship.pos.x, this.world.ship.pos.y);
+      if (result.ok) {
+        this.world.playerStation.place(this.world.ship.pos.x, this.world.ship.pos.y,
+          this.session.currentSector.id);
+        this.world.dockedAtPlayer = true;
+        this.world.ship.docked = true;
+        this.resetControls();
+        this.state = DOCKED;
+        this.managementScreen.enter();
+        this.layout();
+        this.saveRun();
+        this.logEvent("{\"event\":\"base_built\"}");
+      }
+      return;
+    }
+    if (this._canDock() && this.tapped(this.btnDock)) {
+      this.startPullIn();
+      return;
+    }
+    if (this.tapped(this.btnMap)) {
+      this.resetControls();
+      this.mapScreen.enter();
+      this.state = MAP;
+      this.layout();
+      this.logEvent("{\"event\":\"map_open\"}");
+      return;
+    }
+    if (this.upgrades.loadout.hasRadar() && this.tapped(this.btnRadar)) {
+      this.resetControls();
+      this.radarScreen.enter();
+      this.state = RADAR;
+      this.layout();
+      this.logEvent("{\"event\":\"radar_open\"}");
+      return;
+    }
+    if (this.tapped(this.btnPause)) {
+      this.resetControls();
+      this.state = PAUSED;
+      this.saveRun();
+      return;
+    }
+
+    if (this.world.isOver()) {
+      this.triggerDeath();
+    } else if (!this.session.pilot.alive()) {
+      this.triggerPilotDeath();
+    }
+  }
+
+  _isDockAuto() {
+    // El acople automático ocurre cuando el piloto station coloca la nave en
+    // la boca (world.ship.docked pasa a true).
+    return this.world.ship.docked && this.state === PLAYING;
+  }
+
+  _canRecoverLegacy() {
+    if (this.state !== PLAYING || !this.runActive || !this.world.legacyWreck) {
+      return false;
+    }
+    const distance = this.world.legacyDistance(this.world.ship.pos);
+    return distance >= 0 && distance <= GameWorld.LEGACY_RECOVERY_RADIUS;
+  }
+
+  _canDock() {
+    return this.state === PLAYING && this.runActive && DockingSystem.canDock(this.world);
+  }
+
+  _canRescue() {
+    return this.state === PLAYING && this.runActive && !this.rescue.active()
+      && RescueService.canRequest(this.world, this.session.pilot);
+  }
+
+  _canBuildBase() {
+    return this.state === PLAYING && this.runActive && !this.world.ship.docked
+      && ConstructionService.canBuild(this.session,
+        this.world.ship.pos.x, this.world.ship.pos.y).ok;
+  }
+
+  repairCost(index) {
+    const missing = this.world.ship.partMax(index) - this.world.ship.part[index];
+    if (missing < 1) return 0;
+    return Math.max(5, Math.round(missing * 0.70));
+  }
+
+  repairPart(index) {
+    const oldMax = this.world.ship.maxFuel;
+    this.world.ship.repair(index);
+    if (index === PART.TANK) {
+      this.world.ship.syncFuel(this.upgrades);
+      const gained = this.world.ship.maxFuel - oldMax;
+      if (gained > 0) {
+        this.world.ship.refuel(gained);
+      }
+    }
+  }
+
+  applyUpgradeToRun(index) {
+    this.session.updateListeners?.();
+    // El HUD de partida lee el mundo en cada frame; nada que refrescar aquí.
+  }
+
+  /** Reparación rápida accesible por nombre (para teleportes de telemetría). */
+  /** SFX por nombre (Sfx del AudioService). */
+  playSfx(name) {
+    const sfx = Sfx[String(name).toUpperCase()];
+    if (sfx != null) this.audio.play(sfx);
+  }
+
+  _updateAudio(dt) {
+    const audio = this.audio;
+    if (audio == null) return;
+    const ship = this.world.ship;
+    const hullFrac = ship.part[PART.HULL] / Math.max(1, ship.maxHull);
+    const o2 = this.session.pilot.o2AlertLevel();
+    const danger = hullFrac < 0.40 || o2 > 0 || this._canRescue() || this.rescue.active();
+    audio.updateMusic(dt, danger);
+    if (ship.laser.active && !this.laserWasActive) {
+      audio.play("LASER");
+    }
+    this.laserWasActive = ship.laser.active;
+    if (this.world.missiles.size > this.lastMissiles) {
+      audio.play("MISSILE");
+    }
+    this.lastMissiles = this.world.missiles.size;
+    audio.setEngine(ship.thrusting);
+  }
+
+  // --- helpers de puntero del mundo (handleTaps) ---
+
+  _onControl(i) {
+    const hud = this.gameInput;
+    return hud.pointerInCircle(this.gameInput.joyCx, this.gameInput.joyCy,
+        this.gameInput.joyR * 1.45, i)
+      || hud.pointerIn(this.gameInput.sliderZone, i)
+      || this._tapHit(this.btnPause, i)
+      || (this.upgrades.loadout.hasRadar() && this._tapHit(this.btnRadar, i))
+      || (this._canRecoverLegacy() && this._tapHit(this.btnRecover, i))
+      || (this._canDock() && this._tapHit(this.btnDock, i))
+      || (this._canRescue() && this._tapHit(this.btnRescue, i));
+  }
+
+  _tapHit(btn, i) {
+    return this.gameInput.pointerIn(btn.bounds, i);
+  }
+
+  _worldPoint(i) {
+    const world = this.world;
+    const cam = this.worldCam;
+    // unproject con la vista de mundo (cámara centrada en la nave)
+    const vw = this.worldView.getWorldWidth() * cam.zoom;
+    const vh = this.worldView.getWorldHeight() * cam.zoom;
+    const rawX = Gdx.input.getX(i);
+    const rawY = Gdx.input.getY(i);
+    const x = (rawX / Math.max(1, Gdx.graphics.getWidth()) - 0.5) * vw + cam.position.x;
+    const y = (0.5 - rawY / Math.max(1, Gdx.graphics.getHeight())) * vh + cam.position.y;
+    return { x, y };
+  }
+
+  _pickTarget(p) {
+    const auto = this.upgrades.hasShipModule("autopilot");
+    const dockModule = this.upgrades.hasShipModule("docking_autopilot");
+    if (!auto && !dockModule) return false;
+    const slop = 30 + (this.upgrades.hasShipModule("radar") ? 70 : 0);
+    const world = this.world;
+    if (dockModule
+        && world.station.distanceTo(p) - world.station.def.radius < slop) {
+      world.pilot.station(world.station);
+      if (this.gameInput.sliderPointer < 0) {
+        this.gameInput.thrustLevel = 0;
+        this.hud.throttle = 0;
+      }
+      return true;
+    }
+    if (auto) {
+      let best = null;
+      let bestD = Number.MAX_VALUE;
+      for (let i = 0; i < world.asteroids.size; i++) {
+        const a = world.asteroids.get(i);
+        const d = Math.hypot(a.pos.x - p.x, a.pos.y - p.y) - a.radius;
+        if (d < slop && d < bestD) {
+          bestD = d;
+          best = a;
+        }
+      }
+      if (best == null) {
+        for (let i = 0; i < world.fuel.size; i++) {
+          const f = world.fuel.get(i);
+          const d = Math.hypot(f.pos.x - p.x, f.pos.y - p.y);
+          if (d < slop && d < bestD) {
+            bestD = d;
+            best = f;
+          }
+        }
+      }
+      if (best != null) {
+        world.pilot.target(best);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // ---------- INTERIOR ----------
+
+  enterMothershipInterior() {
+    this.interiorScreen.enterMothership();
+    this.resetControls();
+    this.interiorManagement = false;
+    this.state = INTERIOR;
+    this.layout();
+    this.logEvent("{\"event\":\"interior_enter\",\"kind\":\"MOTHERSHIP\"}");
+  }
+
+  enterInterior() {
+    this.interiorScreen.enterPlayerStation();
+    this.resetControls();
+    this.interiorManagement = false;
+    this.state = INTERIOR;
+    this.layout();
+    this.saveRun();
+    this.logEvent("{\"event\":\"interior_enter\"}");
+  }
+
+  exitInterior() {
+    this.session.saveAvatar(this.interiorScreen.avatar, false);
+    this.interiorManagement = false;
+    this.resetControls();
+    if (this.world.station != null && !this.world.dockedAtPlayer) {
+      // Salida cinematográfica por la boca de atraque.
+      this.startPullOut();
+      return;
+    }
+    DockingSystem.undock(this.world);
+    this.state = PLAYING;
+    this.layout();
+    this.saveRun();
+    this.logEvent("{\"event\":\"interior_exit\"}");
+  }
+
+  boardShip() {
+    if (!this.session.hasShip) return;
+    this.interiorScreen.scene = null;
+    this.interiorScreen.avatar = null;
+    this.interiorManagement = false;
+    if (this.world.station != null && !this.world.dockedAtPlayer) {
+      this.startPullOut();
+      return;
+    }
+    this.world.ship.docked = false;
+    this.world.dockedAtPlayer = false;
+    this.resetControls();
+    this.state = PLAYING;
+    this.layout();
+    this.saveRun();
+    this.logEvent("{\"event\":\"board_ship\"}");
+  }
+
+  leaveMothershipToShip() {
+    if (this.session.hasShip) {
+      this.boardShip();
+    } else {
+      this.logEvent("{\"event\":\"need_ship\"}");
+    }
+  }
+
+  closeInterior() {
+    this.interiorScreen.scene = null;
+    this.interiorScreen.avatar = null;
+    this.interiorManagement = false;
+    this.state = PLAYING;
+    this.layout();
+  }
+
+  openInteriorManagement() {
+    this.interiorManagement = true;
+    this.managementScreen.enter(true);
+    this.layout();
+    this.logEvent("{\"event\":\"interior_management_open\"}");
+  }
+
+  openMothershipService(action) {
+    if (!this.session.hasShip || !this.world.ship.docked) {
+      this.logEvent("{\"event\":\"service_hint\",\"action\":\"" + action + "\"}");
+      return;
+    }
+    this.interiorService = true;
+    this.stationScreen.enter();
+    this.state = DOCKED;
+    this.layout();
+  }
+
+  managementBack() {
+    if (this.interiorManagement) {
+      this.interiorManagement = false;
+      this.state = INTERIOR;
+      this.layout();
+      return;
+    }
+    this.undockFromStation();
+  }
+
+  undockFromStation() {
+    if (this.interiorService) {
+      this.interiorService = false;
+      this.state = INTERIOR;
+      this.layout();
+      return;
+    }
+    if (this.world.station != null && !this.world.dockedAtPlayer) {
+      this.startPullOut();
+      return;
+    }
+    this.playSfx("DOCK");
+    DockingSystem.undock(this.world);
+    this.resetControls();
+    this.state = PLAYING;
+    this.saveRun();
+    this.logEvent("{\"event\":\"undock\"}");
+  }
+
+  _updateInterior(dt) {
+    if (this.interiorScreen.avatar == null) {
+      this.closeInterior();
+      return;
+    }
+    this.interiorScreen.update(dt);
+    if (this.interiorScreen.scene != null) {
+      this.interiorScreen.scene.updateNpcs(dt);
+    }
+  }
+
+  // ---------- BACK ----------
+
+  handleBack() {
+    switch (this.state) {
+      case MENU:
+        Gdx.app?.exit?.();
+        break;
+      case PLAYING:
+        this.resetControls();
+        this.state = PAUSED;
+        this.saveRun();
+        break;
+      case PAUSED:
+        this.resumeGame();
+        break;
+      case PULL_IN:
+      case PULL_OUT:
+        break;
+      case DOCKED:
+        if (this.world.dockedAtPlayer) {
+          this.managementBack();
+        } else {
+          this.undockFromStation();
+        }
+        break;
+      case MARKET: this.closeMarket(); break;
+      case MAP: this.closeMap(); break;
+      case RADAR: this.closeRadar(); break;
+      case LOCAL_MAP: this.closeLocalMap(); break;
+      case EQUIPMENT: this.closeEquipment(); break;
+      case DEALER: this.closeShipDealer(); break;
+      case INTRO:
+        this.intro.markSeen(this.upgrades);
+        this.enterMothershipInterior();
+        break;
+      case INTERIOR:
+        if (this.interiorManagement) {
+          this.managementBack();
+        } else if (this.interiorScreen.scene != null
+            && this.interiorScreen.scene.kind === "MOTHERSHIP") {
+          this.leaveMothershipToShip();
+        } else {
+          this.exitInterior();
+        }
+        break;
+      case OVER:
+        this.state = MENU;
+        break;
+      default:
+        break;
+    }
+  }
+
+  // ---------- pantallas y su transición ----------
+
+  openMarket() {
+    this.marketFromPlayer = false;
+    this.marketScreen.enter();
+    this.state = MARKET;
+    this.layout();
+    this.logEvent("{\"event\":\"market_open\"}");
+  }
+
+  closeMarket() {
+    this.state = DOCKED;
+    if (this.marketFromPlayer) {
+      this.managementScreen.enter(false);
+      this.marketFromPlayer = false;
+    } else {
+      this.stationScreen.enter();
+    }
+    this.layout();
+  }
+
+  openPlayerMarket() {
+    this.marketFromPlayer = true;
+    this.marketScreen.enter();
+    this.state = MARKET;
+    this.layout();
+    this.logEvent("{\"event\":\"market_open\",\"market\":\"player\"}");
+  }
+
+  activeMarket() {
+    if (this.marketFromPlayer) {
+      return this.session.playerStation.tradeMarket();
+    }
+    return this.world.station.market;
+  }
+
+  marketName() {
+    if (this.marketFromPlayer) {
+      return "ESTACION PERSONAL";
+    }
+    return this.world.station.def.name;
+  }
+
+  logTrade(trade) {
+    this.logEvent("{\"event\":\"trade\",\"id\":\"" + trade.id
+      + "\",\"qty\":" + trade.quantity
+      + ",\"unitPrice\":" + Number(trade.unitPrice).toFixed(2)
+      + ",\"total\":" + Number(trade.total).toFixed(2)
+      + ",\"credits\":" + this.upgrades.coins() + "}");
+  }
+
+  openMap() { this.mapScreen.enter(); this.state = MAP; this.layout(); }
+  closeMap() { this.state = DOCKED; this.stationScreen.enter(); this.layout(); }
+  openLocalMap() { this.localMapScreen.enter(); this.state = LOCAL_MAP; this.layout(); }
+  closeLocalMap() { this.state = MAP; this.layout(); }
+  closeRadar() { this.state = DOCKED; this.stationScreen.enter(); this.layout(); }
+  openRadar() { this.radarScreen.enter(); this.state = RADAR; this.layout(); }
+  openEquipment() { this.equipmentScreen.enter(); this.state = EQUIPMENT; this.layout(); }
+  closeEquipment() {
+    this.state = this.interiorScreen.scene != null ? INTERIOR : DOCKED;
+    if (this.state === DOCKED) this.stationScreen.enter();
+    this.layout();
+  }
+  openShipDealer() { this.dealerScreen.enter(); this.state = DEALER; this.layout(); }
+  closeShipDealer() {
+    if (this.interiorScreen.scene != null) {
+      this.state = INTERIOR;
+    } else {
+      this.state = DOCKED;
+      this.stationScreen.enter();
+    }
+    this.layout();
+  }
+
+  // --- gestión de módulos de nave (misma forma que MyGame) ---
+
+  _syncShipModules() {
+    if (this.world == null || this.world.ship == null) return;
+    this.world.ship.syncLaser(this.upgrades);
+    this.world.ship.syncTractor(this.upgrades);
+  }
+
+  /** La ranura admite el módulo con la clase de nave actual. */
+  slotAccepts(slot, def) {
+    return this.upgrades.loadout.canInstall(slot, def, this.upgrades.shipClass());
+  }
+
+  /** Compra e instala un módulo en una ranura compatible y guarda la partida. */
+  installShipModule(slot, def) {
+    if (!this.slotAccepts(slot, def)) {
+      return false;
+    }
+    if (!this.upgrades.installShipModule(slot, def)) {
+      return false;
+    }
+    this._syncShipModules();
+    this.saveRun();
+    this.logEvent('{"event":"ship_module","action":"install","module":"'
+      + def.id + '","slot":' + slot + ',"coins":' + this.upgrades.coins() + '}');
+    return true;
+  }
+
+  /** Retira un módulo instalado; no reembolsa créditos. */
+  removeShipModule(slot) {
+    const module = this.upgrades.loadout.module(slot);
+    if (!this.upgrades.removeShipModule(slot)) {
+      return false;
+    }
+    this._syncShipModules();
+    this.saveRun();
+    this.logEvent('{"event":"ship_module","action":"remove","module":"'
+      + (module == null ? "" : module) + '","slot":' + slot
+      + ',"coins":' + this.upgrades.coins() + '}');
+    return true;
+  }
+
+  shipModuleSlot(def) { return this.upgrades.loadout.slotOf(def.id); }
+  freeShipModuleSlot(def) {
+    return this.upgrades.loadout.freeCompatibleSlot(def, this.upgrades.shipClass());
+  }
+
+  // ---------- pases de dibujo ----------
+
+  _drawWorld() {
+    const world = this.world;
+    const time = this.time;
+    const u = this.u;
+    const shake = world.shake;
+    const sx = shake > 0.01 ? Math.sin(time * 73) * shake : 0;
+    const sy = shake > 0.01 ? Math.cos(time * 91) * shake * 0.7 : 0;
+    const camX = world.ship.pos.x + sx;
+    const camY = world.ship.pos.y + sy;
+    this.worldCam.zoom = (this.state === DYING || this.state === OVER)
+      && !this.upgrades.reduceMotion()
+      ? 1 + 0.16 * MathUtils.clamp(this.deathTimer / 1.5, 0, 1)
+      : 1;
+    this.worldCam.position.set(camX, camY);
+    this.worldCam.update();
+    const combined = this.worldCam.combined;
+
+    // Pasada de formas y-arriba
+    this.shapes.begin(ShapeType.Filled);
+    this.shapes.setProjectionMatrix(combined);
+    // Fondo del mundo: degradado + rejilla tenue
+    this.space; // SpaceBackground se dibuja en la pasada de batch (abajo)
+    const skyHalf = Math.max(this.worldView.getWorldWidth(),
+      this.worldView.getWorldHeight()) * 4;
+    this.shapes.setColor(0.028, 0.040, 0.072, 1);
+    this.shapes.rect(camX - skyHalf, camY - skyHalf, skyHalf * 2, skyHalf * 2);
+    this.shapes.setColor(0.08, 0.13, 0.22, 0.55);
+    const grid = 100;
+    const gx0 = Math.floor((camX - skyHalf) / grid) * grid;
+    for (let gx = gx0; gx <= camX + skyHalf; gx += grid) {
+      this.shapes.rect(gx, camY - skyHalf, 1.5, skyHalf * 2);
+    }
+    const gy0 = Math.floor((camY - skyHalf) / grid) * grid;
+    for (let gy = gy0; gy <= camY + skyHalf; gy += grid) {
+      this.shapes.rect(camX - skyHalf, gy, skyHalf * 2, 1.5);
+    }
+    world.draw(this.shapes);
+    this.shapes.end();
+
+    // Pasada de sprites y-arriba (estrellas aditivas + entidades)
+    this.batch.begin();
+    this.batch.setProjectionMatrix(combined);
+    this.batch.setBlendFunction("GL_SRC_ALPHA", "GL_ONE");
+    this.space.stars(camX, camY, this.worldView.getWorldWidth(),
+      this.worldView.getWorldHeight(), u, 1.0);
+    Visuals.normal(this.batch);
+    world.drawGlow(this.batch, this.art);
+    this.batch.end();
+
+    // Textos de etiquetas del mundo (nombre de estación, biomas…)
+    this.batch.begin();
+    this.batch.setProjectionMatrix(combined);
+    if (world.station != null) {
+      this.font.setColor(1, 1, 1, 1);
+      this.font.data.setScale(0.8);
+      this.font.draw(this.batch, world.station.def.name,
+        world.station.pos.x - world.station.def.radius * 0.5,
+        world.station.pos.y - world.station.def.radius - 40);
+      this.font.data.setScale(1);
+    }
+    this.batch.end();
+  }
+
+  _hudCameraCombined(h) {
+    return { a: 1, b: 0, c: 0, d: -1, e: 0, f: h };
+  }
+
+  _drawHud(w, h) {
+    const shapes = this.shapes;
+    const batch = this.batch;
+    const ui = this.ui;
+    const state = this.state;
+    const hudCam = this._hudCameraCombined(h);
+    shapes.setProjectionMatrix(hudCam);
+    batch.setProjectionMatrix(hudCam);
+
+    if (state === MENU) {
+      this.overlay.drawMenu(w, h);
+      return;
+    }
+    if (state === DYING) {
+      this.overlay.drawDeathFlourish(w, h);
+      return;
+    }
+    if (state === DOCKED) {
+      if (this.world.dockedAtPlayer) this.managementScreen.draw(w, h);
+      else this.stationScreen.draw(w, h);
+      return;
+    }
+    if (state === MARKET) { this.marketScreen.draw(w, h); return; }
+    if (state === MAP) { this.mapScreen.draw(w, h); return; }
+    if (state === RADAR) { this.radarScreen.draw(w, h); return; }
+    if (state === LOCAL_MAP) { this.localMapScreen.draw(w, h); return; }
+    if (state === EQUIPMENT) { this.equipmentScreen.draw(w, h); return; }
+    if (state === DEALER) { this.dealerScreen.draw(w, h); return; }
+    if (state === INTRO) {
+      this.intro.draw(w, h, ui, batch, shapes, this.art, this.time,
+        Gdx.graphics.getWidth(), Gdx.graphics.getHeight(),
+        Gdx.graphics.getDensity());
+      return;
+    }
+    if (state === INTERIOR) {
+      // El interior dibuja sus dos pasadas y su HUD; aquí no se pisa.
+      return;
+    }
+
+    // HUD de partida (PLAYING / PAUSED / OVER / PULL_IN / PULL_OUT)
+    this.hud.state = state;
+    this.hud.runActive = this.runActive;
+    this.hud.time = this.time;
+    this.hud.throttle = this.gameInput.throttle();
+    this.hud.pause = this.btnPause;
+    this.hud.thrust = this.btnThrust;
+    this.hud.canDock = this._canDock();
+    this.hud.dock = this.btnDock;
+    this.hud.canRescue = this._canRescue();
+    this.hud.rescue = this.btnRescue;
+    this.hud.canRecover = this._canRecoverLegacy();
+    this.hud.recover = this.btnRecover;
+    this.hud.canOpenMap = state === PLAYING;
+    this.hud.map = this.btnMap;
+    this.hud.canOpenRadar = state === PLAYING && this.upgrades.loadout.hasRadar();
+    this.hud.radar = this.btnRadar;
+    this.hud.canBuildBase = this._canBuildBase();
+    this.hud.buildBase = this.btnBuildBase;
+    this.hud.joyCx = this.gameInput.joyCx;
+    this.hud.joyCy = this.gameInput.joyCy;
+    this.hud.joyR = this.gameInput.joyR;
+    this.hud.knobX = this.gameInput.knobX;
+    this.hud.knobY = this.gameInput.knobY;
+    this.hud.joyAiming = this.gameInput.joyAiming;
+    this.playHud.setWorld(this.world);
+    this.playHud.draw(w, h);
+
+    if (state === PLAYING || state === PAUSED || state === OVER
+        || state === PULL_IN || state === PULL_OUT) {
+      this.playHud.drawJoystickOnly === undefined; // sin efecto
+    }
+    if (state === PAUSED) {
+      this.overlay.drawPause(w, h);
+    } else if (state === OVER) {
+      this.overlay.drawOver(w, h);
+    }
+  }
+
+  draw(w, h) {
+    this.renderFrame(Gdx.graphics.getDeltaTime());
+  }
+
+  // ---------- telemetría ----------
+
+  _telemetry(dt) {
+    if (!this.debug) return;
+    if (this.state !== this.lastState) {
+      this.lastState = this.state;
+      this._telemetryLog("state", "\"state\":\"" + this._stateName() + "\"");
+    }
+    this.telemetryTimer += dt;
+    if (this.telemetryTimer < 0.4) return;
+    this.telemetryTimer = 0;
+    const s = this.session;
+    const ship = this.world.ship;
+    this._telemetryLog("telemetry",
+      "\"state\":\"" + this._stateName() + "\""
+      + ",\"score\":" + Math.round(this.world.score)
+      + ",\"wave\":" + this.world.wave
+      + ",\"docked\":" + (ship.docked ? "true" : "false")
+      + ",\"canDock\":" + (this._canDock() ? "true" : "false")
+      + ",\"hull\":" + (ship.part[PART.HULL]).toFixed(1)
+      + ",\"fuel\":" + ship.fuel.toFixed(1)
+      + ",\"o2\":" + s.pilot.oxygen.toFixed(1)
+      + ",\"o2Alert\":" + s.pilot.o2AlertLevel()
+      + ",\"coins\":" + this.upgrades.coins()
+      + ",\"cargoMass\":" + ship.cargo.usedMass().toFixed(1)
+      + ",\"fragments\":" + this.world.fragments.size
+      + ",\"chunks\":" + this.world.generatedChunks().size
+      + ",\"x\":" + ship.pos.x.toFixed(1)
+      + ",\"y\":" + ship.pos.y.toFixed(1)
+      + ",\"w\":" + Math.round(this.worldWidth)
+      + ",\"h\":" + Math.round(this.worldHeight)
+      + ",\"pilot\":\"" + s.pilot.status + "\""
+      + ",\"hasShip\":" + (s.hasShip ? "true" : "false")
+      + ",\"npcs\":" + (this.interiorScreen.scene != null
+        ? this.interiorScreen.scene.npcs.length : 0)
+      + ",\"interior\":" + (this.state === INTERIOR ? "true" : "false")
+      + ",\"compassLabel\":\"" + (this.playHud.compassLabel ? this.playHud.compassLabel() : "")
+      + "\"}");
+  }
+
+  _telemetryLog(event, payload) {
+    this.logEvent("{\"event\":\"" + event + "\"," + payload);
+  }
+
+  _stateName() {
+    return ["MENU", "PLAYING", "PAUSED", "3", "OVER", "DYING", "DOCKED", "MARKET",
+      "MAP", "INTERIOR", "RADAR", "LOCAL_MAP", "EQUIPMENT", "DEALER", "INTRO",
+      "PULL_IN", "PULL_OUT"][this.state] ?? "?";
+  }
+
+
+  /** Compra de nave en el concesionario (flujo completo MyGame). */
+  purchaseShip(offer, fuelUnits, extras) {
+    const extraCost = (extras ?? []).reduce((s, d) => s + d.creditCost, 0);
+    if (this.upgrades.coins() < this.session.purchaseCost(offer, fuelUnits) + extraCost) {
+      return false;
+    }
+    if (!this.session.purchaseShip(offer, fuelUnits)) {
+      return false;
+    }
+    for (const def of extras ?? []) {
+      const slot = this.upgrades.loadout.freeCompatibleSlot(def, this.upgrades.shipClass());
+      if (slot >= 0) {
+        this.upgrades.installShipModule(slot, def);
+      }
+    }
+    if (this.starterTest && this.interiorScreen.avatar != null) {
+      this.interiorScreen.avatar.roomId = "hangar";
+      this.interiorScreen.avatar.x = 150;
+      this.interiorScreen.avatar.y = 470;
+    }
+    this._syncShipModules();
+    this.playSfx("TRADE");
+    this.saveRun();
+    this.logEvent("{\"event\":\"ship_buy\",\"id\":\"" + offer.spec.id
+      + "\",\"price\":" + (offer.spec.price + fuelUnits)
+      + ",\"fuel\":" + fuelUnits + ",\"coins\":" + this.upgrades.coins() + "}");
+    return true;
+  }
+
+  /** Nave de servicio de emergencia (deuda 300 CR). */
+  grantServiceShip() {
+    if (!this.session.grantServiceShip()) {
+      return false;
+    }
+    if (this.starterTest && this.interiorScreen.avatar != null) {
+      this.interiorScreen.avatar.roomId = "hangar";
+      this.interiorScreen.avatar.x = 150;
+      this.interiorScreen.avatar.y = 470;
+    }
+    this._syncShipModules();
+    this.playSfx("TRADE");
+    this.saveRun();
+    this.logEvent("{\"event\":\"service_ship\"}");
+    return true;
+  }
+
+  // ================= objetivo de navegación (UPD-006-T16) =================
+
+  navTarget() { return this._navTarget ?? null; }
+  setNavTarget(t) { this._navTarget = t ?? null; }
+  clearNavTarget() { this._navTarget = null; }
+}

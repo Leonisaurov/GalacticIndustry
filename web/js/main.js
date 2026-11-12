@@ -1,0 +1,146 @@
+// ASTEROIDES · Web — arranque del juego (T30 + F6): shell de plataforma,
+// carga de fuente y bucle con GameApp. El smoke de navegador (?smoke=1)
+// ejecuta la secuencia del humo y publica __SMOKE_RESULT.
+import { Gdx, Keys } from "./gdx/Gdx.js";
+import { BitmapFont, BitmapFontData } from "./gdx/BitmapFont.js";
+import { layoutCanvas, toggleFullscreen, suppressContextMenu } from "./shell/viewport.js";
+import { GameApp } from "./app/GameApp.js";
+
+const canvas = document.getElementById("game");
+const fullscreenBtn = document.getElementById("fullscreen-btn");
+
+suppressContextMenu(document);
+
+async function loadFont() {
+  const [fntText, atlas] = await Promise.all([
+    fetch("assets/fonts/lsans-15.fnt").then((r) => {
+      if (!r.ok) throw new Error("no se pudo cargar lsans-15.fnt (" + r.status + ")");
+      return r.text();
+    }),
+    new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("no se pudo cargar lsans-15.png"));
+      img.src = "assets/fonts/lsans-15.png";
+    }),
+  ]);
+  const data = BitmapFontData.load(fntText, false);
+  return new BitmapFont(data, atlas);
+}
+
+function fail(message) {
+  document.body.innerHTML = `<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05070c;color:#ff6a55;font-family:monospace;padding:2rem;text-align:center;letter-spacing:.05em">ASTEROIDES · ERROR AL CARGAR<br><span style="color:#7d8896;font-size:12px;margin-top:12px">${message}</span></div>`;
+  console.error(message);
+}
+
+(async () => {
+  const shot = new URL(window.location.href).searchParams.get("shot");
+  if (shot && typeof localStorage !== "undefined") {
+    // Los escenarios son deterministas: siempre desde partida nueva.
+    localStorage.clear();
+  }
+  let font;
+  try {
+    font = await loadFont();
+  } catch (e) {
+    fail(e.message);
+    return;
+  }
+
+  Gdx.init(canvas, { dpr: Math.min(window.devicePixelRatio || 1, 2) });
+  const debug = new URL(window.location.href).searchParams.get("debug") === "1";
+  const smoke = new URL(window.location.href).searchParams.get("smoke") === "1";
+  const app = new GameApp({ font, debug: debug || smoke || Boolean(shot) });
+  if (smoke || shot) {
+    window.__APP = app;
+  }
+
+  function resize() {
+    layoutCanvas(canvas, window.innerWidth, window.innerHeight, window.devicePixelRatio);
+    app.resize(canvas.width, canvas.height);
+  }
+
+  window.addEventListener("resize", resize);
+  window.addEventListener("orientationchange", resize);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      // libGDX pause: la partida pasa a PAUSED y se guarda.
+      if (app.state === 1) {
+        app.resetControls();
+        app.state = 2;
+        app.saveRun();
+      }
+    }
+  });
+
+  fullscreenBtn?.addEventListener("click", async () => {
+    await toggleFullscreen(document);
+  });
+  document.addEventListener("fullscreenchange", () => {
+    if (fullscreenBtn) {
+      fullscreenBtn.textContent = document.fullscreenElement ? "✕" : "⛶";
+    }
+    resize();
+  });
+
+  resize();
+
+  // Modo captura para el informe de paridad visual (T35)
+  if (shot) {
+    if (shot === "fill") {
+      // window == canvas, sin letterbox; captura todos los estados a 1080x2400/2.4dpr
+      layoutCanvas(canvas, window.innerWidth, window.innerHeight, window.devicePixelRatio);
+      app.resize(canvas.width, canvas.height);
+    }
+    try {
+      const { SHOTS } = await import("./debug/shots.js");
+      const make = SHOTS[shot];
+      if (make == null) {
+        console.error("shot desconocida:", shot);
+      } else {
+        make(app);
+        const sc = app.interiorScreen.scene;
+        console.log("shot debug scene", sc && sc.kind, "rooms", sc && sc.rooms.length,
+          sc && sc.rooms.map((r) => r.id + "@" + Math.round(r.x) + "," + Math.round(r.y) + " " + Math.round(r.width) + "x" + Math.round(r.height)).join(" | "),
+          "interactables", sc && sc.interactables.length);
+        for (let i = 0; i < 40; i++) app.renderFrame(1 / 60);
+        console.info("shot lista:", shot, "estado", app.state);
+        const out = document.createElement("pre");
+        out.id = "shot-out";
+        out.hidden = true;
+        out.textContent = Gdx.ctx.canvas.toDataURL("image/png");
+        document.body.appendChild(out);
+      }
+    } catch (e) {
+      console.error("shot falló:", e);
+    }
+    // No arrancar el bucle: la captura se queda en el último frame
+    return;
+  }
+
+  let last = 0;
+  function frame(t) {
+    requestAnimationFrame(frame);
+    Gdx.tick(t);
+    const dt = Math.min(0.1, Gdx.graphics.getDeltaTime());
+    try {
+      app.renderFrame(dt);
+    } catch (e) {
+      fail("error en el juego: " + (e?.message ?? e));
+      throw e;
+    }
+  }
+  if (!smoke) {
+    requestAnimationFrame(frame);
+  }
+
+  if (smoke) {
+    const { runSmoke } = await import("./smoke.js");
+    setTimeout(() => {
+      runSmoke(app).catch((e) => {
+        console.error("smoke falló:", e);
+        window.__SMOKE_RESULT = { pass: false, fail: 1, log: ["smoke exception: " + e.message] };
+      });
+    }, 800);
+  }
+})();

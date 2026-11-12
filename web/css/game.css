@@ -1,0 +1,106 @@
+/* ASTEROIDES · Web (UPD-015) — página aislada, portrait-only, sin dependencias */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #05070c;
+  overscroll-behavior: none;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+canvas#game {
+  display: block;
+  background: #05070c;
+}
+
+/* Opción de pantalla completa (D-054): único control fuera del canvas */
+#fullscreen-btn {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 20;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  border: 1px solid #2a3340;
+  background: rgba(22, 27, 35, 0.85);
+  color: #e0a32e;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: border-color .18s ease, color .18s ease, transform .18s ease;
+}
+#fullscreen-btn:hover,
+#fullscreen-btn:focus-visible {
+  border-color: #e0a32e;
+  color: #ffd166;
+  outline: none;
+}
+#fullscreen-btn:active { transform: scale(0.94); }
+
+/* Portrait-only (D-054): en apaisado estrecho se pide girar el dispositivo */
+#rotate-overlay { display: none; }
+@media (orientation: landscape) and (max-height: 520px) {
+  #rotate-overlay {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 7, 12, 0.92);
+    backdrop-filter: blur(6px);
+  }
+}
+.rotate-card {
+  text-align: center;
+  color: #cfd6de;
+  border: 1px solid #2a3340;
+  background: #161b23;
+  border-radius: 14px;
+  padding: 26px 34px;
+  max-width: 320px;
+}
+.rotate-icon {
+  font-size: 44px;
+  color: #e0a32e;
+  margin-bottom: 10px;
+  animation: spin-hint 2.4s ease-in-out infinite;
+}
+@keyframes spin-hint {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(90deg); }
+}
+.rotate-card h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  letter-spacing: 0.18em;
+  color: #e8edf2;
+}
+.rotate-card p {
+  margin: 0;
+  font-size: 12px;
+  color: #7d8896;
+  letter-spacing: 0.06em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotate-icon { animation: none; }
+  #fullscreen-btn { transition: none; }
+}

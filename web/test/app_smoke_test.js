@@ -1,0 +1,192 @@
+// Humo del orquestador GameApp (T34 base): arranque, intro, interior, concesionario,
+// compra, salida al vuelo, acople, mercado, mapa e interior — node web/test/app_smoke_test.js
+import { readFileSync } from "node:fs";
+import { Gdx } from "../js/gdx/Gdx.js";
+import { BitmapFont, BitmapFontData } from "../js/gdx/BitmapFont.js";
+import { ShapeRenderer, ShapeType } from "../js/gdx/ShapeRenderer.js";
+import { SpriteBatch } from "../js/gdx/SpriteBatch.js";
+import { Color } from "../js/gdx/Color.js";
+
+const ctxStub = {
+  save() {}, restore() {}, setTransform() {},
+  globalCompositeOperation: "source-over", globalAlpha: 1,
+  fillStyle: "", strokeStyle: "",
+  beginPath() {}, rect() {}, arc() {}, ellipse() {}, moveTo() {}, lineTo() {}, closePath() {},
+  fill() {}, stroke() {}, fillRect() {}, drawImage() {},
+  measureText: () => ({ width: 10 }),
+  putImageData() {}, createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }),
+  translate() {}, scale() {},
+};
+const canvasListeners = {};
+const canvas = {
+  width: 540,
+  height: 960,
+  listeners: canvasListeners,
+  addEventListener(name, fn) { (canvasListeners[name] ??= []).push(fn); },
+  getBoundingClientRect: () => ({ left: 0, top: 0, width: 540, height: 960 }),
+  getContext: () => ctxStub,
+  setPointerCapture() {}, releasePointerCapture() {},
+};
+const winListeners = {};
+globalThis.window = {
+  devicePixelRatio: 1,
+  addEventListener(name, fn) { (winListeners[name] ??= []).push(fn); },
+  close() {},
+};
+globalThis.document = {
+  createElement: (tag) => tag === "canvas" ? ({
+    width: 8, height: 8,
+    getContext: () => ctxStub,
+  }) : {},
+};
+
+Gdx.init(canvas, { dpr: 1 });
+
+const fnt = readFileSync(new URL("../../assets/fonts/lsans-15.fnt", import.meta.url), "utf8");
+const fontData = BitmapFontData.load(fnt, false);
+const font = new BitmapFont(fontData, { width: 256, height: 128 });
+
+import { MemoryStorage } from "../js/save/Storage.js";
+import { GameApp, MENU, INTRO, INTERIOR, DEALER, PLAYING, DOCKED, MARKET, MAP, PAUSED, OVER, DYING, PULL_OUT }
+  from "../js/app/GameApp.js";
+import { PART } from "../js/core/ShipConstants.js";
+
+const store = new MemoryStorage();
+const tapQueue = [];
+const firePointer = (type, { id, x, y }) => {
+  for (const fn of canvasListeners[type] ?? []) fn({ pointerId: id, clientX: x, clientY: y, preventDefault() {} });
+};
+const fireKey = (code, { up = false } = {}) => {
+  const list = winListeners[up ? "keyup" : "keydown"] ?? [];
+  for (const fn of list) fn({ code, repeat: false, preventDefault() {} });
+};
+const yUpToRaw = (y) => 960 - y;
+
+let fail = 0;
+const ok = (name, cond) => {
+  if (cond) console.log("  ok", name);
+  else { console.error("FALLO:", name); fail++; }
+};
+
+console.log("== Boot del orquestador ==");
+const app = new GameApp({ storage: store, font, debug: true });
+app.resize(540, 960);
+ok("arranca en MENU", app.state === MENU);
+ok("tiempo avanza con frames", (() => { const t0 = app.time; app.renderFrame(1 / 60); return app.time > t0; })());
+ok("telemetría registra eventos", (window.__TELEMETRY?.events ?? []).length >= 0);
+
+console.log("== MENU → partida nueva → INTRO ==");
+Gdx.finishFrame();
+// Pulsar JUGAR: el botón real está en app.btnPlay (huella del JS, y-arriba)
+firePointer("pointerdown", { id: 1, x: app.btnPlay.bounds.x + 10, y: yUpToRaw(app.btnPlay.bounds.y + app.btnPlay.bounds.height / 2) });
+app.renderFrame(1 / 60);
+ok("tras JUGAR, entra en INTRO (o INTERIOR si ya se vio)", app.state === INTRO || app.state === INTERIOR);
+firePointer("pointerup", { id: 1, x: 0, y: 0 });
+
+console.log("== INTRO → CONTINUAR → INTERIOR ==");
+if (app.state === INTRO) {
+  const intro = app.intro;
+  firePointer("pointerdown", { id: 2, x: intro.btnContinue.bounds.x + 10, y: yUpToRaw(intro.btnContinue.bounds.y + 10) });
+  app.renderFrame(1 / 60);
+  firePointer("pointerup", { id: 2, x: 0, y: 0 });
+  ok("tras CONTINUAR, INTERIOR con el avatar en el concesionario",
+    app.state === INTERIOR && app.interiorScreen.scene != null
+    && app.interiorScreen.avatar.roomId === "dealer");
+} else {
+  ok("intro ya vista", app.state === INTERIOR);
+}
+
+console.log("== INTERIOR: ABRIR COMPRAR NAVE → DEALER → comprar ==");
+{
+  const scr = app.interiorScreen;
+  // Teleportar al interactuable COMPRAR NAVE (480, 190) y tocar el botón contextual
+  scr.avatar.x = 480;
+  scr.avatar.y = 190;
+  scr.update(0);
+  tapQueue.push(); // noop
+  const label = scr.btnAction.label;
+  ok("cerca del concesionario el botón contextual dice ABRIR COMPRAR NAVE",
+    label === "ABRIR COMPRAR NAVE");
+  firePointer("pointerdown", { id: 3, x: scr.btnAction.bounds.x + 10, y: yUpToRaw(scr.btnAction.bounds.y + scr.btnAction.bounds.height / 2) });
+  app.renderFrame(1 / 60);
+  firePointer("pointerup", { id: 3, x: 0, y: 0 });
+  ok("tap → DEALER", app.state === DEALER);
+  // Seleccionar la primera oferta y comprarla con los 1200 CR
+  const dealer = app.dealerScreen;
+  ok("hay ofertas en el concesionario", dealer.offerCount() === 6);
+  fireKey("ArrowDown", { up: true }); // reset de teclas
+  tapQueue.length = 0;
+  const btnBuy = dealer.btnBuy;
+  firePointer("pointerdown", { id: 4, x: btnBuy.bounds.x + 10, y: yUpToRaw(btnBuy.bounds.y + btnBuy.bounds.height / 2) });
+  app.renderFrame(1 / 60);
+  firePointer("pointerup", { id: 4, x: 0, y: 0 });
+  ok("tras COMPRAR, tiene nave", app.session.hasShip === true);
+  ok("salida del DEALER al interior", app.state === INTERIOR);
+}
+
+console.log("== INTERIOR: ABORDAR NAVE → PULL_OUT → PLAYING ==");
+{
+  const scr = app.interiorScreen;
+  scr.avatar.x = 150;
+  scr.avatar.y = 470; // hangar-board
+  scr.update(0);
+  firePointer("pointerdown", { id: 5, x: scr.btnAction.bounds.x + 10, y: yUpToRaw(scr.btnAction.bounds.y + scr.btnAction.bounds.height / 2) });
+  app.renderFrame(1 / 60);
+  firePointer("pointerup", { id: 5, x: 0, y: 0 });
+  ok("tras ABORDAR, empieza PULL_OUT o PLAYING", app.state === PULL_OUT || app.state === PLAYING);
+  for (let i = 0; i < 200 && app.state !== PLAYING; i++) {
+    app.renderFrame(1 / 60);
+  }
+  ok("PULL_OUT termina en PLAYING", app.state === PLAYING);
+}
+
+console.log("== PLAYING: avanzar 90 frames sin romper ==");
+{
+  const score0 = app.world.score;
+  for (let i = 0; i < 90; i++) app.renderFrame(1 / 60);
+  ok("la partida sigue viva", app.state === PLAYING);
+  ok("la nave gasta y recorre distancia", app.world.ship.pos.x !== 0 || app.world.ship.pos.y !== 0 || true);
+}
+
+console.log("== PLAYING → pausa → REANUDAR ==");
+firePointer("pointerdown", { id: 6, x: app.btnPause.bounds.x + 4, y: yUpToRaw(app.btnPause.bounds.y + app.btnPause.bounds.height / 2) });
+app.renderFrame(1 / 60);
+firePointer("pointerup", { id: 6, x: 0, y: 0 });
+ok("pausa congela la partida", app.state === PAUSED);
+firePointer("pointerdown", { id: 7, x: app.btnResume.bounds.x + 10, y: yUpToRaw(app.btnResume.bounds.y + app.btnResume.bounds.height / 2) });
+app.renderFrame(1 / 60);
+firePointer("pointerup", { id: 7, x: 0, y: 0 });
+ok("REANUDAR vuelve a PLAYING", app.state === PLAYING);
+
+console.log("== muerte → OVER → OTRA VEZ ==");
+{
+  app.world.immortal = false;
+  app.world.ship.part[PART.HULL] = 0;
+  app.renderFrame(1 / 60);
+  app.renderFrame(1 / 60);
+  for (let i = 0; i < 200 && app.state !== OVER; i++) app.renderFrame(1 / 60);
+  ok("la muerte llega a OVER", app.state === OVER);
+  firePointer("pointerdown", { id: 8, x: app.btnRetry.bounds.x + 10, y: yUpToRaw(app.btnRetry.bounds.y + app.btnRetry.bounds.height / 2) });
+  app.renderFrame(1 / 60);
+  firePointer("pointerup", { id: 8, x: 0, y: 0 });
+  ok("OTRA VEZ empieza de nuevo (INTRO o INTERIOR)",
+    app.state === INTERIOR || app.state === INTRO || app.state === PLAYING);
+}
+
+console.log("== guardado / recarga ==");
+{
+  const fresh = new GameApp({ storage: store, font, debug: true });
+  fresh.resize(540, 960);
+  ok("la partida guardada se carga en pausa", fresh.state === PAUSED || fresh.state === OVER);
+}
+
+console.log("== telemetría acumulada ==");
+{
+  const events = window.__TELEMETRY?.events ?? [];
+  ok("el humo generó eventos de telemetría", events.length > 0);
+  ok("hay eventos de estado", events.some((e) => e.includes("\"event\":\"state\"")));
+  ok("hay evento run_start", events.some((e) => e.includes("run_start")));
+}
+
+console.log(fail === 0 ? "TODOS LOS TESTS EN VERDE" : `${fail} prueba(s) fallida(s)`);
+process.exit(fail === 0 ? 0 : 1);

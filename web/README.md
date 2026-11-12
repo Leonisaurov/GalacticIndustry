@@ -1,0 +1,144 @@
+# ASTEROIDES · Web (GalacticIndustry)
+
+Versión web de **ASTEROIDES / GalacticIndustry**, portada 1:1 desde el código
+Android (libGDX) a **HTML + JavaScript + CSS**, con Canvas 2D puro, **sin
+dependencias ni paso de compilación** (`UPD-015`).
+
+> Estado: port completo en progreso · `UPD-015` · v0.16 · ver
+> `docs/updates/UPD-015.md`, `docs/IMPLEMENTATION_TRACKER.json` y
+> `docs/reports/UPD-015-T35-paridad-visual.md` (paridad visual 1:1 verificada
+> con capturas del APK y dispositivo real).
+
+## Jugar en local
+
+Requisito: cualquier navegador moderno. No hace falta instalar nada.
+
+```sh
+cd web
+python3 -m http.server 8000
+# abrir http://localhost:8000
+```
+
+Notas:
+
+- El juego es **portrait-only** (igual que el nativo). En apaisado estrecho se
+  pide girar el dispositivo; la única opción extra es **pantalla completa**
+  (⛶, esquina inferior derecha).
+- Los módulos ES requieren http(s); no se abre por doble clic desde `file://`.
+- Guardado v2: `localStorage` (`galacticindustry.slot1.json[.bak]`) con
+  esquema compatible con el APK; exportar/importar el save desde el juego
+  (botón de la pausa).
+
+## Controles
+
+- **Ratón / táctil**: joystick virtual (girar), barra de aceleración (empuje),
+  tocar el espacio para disparar, tocar un bidón/meteorito para el piloto
+  automático.
+- **Teclado**: ←/→/↑ para girar y acelerar, espacio para disparar.
+- **Escape / atrás**: menú o retroceso según la pantalla.
+- En las pantallas táctiles el motor/acelerador se controla con la barra
+  derecha y el giro con el joystick izquierdo; en escritorio basta el teclado.
+
+## Estructura
+
+```
+web/
+  index.html            # página + canvas + botón de pantalla completa
+  css/game.css          # página aislada, sin dependencias (D-015)
+  package.json          # scripts: start / test / selftest / smoke
+  js/
+    main.js             # entrada: carga la fuente y arranca GameApp (F6/F7)
+    shell/              # plataforma: tamaño con DPR≤2, letterbox, fullscreen
+    gdx/                # capa "gdx-mini" (Gdx, viewports, ShapeRenderer,
+                        #   SpriteBatch, BitmapFont, Texture, Rectangle…)
+    core/               # port directo del núcleo de simulación del juego
+    render/             # Visuals (texturas runtime), fondos y overlays
+    screens/            # pantallas del juego (estación, mercado, HUD…)
+    ui/                 # UiKit, PlayHud, HudView, Button…
+    audio/              # AudioService sobre elementos <audio>
+    input/              # puntero multitéctil + teclado (máquina MyGame)
+    app/                # GameApp: orquestador, voces del HUD, máquina de estados
+    save/               # guardado localStorage/FileStorage/MemoryStorage
+    selftest/           # port de SelfTest.java (node) — 607 aserciones
+    test/               # suites de humo/integración (node) y referencias
+      reference/        # capturas de referencia del APK (paridad visual)
+      shots/            # capturas de paridad del port (1080×2400)
+      shots/compare/    # comparaciones lado a lado web ↔ APK
+      smoke.js          # humo E2E en navegador (Chromium), fluye completo
+```
+
+## Pruebas
+
+```sh
+npm test           # toda la lógica (27 suites + SelfTest), sin red
+npm run selftest   # solo SelfTest (607 aserciones, TODO OK)
+npm run smoke      # humo E2E en navegador (Chromium; requiere servidor en :8317)
+npm start          # http://localhost:8000
+```
+
+El humo E2E requiere Chromium y un servidor en el puerto **8317**:
+
+```sh
+python3 -m http.server 8317 --directory web &
+node web/test/smoke.js
+```
+
+## Distribución (surge.sh)
+
+Hosting objetivo (D-051): **surge.sh**. El juego es un sitio estático sin
+dependencias: cualquier directorio con `index.html` sirve.
+
+### PWA y modo offline (UPD-015-T39)
+
+`web/manifest.webmanifest` fuerza `portrait` y referencia los iconos T38.
+El service worker `web/sw.js` (cache-first versionada, `asteroides-web-v1`)
+precachea los 146 estáticos del juego: tras la primera carga, **el juego
+arranca y se juega sin red**.
+
+```sh
+# Verificación offline (sin dependencias; requiere Chromium + servidor :8326)
+python3 -m http.server 8326 --directory web &
+node web/test/pwa_offline_cdp.mjs   # OFFLINE OK tras cortar la red
+```
+
+**Nada se publica sin autorización explícita del usuario.** Cuando se
+autorice el despliegue:
+
+```sh
+npm test                    # todo en verde antes de publicar
+python3 -m http.server 8000 # comprobación manual
+surge web/                  # surge.sh pedirá cuenta/dominio la primera vez
+```
+
+El despliegue propuesto será sólo el directorio `web/` (estático, ~1 MB).
+No se publican fuentes de Android, SDKs ni secretos.
+
+### Checklist de publicación
+
+- [ ] `npm test` en verde (27 suites + SelfTest 607/607).
+- [ ] Humo en navegador verde (`node web/test/smoke.js`, Chromium).
+- [ ] `node web/test/smoke.js` repetido tras cualquier cambio de `js/`.
+- [ ] `web/README.md` actualizado (qué cambió y por qué).
+- [ ] Report de paridad visual (`docs/reports/UPD-015-T35-paridad-visual.md`)
+      sigue vigente (regenerar capturas con `?shot=<pantalla>` si cambió el HUD).
+- [ ] `docs/reports/`
+      `UPD-015-T35-paridad-visual.md` aprobado por el usuario.
+- [ ] `surge web/` ejecutado **solo con autorización explícita del usuario**
+      (D-051), con el dominio elegido.
+- [ ] Tras publicar: verificar el enlace desde un dispositivo/red real y
+      dejar constancia en el log de la sesión.
+
+## Guardado y compatibilidad con el APK
+
+- Esquema v2/v3 idéntico al Android (`SaveCodec`).
+- `localStorage` con `galacticindustry.slot1.json[.bak]` (rotación .bak).
+- Un save del APK (copiado a `localStorage` o importado por el botón del
+  juego) carga en web; y viceversa.
+- Exportar/importar save desde la pausa (botones de exportar/importar).
+
+## Relación con la versión Android
+
+El proyecto Android **no se toca** durante el port. El web es la plataforma de
+refinamiento prioritaria; el back-port a Android se planificará aparte
+(`docs/DECISIONS.md`, D-049). Ambas versiones comparten el mismo esquema de
+guardado v2/v3 y el mismo SelfTest.
