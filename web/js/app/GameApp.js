@@ -763,6 +763,96 @@ export class GameApp {
       this.logEvent("{\"event\":\"dock\",\"auto\":true}");
       return;
     }
+    // Botones contextuales (ACOPLAR / RESCATE / RECUPERAR / BASE) y pausa.
+    // Van ANTES del avance del mundo, como updatePlaying() en el APK:
+    // un toque en un botón se lo traga el botón y no dispara misil.
+    if (this._canBuildBase() && this.tapped(this.btnBuildBase)) {
+      const result = ConstructionService.canBuild(this.session,
+        this.world.ship.pos.x, this.world.ship.pos.y);
+      if (result.ok) {
+        this.world.playerStation.place(this.world.ship.pos.x, this.world.ship.pos.y,
+          this.session.currentSector.id);
+        this.world.dockedAtPlayer = true;
+        this.world.ship.docked = true;
+        this.resetControls();
+        this.state = DOCKED;
+        this.managementScreen.enter();
+        this.layout();
+        this.saveRun();
+        this.logEvent("{\"event\":\"base_built\"}");
+      }
+      return;
+    }
+
+    if (this.tapped(this.btnMap)) {
+      this.resetControls();
+      this.mapScreen.enter();
+      this.state = MAP;
+      this.layout();
+      this.logEvent("{\"event\":\"map_open\"}");
+      return;
+    }
+
+    if (this.upgrades.loadout.hasRadar() && this.tapped(this.btnRadar)) {
+      this.resetControls();
+      this.radarScreen.enter();
+      this.state = RADAR;
+      this.layout();
+      this.logEvent("{\"event\":\"radar_open\"}");
+      return;
+    }
+
+    if (this.tapped(this.btnPause)) {
+      this.resetControls();
+      this.state = PAUSED;
+      this.saveRun();
+      return;
+    }
+
+    if (this._canRescue() && this.tapped(this.btnRescue)) {
+      this.bankCoins();
+      if (this.rescue.request(this.world, this.session.pilot)) {
+        this.resetControls();
+        this.saveRun();
+        this.logEvent("{\"event\":\"rescue_request\"}");
+      }
+      return;
+    }
+
+    if (this.rescue.active()) {
+      if (this.rescue.update(dt, this.world, this.upgrades, this.session.pilot)) {
+        this.saveRun();
+        this.logEvent("{\"event\":\"rescue\",\"paid\":" + this.rescue.paid()
+          + ",\"cargoLost\":" + this.rescue.lost()
+          + ",\"fullPayment\":" + this.rescue.fullPayment()
+          + ",\"coins\":" + this.upgrades.coins() + "}");
+      }
+      this.session.update(dt, new Controls());
+      this.hud.throttle = 0;
+      this.gameInput.thrustLevel = 0;
+      if (this.world.isOver()) {
+        this.triggerDeath();
+      } else if (!this.session.pilot.alive()) {
+        this.triggerPilotDeath();
+      }
+      return;
+    }
+
+    if (this._canRecoverLegacy() && this.tapped(this.btnRecover)) {
+      const salvage = this.world.recoverLegacyWreck(this.world.ship.pos);
+      if (salvage >= 0) {
+        this.world.coinsEarned += salvage;
+        this.saveRun();
+        this.logEvent("{\"event\":\"legacy_recovered\",\"salvage\":" + salvage + "}");
+      }
+      return;
+    }
+
+    if (this._canDock() && this.tapped(this.btnDock)) {
+      this.startPullIn();
+      return;
+    }
+
     this.gameInput.updateJoystick();
     this.gameInput.updateSlider();
     const pilotWasActive = this.world.pilot.active();
@@ -823,86 +913,6 @@ export class GameApp {
       this.hud.throttle = 0;
     }
 
-    // Botones contextuales (ACOPLAR / RESCATE / RECUPERAR / BASE) y pausa.
-    if (this._canRecoverLegacy() && this.tapped(this.btnRecover)) {
-      const salvage = this.world.recoverLegacyWreck(this.world.ship.pos);
-      if (salvage >= 0) {
-        this.world.coinsEarned += salvage;
-        this.saveRun();
-        this.logEvent("{\"event\":\"legacy_recovered\",\"salvage\":" + salvage + "}");
-      }
-      return;
-    }
-    if (this._canRescue() && this.tapped(this.btnRescue)) {
-      this.bankCoins();
-      if (this.rescue.request(this.world, this.session.pilot)) {
-        this.resetControls();
-        this.saveRun();
-        this.logEvent("{\"event\":\"rescue_request\"}");
-      }
-      return;
-    }
-    if (this.rescue.active()) {
-      if (this.rescue.update(dt, this.world, this.upgrades, this.session.pilot)) {
-        this.saveRun();
-        this.logEvent("{\"event\":\"rescue\",\"paid\":" + this.rescue.paid()
-          + ",\"cargoLost\":" + this.rescue.lost()
-          + ",\"fullPayment\":" + this.rescue.fullPayment()
-          + ",\"coins\":" + this.upgrades.coins() + "}");
-      }
-      this.session.update(dt, new Controls());
-      this.hud.throttle = 0;
-      this.gameInput.thrustLevel = 0;
-      if (this.world.isOver()) {
-        this.triggerDeath();
-      } else if (!this.session.pilot.alive()) {
-        this.triggerPilotDeath();
-      }
-      return;
-    }
-    if (this._canBuildBase() && this.tapped(this.btnBuildBase)) {
-      const result = ConstructionService.canBuild(this.session,
-        this.world.ship.pos.x, this.world.ship.pos.y);
-      if (result.ok) {
-        this.world.playerStation.place(this.world.ship.pos.x, this.world.ship.pos.y,
-          this.session.currentSector.id);
-        this.world.dockedAtPlayer = true;
-        this.world.ship.docked = true;
-        this.resetControls();
-        this.state = DOCKED;
-        this.managementScreen.enter();
-        this.layout();
-        this.saveRun();
-        this.logEvent("{\"event\":\"base_built\"}");
-      }
-      return;
-    }
-    if (this._canDock() && this.tapped(this.btnDock)) {
-      this.startPullIn();
-      return;
-    }
-    if (this.tapped(this.btnMap)) {
-      this.resetControls();
-      this.mapScreen.enter();
-      this.state = MAP;
-      this.layout();
-      this.logEvent("{\"event\":\"map_open\"}");
-      return;
-    }
-    if (this.upgrades.loadout.hasRadar() && this.tapped(this.btnRadar)) {
-      this.resetControls();
-      this.radarScreen.enter();
-      this.state = RADAR;
-      this.layout();
-      this.logEvent("{\"event\":\"radar_open\"}");
-      return;
-    }
-    if (this.tapped(this.btnPause)) {
-      this.resetControls();
-      this.state = PAUSED;
-      this.saveRun();
-      return;
-    }
 
     if (this.world.isOver()) {
       this.triggerDeath();
@@ -1488,12 +1498,15 @@ export class GameApp {
     this.hud.rescue = this.btnRescue;
     this.hud.canRecover = this._canRecoverLegacy();
     this.hud.recover = this.btnRecover;
-    this.hud.canOpenMap = state === PLAYING;
+    this.hud.canOpenMap = state === PLAYING && this.runActive && !this.rescue.active();
     this.hud.map = this.btnMap;
-    this.hud.canOpenRadar = state === PLAYING && this.upgrades.loadout.hasRadar();
+    this.hud.canOpenRadar = state === PLAYING && this.runActive && !this.rescue.active()
+      && this.upgrades.loadout.hasRadar();
     this.hud.radar = this.btnRadar;
     this.hud.canBuildBase = this._canBuildBase();
     this.hud.buildBase = this.btnBuildBase;
+    this.hud.rescueActive = this.rescue.active();
+    this.hud.rescueSeconds = this.rescue.remaining();
     this.hud.joyCx = this.gameInput.joyCx;
     this.hud.joyCy = this.gameInput.joyCy;
     this.hud.joyR = this.gameInput.joyR;

@@ -1,7 +1,6 @@
 // Misil disparado por la nave (Missile).
 import { Vector2 } from "../gdx/Vector2.js";
 import { Color } from "../gdx/Color.js";
-import { TRACTOR } from "../render/Visuals.js";
 
 export const SPEED = 560;
 export const LIFE = 1.1;
@@ -27,6 +26,13 @@ export class Missile {
     this.pos.mulAdd(this.vel, dt);
     this.life -= dt;
     return this.life > 0;
+  }
+
+  /** Brillo del misil (como en el APK). */
+  drawGlow(batch, art) {
+    const size = 16 + this.damage * 4;
+    art.glow(batch, this.pos.x, this.pos.y, size, GLOW, 0.55);
+    art.glow(batch, this.pos.x, this.pos.y, size * 0.45, Color.WHITE, 0.75);
   }
 
   draw(shapes) {

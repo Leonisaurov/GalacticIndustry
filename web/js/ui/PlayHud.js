@@ -168,6 +168,60 @@ export class PlayHud {
       ui.textLeft("O2 BAJO " + o2Pct + "%",
         pad + 8 * u, h - 196 * u, 0.78 * u, WARN);
     }
+    let partSlot = 0;
+    for (let i = 1; i < PART_COUNT; i++) {
+      const pf = this.world.ship.part[i] / this.world.ship.partMax(i);
+      if (pf >= 0.72) continue;
+      const ax = this._alertX(w);
+      const ay = this._alertY(h, panelH, partSlot);
+      const pct = Math.round(pf * 100);
+      ui.textLeft(PART_NAMES[i] + " " + pct + "%", ax + 30 * u, ay + 15 * u,
+        0.68 * u, UiKit.partColor(pf));
+      partSlot++;
+    }
+    if (hud.canRecover) {
+      ui.drawButtonText(hud.recover, true);
+      ui.textCentered("NAVE LEGADO A "
+          + Math.round(this.world.legacyDistance(this.world.ship.pos)) + " u",
+        hud.recover.bounds.x + hud.recover.bounds.width * 0.5,
+        hud.recover.bounds.y + hud.recover.bounds.height + 22 * u,
+        0.72 * u, WARN);
+    }
+    if (hud.canDock) {
+      ui.drawButtonText(hud.dock, true);
+      ui.textCenteredFit("NODRIZA A "
+          + Math.round(this.world.station.distanceTo(this.world.ship.pos)) + " u",
+        hud.dock.bounds.x + hud.dock.bounds.width * 0.5,
+        hud.dock.bounds.y + hud.dock.bounds.height + 22 * u,
+        0.72 * u, w - 2 * pad, ACCENT);
+    }
+    if (hud.canOpenMap) ui.drawButtonText(hud.map, true);
+    if (hud.canOpenRadar) ui.drawButtonText(hud.radar, true);
+    if (hud.canBuildBase) {
+      ui.drawButtonText(hud.buildBase, true);
+      ui.textCentered("BASE: 300 CR + 25 HIERRO + 10 COBRE + 20 SILICATO",
+        hud.buildBase.bounds.x + hud.buildBase.bounds.width * 0.5,
+        hud.buildBase.bounds.y + hud.buildBase.bounds.height + 22 * u,
+        0.62 * u, ACCENT);
+    }
+    if (hud.canRescue) {
+      ui.drawButtonText(hud.rescue, true);
+      ui.textCenteredFit("! SIN COMBUSTIBLE - RESCATE 100 CR + CARGA",
+        hud.rescue.bounds.x + hud.rescue.bounds.width * 0.5,
+        hud.rescue.bounds.y + hud.rescue.bounds.height + 22 * u,
+        0.68 * u, w - 2 * pad, WARN);
+    }
+    if (hud.rescueActive) {
+      ui.textCenteredFit("RESCATE EN " + this.hud.rescueSeconds.toFixed(1) + " s",
+        w * 0.5, h * 0.55, 1.10 * u, w - 2 * pad, WARN);
+    }
+    if (hud.state === GAME_STATE.PLAYING) {
+      ui.textCenteredMiddle("GIRO", hud.joyCx, hud.joyCy + hud.joyR + 28 * u,
+        0.68 * u, TEXT_DIM);
+      ui.textCenteredMiddle("ACEL", hud.thrust.bounds.x + hud.thrust.bounds.width * 0.5,
+        hud.thrust.bounds.y + hud.thrust.bounds.height + 26 * u,
+        0.68 * u, TEXT_DIM);
+    }
     batch.end();
   }
 

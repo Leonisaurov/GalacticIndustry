@@ -86,6 +86,14 @@ export async function runSmoke(app) {
     key("ArrowUp", false);
     step(10);
     assert("al acelerar gasta combustible", app.world.ship.fuel < fuel0 - 0.5);
+    // Disparo con ESPACIO: crea un misil; el render debe dibujarlo (regresión: Missile.drawGlow).
+    const missilesBefore = app.world.missiles.size;
+    key("Space", true);
+    step(1);
+    key("Space", false);
+    step(5);
+    assert("el disparo crea un misil", app.world.missiles.size > missilesBefore);
+    step(30);
     // pausa
     tap(app.btnPause, 6);
     assert("pausa", state() === 2);
