@@ -6,7 +6,7 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-12T11:40:00-06:00",
+      "lastUpdated": "2026-11-12T17:56:33-06:00",
       "lastSessionId": "S-120",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
@@ -10853,6 +10853,19 @@
         "outcome": "EN_PROGRESO",
         "notes": "Actualización prevista: UPD-015.",
         "document": "docs/sessions/S-121.md"
+      },
+      {
+        "id": "S-122",
+        "date": "2026-11-12T17:56:33-06:00",
+        "agent": "OpenCode / inkling-2-small-free",
+        "title": "Port web: correcciones tras el playtest (HUD y misil) + modo richman",
+        "summary": "Sesión abierta; pendiente de cierre.",
+        "tasks": [],
+        "files": [],
+        "tests": [],
+        "outcome": "EN_PROGRESO",
+        "notes": "Actualización prevista: ninguna.",
+        "document": "docs/sessions/S-122.md"
       }
     ],
     "issues": [
@@ -25060,7 +25073,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-12T11:40:00-06:00",
+    "derivadoDe": "2026-11-12T17:56:33-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -25206,6 +25219,15 @@
         "documento": "docs/sessions/S-121.md",
         "sinTarea": false,
         "sinDocumento": false
+      },
+      {
+        "id": "S-122",
+        "titulo": "Port web: correcciones tras el playtest (HUD y misil) + modo richman",
+        "agente": "OpenCode / inkling-2-small-free",
+        "fecha": "2026-11-12T17:56:33-06:00",
+        "documento": "docs/sessions/S-122.md",
+        "sinTarea": true,
+        "sinDocumento": false
       }
     ],
     "versionPorDefecto": "UPD-015",
@@ -25235,7 +25257,7 @@
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-12T11:40:00-06:00",
+      "fecha": "2026-11-12T17:56:33-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",

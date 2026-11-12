@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-12T11:40:00-06:00 |
+| Última actualización | 2026-11-12T17:56:33-06:00 |
 | Última sesión registrada | S-120 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
@@ -32,6 +32,7 @@
 - `S-101` · Propuesta UPD-007: renovacion grafica del mundo · Qoder / Claude · sin tarea activa
 - `S-119` · UPD-007: refinamiento del plan v0.8 con auditoría y decisión del usuario · OpenCode / inkling-2-small-free · sin tarea activa
 - `S-121` · T40: web simple de referencias del APK · OpenCode / inkling-2-small-free
+- `S-122` · Port web: correcciones tras el playtest (HUD y misil) + modo richman · OpenCode / inkling-2-small-free · sin tarea activa
 
 ## Actualizaciones registradas
 
@@ -53,9 +54,9 @@
 
 ## Últimas sesiones
 
+- `S-122` · 2026-11-12T17:56:33-06:00 · Port web: correcciones tras el playtest (HUD y misil) + modo richman · [registro](sessions/S-122.md)
 - `S-121` · 2026-11-11T20:09:22-06:00 · T40: web simple de referencias del APK · [registro](sessions/S-121.md)
 - `S-120` · 2026-11-11T19:34:28-06:00 · UPD-015: port del juego a web (HTML/JS/CSS) COMPLETADO · [registro](sessions/S-120.md)
-- `S-119` · 2026-11-10T20:15:10-06:00 · UPD-007: refinamiento del plan v0.8 con auditoría y decisión del usuario · [registro](sessions/S-119.md)
 
 ## Referencias
 
