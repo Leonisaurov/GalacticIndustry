@@ -5,6 +5,7 @@ import { Gdx, Keys } from "./gdx/Gdx.js";
 import { BitmapFont, BitmapFontData } from "./gdx/BitmapFont.js";
 import { layoutCanvas, toggleFullscreen, suppressContextMenu } from "./shell/viewport.js";
 import { GameApp } from "./app/GameApp.js";
+import { MemoryStorage } from "./save/Storage.js";
 
 const canvas = document.getElementById("game");
 const fullscreenBtn = document.getElementById("fullscreen-btn");
@@ -50,8 +51,11 @@ function fail(message) {
   Gdx.init(canvas, { dpr: Math.min(window.devicePixelRatio || 1, 2) });
   const debug = new URL(window.location.href).searchParams.get("debug") === "1";
   const smoke = new URL(window.location.href).searchParams.get("smoke") === "1";
-  const app = new GameApp({ font, debug: debug || smoke || Boolean(shot) });
-  if (smoke || shot) {
+  const richman = new URL(window.location.href).searchParams.get("richman") === "1";
+  // El modo richman juega sobre MemoryStorage: no toca el guardado real.
+  const app = new GameApp({ font, debug: debug || smoke || Boolean(shot) || richman,
+    storage: richman ? new MemoryStorage() : null });
+  if (smoke || shot || richman) {
     window.__APP = app;
   }
 
@@ -84,6 +88,13 @@ function fail(message) {
   });
 
   resize();
+
+  // Modo rico pero mortal (?richman=1): la partida arranca en PLAYING en
+  // memoria con recursos infinitos (ver web/js/debug/richman.js).
+  if (richman) {
+    const { applyRichman } = await import("./debug/richman.js");
+    applyRichman(app);
+  }
 
   // Modo captura para el informe de paridad visual (T35)
   if (shot) {

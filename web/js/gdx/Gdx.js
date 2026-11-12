@@ -146,7 +146,7 @@ class InputSystem {
       this._x[i] = x;
       this._y[i] = y;
       this._justDown[i] = true;
-      canvas.setPointerCapture?.(e.pointerId);
+      try { canvas.setPointerCapture?.(e.pointerId); } catch { /* puntero sintético o sin captura */ }
     };
     const move = (e) => {
       const i = slotFor(e.pointerId, false);
@@ -161,7 +161,7 @@ class InputSystem {
       this._down[i] = false;
       this._slots.delete(e.pointerId);
       this._bySlot.delete(i);
-      canvas.releasePointerCapture?.(e.pointerId);
+      try { canvas.releasePointerCapture?.(e.pointerId); } catch { /* puntero sintético o sin captura */ }
     };
     canvas.addEventListener("pointerdown", down);
     canvas.addEventListener("pointermove", move);

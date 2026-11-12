@@ -69,6 +69,17 @@ web/
 
 ## Pruebas
 
+## Modos de depuración
+
+Parámetros de URL (solo desarrollo; no son parte del juego):
+
+| Parámetro | Efecto |
+|---|---|
+| `?debug=1` | Activa telemetría y atajos T/Y (salto de sector). |
+| `?smoke=1` | Ejecuta el humo en navegador y vuelca el informe en el DOM. |
+| `?richman=1` | «Rico pero mortal»: partida con dinero (casi) infinito y bodega cargada para revisar compra/venta. La partida vive en `MemoryStorage` (no toca tu guardado real). El casco y el O2 no se tocan: **el juego sigue siendo letal**. |
+| `?shot=<nombre>` | Escenarios deterministas de captura para la paridad visual (T35). |
+
 ```sh
 npm test           # toda la lógica (27 suites + SelfTest), sin red
 npm run selftest   # solo SelfTest (607 aserciones, TODO OK)
