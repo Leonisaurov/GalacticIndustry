@@ -6,7 +6,7 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-12T17:56:33-06:00",
+      "lastUpdated": "2026-11-12T18:10:00-06:00",
       "lastSessionId": "S-120",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
@@ -10863,8 +10863,8 @@
         "tasks": [],
         "files": [],
         "tests": [],
-        "outcome": "EN_PROGRESO",
-        "notes": "Actualización prevista: ninguna.",
+        "outcome": "COMPLETADO",
+        "notes": "Correcciones del playtest (misil, orden de toques, textos del HUD) verificadas en navegador; auditoría de casos similares sin hallazgos; modo ?richman=1 para revisión de compra/venta; panel y STATUS sincronizados. Commits bcb41ec, e87d81b, cdecc3d, 423acb3. Falta la validación del usuario en Brave con ?richman=1.",
         "document": "docs/sessions/S-122.md"
       }
     ],
@@ -25073,7 +25073,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-12T17:56:33-06:00",
+    "derivadoDe": "2026-11-12T18:10:00-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -25219,15 +25219,6 @@
         "documento": "docs/sessions/S-121.md",
         "sinTarea": false,
         "sinDocumento": false
-      },
-      {
-        "id": "S-122",
-        "titulo": "Port web: correcciones tras el playtest (HUD y misil) + modo richman",
-        "agente": "OpenCode / inkling-2-small-free",
-        "fecha": "2026-11-12T17:56:33-06:00",
-        "documento": "docs/sessions/S-122.md",
-        "sinTarea": true,
-        "sinDocumento": false
       }
     ],
     "versionPorDefecto": "UPD-015",
@@ -25257,7 +25248,7 @@
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-12T17:56:33-06:00",
+      "fecha": "2026-11-12T18:10:00-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",
