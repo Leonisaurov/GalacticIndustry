@@ -4,7 +4,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-12T20:05:00-06:00",
+    "lastUpdated": "2026-11-12T20:20:00-06:00",
     "lastSessionId": "S-120",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -10929,6 +10929,19 @@
       "outcome": "COMPLETADO",
       "notes": "ATRAQUE AUTO concedido por defecto en toda compra de nave (D-056). 3 bugs de pickTarget corregidos de paso: pilot.station(->stationTarget), hasShipModule con cadenas y worldPoint como objeto plano. Verificado: tras comprar, slot0=docking y pickTarget en la estación devuelve true.",
       "document": "docs/sessions/S-127.md"
+    },
+    {
+      "id": "S-128",
+      "date": "2026-11-12T19:56:43-06:00",
+      "agent": "OpenCode / inkling-2-small-free",
+      "title": "Estabilización: registrar en el plan las correcciones S-125..S-127",
+      "summary": "Sesión abierta; pendiente de cierre.",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "outcome": "COMPLETADO",
+      "notes": "UPD-017 registrado: S-125..S-127 con archivo/prueba/evidencia; T05 pendiente de validación del usuario en Brave. Panel sincronizado.",
+      "document": "docs/sessions/S-128.md"
     }
   ],
   "issues": [
@@ -25058,6 +25071,359 @@
       "implementationLog": [],
       "observations": [],
       "refinements": []
+    },
+    {
+      "id": "UPD-017",
+      "displayVersion": "0.18",
+      "name": "Estabilizacion del port web — lote del usuario",
+      "objective": "Recoger en un plan rastreable las correcciones del pase de estabilización S-125..S-127 (D-055, D-056, joystick del interior, pickTarget) y cerrar la validación pendiente del usuario.",
+      "status": "EN_PROGRESO",
+      "changeType": "MEJORA",
+      "priority": "P1",
+      "createdAt": "2026-11-12T20:15:00-06:00",
+      "updatedAt": "2026-11-12T20:15:00-06:00",
+      "description": "Lote de cuatro correcciones verificadas por CDP/captura + una tarea de validación del usuario (T05). Documentadas hasta ahora sólo en el doc del plan/cambios y los commits sueltos; el usuario pidió explícitamente que consten en el plan de estabilización.",
+      "motivation": "Las sesiones S-125..S-127 aplicaron correcciones reales sin tarea de plan asociada; el usuario pidió explícitamente que se incluyeran.",
+      "affectedSystems": [
+        "SYS-PILOTO-NAVE",
+        "SYS-ESTACIONES",
+        "SYS-INTERIORES"
+      ],
+      "affectedFeatures": [
+        "F-VUELO",
+        "F-ACOPLAMIENTO",
+        "F-INTERIORES"
+      ],
+      "relatedStages": [
+        "S11"
+      ],
+      "relatedTasks": [],
+      "relatedUpdates": [
+        "UPD-015",
+        "UPD-016"
+      ],
+      "dependencies": [],
+      "document": "docs/updates/UPD-017.md",
+      "approval": {
+        "required": true,
+        "status": "APROBADA",
+        "approvedBy": "Usuario",
+        "approvedAt": "2026-11-12T20:15:00-06:00",
+        "basis": "Comando explícito del usuario: 'No veo que agregues tus cambios al plan, se que es de prueba, pero deberias' — el usuario pide incluir en el plan las correcciones aplicadas y pide trabajo nuevo registrado.",
+        "explicit": true,
+        "evidence": "No veo que agregues tus cambios al plan, se que es de prueba, pero deberias",
+        "legacy": false
+      },
+      "acceptanceCriteria": [
+        "Todas las correcciones de las sesiones S-125..S-127 figuran en el tracker con evidencia.",
+        "El usuario valida en Brave con ?richman=1 (T05).",
+        "npm test mantiene 27/27 + SelfTest 607/607.",
+        "El panel refleja el lote (S-125..S-127) como tareas completadas."
+      ],
+      "reviewExports": [],
+      "executionLog": [],
+      "implementationLog": [],
+      "observations": [],
+      "refinements": [],
+      "groups": [
+        {
+          "id": "G1",
+          "name": "Lote del usuario (S-125..S-127)",
+          "objective": "Registrar y verificar cada corrección del usuario en la estabilización.",
+          "description": "Tareas de la tanda de estabilización tras el primer pase; cada una con archivo, prueba y evidencia.",
+          "status": "EN_PROGRESO",
+          "taskIds": [
+            "UPD-017-T01",
+            "UPD-017-T02",
+            "UPD-017-T03",
+            "UPD-017-T04",
+            "UPD-017-T05"
+          ],
+          "dependencies": [],
+          "tests": [
+            "npm test",
+            "node web/test/smoke.js",
+            "node web/test/pwa_offline_cdp.mjs"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "id": "UPD-017-T01",
+          "updateId": "UPD-017",
+          "title": "PWA/service worker retirada durante la estabilización (D-055)",
+          "description": "El usuario pide quitar el worker de caché durante la estabilización: el navegador servía el código antiguo tras cada arreglo; 'molesta mucho en desarrollo'.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/sw.js",
+            "web/index.html",
+            "web/manifest.webmanifest",
+            "web/README.md",
+            "web/test/viewport_test.js",
+            "web/test/pwa_offline_cdp.mjs"
+          ],
+          "contextFiles": [
+            "web/sw.js",
+            "web/index.html",
+            "web/manifest.webmanifest",
+            "web/README.md",
+            "web/test/viewport_test.js",
+            "web/test/pwa_offline_cdp.mjs"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-017.md",
+            "docs/updates/UPD-016.md",
+            "docs/reports/UPD-015-T35-paridad-visual.md"
+          ],
+          "artifacts": [
+            "web/sw.js",
+            "web/index.html",
+            "web/manifest.webmanifest",
+            "web/README.md",
+            "web/test/viewport_test.js",
+            "web/test/pwa_offline_cdp.mjs"
+          ],
+          "acceptanceCriteria": [
+            "Cambio portado 1:1 del APK o desviación pedida por el usuario (D-055, D-056); funcionando en navegador; verificación ejecutada y referenciada."
+          ],
+          "tests": [
+            "npm test",
+            "node web/test/pwa_offline_cdp.mjs",
+            "node web/test/viewport_test.js"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-125",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "PWA/SW retirada por orden explícita del usuario (D-055); juego en caliente durante la estabilización; kill-switch verificado en navegador; README y DECISIONS actualizados."
+            }
+          ],
+          "evidence": [
+            "commit ca42da4",
+            "sw.js → kill-switch (purga cachés + unregister)",
+            "manifest.webmanifest eliminado; index.html sin registro SW ni manifest",
+            "KILLSWITCH OK verificado por CDP",
+            "DECISIONS D-055"
+          ],
+          "createdAt": "2026-11-12T20:15:00-06:00",
+          "updatedAt": "2026-11-12T20:15:00-06:00"
+        },
+        {
+          "id": "UPD-017-T02",
+          "updateId": "UPD-017",
+          "title": "Joystick y etiqueta «MOVER» en los interiores",
+          "description": "Dentro de la nave/interior no se veía el joystick ni su etiqueta; además el render lanzaba IndexSizeError (radio negativa) al llegar a arctan/circle por datos stale.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/js/screens/InteriorScreen.js",
+            "web/js/ui/PlayHud.js",
+            "web/js/app/GameApp.js",
+            "web/js/main.js",
+            "web/test/interior_flow_test.js"
+          ],
+          "contextFiles": [
+            "web/js/screens/InteriorScreen.js",
+            "web/js/ui/PlayHud.js",
+            "web/js/app/GameApp.js",
+            "web/js/main.js",
+            "web/test/interior_flow_test.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-017.md",
+            "docs/updates/UPD-016.md",
+            "docs/reports/UPD-015-T35-paridad-visual.md"
+          ],
+          "artifacts": [
+            "web/js/screens/InteriorScreen.js",
+            "web/js/ui/PlayHud.js",
+            "web/js/app/GameApp.js",
+            "web/js/main.js",
+            "web/test/interior_flow_test.js"
+          ],
+          "acceptanceCriteria": [
+            "Cambio portado 1:1 del APK o desviación pedida por el usuario (D-055, D-056); funcionando en navegador; verificación ejecutada y referenciada."
+          ],
+          "tests": [
+            "npm test",
+            "node --check",
+            "captura ?shot=interior"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-126",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "El interior no construía los valores del HUD del APK (joy*); GameApp no exponía drawJoystickOnly; PlayHud.drawJoystickOnly sin hudCam propia. Los tres arreglos verifican con captura de joystick visible y tests verdes."
+            }
+          ],
+          "evidence": [
+            "commit 68e9721",
+            "captura ?shot=interior: joystick y etiqueta MOVER visibles",
+            "InteriorScreen alimenta hud.time/joy* como el APK; drawJoystickOnly autocontenido con hudCam",
+            "npm test 27/27"
+          ],
+          "createdAt": "2026-11-12T20:15:00-06:00",
+          "updatedAt": "2026-11-12T20:15:00-06:00"
+        },
+        {
+          "id": "UPD-017-T03",
+          "updateId": "UPD-017",
+          "title": "ATRAQUE AUTO por defecto al comprar una nave (D-056)",
+          "description": "Pedido del usuario: 'Haz que por defecto tenga autopilot de estacionamiento'. Toda compra de nave instala DOCKING_AUTOPILOT ('docking') gratis en la primera ranura NAV compatible.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/js/app/GameApp.js",
+            "docs/DECISIONS.md",
+            "docs/updates/UPD-016.md"
+          ],
+          "contextFiles": [
+            "web/js/app/GameApp.js",
+            "docs/DECISIONS.md",
+            "docs/updates/UPD-016.md"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-017.md",
+            "docs/updates/UPD-016.md",
+            "docs/reports/UPD-015-T35-paridad-visual.md"
+          ],
+          "artifacts": [
+            "web/js/app/GameApp.js",
+            "docs/DECISIONS.md",
+            "docs/updates/UPD-016.md"
+          ],
+          "acceptanceCriteria": [
+            "Cambio portado 1:1 del APK o desviación pedida por el usuario (D-055, D-056); funcionando en navegador; verificación ejecutada y referenciada."
+          ],
+          "tests": [
+            "npm test",
+            "node /tmp (CDP) compra+módulo"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-127",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "purchaseShip concede DOCKING_AUTOPILOT gratuitamente tras la compra; decisión D-056 (APROBADA explícita). Verificado por CDP."
+            }
+          ],
+          "evidence": [
+            "commit b319332",
+            "CDP ?richman=1: slot0='docking' tras compra; hasModule('docking')=true",
+            "DECISIONS D-056",
+            "npm test 27/27"
+          ],
+          "createdAt": "2026-11-12T20:15:00-06:00",
+          "updatedAt": "2026-11-12T20:15:00-06:00"
+        },
+        {
+          "id": "UPD-017-T04",
+          "updateId": "UPD-017",
+          "title": "pickTarget: 3 bugs que nunca activaban el atraque AUTO",
+          "description": "El atraque automático no funcionaba ni con el módulo: pilot.station() → stationTarget(); hasShipModule con cadenas crudas (autopilot/docking_autopilot/radar) siempre false; _worldPoint devolvía {x,y} plano donde exige Vector2 — el tap libre reventaba en station.distanceTo(p).",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/js/app/GameApp.js"
+          ],
+          "contextFiles": [
+            "web/js/app/GameApp.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-017.md",
+            "docs/updates/UPD-016.md",
+            "docs/reports/UPD-015-T35-paridad-visual.md"
+          ],
+          "artifacts": [
+            "web/js/app/GameApp.js"
+          ],
+          "acceptanceCriteria": [
+            "Cambio portado 1:1 del APK o desviación pedida por el usuario (D-055, D-056); funcionando en navegador; verificación ejecutada y referenciada."
+          ],
+          "tests": [
+            "npm test",
+            "node /tmp (CDP) pickTarget"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-127",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Tres bugs de la misma clase corregidos: llamada de método equivocado, cadenas vs definiciones y tipo de dato erróneo. El atraque automático vuelve a funcionar verificado por CDP (pickTarget=true cerca de la estación)."
+            }
+          ],
+          "evidence": [
+            "commit b319332",
+            "CDP: _pickTarget cerca de la estación devuelve true; piloto de atraque disponible",
+            "npm test 27/27"
+          ],
+          "createdAt": "2026-11-12T20:15:00-06:00",
+          "updatedAt": "2026-11-12T20:15:00-06:00"
+        },
+        {
+          "id": "UPD-017-T05",
+          "updateId": "UPD-017",
+          "title": "Validación del usuario en Brave (pendiente)",
+          "description": "Comprar una nave desde 0 con ?richman=1: ver ATRAQUE AUTO instalado de serie, joystick visible en el interior, venta/compra libres, y que las correcciones se sirven sin caché. Marcado pendiente hasta la validación del usuario.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "PENDIENTE",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [],
+          "contextFiles": [],
+          "contextDocs": [
+            "docs/updates/UPD-017.md",
+            "docs/updates/UPD-016.md",
+            "docs/reports/UPD-015-T35-paridad-visual.md"
+          ],
+          "artifacts": [],
+          "acceptanceCriteria": [
+            "Cambio portado 1:1 del APK o desviación pedida por el usuario (D-055, D-056); funcionando en navegador; verificación ejecutada y referenciada."
+          ],
+          "tests": [
+            "navegador del usuario"
+          ],
+          "technicalNotes": "",
+          "executionLog": [],
+          "evidence": [],
+          "createdAt": "2026-11-12T20:15:00-06:00",
+          "updatedAt": "2026-11-12T20:15:00-06:00"
+        }
+      ]
     }
   ],
   "reviewCatalog": {

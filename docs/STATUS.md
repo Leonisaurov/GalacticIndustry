@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-12T20:05:00-06:00 |
+| Última actualización | 2026-11-12T20:20:00-06:00 |
 | Última sesión registrada | S-120 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
@@ -20,8 +20,8 @@
 | Tareas base bloqueadas | 0 |
 | Tareas base pospuestas | 2 |
 | Tareas base que requieren decisión | 0 |
-| Tareas de actualización completadas | 161/162 |
-| Tareas de actualización pendientes | 1 |
+| Tareas de actualización completadas | 165/167 |
+| Tareas de actualización pendientes | 2 |
 | Actualizaciones pendientes de aprobación | 0 (ninguna) |
 | Decisiones pendientes | 0 (ninguna) |
 | Versión inicial | v0.1 — Implementación inicial |
@@ -51,12 +51,13 @@
 - `UPD-014` · v0.15 · Aprobacion final y politicas especializadas · COMPLETADA · 11/11 (100 %)
 - `UPD-015` · v0.16 · Port del juego a HTML, JS y CSS (web/) · COMPLETADA · 39/39 (100 %)
 - `UPD-016` · v0.17 · Estabilizacion del port web (HTML/JS/CSS) · EN_PROGRESO · 8/9 (89 %)
+- `UPD-017` · v0.18 · Estabilizacion del port web — lote del usuario · EN_PROGRESO · 4/5 (80 %)
 
 ## Últimas sesiones
 
+- `S-128` · 2026-11-12T19:56:43-06:00 · Estabilización: registrar en el plan las correcciones S-125..S-127 · [registro](sessions/S-128.md)
 - `S-127` · 2026-11-12T19:53:34-06:00 · Autopilot de atraque por defecto (y bugs del pickTarget) · [registro](sessions/S-127.md)
 - `S-126` · 2026-11-12T19:33:01-06:00 · Interior: el joystick no renderiza (drawJoystickOnly roto) · [registro](sessions/S-126.md)
-- `S-125` · 2026-11-12T18:58:54-06:00 · Retirar PWA/SW durante la estabilización (D-055) · [registro](sessions/S-125.md)
 
 ## Referencias
 
