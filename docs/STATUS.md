@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-13T19:45:00-06:00 |
+| Última actualización | 2026-11-13T20:35:00-06:00 |
 | Última sesión registrada | S-120 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
@@ -20,8 +20,8 @@
 | Tareas base bloqueadas | 0 |
 | Tareas base pospuestas | 2 |
 | Tareas base que requieren decisión | 0 |
-| Tareas de actualización completadas | 170/172 |
-| Tareas de actualización pendientes | 2 |
+| Tareas de actualización completadas | 170/173 |
+| Tareas de actualización pendientes | 3 |
 | Actualizaciones pendientes de aprobación | 0 (ninguna) |
 | Decisiones pendientes | 0 (ninguna) |
 | Versión inicial | v0.1 — Implementación inicial |
@@ -32,6 +32,7 @@
 - `S-101` · Propuesta UPD-007: renovacion grafica del mundo · Qoder / Claude · sin tarea activa
 - `S-119` · UPD-007: refinamiento del plan v0.8 con auditoría y decisión del usuario · OpenCode / inkling-2-small-free · sin tarea activa
 - `S-121` · T40: web simple de referencias del APK · OpenCode / inkling-2-small-free
+- `S-142` · UPD-020: 2 zooms independientes y persistidos (analisis, sin codigo) · OpenCode / inkling-2-small-free · sin tarea activa
 
 ## Actualizaciones registradas
 
@@ -54,12 +55,13 @@
 - `UPD-017` · v0.18 · Estabilizacion del port web — lote del usuario · EN_PROGRESO · 4/5 (80 %)
 - `UPD-018` · v0.19 · Autopilot de atraque anti-oscilación y zoom limitado (port web) · COMPLETADA · 3/3 (100 %)
 - `UPD-019` · v0.20 · Sistema de pruebas web: autocontenido y sin procesos colgados · COMPLETADA · 2/2 (100 %)
+- `UPD-020` · v0.21 · Dos zooms distintos (exterior e interior) y persistidos · EN_PROGRESO · 0/1 (0 %)
 
 ## Últimas sesiones
 
+- `S-142` · 2026-11-13T14:59:28-06:00 · UPD-020: 2 zooms independientes y persistidos (analisis, sin codigo) · [registro](sessions/S-142.md)
 - `S-141` · 2026-11-13T14:52:53-06:00 · Atracque/saddock: auto dock lands in INTERIOR (on foot), not DOCKED quick menu · [registro](sessions/S-141.md)
 - `S-140` · 2026-11-13T12:54:59-06:00 · Harness: consola en-app y control por am/tools/harness.sh; fix _onControl (state is not defined) · [registro](sessions/S-140.md)
-- `S-139` · 2026-11-13T12:26:10-06:00 · UPD-018 ajuste: la camara del interior siempre pegada al avatar · [registro](sessions/S-139.md)
 
 ## Referencias
 

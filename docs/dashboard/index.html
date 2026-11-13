@@ -435,7 +435,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-13T19:45:00-06:00",
+    "lastUpdated": "2026-11-13T20:35:00-06:00",
     "lastSessionId": "S-120",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -11542,6 +11542,19 @@
       "outcome": "COMPLETADO",
       "notes": "Ajuste tras feedback del usuario: el atraque automático termina en el INTERIOR a pie (igual que el acople manual por PULL_IN), no en la pantalla DOCKED de menú rápido. Regresión en app_smoke_test; npm test 28/28.",
       "document": "docs/sessions/S-141.md"
+    },
+    {
+      "id": "S-142",
+      "date": "2026-11-13T14:59:28-06:00",
+      "agent": "OpenCode / inkling-2-small-free",
+      "title": "UPD-020: 2 zooms independientes y persistidos (analisis, sin codigo)",
+      "summary": "Sesión abierta; pendiente de cierre.",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "outcome": "EN_PROGRESO",
+      "notes": "Análisis completo de los 2 zooms: existen como campos separados (GameApp.userZoom exterior [0.55,2.4] / InteriorScreen.userZoom interior [0.40,2.0]) pero ninguno persiste en el guardado v3. Plan UPD-020 en el tracker (T01 persistencia, T02 verificación). Sin código aún. Harness relanzado en SM-G781U tras reconexión (adb reverse re-añadido): EVAL state=14.",
+      "document": "docs/sessions/S-142.md"
     }
   ],
   "issues": [
@@ -26630,6 +26643,170 @@
           "assignedAt": "2026-11-13T11:59:18-06:00"
         }
       ]
+    },
+    {
+      "id": "UPD-020",
+      "displayVersion": "0.21",
+      "name": "Dos zooms distintos (exterior e interior) y persistidos",
+      "objective": "Zoom independiente para el exterior (vuelo) y el interior (nave nodriza/estación), y persistidos en el guardado v3.",
+      "status": "EN_PROGRESO",
+      "changeType": "MEJORA",
+      "priority": "P1",
+      "createdAt": "2026-11-13T20:30:00-06:00",
+      "updatedAt": "2026-11-13T20:30:00-06:00",
+      "description": "El usuario percibe que el zoom no se conserva y pide dos zooms distintos (exterior/interior).",
+      "motivation": "S-142: «no se conserva el zoom que se selecciono, me gustaria que existiera 2 zoom distintos, el de fuera, en el espacio y el de dentro, cuando estas por ejemplo dentro de la nave nodriza.»",
+      "affectedSystems": [
+        "SYS-PILOTO-NAVE"
+      ],
+      "affectedFeatures": [
+        "F-VUELO"
+      ],
+      "relatedStages": [
+        "S11"
+      ],
+      "relatedTasks": [],
+      "relatedUpdates": [
+        "UPD-018",
+        "UPD-019"
+      ],
+      "dependencies": [],
+      "document": "docs/updates/UPD-020.md",
+      "approval": {
+        "required": true,
+        "status": "APROBADA",
+        "approvedBy": "Usuario",
+        "approvedAt": "2026-11-13T20:30:00-06:00",
+        "basis": "Instrucción explícita en S-142: «no se conserva el zoom que se selecciono, me gustaria que existiera 2 zoom distintos, el de fuera, en el espacio y el de dentro, cuando estas por ejemplo dentro de la nave nodriza.»",
+        "explicit": true,
+        "evidence": "me gustaria que existiera 2 zoom distintos, el de fuera, en el espacio y el de dentro, cuando estas por ejemplo dentro de la nave nodriza",
+        "legacy": false
+      },
+      "acceptanceCriteria": [
+        "Dos zoom persistidos: exterior (ranger [0.55,2.4]) e interior ([0.40,2.0]) en el guardado v3.",
+        "Partida nueva parte de 1/1; el harness R mantiene la preferencia.",
+        "npm test y humo en verde.",
+        "Verificado por EVAL en el teléfono."
+      ],
+      "reviewExports": [],
+      "executionLog": [],
+      "implementationLog": [],
+      "observations": [],
+      "refinements": [],
+      "groups": [
+        {
+          "id": "G1",
+          "name": "Persistencia de zooms",
+          "objective": "Zoom exterior e interior como preferencias persistidas (additive v3).",
+          "description": "Implementación completa de UPD-020.",
+          "status": "EN_PROGRESO",
+          "taskIds": [
+            "UPD-020-T01",
+            "UPD-020-T02"
+          ],
+          "dependencies": [],
+          "tests": [
+            "npm test",
+            "node web/selftest/selftest.js",
+            "node web/test/save_roundtrip_test.js"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "id": "UPD-020-T01",
+          "updateId": "UPD-020",
+          "title": "Persistir los dos zooms en el guardado v3",
+          "description": "Añadir zoomExterior/zoomInterior a GameSession; SaveCodec v3 additive root.zoom; GameApp/InteriorScreen leen y escriben back; resincronización tras loadRun; roundtrip en save_roundtrip_test.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "LISTO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/js/core/GameSession.js",
+            "web/js/save/SaveCodec.js",
+            "web/js/app/GameApp.js",
+            "web/js/screens/InteriorScreen.js",
+            "web/test/save_roundtrip_test.js"
+          ],
+          "contextFiles": [
+            "web/js/core/GameSession.js",
+            "web/js/save/SaveCodec.js",
+            "web/js/app/GameApp.js",
+            "web/js/screens/InteriorScreen.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-020.md",
+            "docs/DECISIONS.md"
+          ],
+          "artifacts": [
+            "web/js/core/GameSession.js",
+            "web/js/save/SaveCodec.js"
+          ],
+          "acceptanceCriteria": [
+            "roundtrip de zooms en v3; npm test 28/28; EVAL tras R muestra valores guardados; valores 1/1 en partida nueva."
+          ],
+          "tests": [
+            "node web/test/save_roundtrip_test.js",
+            "npm test"
+          ],
+          "technicalNotes": "Format additive no bump; APK compatible.",
+          "executionLog": [],
+          "evidence": [],
+          "verification": {
+            "required": false
+          },
+          "createdAt": "2026-11-13T20:30:00-06:00",
+          "updatedAt": "2026-11-13T20:30:00-06:00"
+        },
+        {
+          "id": "UPD-020-T02",
+          "updateId": "UPD-020",
+          "title": "Verificación y registro",
+          "description": "npm test, humo, EVAL en teléfono, documentación del UPD-020 y cierre de la sesión S-142.",
+          "category": "documentation",
+          "priority": "P1",
+          "status": "LISTO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-020-T01"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "docs/updates/UPD-020.md",
+            "docs/reference/pruebas.md"
+          ],
+          "contextFiles": [
+            "docs/updates/UPD-020.md"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-020.md"
+          ],
+          "artifacts": [
+            "docs/updates/UPD-020.md"
+          ],
+          "acceptanceCriteria": [
+            "npm test en verde; roundtrip de zooms; verificación EVAL en teléfono; docs/panel al día."
+          ],
+          "tests": [
+            "npm test",
+            "node web/test/smoke.js",
+            "node web/test/save_roundtrip_test.js"
+          ],
+          "technicalNotes": "",
+          "executionLog": [],
+          "evidence": [],
+          "verification": {
+            "required": false
+          },
+          "createdAt": "2026-11-13T20:30:00-06:00",
+          "updatedAt": "2026-11-13T20:30:00-06:00"
+        }
+      ]
     }
   ],
   "reviewCatalog": {
@@ -27272,14 +27449,14 @@
 <script id="derived-data" type="application/json">
 {
   "actualizacionActual": "UPD-019",
-  "actualizacionesAprobadas": 19,
+  "actualizacionesAprobadas": 20,
   "aprobacionesPendientes": 0,
   "conteosPorEstado": {
     "COMPLETADO": 91,
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-13T19:45:00-06:00",
+  "derivadoDe": "2026-11-13T20:35:00-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -27299,9 +27476,10 @@
     "UPD-016": "0.17",
     "UPD-017": "0.18",
     "UPD-018": "0.19",
-    "UPD-019": "0.20"
+    "UPD-019": "0.20",
+    "UPD-020": "0.21"
   },
-  "numeroActualizaciones": 19,
+  "numeroActualizaciones": 20,
   "numeroEtapas": 12,
   "numeroTareas": 93,
   "origen": "tools/sync-dashboard.py:vista_derivada",
@@ -27429,6 +27607,12 @@
       "hechas": 2,
       "porcentaje": 100,
       "total": 2
+    },
+    "UPD-020": {
+      "estado": "EN_PROGRESO",
+      "hechas": 0,
+      "porcentaje": 0,
+      "total": 1
     }
   },
   "sesionesAbiertas": [
@@ -27458,6 +27642,15 @@
       "sinDocumento": false,
       "sinTarea": false,
       "titulo": "T40: web simple de referencias del APK"
+    },
+    {
+      "agente": "OpenCode / inkling-2-small-free",
+      "documento": "docs/sessions/S-142.md",
+      "fecha": "2026-11-13T14:59:28-06:00",
+      "id": "S-142",
+      "sinDocumento": false,
+      "sinTarea": true,
+      "titulo": "UPD-020: 2 zooms independientes y persistidos (analisis, sin codigo)"
     }
   ],
   "siguienteAccion": {
@@ -27479,7 +27672,7 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-13T19:45:00-06:00",
+    "fecha": "2026-11-13T20:35:00-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"

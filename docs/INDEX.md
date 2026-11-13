@@ -87,6 +87,7 @@ y en el tracker; aquí solo se enlaza el plan de cada actualización.
 | `UPD-017` | 0.18 | Estabilizacion del port web — lote del usuario (EN_PROGRESO). | [`UPD-017.md`](updates/UPD-017.md) |
 | `UPD-018` | 0.19 | Autopilot de atraque anti-oscilacion y zoom limitado (port web). | [`UPD-018.md`](updates/UPD-018.md) |
 | `UPD-019` | 0.20 | Sistema de pruebas web: autocontenido y sin procesos colgados. | [`UPD-019.md`](updates/UPD-019.md) |
+| `UPD-020` | 0.21 | Dos zooms distintos (exterior e interior) y persistidos. | [`UPD-020.md`](updates/UPD-020.md) |
 
 ## Documentos de referencia
 
@@ -113,6 +114,7 @@ y en el tracker; aquí solo se enlaza el plan de cada actualización.
 | [`updates/UPD-017.md`](updates/UPD-017.md) | Estabilizacion del port web — lote del usuario, registro formal de S-125..S-127 (EN_PROGRESO, S-128). |
 | [`updates/UPD-018.md`](updates/UPD-018.md) | Autopilot de atraque anti-oscilacion y zoom limitado en exteriores/interiores (S-133). |
 | [`updates/UPD-019.md`](updates/UPD-019.md) | Harness E2E autocontenidos y autolimpiantes; barrendero de residuos (S-135). |
+| [`updates/UPD-020.md`](updates/UPD-020.md) | Dos zooms (exterior/interior); persistencia aditiva en el v3 (S-142). |
 | [`CONCURRENCY.md`](CONCURRENCY.md) | Bloqueos, escrituras atómicas y coordinación. |
 | [`policies/`](policies/) | Reglas permanentes: arranque, continuidad, commits, actualizaciones, refinamiento, documentación, pruebas y juego. |
 | [`start/README.md`](start/README.md) | Recorrido mínimo de 5 minutos. |
