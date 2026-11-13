@@ -145,20 +145,18 @@ console.log("== Avatares y persistencia de sesión ==");
   ok("saveAvatar(null) solo marca inactivo", s.interiorActive === false && s.interiorRoom === "module-2");
 }
 
-console.log("== Cámara del interior (sigue al avatar al hacer zoom) ==");
+console.log("== Cámara del interior (pegada al avatar siempre) ==");
 {
   // Escena pequeña: wholeScene (el caso de la estación del jugador).
   const minX = 0, maxX = 1000, minY = 0, maxY = 600;
   const avatar = { x: 900, y: 100 };
   const w = 1080, h = 2400;
   const nat = interiorCamera(minX, maxX, minY, maxY, avatar, 1, w, h);
-  ok("zoom natural 1 ⇒ encuadre en el centro de la escena",
-    Math.abs(nat.camX - 500) < 1e-9 && Math.abs(nat.camY - 300) < 1e-9);
+  ok("zoom natural 1 ⇒ cámara pegada al avatar (petición del usuario)",
+    Math.abs(nat.camX - avatar.x) < 1e-9 && Math.abs(nat.camY - avatar.y) < 1e-9);
   const z1 = interiorCamera(minX, maxX, minY, maxY, avatar, 0.8, w, h);
-  // Tras un toque «+» (userZoom 0.8), la cámara va ≥ 75% hacia el avatar.
-  const expectedNear = nat.camX + (avatar.x - nat.camX) * 0.75;
-  ok("tras un toque de + la cámara va ≥ 75% hacia el avatar",
-    z1.camX >= expectedNear && z1.camX < avatar.x && z1.camY < nat.camY);
+  ok("tras un toque de + la cámara sigue pegada al avatar",
+    Math.abs(z1.camX - avatar.x) < 1e-9 && Math.abs(z1.camY - avatar.y) < 1e-9);
   const z2 = interiorCamera(minX, maxX, minY, maxY, avatar, 0.5, w, h);
   ok("zoom in máximo ⇒ cámara pegada al avatar",
     Math.abs(z2.camX - avatar.x) < 1e-9 && Math.abs(z2.camY - avatar.y) < 1e-9);

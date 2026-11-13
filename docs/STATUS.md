@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-13T18:30:00-06:00 |
+| Última actualización | 2026-11-13T18:40:00-06:00 |
 | Última sesión registrada | S-120 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
@@ -57,9 +57,9 @@
 
 ## Últimas sesiones
 
+- `S-139` · 2026-11-13T12:26:10-06:00 · UPD-018 ajuste: la camara del interior siempre pegada al avatar · [registro](sessions/S-139.md)
 - `S-138` · 2026-11-13T12:15:39-06:00 · Harness dev-mode sin cache; nocache_serve :8000 · [registro](sessions/S-138.md)
 - `S-137` · 2026-11-13T12:15:21-06:00 · Harness dev-mode sin cache; nocache_serve en :8000 y por que R no servia JS nuevo · [registro](sessions/S-137.md)
-- `S-136` · 2026-11-13T12:07:06-06:00 · Ajuste UPD-018: la cámara se pega al avatar tras 1-2 toques de zoom · [registro](sessions/S-136.md)
 
 ## Referencias
 

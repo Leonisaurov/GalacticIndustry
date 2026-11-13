@@ -435,7 +435,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-13T18:30:00-06:00",
+    "lastUpdated": "2026-11-13T18:40:00-06:00",
     "lastSessionId": "S-120",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -11503,6 +11503,19 @@
       "outcome": "COMPLETADO",
       "notes": "WebHarness en modo desarrollo (LOAD_NO_CACHE + clearCache en arranque y en R con cache-buster); :8000 sirve sin caché vía tools/nocache_serve.py; causa real del 'zoom no sigue al personaje' en todos los reportes del usuario: JS cacheado en la WebView desde la primera build.",
       "document": "docs/sessions/S-138.md"
+    },
+    {
+      "id": "S-139",
+      "date": "2026-11-13T12:26:10-06:00",
+      "agent": "OpenCode / inkling-2-small-free",
+      "title": "UPD-018 ajuste: la camara del interior siempre pegada al avatar",
+      "summary": "Sesión abierta; pendiente de cierre.",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "outcome": "COMPLETADO",
+      "notes": "Ajuste tras feedback del usuario: la cámara del interior va siempre pegada al avatar (ya no hace falta hacer zoom para que lo siga). interior_test alineado; npm test 28/28.",
+      "document": "docs/sessions/S-139.md"
     }
   ],
   "issues": [
@@ -27240,7 +27253,7 @@
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-13T18:30:00-06:00",
+  "derivadoDe": "2026-11-13T18:40:00-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -27440,7 +27453,7 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-13T18:30:00-06:00",
+    "fecha": "2026-11-13T18:40:00-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"
