@@ -4,7 +4,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-13T12:10:00-06:00",
+    "lastUpdated": "2026-11-13T18:15:00-06:00",
     "lastSessionId": "S-120",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -11033,6 +11033,19 @@
       "outcome": "COMPLETADO",
       "notes": "UPD-019 COMPLETADA: harness E2E autocontenidos y autolimpiantes (smoke/zoom/pwa) + kill_test_env.sh + scripts npm; sin procesos colgados; :8000 para el teléfono intacto.",
       "document": "docs/sessions/S-135.md"
+    },
+    {
+      "id": "S-136",
+      "date": "2026-11-13T12:07:06-06:00",
+      "agent": "OpenCode / inkling-2-small-free",
+      "title": "Ajuste UPD-018: la cámara se pega al avatar tras 1-2 toques de zoom",
+      "summary": "Sesión abierta; pendiente de cierre.",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "outcome": "COMPLETADO",
+      "notes": "Ajuste tras feedback del usuario: el deslizamiento de la cámara interior hacia el avatar era demasiado lento (40% por toque); ahora se completa en 1-2 toques (tIn = (natural−zoom)/(natural·0.22)). interior_test actualizado; npm test 28/28.",
+      "document": "docs/sessions/S-136.md"
     }
   ],
   "issues": [

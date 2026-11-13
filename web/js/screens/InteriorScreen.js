@@ -53,8 +53,11 @@ export function interiorCamera(sceneMinX, sceneMaxX, sceneMinY, sceneMaxY,
     camX = ax + (cxScene - ax) * tOut;
     camY = ay + (cyScene - ay) * tOut;
   } else {
+    // El deslizamiento se completa rápido: tras el primer toque de «+» la
+    // cámara va ya ~90% hacia el avatar y con dos queda pegada (el jugador
+    // espera seguir a su personaje, no un recorte del centro).
     const tIn = MathUtils.clamp((naturalZoom - zoom)
-      / Math.max(1e-6, naturalZoom - minZoom), 0, 1);
+      / Math.max(1e-6, naturalZoom * 0.22), 0, 1);
     const natX = wholeScene ? cxScene : ax;
     const natY = wholeScene ? cyScene : ay;
     camX = natX + (ax - natX) * tIn;

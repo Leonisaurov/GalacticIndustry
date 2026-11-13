@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-13T12:10:00-06:00 |
+| Última actualización | 2026-11-13T18:15:00-06:00 |
 | Última sesión registrada | S-120 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
@@ -57,9 +57,9 @@
 
 ## Últimas sesiones
 
+- `S-136` · 2026-11-13T12:07:06-06:00 · Ajuste UPD-018: la cámara se pega al avatar tras 1-2 toques de zoom · [registro](sessions/S-136.md)
 - `S-135` · 2026-11-13T11:57:52-06:00 · UPD-019: tests web autocontenidos y sin procesos colgados · [registro](sessions/S-135.md)
 - `S-134` · 2026-11-13T11:52:03-06:00 · UPD-018 ajuste: la cámara del interior sigue al avatar al hacer zoom · [registro](sessions/S-134.md)
-- `S-133` · 2026-11-12T22:35:01-06:00 · UPD-018: autopilot de atraque anti-oscilacion + zoom en exteriores e interiores · [registro](sessions/S-133.md)
 
 ## Referencias
 
