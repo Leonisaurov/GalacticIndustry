@@ -54,6 +54,7 @@ port en el propio teléfono sin cable.
 Todos los comandos funcionan por `adb shell am broadcast` (no tocan la pantalla):
 
 ```sh
+tools/harness.sh jump <pantalla>  # salta a: menu intro interior dealer playing docked market map localmap radar equipment death
 tools/harness.sh launch [url]     # fuerza reinicio del harness (URL opcional)
 tools/harness.sh reload           # purga caché y recarga la página
 tools/harness.sh shot             # captura SÓLO el WebView; imprime el path en Pictures/
@@ -82,6 +83,14 @@ tools/harness.sh panel on; tools/harness.sh logs 20
 El `EVAL` viaja base64 dentro de la propia shell y se decodifica en el receptor,
 escritura del resultado en el log con prefijo `EVAL:` y en el archivo
 `harness-eval.txt` (leíble con `adb shell`, para tolerar rotación del logcat).
+
+## Salto directo a una pantalla: `jump`
+
+`tools/harness.sh jump <pantalla>` cierra y reabre el harness cargando la
+pantalla directamente (`?jump=<pantalla>` con `GameApp.debugJump()` existente);
+sirve para paridad visual con el APK sin recorrer la partida. Valores
+válidos: `menu`, `intro`, `interior`, `dealer`, `playing`, `docked`,
+`market`, `map`, `localmap`, `radar`, `equipment`, `death`.
 
 ## Notas
 

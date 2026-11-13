@@ -24,6 +24,7 @@ case "$cmd" in
     # Re-añadir el reverse siempre (se pierde al reconectar el teléfono).
     $ADB reverse tcp:8000 tcp:8000 >/dev/null 2>&1 || true
     $ADB shell am force-stop "$PKG" >/dev/null 2>&1 || true
+    echo "harness lanzado"
     if [ $# -ge 1 ]; then
       $ADB shell am start -n "$PKG/.MainActivity" -e url "$1" >/dev/null
     else
@@ -77,6 +78,18 @@ case "$cmd" in
   clear)
     $ADB shell am broadcast -a com.example.harness.CLEAR
     ;;
+  jump)
+    shift
+    tgt="${1:-}"
+    if [ -z "$tgt" ]; then
+      echo "uso: tools/harness.sh jump <pantalla>" >&2
+      echo "  jump targets: menu intro interior dealer playing docked market map localmap radar equipment death" >&2
+      exit 2
+    fi
+    $ADB shell am force-stop "$PKG" >/dev/null 2>&1 || true
+    $ADB shell am start -n "$PKG/.MainActivity" -e jump "$tgt" >/dev/null 2>&1 || true
+    echo "jump=$tgt (encargando…)"
+    ;;
   pull)
     # pull de la última captura WebHarness a un archivo en el PC.
     dest="${2:-/tmp/opencode/harness-shot.jpg}"
@@ -99,6 +112,7 @@ case "$cmd" in
     cat <<'EOF'
 tools/harness.sh — control del WebHarness de ASTEROIDES
 
+  jump <screen>  salta a una pantalla (menu, intro, interior, dealer, playing, docked, market, map, localmap, radar, equipment, death)
   launch [url]   lanza (o fuerza) la app; opcionalmente una URL distinta
   reload         purga caché y recarga la página
   shot           captura SÓLO el WebView en la galería, imprime el path

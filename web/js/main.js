@@ -52,13 +52,13 @@ function fail(message) {
   const debug = new URL(window.location.href).searchParams.get("debug") === "1";
   const smoke = new URL(window.location.href).searchParams.get("smoke") === "1";
   const richman = new URL(window.location.href).searchParams.get("richman") === "1";
+  const jump = new URL(window.location.href).searchParams.get("jump");
   // El modo richman juega sobre MemoryStorage: no toca el guardado real.
   const app = new GameApp({ font, debug: debug || smoke || Boolean(shot) || richman,
     storage: richman ? new MemoryStorage() : null });
   if (smoke || shot || richman) {
     window.__APP = app;
   }
-
   function resize() {
     layoutCanvas(canvas, window.innerWidth, window.innerHeight, window.devicePixelRatio);
     app.resize(canvas.width, canvas.height);
@@ -94,6 +94,16 @@ function fail(message) {
   if (richman) {
     const { applyRichman } = await import("./debug/richman.js");
     applyRichman(app);
+  }
+
+  // Depuración: salto a una pantalla concreta (?jump=<nombre>).
+  if (jump) {
+    try {
+      const ok = app.debugJump(jump);
+      console.log("jump=" + jump, ok ? "ok" : "falló", "state=" + app.state);
+    } catch (e) {
+      console.error("jump falló:", e.message, e.stack);
+    }
   }
 
   // Modo captura para el informe de paridad visual (T35)

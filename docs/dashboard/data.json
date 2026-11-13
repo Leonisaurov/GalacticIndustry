@@ -6,7 +6,7 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-13T15:20:02-06:00",
+      "lastUpdated": "2026-11-13T22:15:00-06:00",
       "lastSessionId": "S-120",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
@@ -11165,6 +11165,32 @@
         "outcome": "EN_PROGRESO",
         "notes": "Actualización prevista: ninguna.",
         "document": "docs/sessions/S-145.md"
+      },
+      {
+        "id": "S-146",
+        "date": "2026-11-13T15:51:18-06:00",
+        "agent": "OpenCode / inkling-2-small-free",
+        "title": "Harness jump: salto directo a pantalla para paridad APK",
+        "summary": "Sesión abierta; pendiente de cierre.",
+        "tasks": [],
+        "files": [],
+        "tests": [],
+        "outcome": "COMPLETADO",
+        "notes": "WebHarness salto directo a cada pantalla del juego via ?jump=<screen> (debugJump en GameApp; harness combina url+jump extras); SHOT reparado: canvas.toDataURL captura el WebView real; verificado en SM-G781U (EVAL/SHOT/CAP); npm test 28/28.",
+        "document": "docs/sessions/S-146.md"
+      },
+      {
+        "id": "S-147",
+        "date": "2026-11-13T15:51:28-06:00",
+        "agent": "OpenCode / inkling-2-small-free",
+        "title": "Harness jump - salto directo a pantalla",
+        "summary": "Sesión abierta; pendiente de cierre.",
+        "tasks": [],
+        "files": [],
+        "tests": [],
+        "outcome": "EN_PROGRESO",
+        "notes": "Actualización prevista: ninguna.",
+        "document": "docs/sessions/S-147.md"
       }
     ],
     "issues": [
@@ -27055,7 +27081,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-13T15:20:02-06:00",
+    "derivadoDe": "2026-11-13T22:15:00-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -27258,6 +27284,15 @@
         "documento": "docs/sessions/S-145.md",
         "sinTarea": true,
         "sinDocumento": false
+      },
+      {
+        "id": "S-147",
+        "titulo": "Harness jump - salto directo a pantalla",
+        "agente": "OpenCode / inkling-2-small-free",
+        "fecha": "2026-11-13T15:51:28-06:00",
+        "documento": "docs/sessions/S-147.md",
+        "sinTarea": true,
+        "sinDocumento": true
       }
     ],
     "versionPorDefecto": "UPD-019",
@@ -27292,7 +27327,7 @@
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-13T15:20:02-06:00",
+      "fecha": "2026-11-13T22:15:00-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",

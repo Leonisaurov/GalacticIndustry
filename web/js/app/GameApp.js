@@ -185,6 +185,53 @@ export class GameApp {
     this.refreshSkyEnvironment();
   }
 
+  /** Depuración: salto directo a una pantalla concreta (ej. ?jump=dealer). */
+  debugJump(name) {
+    const n = String(name ?? "").trim().toLowerCase();
+    // Arranque fresh cada vez: el harness no toca guardados reales (MemoryStorage).
+    this.starterTest = true;
+    this.startStarterFlow(true);
+
+    const buy = () => {
+      if (this.session.hasShip) return true;
+      const offer = this.session.shipMarket ? this.session.shipMarket.cheapest() : null;
+      if (offer == null) return false;
+      const fuel = Math.max(1, Math.min(100, Math.floor(offer.spec.fuelCapacity * 0.7)));
+      return this.purchaseShip(offer, fuel, []);
+    };
+    const dock = () => {
+      const st = this.world.station;
+      this.world.ship.pos.set(st.dockPoint.x, st.dockPoint.y);
+      this.world.ship.heading = st.dockHeading();
+      this.world.ship.dir.set(MathUtils.cosDeg(st.dockHeading()),
+        MathUtils.sinDeg(st.dockHeading()));
+      this.world.ship.vel.set(0, 0);
+      this.world.pilot.stationTarget(st);
+      for (let i = 0; i < 60 * 240 && !this.world.ship.docked; i++) {
+        this.world.update(1 / 60, new Controls());
+      }
+      return this.world.ship.docked;
+    };
+
+    switch (n) {
+      case "menu": this.state = MENU; this.layout(); return true;
+      case "intro": this.time = 0; this.intro.enter(); this.state = INTRO; this.layout(); return true;
+      case "interior": this.enterMothershipInterior(); return true;
+      case "dealer": this.enterMothershipInterior(); this.openShipDealer(); return true;
+      case "playing": if (buy()) { this.resetControls(); this.state = PLAYING; this.layout(); return true; } return false;
+      case "docked": if (buy() && dock()) { this.resetControls(); this.state = DOCKED; this.stationScreen.enter(); this.layout(); return true; } return false;
+      case "market": if (buy() && dock()) { this.resetControls(); this.openMarket(); return true; } return false;
+      case "map": this.openMap(); return true;
+      case "localmap": this.openLocalMap(); return true;
+      case "radar": this.openRadar(); return true;
+      case "equipment": this.openEquipment(); return true;
+      case "death":
+        if (buy()) { this.world.ship.part[PART.HULL] = 0; this.deathTimer = 0; this.state = DYING; this.layout(); return true; }
+        return false;
+      default: return false;
+    }
+  }
+
   // ================= layout (posiciones de botones) =================
 
   layout(w2, h2) {

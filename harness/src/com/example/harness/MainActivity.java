@@ -23,6 +23,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.provider.MediaStore;
 
 import java.io.File;
@@ -136,8 +137,19 @@ public class MainActivity extends Activity {
                 WindowManager.LayoutParams.FLAG_FULLSCREEN
                         | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
 
-        if (getIntent() != null && getIntent().getStringExtra("url") != null) {
-            targetUrl = getIntent().getStringExtra("url");
+        // Combinar URL extra y "jump" en el target.
+        String extraUrl = null;
+        String extraJump = null;
+        if (getIntent() != null) {
+            extraUrl = getIntent().getStringExtra("url");
+            extraJump = getIntent().getStringExtra("jump");
+        }
+        if (extraUrl != null && !extraUrl.isEmpty()) {
+            targetUrl = extraUrl;
+        }
+        if (extraJump != null && !extraJump.isEmpty()) {
+            String sep = targetUrl.contains("?") ? "&" : "?";
+            targetUrl = targetUrl + sep + "jump=" + extraJump;
         }
 
         setContentView(R.layout.main);
@@ -239,36 +251,47 @@ public class MainActivity extends Activity {
 
     /** Captura SÓLO el WebView (no el chrome del harness) en la galería. */
     private void captureWebView() {
-        try { // View.draw() renderiza el WebView en un bitmap propio (sin overlays).
-            int w = web.getWidth(), h = web.getHeight();
-            if (w <= 0 || h <= 0) {
-                Log.i(TAG, "SHOT error: WebView sin medidas (w=" + w + ",h=" + h + ")");
-                Toast.makeText(this, "captura: WebView sin tamaño", Toast.LENGTH_SHORT).show();
+        // Captura el canvas con JS → dataURL → MediaStore (mismo origen).
+        // View.draw() sobre un WebView acelerado por GPU devuelve negro; por
+        // eso se usa canvas.toDataURL() desde JS, que ve los píxeles reales.
+        final String js = "(function() { try { var c = document.getElementById('game');"
+                + " return c ? c.toDataURL('image/png') : 'NOCANVAS';"
+                + " } catch (e) { return 'ERR:' + (e && e.message || e); } })()";
+        web.evaluateJavascript(js, value -> {
+            if (value == null) {
+                Log.i(TAG, "SHOT error: evaluateJavascript sin respuesta");
+                Toast.makeText(this, "captura: sin respuesta", Toast.LENGTH_SHORT).show();
                 return;
             }
-            Bitmap bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-            android.graphics.Canvas canvas = new android.graphics.Canvas(bitmap);
-            canvas.drawColor(Color.parseColor("#05070c"));
-            web.draw(canvas);
-            long sum = 0;
-            for (int x = 0; x < w; x += Math.max(1, w / 16)) {
-                for (int y = 0; y < h; y += Math.max(1, h / 16)) {
-                    sum += (bitmap.getPixel(x, y) & 0xFF);
-                }
+            String dataUrl = value;
+            if (dataUrl.length() >= 2 && dataUrl.startsWith("\"") && dataUrl.endsWith("\"")) {
+                dataUrl = dataUrl.substring(1, dataUrl.length() - 1);
             }
-            long avg = sum / 64;
-            String checksum = avg == 0 ? "blank?" : "avg=" + avg;
-            String name = "harness-" + System.currentTimeMillis();
-            String dest = MediaStore.Images.Media.insertImage(getContentResolver(), bitmap, name, "WebHarness");
-            String result = dest == null || dest.isEmpty()
-                    ? "error: la galería rechazó el insert"
-                    : "guardada: Pictures/" + name + ".jpg (" + w + "x" + h + ", " + checksum + ")";
-            Log.i(TAG, "SHOT " + result);
-            Toast.makeText(this, result, Toast.LENGTH_SHORT).show();
-        } catch (Exception e) {
-            Log.i(TAG, "SHOT error: " + e);
-            Toast.makeText(this, "captura: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-        }
+            if (!dataUrl.startsWith("data:image/png;base64,")) {
+                Log.i(TAG, "SHOT error: " + dataUrl);
+                Toast.makeText(this, "captura: " + dataUrl, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            try {
+                byte[] png = Base64.decode(dataUrl.substring("data:image/png;base64,".length()), Base64.DEFAULT);
+                Bitmap bitmap = BitmapFactory.decodeByteArray(png, 0, png.length);
+                if (bitmap == null) {
+                    Log.i(TAG, "SHOT error: decodeByteArray nulo");
+                    Toast.makeText(this, "captura: imagen nula", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                String name = "harness-" + System.currentTimeMillis();
+                String dest = MediaStore.Images.Media.insertImage(getContentResolver(), bitmap, name, "WebHarness");
+                String result = dest == null || dest.isEmpty()
+                        ? "error: la galería rechazó el insert"
+                        : "guardada: Pictures/" + name + ".jpg (" + bitmap.getWidth() + "x" + bitmap.getHeight() + ")";
+                Log.i(TAG, "SHOT " + result);
+                Toast.makeText(this, result, Toast.LENGTH_SHORT).show();
+            } catch (Exception e) {
+                Log.i(TAG, "SHOT error: " + e);
+                Toast.makeText(this, "captura: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     /** Evalúa JS arbitrario y logea el resultado con el prefijo EVAL. */

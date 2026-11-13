@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-13T15:20:02-06:00 |
+| Última actualización | 2026-11-13T22:15:00-06:00 |
 | Última sesión registrada | S-120 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
@@ -35,6 +35,7 @@
 - `S-142` · UPD-020: 2 zooms independientes y persistidos (analisis, sin codigo) · OpenCode / inkling-2-small-free · sin tarea activa
 - `S-144` · Harness: pull/tap/key, 200 lineas de buffer; end-to-end OK · OpenCode / inkling-2-small-free · sin tarea activa
 - `S-145` · Harness pull/tap/key - harness completo · OpenCode / inkling-2-small-free · sin tarea activa
+- `S-147` · Harness jump - salto directo a pantalla · OpenCode / inkling-2-small-free · sin tarea activa, sin documento
 
 ## Actualizaciones registradas
 
@@ -61,9 +62,9 @@
 
 ## Últimas sesiones
 
+- `S-147` · 2026-11-13T15:51:28-06:00 · Harness jump - salto directo a pantalla · [registro](sessions/S-147.md)
+- `S-146` · 2026-11-13T15:51:18-06:00 · Harness jump: salto directo a pantalla para paridad APK · [registro](sessions/S-146.md)
 - `S-145` · 2026-11-13T15:20:02-06:00 · Harness pull/tap/key - harness completo · [registro](sessions/S-145.md)
-- `S-144` · 2026-11-13T15:19:46-06:00 · Harness: pull/tap/key, 200 lineas de buffer; end-to-end OK · [registro](sessions/S-144.md)
-- `S-143` · 2026-11-13T15:12:35-06:00 · Ajuste zoom: nada de ver mas que la vista normal (exterior e interior) por multijugador · [registro](sessions/S-143.md)
 
 ## Referencias
 
