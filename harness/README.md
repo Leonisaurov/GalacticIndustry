@@ -2,19 +2,18 @@
 
 App wrapper ultra sencilla para ver y probar la **build web de ASTEROIDES** en
 un teléfono real (o emulador) sin ningún navegador intermedio. La build vive
-en la raíz del repo (`web/`); esta app es sólo la caja que la pinta.
+en la raíz del repo (`web/`); esta app es sólo la caja que la pinta. Herramienta
+de desarrollo: expone la consola y comandos para automatizar verificaciones.
 
 ## Uso
 
 ```sh
-# servidora (una vez)
-cd web && python3 -m http.server 8000 --bind 0.0.0.0
+# servidor (una vez)
+cd web && python3 ../tools/nocache_serve.py 8000 .   # o python3 -m http.server 8000 --bind 0.0.0.0
 
 # modo normal (depuración): por USB, adb reverse expone el 8000
 adb reverse tcp:8000 tcp:8000
-
-# build + instalación
-cd harness && apkc build --inc && adb install -r build/app.apk
+adb install -r harness/build/app.apk
 
 # lanzar (carga POR DEFECTO la URL http://127.0.0.1:8000/web/index.html?richman=1)
 adb shell am start -n com.example.harness/.MainActivity
@@ -27,39 +26,62 @@ adb shell am start -n com.example.harness/.MainActivity \
   -e url "http://127.0.0.1:8000/web/index.html?shot=play"
 ```
 
-## Barra mínima (arriba-derecha, semi-transparente)
+O mediante el helper `tools/harness.sh` (recomendado):
+
+```sh
+tools/harness.sh launch
+tools/harness.sh launch "http://127.0.0.1:8000/web/index.html?shot=play"
+```
+
+## Botones de la barra mínima (arriba-derecha)
 
 | Botón | Acción |
 |---|---|
-| `R` | Recargar la página |
-| `CAP` | Guardar el canvas en la galería (`Pictures/harness-<ts>.jpg`) |
+| `R` | Purga la caché y recarga (siempre sirve el JS nuevo) |
+| `CAP` | Guarda el canvas en la galería (`pictures/harness-<ts>.jpg`) |
+| `LOG` | Muestra/oculta el panel de consola (últimos 120 mensajes) |
 | `✕` | Salir de la app |
 
-Atrás: vuelve atrás; en primera pantalla, cierra la app.
+## Panel de consola (ver lo que ven los desarrolladores)
 
-El game es la única ventana; no hay chrome de navegador ni toasts del
-fullscreen (esto desbloquea las capturas de paridad sin los mensajes de
-Android Chrome tapando el juego).
+`LOG` abre un panel inferior (~280dp) con los últimos 120 mensajes: errores,
+warnings, telemetry (en modo debug) y sourceId:línea. El texto es monospace y
+recoge todo lo que el motor imprime por `console.*`. Útil para depurar el
+port en el propio teléfono sin cable.
+
+## `tools/harness.sh` — automatización por línea de comandos
+
+Todos los comandos funcionan por `adb shell am broadcast` (no tocan la pantalla):
+
+```sh
+tools/harness.sh launch [url]     # fuerza reinicio del harness (URL opcional)
+tools/harness.sh reload           # purga caché y recarga la página
+tools/harness.sh shot             # captura SÓLO el WebView; imprime el nombre
+tools/harness.sh eval 'js…'       # evalúa JS y logea el resultado como EVAL:<valor>
+tools/harness.sh panel on|off     # muestra/oculta el panel de consola
+tools/harness.sh panel            # toggle del panel
+tools/harness.sh logs [n]         # últimos n líneas del tag WebHarness (defecto 40)
+tools/harness.sh clear            # vacía el buffer de la consola
+```
+
+Ejemplos:
+
+```sh
+tools/harness.sh eval 'window.__APP ? window.__APP.state : "sin app"'
+tools/harness.sh eval 'document.title'
+tools/harness.sh shot
+tools/harness.sh panel on; tools/harness.sh logs 20
+```
+
+El `EVAL` viaja base64 dentro de la propia shell y se decodifica en el receptor,
+escritura del resultado en el log con prefijo `EVAL:` y en el archivo
+`harness-eval.txt` (leíble con `adb shell`, para tolerar rotación del logcat).
 
 ## Notas
 
-- El servidor en el puerto 8000 (server root = `web/`) ya sigue las reglas de
-  `AGENTS.md` (`--bind 0.0.0.0` + el teléfono por la WiFi o por USB `adb
-  reverse` con `http://127.0.0.1:8000`).
-- El harness pone `android:supportsScreens=small/normal/large/xlarge` para
-  que Android no fuerce el modo compatibilidad a ningún tamaño.
+- `harness/build/app.apk` se construye con `apkc build --inc` (ver `apkc` skill).
 - `adb reverse` se reinicia con `adb reverse --remove-all` o al reiniciar adb.
-
-## Modo desarrollo: sin caché (S-137)
-
-El harness es una herramienta de desarrollo y **nunca debe servir contenido
-cacheado**: la WebView se configura con `LOAD_NO_CACHE`; cada arranque y
-cada **R** purgan la caché (`clearCache`) y recargan con cache-buster
-(`&cb=…`). Sin esto, `python -m http.server` no manda `Cache-Control` y
-la WebView podía servir el JS viejo durante días aunque el build hubiera
-cambiado — por eso el servidor de desarrollo (:8000) también es
-`tools/nocache_serve.py` (sirve sin caché).
-
-Si aún así se viera comportamiento antiguo: Ajustes → Apps → WebHarness →
-Almacenamiento → Borrar datos (nada importante se pierde: el modo
-`?richman=1` no guarda partida).
+- El servidor en :8000 es `tools/nocache_serve.py` — sirve **sin caché**
+  (`Cache-Control: no-store`) para que la WebView nunca sirva JS viejo.
+- La WebView nunca sirve contenido cacheado (`LOAD_NO_CACHE`) + `clearCache`
+  en cada arranque y en cada `R` (recarga con cache-buster `&cb=…`).

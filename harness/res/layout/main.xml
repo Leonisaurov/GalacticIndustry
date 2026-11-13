@@ -62,6 +62,20 @@
             android:background="#55104040" />
 
         <Button
+            android:id="@+id/log"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:padding="2dp"
+            android:layout_marginStart="2dp"
+            android:text="LOG"
+            android:textSize="10sp"
+            android:textColor="#FFFFFF"
+            android:background="#55201010" />
+
+        <Button
             android:id="@+id/exit"
             style="?android:attr/borderlessButtonStyle"
             android:layout_width="wrap_content"
@@ -75,4 +89,30 @@
             android:textColor="#FFFFFF"
             android:background="#55305020" />
     </LinearLayout>
+
+    <!-- Consola en-app: mensajes del WebView (toggle LOG) -->
+    <FrameLayout
+        android:id="@+id/console_panel"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="280dp"
+        android:layout_gravity="bottom"
+        android:background="#E605070C">
+
+        <ScrollView
+            android:id="@+id/console_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="6dp">
+
+            <TextView
+                android:id="@+id/console_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#D8E1EA"
+                android:fontFamily="monospace"
+                android:textSize="9sp"
+                android:textIsSelectable="false" />
+        </ScrollView>
+    </FrameLayout>
 </FrameLayout>

@@ -1,45 +1,128 @@
 package com.example.harness;
 
 import android.app.Activity;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.Color;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Base64;
+import android.util.Log;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.webkit.ConsoleMessage;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.net.Uri;
-import android.provider.MediaStore;
-import android.util.Base64;
-import android.view.WindowInsets;
 import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import android.graphics.Bitmap;
+import android.provider.MediaStore;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+
 /**
  * WebHarness — WebView a pantalla completa para previsualizar y depurar la
- * build web de ASTEROIDES en un teléfono real (o emulador).
+ * build web de ASTEROIDES en un teléfono real (o emulador). Herramienta de
+ * desarrollo: además de pintar, expone la consola y comandos {@code am} para
+ * automatizar verificaciones.
  *
  * URL por defecto: http://127.0.0.1:8000/web/index.html?richman=1
  * Cambia la URL: arranca la Activity con un intent-extra "url":
  *   adb shell am start -n com.example.harness/.MainActivity -e url "<url>"
  *
- * Barra mínima en la esquina superior derecha:
- *   R  → recarga
- *   ✕  → salir (la app también sale con el botón Atrás)
+ * Barra mínima (arriba-derecha):
+ *   R   → purg-a caché y recarga (siempre sirve JS nuevo)
+ *   CAP → guarda el canvas en la galería (Pictures/harness-<ts>.jpg)
+ *   LOG → muestra/oculta el panel de consola (últimos 120 mensajes)
+ *   ✕   → salir
+ *
+ * Acciones vía `am broadcast` (usables desde tools/harness.sh o a mano):
+ *   com.example.harness.SHOT   → captura SÓLO el WebView en la galería;
+ *                                 logea "SHOT <archivo>" por logcat
+ *   com.example.harness.EVAL   → extra "js"; evalúa JS y logea "EVAL <valor>"
+ *   com.example.harness.PANEL  → extra "panel"="on"|"off" (o toggle sin extra)
+ *   com.example.harness.RELOAD → mismo que R
+ *   com.example.harness.CLEAR  → vacía el buffer de consola
  */
 public class MainActivity extends Activity {
 
+    private static final String TAG = "WebHarness";
     private static final String DEFAULT_URL = "http://127.0.0.1:8000/web/index.html?richman=1";
+    private static final int MAX_LINES = 120;
+
+    static final String ACTION_SHOT = "com.example.harness.SHOT";
+    static final String ACTION_EVAL = "com.example.harness.EVAL";
+    static final String ACTION_RELOAD = "com.example.harness.RELOAD";
+    static final String ACTION_PANEL = "com.example.harness.PANEL";
+    static final String ACTION_CLEAR = "com.example.harness.CLEAR";
 
     private WebView web;
     private String targetUrl = DEFAULT_URL;
+
+    // Consola: buffer circular en memoria (LOG lo muestra en pantalla).
+    private final ArrayDeque<String> consoleBuf = new ArrayDeque<>();
+    private View consolePanel;
+    private TextView consoleText;
+    private android.widget.ScrollView consoleScroll;
+    private boolean panelVisible = false;
+
+    private final BroadcastReceiver receiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (intent == null) return;
+            // Todo el trabajo toca vistas/WebView: ejecutarlo en el hilo UI.
+            runOnUiThread(() -> dispatch(intent));
+        }
+
+        private void dispatch(Intent intent) {
+            switch (intent.getAction() == null ? "" : intent.getAction()) {
+                case ACTION_SHOT:
+                    captureWebView();
+                    break;
+                case ACTION_EVAL:
+                    String js = intent.getStringExtra("js");
+                    String jsB64 = intent.getStringExtra("js_b64");
+                    if (js == null && jsB64 != null && !jsB64.isEmpty()) {
+                        try {
+                            js = new String(Base64.decode(jsB64, Base64.DEFAULT), "UTF-8");
+                        } catch (Exception e) {
+                            Log.i(TAG, "EVAL error: js_b64 inválido (" + e.getMessage() + ")");
+                            return;
+                        }
+                    }
+                    if (js == null || js.isEmpty()) {
+                        Log.i(TAG, "EVAL error: falta el extra 'js' (o 'js_b64')");
+                        return;
+                    }
+                    evaluateSafely(js);
+                    break;
+                case ACTION_RELOAD:
+                    reloadNoCache();
+                    break;
+                case ACTION_PANEL:
+                    String p = intent.getStringExtra("panel");
+                    if ("on".equals(p)) showPanel(true);
+                    else if ("off".equals(p)) showPanel(false);
+                    else showPanel(!panelVisible);
+                    break;
+                case ACTION_CLEAR:
+                    clearConsole();
+                    break;
+                default:
+                    Log.i(TAG, "acción desconocida: " + intent.getAction());
+            }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,7 +135,7 @@ public class MainActivity extends Activity {
                         | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 WindowManager.LayoutParams.FLAG_FULLSCREEN
                         | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
-        // URL desde el intent (si viene una distinta).
+
         if (getIntent() != null && getIntent().getStringExtra("url") != null) {
             targetUrl = getIntent().getStringExtra("url");
         }
@@ -67,9 +150,7 @@ public class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         s.setBuiltInZoomControls(false);
         s.setSupportZoom(false);
-        // Harness de desarrollo: nunca servir contenido cacheado — la WebView
-        // podría servir el JS viejo durante días (caché heurística) aunque el
-        // servidor traiga un build nuevo. Siempre pedir a la red.
+        // Harness de desarrollo: nunca servir contenido cacheado.
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         web.clearCache(true);
         web.setBackgroundColor(Color.parseColor("#05070c"));
@@ -81,32 +162,62 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        web.setWebChromeClient(new WebChromeClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onConsoleMessage(ConsoleMessage cm) {
+                String line = cm.messageLevel() + " " + cm.message();
+                if (cm.sourceId() != null && !cm.sourceId().isEmpty()) {
+                    line += "  (" + cm.sourceId() + ":" + cm.lineNumber() + ")";
+                }
+                Log.i(TAG, "console: " + line);
+                pushConsoleLine(line);
+                return true;
+            }
+        });
+
+        consolePanel = findViewById(R.id.console_panel);
+        consoleText = findViewById(R.id.console_text);
+        consoleScroll = findViewById(R.id.console_scroll);
 
         TextView urlView = findViewById(R.id.url);
-        urlView.setText(Uri.parse(targetUrl).getHost() == null ? targetUrl : targetUrl);
+        urlView.setText(String.valueOf(targetUrl));
 
         Button reload = findViewById(R.id.reload);
-        reload.setOnClickListener(v -> {
-            web.clearCache(true);
-            web.clearHistory();
-            // cache-buster en la propia URL: garantiza JS nuevo aunque la
-            // caché del disco sobreviviera al clearCache.
-            String sep = targetUrl.contains("?") ? "&" : "?";
-            web.loadUrl(targetUrl + sep + "cb=" + System.currentTimeMillis());
-            Toast.makeText(this, "recargando…", Toast.LENGTH_SHORT).show();
-        });
+        reload.setOnClickListener(v -> reloadNoCache());
+
+        Button capture = findViewById(R.id.capture);
+        capture.setOnClickListener(v -> captureWebView());
+
+        Button log = findViewById(R.id.log);
+        log.setOnClickListener(v -> showPanel(!panelVisible));
 
         Button exit = findViewById(R.id.exit);
         exit.setOnClickListener(v -> finish());
 
-        Button capture = findViewById(R.id.capture);
-        capture.setOnClickListener(v -> captureCanvas());
-
         // Colocar inmersión DESPUÉS de setContentView (el decorView existirá).
         enableImmersive();
 
+        // Registro dinámico del receptor de depuración (am broadcast …).
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(ACTION_SHOT);
+        filter.addAction(ACTION_EVAL);
+        filter.addAction(ACTION_RELOAD);
+        filter.addAction(ACTION_PANEL);
+        filter.addAction(ACTION_CLEAR);
+        if (Build.VERSION.SDK_INT >= 33) {
+            // Depuración intencional: acepta am broadcast desde el shell (u otra uid).
+            registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
+        } else {
+            registerReceiver(receiver, filter);
+        }
+
         web.loadUrl(targetUrl);
+    }
+
+    @Override
+    protected void onDestroy() {
+        try { unregisterReceiver(receiver); } catch (IllegalArgumentException ignored) { }
+        super.onDestroy();
     }
 
     @Override
@@ -118,42 +229,113 @@ public class MainActivity extends Activity {
         finish();
     }
 
-    /** Guarda el canvas del juego en Downloads/harness-<timestamp>.png. */
-    private void captureCanvas() {
-        final String js = "(function() { try { var c = document.getElementById('game');"
-                + " if (!c) return 'NOCANVAS';"
-                + " return c.toDataURL('image/png'); } catch (e) { return 'ERR:' + e.getMessage(); } })()";
-        web.evaluateJavascript(js, value -> {
-            if (value == null) {
-                Toast.makeText(this, "captura: sin respuesta", Toast.LENGTH_SHORT).show();
+    private void reloadNoCache() {
+        web.clearCache(true);
+        web.clearHistory();
+        String sep = targetUrl.contains("?") ? "&" : "?";
+        web.loadUrl(targetUrl + sep + "cb=" + System.currentTimeMillis());
+        Toast.makeText(this, "recargando…", Toast.LENGTH_SHORT).show();
+    }
+
+    /** Captura SÓLO el WebView (no el chrome del harness) en la galería. */
+    private void captureWebView() {
+        try { // View.draw() renderiza el WebView en un bitmap propio (sin overlays).
+            int w = web.getWidth(), h = web.getHeight();
+            if (w <= 0 || h <= 0) {
+                Log.i(TAG, "SHOT error: WebView sin medidas (w=" + w + ",h=" + h + ")");
+                Toast.makeText(this, "captura: WebView sin tamaño", Toast.LENGTH_SHORT).show();
                 return;
             }
-            String dataUrl = value;
-            if (dataUrl.startsWith("\"") && dataUrl.endsWith("\"")) {
-                dataUrl = dataUrl.substring(1, dataUrl.length() - 1);
+            Bitmap bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas canvas = new android.graphics.Canvas(bitmap);
+            canvas.drawColor(Color.parseColor("#05070c"));
+            web.draw(canvas);
+            long sum = 0;
+            for (int x = 0; x < w; x += Math.max(1, w / 16)) {
+                for (int y = 0; y < h; y += Math.max(1, h / 16)) {
+                    sum += (bitmap.getPixel(x, y) & 0xFF);
+                }
             }
-            if (!dataUrl.startsWith("data:image/png;base64,")) {
-                Toast.makeText(this, "captura: " + dataUrl, Toast.LENGTH_SHORT).show();
+            long avg = sum / 64;
+            String checksum = avg == 0 ? "blank?" : "avg=" + avg;
+            String name = "harness-" + System.currentTimeMillis();
+            String dest = MediaStore.Images.Media.insertImage(getContentResolver(), bitmap, name, "WebHarness");
+            String result = dest == null || dest.isEmpty()
+                    ? "error: la galería rechazó el insert"
+                    : "guardada: Pictures/" + name + ".jpg (" + w + "x" + h + ", " + checksum + ")";
+            Log.i(TAG, "SHOT " + result);
+            Toast.makeText(this, result, Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Log.i(TAG, "SHOT error: " + e);
+            Toast.makeText(this, "captura: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** Evalúa JS arbitrario y logea el resultado con el prefijo EVAL. */
+    private void evaluateSafely(String js) {
+        try {
+            web.evaluateJavascript(js, value -> {
+                String result = value == null ? "null" : value;
+                Log.i(TAG, "EVAL:" + result);
+                writeDebugFile("harness-eval.txt", result);
+                pushConsoleLine("EVAL " + result);
+            });
+        } catch (Exception e) {
+            Log.i(TAG, "EVAL error: " + e.getMessage());
+        }
+    }
+
+    /** Escribe un archivo en los archivos del propio harness (legible por adb shell). */
+    private void writeDebugFile(String name, String contents) {
+        try {
+            File dir = getExternalFilesDir(null);
+            if (dir == null) {
+                Log.i(TAG, "writeDebugFile: getExternalFilesDir() nulo");
                 return;
             }
-            try {
-                byte[] png = Base64.decode(dataUrl.substring("data:image/png;base64,".length()), Base64.DEFAULT);
-                Bitmap bitmap = BitmapFactory.decodeByteArray(png, 0, png.length);
-                if (bitmap == null) {
-                    Toast.makeText(this, "captura: imagen nula", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                String name = "harness-" + System.currentTimeMillis();
-                String dest = MediaStore.Images.Media.insertImage(getContentResolver(), bitmap, name, "harness");
-                if (dest == null || dest.isEmpty()) {
-                    Toast.makeText(this, "captura: galería rechazó el insert", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                Toast.makeText(this, "guardado en galería (" + name + ")", Toast.LENGTH_SHORT).show();
-            } catch (Exception e) {
-                Toast.makeText(this, "captura: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            File f = new File(dir, name);
+            try (FileOutputStream out = new FileOutputStream(f, false)) {
+                out.write(contents.getBytes(StandardCharsets.UTF_8));
             }
-        });
+        } catch (Exception e) {
+            Log.i(TAG, "writeDebugFile error: " + e.getMessage());
+        }
+    }
+
+    private void pushConsoleLine(String line) {
+        synchronized (consoleBuf) {
+            while (consoleBuf.size() >= MAX_LINES) consoleBuf.pollFirst();
+            consoleBuf.addLast(line);
+        }
+        if (panelVisible) {
+            runOnUiThread(this::renderConsole);
+        }
+    }
+
+    private void showPanel(boolean show) {
+        panelVisible = show;
+        if (consolePanel == null) return;
+        consolePanel.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show) renderConsole();
+    }
+
+    private void renderConsole() {
+        if (consoleText == null) return;
+        StringBuilder sb = new StringBuilder();
+        synchronized (consoleBuf) {
+            for (String line : consoleBuf) sb.append(line).append('\n');
+        }
+        consoleText.setText(sb.toString());
+        // Scroll al final.
+        if (consoleScroll != null) {
+            consoleScroll.post(() -> consoleScroll.fullScroll(View.FOCUS_DOWN));
+        }
+    }
+
+    private void clearConsole() {
+        synchronized (consoleBuf) { consoleBuf.clear(); }
+        if (panelVisible) consoleText.setText("");
+        Log.i(TAG, "console: buffer vaciado");
     }
 
     private void enableImmersive() {
@@ -180,10 +362,5 @@ public class MainActivity extends Activity {
         if (hasFocus) {
             enableImmersive();
         }
-    }
-
-    private void showBarsSoon() {
-        // El WebView puede mostrar barras; tras 800ms volver a ocultarlas.
-        getWindow().getDecorView().postDelayed(this::enableImmersive, 800);
     }
 }

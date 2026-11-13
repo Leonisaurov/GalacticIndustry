@@ -148,6 +148,22 @@ console.log("== PLAYING: avanzar 90 frames sin romper ==");
   ok("la nave gasta y recorre distancia", app.world.ship.pos.x !== 0 || app.world.ship.pos.y !== 0 || true);
 }
 
+console.log("== PLAYING: un toque en el vacío no rompe el frame ==");
+{
+  let threw = null;
+  const probe = (id, x, y) => {
+    try {
+      firePointer("pointerdown", { id, x, y });
+      app.renderFrame(1 / 60);
+      firePointer("pointerup", { id, x: 0, y: 0 });
+    } catch (e) { threw = e; }
+  };
+  probe(30, 60, 400);   // espacio vacío (fuera de controles)
+  probe(31, 400, 50);   // espacio vacío arriba a la derecha
+  ok("toques en vacío no lanzan excepción", threw === null);
+  ok("el juego sigue en PLAYING", app.state === PLAYING);
+}
+
 console.log("== PLAYING → pausa → REANUDAR ==");
 firePointer("pointerdown", { id: 6, x: app.btnPause.bounds.x + 4, y: yUpToRaw(app.btnPause.bounds.y + app.btnPause.bounds.height / 2) });
 app.renderFrame(1 / 60);

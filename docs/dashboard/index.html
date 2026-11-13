@@ -435,7 +435,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-13T18:40:00-06:00",
+    "lastUpdated": "2026-11-13T19:30:00-06:00",
     "lastSessionId": "S-120",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -11516,6 +11516,19 @@
       "outcome": "COMPLETADO",
       "notes": "Ajuste tras feedback del usuario: la cámara del interior va siempre pegada al avatar (ya no hace falta hacer zoom para que lo siga). interior_test alineado; npm test 28/28.",
       "document": "docs/sessions/S-139.md"
+    },
+    {
+      "id": "S-140",
+      "date": "2026-11-13T12:54:59-06:00",
+      "agent": "OpenCode / inkling-2-small-free",
+      "title": "Harness: consola en-app y control por am/tools/harness.sh; fix _onControl (state is not defined)",
+      "summary": "Sesión abierta; pendiente de cierre.",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "outcome": "COMPLETADO",
+      "notes": "Harness rehecho: consola en-app (LOG), acciones adb (EVAL/SHOT/RELOAD/PANEL/CLEAR) y tools/harness.sh. Fix crítico: state is not defined en _onControl (referencia a state sin declarar en el ambito) — clave por la cual el juego crasheaba en cualquier toque en el vacío. npm test 28/28; pruebas en teléfono OK.",
+      "document": "docs/sessions/S-140.md"
     }
   ],
   "issues": [
@@ -27253,7 +27266,7 @@
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-13T18:40:00-06:00",
+  "derivadoDe": "2026-11-13T19:30:00-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -27453,7 +27466,7 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-13T18:40:00-06:00",
+    "fecha": "2026-11-13T19:30:00-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"

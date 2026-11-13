@@ -368,6 +368,13 @@ acotado (E2E del HUD de zoom, UPD-018). Todos los harness E2E son
 matan al terminar; `web/test/kill_test_env.sh` (o `npm run test:clean`)
 barre residuos si quedaran; `npm run smoke` ya no requiere servidor manual.
 
+Para el teléfono real, `tools/harness.sh` controla el WebHarness por línea
+de comandos (sin tocar la pantalla): `launch [url]`, `reload` (purg-a caché),
+`shot` (captura SÓLO el WebView), `eval '<js>'` (evalúa JS en la página y
+logea con prefijo `EVAL:`), `panel on|off` (panel de consola), `logs [n]`,
+`clear`. El harness expone la consola del WebView en pantalla con el botón
+`LOG` (últimos 120 mensajes); la WebView nunca sirve caché.
+
 `WebHarness` (`harness/`) es un WebView fullscreen inmersivo con
 una barra mínima (URL, **R** recargar, **CAP** captura al álbum, **✕** salir)
 que carga la build del juego sin ningún chrome; ver `harness/README.md`.

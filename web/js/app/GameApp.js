@@ -1027,6 +1027,7 @@ export class GameApp {
 
   _onControl(i) {
     const hud = this.gameInput;
+    const state = this.state;
     return hud.pointerInCircle(this.gameInput.joyCx, this.gameInput.joyCy,
         this.gameInput.joyR * 1.45, i)
       || hud.pointerIn(this.gameInput.sliderZone, i)
