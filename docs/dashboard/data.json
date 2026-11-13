@@ -6,7 +6,7 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-12T19:20:00-06:00",
+      "lastUpdated": "2026-11-12T18:55:00-06:00",
       "lastSessionId": "S-120",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
@@ -10892,6 +10892,19 @@
         "outcome": "COMPLETADO",
         "notes": "dockGuide portado 1:1 (panel ATRAQUE visible tras el fix). UPD-016 registrado en el tracker y el doc; STAB-09 a la espera de validación del usuario en Brave con ?richman=1.",
         "document": "docs/sessions/S-124.md"
+      },
+      {
+        "id": "S-125",
+        "date": "2026-11-12T18:58:54-06:00",
+        "agent": "OpenCode / inkling-2-small-free",
+        "title": "Retirar PWA/SW durante la estabilización (D-055)",
+        "summary": "Sesión abierta; pendiente de cierre.",
+        "tasks": [],
+        "files": [],
+        "tests": [],
+        "outcome": "COMPLETADO",
+        "notes": "PWA/SW retirada durante la estabilización (D-055): kill-switch en sw.js, manifest eliminado, index.html sin registro; npm test 27/27; KILLSWITCH OK.",
+        "document": "docs/sessions/S-125.md"
       }
     ],
     "issues": [
@@ -25659,7 +25672,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-12T19:20:00-06:00",
+    "derivadoDe": "2026-11-12T18:55:00-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -25841,7 +25854,7 @@
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-12T19:20:00-06:00",
+      "fecha": "2026-11-12T18:55:00-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",

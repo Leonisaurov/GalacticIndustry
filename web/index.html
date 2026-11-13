@@ -4,11 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05070c">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ASTEROIDES">
 <title>ASTEROIDES · GalacticIndustry</title>
 <meta name="description" content="Simulador de minería, exploración y supervivencia espacial. Versión web de GalacticIndustry.">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
@@ -33,12 +28,7 @@
 </div>
 
 <script type="module" src="js/main.js"></script>
-<script>
-  // Registro del service worker (PWA, UPD-015-T39): habilita offline tras la
-  // primera carga. Silencioso si el navegador no lo soporta.
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
-  }
-</script>
+<!-- Sin registro de service worker: la PWA queda retirada durante la
+     estabilización (D-055). Se restaurará en el deploy final. -->
 </body>
 </html>

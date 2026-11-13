@@ -99,20 +99,26 @@ node web/test/smoke.js
 Hosting objetivo (D-051): **surge.sh**. El juego es un sitio estático sin
 dependencias: cualquier directorio con `index.html` sirve.
 
-### PWA y modo offline (UPD-015-T39)
+### PWA y modo offline — RETIRADA durante la estabilización (D-055)
 
-`web/manifest.webmanifest` fuerza `portrait` y referencia los iconos T38.
-El service worker `web/sw.js` (cache-first versionada, `asteroides-web-v2`).
-**Regla de despliegue:** cada release sube el número de `CACHE` (y el panel
-checklist de publicación lo incluye) o los jugadores que ya tienen la
-versión anterior no verían los cambios.
-precachea los 146 estáticos del juego: tras la primera carga, **el juego
-arranca y se juega sin red**.
+La PWA (T39) y el service worker de caché-first **están retirados mientras
+se estabiliza el port** (D-055), porque chocaban con el ciclo de desarrollo
+(el navegador servía el código viejo tras cada arreglo hasta el bump).
+
+Estado hoy:
+
+- `web/sw.js` contiene **solo un kill-switch**: en cada visita purga todas
+  las cachés y se desregistra (los jugadores con un SW antiguo quedan
+  limpios a la primera carga tras el despliegue del kill-switch).
+- `index.html` no registra ningún service worker ni enlaza manifest.
+- Para restaurar (cuando se cierre la estabilización y se publique):
+  reintroducir registro + `manifest.webmanifest` (portrait, iconos T38) +
+  `sw.js` cache-first con `CACHE` en vN+1, y actualizar este documento.
 
 ```sh
-# Verificación offline (sin dependencias; requiere Chromium + servidor :8326)
+# Confirmar que sigue el estado dev (sin SW ni cachés):
 python3 -m http.server 8326 --directory web &
-node web/test/pwa_offline_cdp.mjs   # OFFLINE OK tras cortar la red
+node web/test/pwa_offline_cdp.mjs   # KILLSWITCH OK
 ```
 
 **Nada se publica sin autorización explícita del usuario.** Cuando se
@@ -137,9 +143,9 @@ No se publican fuentes de Android, SDKs ni secretos.
       sigue vigente (regenerar capturas con `?shot=<pantalla>` si cambió el HUD).
 - [ ] `docs/reports/`
       `UPD-015-T35-paridad-visual.md` aprobado por el usuario.
-- [ ] **Bump de `CACHE` en `web/sw.js`** (asteroides-web-vN → N+1) si el
-      despliegue cambia cualquier fichero estático; sin bump los visitantes
-      existentes ven la versión anterior (cache-first).
+- [ ] **PWA restaurada (D-055)**: reintroducir manifest + registro + sw
+      cache-first y hacer el despliegue con `CACHE` en vN+1
+      (los visitantes con kill-switch purgan todo).
 - [ ] `surge web/` ejecutado **solo con autorización explícita del usuario**
       (D-051), con el dominio elegido.
 - [ ] Tras publicar: verificar el enlace desde un dispositivo/red real y

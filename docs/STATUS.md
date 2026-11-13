@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-12T19:20:00-06:00 |
+| Última actualización | 2026-11-12T18:55:00-06:00 |
 | Última sesión registrada | S-120 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
@@ -54,9 +54,9 @@
 
 ## Últimas sesiones
 
+- `S-125` · 2026-11-12T18:58:54-06:00 · Retirar PWA/SW durante la estabilización (D-055) · [registro](sessions/S-125.md)
 - `S-124` · 2026-11-12T18:53:13-06:00 · Estabilización del port web: atraque — plan y guía ATRAQUE · [registro](sessions/S-124.md)
 - `S-123` · 2026-11-12T18:36:46-06:00 · HUD: invisible el joystick y el acelerador (enum GAME_STATE) · [registro](sessions/S-123.md)
-- `S-122` · 2026-11-12T17:56:33-06:00 · Port web: correcciones tras el playtest (HUD y misil) + modo richman · [registro](sessions/S-122.md)
 
 ## Referencias
 

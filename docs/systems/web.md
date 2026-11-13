@@ -7,7 +7,7 @@
 | Estado | **Implementado** |
 | Código | `web/js/gdx/` (gdx-mini), `web/js/core/`, `web/js/render/`, `web/js/ui/`, `web/js/screens/`, `web/js/app/`, `web/js/input/`, `web/js/audio/`, `web/js/save/`, `web/js/shell/` |
 | Documentación | `docs/updates/UPD-015.md`, `docs/reports/UPD-015-T35-paridad-visual.md`, `web/README.md` |
-| Decisiones | D-049 (web prioritaria, back-port fuera de alcance), D-050 (surge.sh), D-051 (publicar solo con autorización), D-052 (PWA/offline al final), D-054 (portrait-only), D-015 (identidad visual industrial) |
+| Decisiones | D-049 (web prioritaria, back-port fuera de alcance), D-050 (surge.sh), D-051 (publicar solo con autorización), D-052 (PWA/offline al final), D-055 (PWA retirada en estabilización), D-054 (portrait-only), D-015 (identidad visual industrial) |
 | Tareas | UPD-015 completa (T01…T41) |
 | Pruebas | `web/selftest/selftest.js` (607), `web/test/smoke.js`, `npm test` (27 suites), `web/test/reference/` (37 refs), paridad visual `web/test/shots/`, dispositivo Android SM-G781U |
 
@@ -35,7 +35,7 @@ juego.
 | Entrada | Implementado | Puntero multitéctil (5 slots), joystick con adquisición por dedo nuevo, slider/acelerador persistente, teclado, Escape=atrás, T/Y solo con flag debug. |
 | Audio | Implementado | SFX + música dinámica con `unlock()` por gesto (autoplay del navegador). |
 | Paridad visual | Verificada | 15 pantallas a ventana idéntica 1080×2400; dump con identidad `1:1` del flujo completo; verificado también en dispositivo real. |
-| PWA/offline | Implementado | `manifest.webmanifest` (portrait) + `sw.js` (cache-first versionada); instalable y jugable offline tras la primera carga. |
+| PWA/offline | Retirada (D-055) | Durante la estabilización el juego va en caliente: `sw.js` es kill-switch (purga cachés + se desregistra); `index.html` sin manifest ni registro. Se restaura en el deploy final. |
 | Distribución | Pendiente autorización | surge.sh (D-051); `npm test` sin red; checklist de publicación en `web/README.md`. |
 
 ## 3. Componentes y responsabilidades
@@ -65,7 +65,7 @@ juego.
 - **D-049**: la web es la plataforma de refinamiento prioritaria; el back-port a Android se planificará aparte.
 - **D-050**: hosting estático surge.sh.
 - **D-051**: deploy surge.sh solo con autorización explícita; nunca sin ella.
-- **D-052**: PWA/offline como mejora final; implementado (T39).
+- **D-052**: PWA/offline como mejora final; implementado (T39), y retirado temporalmente durante la estabilización (**D-055**).
 - **D-054**: portrait-only en web; única concesión es pantalla completa.
 - **D-015**: identidad visual industrial (grafito/acero/ámbar/cian); idéntica al APK.
 
@@ -79,7 +79,7 @@ UPD-015 completa (T01…T41). Ver `docs/updates/UPD-015.md` (incluida su §12, r
 - `node web/test/run_tests.mjs` (`npm test`) — 27 suites sin red ni navegador.
 - `node web/test/smoke.js` — humo E2E en navegador (Chromium headless): menú → intro → interior → compra → vuelo → muerte.
 - `node web/test/random_test.js` — identidad bit a bit con `java.util.Random`.
-- `node web/test/pwa_offline_cdp.mjs` — offline tras primera carga (SW).
+- `node web/test/pwa_offline_cdp.mjs` — verifica el kill-switch: sin registro SW ni cachés tras la primera visita (D-055).
 - `docs/reports/UPD-015-T35-paridad-visual.md` — 15 pantallas a ventana idéntica 1080×2400; comparativos y fotos del dispositivo.
 
 ## 8. Problemas conocidos

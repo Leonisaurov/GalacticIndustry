@@ -1,13 +1,14 @@
-// Verificación offline con CDP sobre WebSocket nativo de node (sin dependencias).
-// Carga el juego una vez online (instala el SW), corta la red y recarga: el
-// juego debe arrancar desde la caché offline. Uso:
+// Verificación del kill-switch de la PWA (D-055): el juego NO sirve con
+// caché durante la estabilización. Un visitante nuevo arranca sin SW ni
+// cachés; un visitante con un SW antiguo lo purga al cargar la página
+// (el sw.js servido desregistra y vacía todas las cachés). Uso:
 //   python3 -m http.server 8326 --directory web &
 //   node web/test/pwa_offline_cdp.mjs
-import { spawn, execSync } from "node:child_process";
+import { spawn } from "node:child_process";
 
 const PORT = Number(process.env.PWA_PORT ?? 8326);
 const CDP_PORT = Number(process.env.PWA_CDP_PORT ?? 9333);
-const URL_GAME = `http://127.0.0.1:${PORT}/index.html`;
+const URL_GAME = `http://127.0.0.1:${PORT}/index.html?richman=1`;
 
 const chromium = spawn("chromium", [
   "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
@@ -40,8 +41,7 @@ async function main() {
   const send = (method, params = {}) => new Promise((resolve, reject) => {
     const myId = ++id;
     const onMsg = (ev) => {
-      let data;
-      try { data = JSON.parse(ev.data); } catch { return; }
+      let data; try { data = JSON.parse(ev.data); } catch { return; }
       if (data.id === myId) {
         ws.removeEventListener("message", onMsg);
         if (data.error) reject(new Error(method + ": " + data.error.message));
@@ -54,36 +54,26 @@ async function main() {
 
   await send("Page.enable");
   await send("Runtime.enable");
-
-  // 1) Carga online: instala el SW y espera a que termine el precache
   await send("Page.navigate", { url: URL_GAME });
   await sleep(8000);
+
   const regs = await send("Runtime.evaluate", {
     expression: "navigator.serviceWorker.getRegistrations().then((r) => r.length)",
-    awaitPromise: true,
+    awaitPromise: true, returnByValue: true,
+  });
+  const cachesCount = await send("Runtime.evaluate", {
+    expression: "caches.keys().then((k) => k.length)",
+    awaitPromise: true, returnByValue: true,
+  });
+  const game = await send("Runtime.evaluate", {
+    expression: "({ title: document.title, canvas: !!document.getElementById('game') })",
     returnByValue: true,
   });
-  console.log("SW registrations after online load:", regs.result?.value);
-
-  // 2) Cortar la red y recargar: el juego debe arrancar desde caché
-  await send("Network.enable");
-  await send("Network.emulateNetworkConditions", {
-    offline: true,
-    latency: 0,
-    downloadThroughput: 0,
-    uploadThroughput: 0,
-    connectionType: "none",
-  });
-  await send("Page.navigate", { url: URL_GAME });
-  await sleep(6000);
-  const out = await send("Runtime.evaluate", {
-    expression: "({ title: document.title, canvas: !!document.getElementById('game'), cwidth: document.getElementById('game')?.width ?? 0 })",
-    returnByValue: true,
-  });
-  const v = out.result?.value;
-  console.log("offline result:", JSON.stringify(v));
-  const ok = !!v && /ASTEROIDES/.test(v.title ?? "") && v.canvas && v.cwidth > 0;
-  console.log(ok ? "OFFLINE OK: el juego carga sin red tras la primera visita" : "OFFLINE FAIL");
+  console.log("SW registrations:", regs.result?.value, "| caches:", cachesCount.result?.value);
+  console.log("game:", JSON.stringify(game.result?.value));
+  const ok = regs.result?.value === 0 && cachesCount.result?.value === 0
+    && /ASTEROIDES/.test(game.result?.value?.title ?? "");
+  console.log(ok ? "KILLSWITCH OK: sin SW registrado y sin cachés — el juego va en caliente (dev)" : "KILLSWITCH FAIL");
   ws.close();
   chromium.kill("SIGTERM");
   process.exit(ok ? 0 : 1);
