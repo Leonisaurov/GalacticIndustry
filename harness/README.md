@@ -39,12 +39,12 @@ tools/harness.sh launch "http://127.0.0.1:8000/web/index.html?shot=play"
 |---|---|
 | `R` | Purga la caché y recarga (siempre sirve el JS nuevo) |
 | `CAP` | Guarda el canvas en la galería (`pictures/harness-<ts>.jpg`) |
-| `LOG` | Muestra/oculta el panel de consola (últimos 120 mensajes) |
+| `LOG` | Muestra/oculta el panel de consola (últimos 200 mensajes) |
 | `✕` | Salir de la app |
 
 ## Panel de consola (ver lo que ven los desarrolladores)
 
-`LOG` abre un panel inferior (~280dp) con los últimos 120 mensajes: errores,
+`LOG` abre un panel inferior (~280dp) con los últimos 200 mensajes: errores,
 warnings, telemetry (en modo debug) y sourceId:línea. El texto es monospace y
 recoge todo lo que el motor imprime por `console.*`. Útil para depurar el
 port en el propio teléfono sin cable.
@@ -56,7 +56,10 @@ Todos los comandos funcionan por `adb shell am broadcast` (no tocan la pantalla)
 ```sh
 tools/harness.sh launch [url]     # fuerza reinicio del harness (URL opcional)
 tools/harness.sh reload           # purga caché y recarga la página
-tools/harness.sh shot             # captura SÓLO el WebView; imprime el nombre
+tools/harness.sh shot             # captura SÓLO el WebView; imprime el path en Pictures/
+tools/harness.sh pull [dest]      # trae la última captura al PC (defecto /tmp/opencode/harness-shot.jpg)
+tools/harness.sh tap <x> <y>      # toca en coordenadas del dispositivo
+tools/harness.sh key <KEYCODE>    # envía tecla (66=ENTER, 4=BACK)
 tools/harness.sh eval 'js…'       # evalúa JS y logea el resultado como EVAL:<valor>
 tools/harness.sh panel on|off     # muestra/oculta el panel de consola
 tools/harness.sh panel            # toggle del panel
@@ -69,7 +72,10 @@ Ejemplos:
 ```sh
 tools/harness.sh eval 'window.__APP ? window.__APP.state : "sin app"'
 tools/harness.sh eval 'document.title'
-tools/harness.sh shot
+tools/harness.sh eval 'JSON.stringify({x: window.__APP.world.ship.pos.x, y: window.__APP.world.ship.pos.y})'
+tools/harness.sh tap 540 1700
+tools/harness.sh key 66
+tools/harness.sh shot; tools/harness.sh pull /tmp/opencode/captura.jpg
 tools/harness.sh panel on; tools/harness.sh logs 20
 ```
 

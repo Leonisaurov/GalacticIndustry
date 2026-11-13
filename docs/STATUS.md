@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-13T21:15:00-06:00 |
+| Última actualización | 2026-11-13T15:20:02-06:00 |
 | Última sesión registrada | S-120 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
@@ -33,6 +33,8 @@
 - `S-119` · UPD-007: refinamiento del plan v0.8 con auditoría y decisión del usuario · OpenCode / inkling-2-small-free · sin tarea activa
 - `S-121` · T40: web simple de referencias del APK · OpenCode / inkling-2-small-free
 - `S-142` · UPD-020: 2 zooms independientes y persistidos (analisis, sin codigo) · OpenCode / inkling-2-small-free · sin tarea activa
+- `S-144` · Harness: pull/tap/key, 200 lineas de buffer; end-to-end OK · OpenCode / inkling-2-small-free · sin tarea activa
+- `S-145` · Harness pull/tap/key - harness completo · OpenCode / inkling-2-small-free · sin tarea activa
 
 ## Actualizaciones registradas
 
@@ -59,9 +61,9 @@
 
 ## Últimas sesiones
 
+- `S-145` · 2026-11-13T15:20:02-06:00 · Harness pull/tap/key - harness completo · [registro](sessions/S-145.md)
+- `S-144` · 2026-11-13T15:19:46-06:00 · Harness: pull/tap/key, 200 lineas de buffer; end-to-end OK · [registro](sessions/S-144.md)
 - `S-143` · 2026-11-13T15:12:35-06:00 · Ajuste zoom: nada de ver mas que la vista normal (exterior e interior) por multijugador · [registro](sessions/S-143.md)
-- `S-142` · 2026-11-13T14:59:28-06:00 · UPD-020: 2 zooms independientes y persistidos (analisis, sin codigo) · [registro](sessions/S-142.md)
-- `S-141` · 2026-11-13T14:52:53-06:00 · Atracque/saddock: auto dock lands in INTERIOR (on foot), not DOCKED quick menu · [registro](sessions/S-141.md)
 
 ## Referencias
 

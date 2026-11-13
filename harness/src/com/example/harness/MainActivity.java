@@ -58,7 +58,7 @@ public class MainActivity extends Activity {
 
     private static final String TAG = "WebHarness";
     private static final String DEFAULT_URL = "http://127.0.0.1:8000/web/index.html?richman=1";
-    private static final int MAX_LINES = 120;
+    private static final int MAX_LINES = 200;
 
     static final String ACTION_SHOT = "com.example.harness.SHOT";
     static final String ACTION_EVAL = "com.example.harness.EVAL";
