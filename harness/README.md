@@ -80,7 +80,10 @@ escritura del resultado en el log con prefijo `EVAL:` y en el archivo
 ## Notas
 
 - `harness/build/app.apk` se construye con `apkc build --inc` (ver `apkc` skill).
-- `adb reverse` se reinicia con `adb reverse --remove-all` o al reiniciar adb.
+- `adb reverse` se pierde cuando el teléfono se desconecta/reconecta; si el
+  harness muestra pantalla negra (con `net::ERR_CONNECTION_REFUSED`),
+  basta `tools/harness.sh launch` (re-añade el reverse) o
+  `adb reverse tcp:8000 tcp:8000`.
 - El servidor en :8000 es `tools/nocache_serve.py` — sirve **sin caché**
   (`Cache-Control: no-store`) para que la WebView nunca sirva JS viejo.
 - La WebView nunca sirve contenido cacheado (`LOAD_NO_CACHE`) + `clearCache`

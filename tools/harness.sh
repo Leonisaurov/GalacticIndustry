@@ -21,6 +21,8 @@ cmd="${1:-help}"
 case "$cmd" in
   launch)
     shift
+    # Re-añadir el reverse siempre (se pierde al reconectar el teléfono).
+    $ADB reverse tcp:8000 tcp:8000 >/dev/null 2>&1 || true
     $ADB shell am force-stop "$PKG" >/dev/null 2>&1 || true
     if [ $# -ge 1 ]; then
       $ADB shell am start -n "$PKG/.MainActivity" -e url "$1" >/dev/null
