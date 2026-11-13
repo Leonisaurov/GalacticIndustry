@@ -123,7 +123,7 @@ function fail(message) {
         document.body.appendChild(out);
       }
     } catch (e) {
-      console.error("shot falló:", e);
+      console.error("shot falló:", (e && e.stack) ? e.stack : e);
     }
     // No arrancar el bucle: la captura se queda en el último frame
     return;

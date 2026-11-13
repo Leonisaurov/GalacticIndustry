@@ -185,6 +185,15 @@ export class InteriorScreen {
     if (this.btnAction.bounds.width <= 0) {
       this.layout(w, h);
     }
+    // HUD del interior: misma población que PLAYING (como MyGame INTERIOR).
+    const hud = this.game.hud;
+    hud.time = this.game.time;
+    hud.joyCx = this.game.gameInput.joyCx;
+    hud.joyCy = this.game.gameInput.joyCy;
+    hud.joyR = this.game.gameInput.joyR;
+    hud.knobX = this.game.gameInput.knobX;
+    hud.knobY = this.game.gameInput.knobY;
+    hud.joyAiming = this.game.gameInput.joyAiming;
     const u = this.game.u;
     const shapes = this.shapes;
     const batch = this.batch;
@@ -279,9 +288,11 @@ export class InteriorScreen {
       42 * u, h - 60 * u, 0.60 * u, TEXT_DIM);
     ui.textRight("SISTEMA DE A BORDO", w - 24 * u, h - 34 * u,
       0.60 * u, TEXT_OFF);
-    if (this.game.drawJoystickOnly != null) {
-      this.game.drawJoystickOnly(w, h);
-    }
+    batch.end();
+    // El joystick hace sus propias pasadas (shapes/batch y-up).
+    this.game.drawJoystickOnly(w, h);
+    batch.begin();
+    batch.setProjectionMatrix(hudCam);
     if (this.near != null) {
       ui.drawButtonText(this.btnAction, true);
     }

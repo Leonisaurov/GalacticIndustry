@@ -581,15 +581,20 @@ export class PlayHud {
 
   /** Solo joystick y su etiqueta: se usa en los interiores. */
   drawJoystickOnly(w, h) {
+    // y-arriba para el HUD (idéntico a la hudCam del interior).
+    const hudCam = { a: 1, b: 0, c: 0, d: -1, e: 0, f: h };
     const shapes = this.shapes;
+    const batch = this.batch;
     const ui = this.ui;
     shapes.begin(0);
+    shapes.setProjectionMatrix(hudCam);
     this._drawJoystick();
     shapes.end();
-    this.batch.begin();
+    batch.begin();
+    batch.setProjectionMatrix(hudCam);
     ui.textCenteredMiddle("MOVER", this.hud.joyCx, this.hud.joyCy + this.hud.joyR + 28 * this.u,
       0.68 * this.u, TEXT_DIM);
-    this.batch.end();
+    batch.end();
   }
 
   _drawThrottle() {

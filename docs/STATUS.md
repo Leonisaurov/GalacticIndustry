@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-12T18:55:00-06:00 |
+| Última actualización | 2026-11-12T19:50:00-06:00 |
 | Última sesión registrada | S-120 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
@@ -54,9 +54,9 @@
 
 ## Últimas sesiones
 
+- `S-126` · 2026-11-12T19:33:01-06:00 · Interior: el joystick no renderiza (drawJoystickOnly roto) · [registro](sessions/S-126.md)
 - `S-125` · 2026-11-12T18:58:54-06:00 · Retirar PWA/SW durante la estabilización (D-055) · [registro](sessions/S-125.md)
 - `S-124` · 2026-11-12T18:53:13-06:00 · Estabilización del port web: atraque — plan y guía ATRAQUE · [registro](sessions/S-124.md)
-- `S-123` · 2026-11-12T18:36:46-06:00 · HUD: invisible el joystick y el acelerador (enum GAME_STATE) · [registro](sessions/S-123.md)
 
 ## Referencias
 

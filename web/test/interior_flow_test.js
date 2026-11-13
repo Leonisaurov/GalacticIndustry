@@ -84,6 +84,7 @@ const game = {
   session,
   upgrades: up,
   hud,
+  gameInput: hud,
   font,
   hudView: { getWorldWidth: () => 540, getWorldHeight: () => 960 },
   tapped: (btn) => {

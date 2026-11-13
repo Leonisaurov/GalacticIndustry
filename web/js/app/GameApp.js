@@ -1529,10 +1529,6 @@ export class GameApp {
     this.playHud.setWorld(this.world);
     this.playHud.draw(w, h);
 
-    if (state === PLAYING || state === PAUSED || state === OVER
-        || state === PULL_IN || state === PULL_OUT) {
-      this.playHud.drawJoystickOnly === undefined; // sin efecto
-    }
     if (state === PAUSED) {
       this.overlay.drawPause(w, h);
     } else if (state === OVER) {
@@ -1542,6 +1538,11 @@ export class GameApp {
 
   draw(w, h) {
     this.renderFrame(Gdx.graphics.getDeltaTime());
+  }
+
+  /** Delegación para las pantallas de interior (como playHud.drawJoystickOnly en el APK). */
+  drawJoystickOnly(w, h) {
+    this.playHud.drawJoystickOnly(w, h);
   }
 
   // ---------- telemetría ----------
