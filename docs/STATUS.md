@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-12T20:20:00-06:00 |
+| Última actualización | 2026-11-12T20:30:00-06:00 |
 | Última sesión registrada | S-120 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
@@ -55,9 +55,9 @@
 
 ## Últimas sesiones
 
+- `S-129` · 2026-11-12T21:10:29-06:00 · Interior: el joystick no mueve al avatar (updateJoystick no se llamaba) · [registro](sessions/S-129.md)
 - `S-128` · 2026-11-12T19:56:43-06:00 · Estabilización: registrar en el plan las correcciones S-125..S-127 · [registro](sessions/S-128.md)
 - `S-127` · 2026-11-12T19:53:34-06:00 · Autopilot de atraque por defecto (y bugs del pickTarget) · [registro](sessions/S-127.md)
-- `S-126` · 2026-11-12T19:33:01-06:00 · Interior: el joystick no renderiza (drawJoystickOnly roto) · [registro](sessions/S-126.md)
 
 ## Referencias
 

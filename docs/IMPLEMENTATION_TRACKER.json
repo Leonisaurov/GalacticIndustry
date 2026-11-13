@@ -4,7 +4,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-12T20:20:00-06:00",
+    "lastUpdated": "2026-11-12T20:30:00-06:00",
     "lastSessionId": "S-120",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -10942,6 +10942,19 @@
       "outcome": "COMPLETADO",
       "notes": "UPD-017 registrado: S-125..S-127 con archivo/prueba/evidencia; T05 pendiente de validación del usuario en Brave. Panel sincronizado.",
       "document": "docs/sessions/S-128.md"
+    },
+    {
+      "id": "S-129",
+      "date": "2026-11-12T21:10:29-06:00",
+      "agent": "OpenCode / inkling-2-small-free",
+      "title": "Interior: el joystick no mueve al avatar (updateJoystick no se llamaba)",
+      "summary": "Sesión abierta; pendiente de cierre.",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "outcome": "COMPLETADO",
+      "notes": "El joystick del interior vuelve a mover al avatar (rompía por falta de updateJoystick() en _updateInterior). Verificado arrastre real por CDP: avatar 480->608.",
+      "document": "docs/sessions/S-129.md"
     }
   ],
   "issues": [

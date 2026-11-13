@@ -1199,6 +1199,9 @@ export class GameApp {
       this.closeInterior();
       return;
     }
+    // Como updateInterior() del APK: el joystick se procesa ANTES que el
+    // movimiento del avatar (sin esto, knobX/knobY se quedan en 0).
+    this.gameInput.updateJoystick();
     this.interiorScreen.update(dt);
     if (this.interiorScreen.scene != null) {
       this.interiorScreen.scene.updateNpcs(dt);
