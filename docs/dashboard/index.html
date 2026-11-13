@@ -435,7 +435,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-12T22:35:00-06:00",
+    "lastUpdated": "2026-11-12T23:59:59-06:00",
     "lastSessionId": "S-120",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -471,7 +471,7 @@
       "Actualizar tracker, sesión, decisiones, ficha y sincronizar el panel al terminar.",
       "El estado operativo y los resultados de sesión se calculan solo en tools/continuity_model.py."
     ],
-    "currentUpdateId": "UPD-015",
+    "currentUpdateId": "UPD-018",
     "nextUpdateId": null,
     "updatesSchemaVersion": 1,
     "updateProgressDefinition": "El progreso del plan base solo cuenta tracker.tasks con category=implementation y countsForProgress=true. Cada actualización calcula su propio progreso con updates[].tasks y no altera el progreso base.",
@@ -11425,6 +11425,19 @@
       "outcome": "COMPLETADO",
       "notes": "Documentación completa: WebHarness registrado en AGENTS.md, INDEX.md, web/README.md; UPD-017 amplía §8 Cómo retomar; 234 enlaces OK.",
       "document": "docs/sessions/S-132.md"
+    },
+    {
+      "id": "S-133",
+      "date": "2026-11-12T22:35:01-06:00",
+      "agent": "OpenCode / inkling-2-small-free",
+      "title": "UPD-018: autopilot de atraque anti-oscilacion + zoom en exteriores e interiores",
+      "summary": "Sesión abierta; pendiente de cierre.",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "outcome": "COMPLETADO",
+      "notes": "UPD-018 COMPLETADO: retrofrenada anticipada + guiado por eje en ALIGN/FINAL; zoom acotado en exteriores (0.55..2.4) e interiores (acoplado al encuadre). npm test 28/28, SelfTest TODO OK, humo 16/16, CDP 8/8. D-057.",
+      "document": "docs/sessions/S-133.md"
     }
   ],
   "issues": [
@@ -25907,6 +25920,342 @@
           "updatedAt": "2026-11-12T20:15:00-06:00"
         }
       ]
+    },
+    {
+      "id": "UPD-018",
+      "displayVersion": "0.19",
+      "name": "Autopilot de atraque anti-oscilación y zoom limitado (port web)",
+      "objective": "Estabilizar la retrofrenada del piloto de atraque (el unicycle sin rozamiento no podía retroquemar al venir más rápido que el perfil) y añadir zoom acotado (in y out) en exteriores e interiores para que se vea la nave nodriza.",
+      "status": "COMPLETADA",
+      "changeType": "MEJORA",
+      "priority": "P1",
+      "createdAt": "2026-11-12T23:05:00-06:00",
+      "updatedAt": "2026-11-12T23:59:59-06:00",
+      "description": "Dos mejoras pedidas por el usuario tras probar en el teléfono: (1) el piloto de atraque oscila por inercia; (2) zoom limitado en exteriores e interiores para ver la nodriza.",
+      "motivation": "El autopilot de atraque no puede retroquemar por el cono de empuje y la nodriza no cabe en el teléfono a zoom 1.",
+      "affectedSystems": [
+        "SYS-PILOTO-NAVE",
+        "SYS-ESTACIONES",
+        "SYS-INTERIORES"
+      ],
+      "affectedFeatures": [
+        "F-VUELO",
+        "F-ACOPLAMIENTO",
+        "F-INTERIORES"
+      ],
+      "relatedStages": [
+        "S11"
+      ],
+      "relatedTasks": [],
+      "relatedUpdates": [
+        "UPD-015",
+        "UPD-016",
+        "UPD-017"
+      ],
+      "dependencies": [],
+      "document": "docs/updates/UPD-018.md",
+      "approval": {
+        "required": true,
+        "status": "APROBADA",
+        "approvedBy": "Usuario",
+        "approvedAt": "2026-11-12T23:05:00-06:00",
+        "basis": "Instrucción explícita en S-133: «El piloto automatico de aterrisaje, a veces se pone loco y se pone a dar vuelta y vuelta de un lado a otro debido a la inercia quiero creer. aparte no veo la nave nodriza bien, has que tanto en exteriores como interiores se pueda hacer zoom, zoom out no.» — y respuestas del usuario: zoom in y zoom out ambos limitados; UPD-018 nuevo.",
+        "explicit": true,
+        "evidence": "El piloto automatico de aterrisaje, a veces se pone loco y se pone a dar vuelta y vuelta de un lado a otro debido a la inercia quiero creer. aparte no veo la nave nodriza bien, has que tanto en exteriores como interiores se pueda hacer zoom, zoom out no.",
+        "legacy": false
+      },
+      "acceptanceCriteria": [
+        "T01: retrofrenada anticipada en el atraque; nuevo test web/test/autopilot_test.js en verde; SelfTest (T-502) y npm test sin regresiones.",
+        "T02: zoom limitado con botones +/- en exteriores (acotado 0.55..2.4), taps consumidos por el HUD.",
+        "T03: zoom limitado con botones +/- en interiores acotado al encuadre.",
+        "T04: npm test + SelfTest + humo en verde; documentación (D-057, panel, INDEX) al día."
+      ],
+      "reviewExports": [],
+      "executionLog": [
+        {
+          "sessionId": "S-133",
+          "date": "2026-11-12",
+          "agent": "OpenCode / inkling-2-small-free",
+          "status": "COMPLETADO",
+          "summary": "Lote del usuario: autopilot de atraque reparado (se congelaba/pasaba por inercia) y zoom acotado en ambos contextos. D-057."
+        }
+      ],
+      "implementationLog": [
+        {
+          "sessionId": "S-133",
+          "date": "2026-11-12",
+          "summary": "Autopilot estable (retrofrenada + guiado por eje) y zoom acotado en exteriores/interiores verificado por CDP y en SM-G781U. 28 suites + SelfTest TODO OK + humo 16/16."
+        }
+      ],
+      "observations": [],
+      "refinements": [],
+      "groups": [
+        {
+          "id": "G1",
+          "name": "Lote del usuario (S-133)",
+          "objective": "Autopilot de atraque estable y zoom limitado en exteriores/interiores.",
+          "description": "Tareas del lote del usuario en el teléfono.",
+          "status": "EN_PROGRESO",
+          "taskIds": [
+            "UPD-018-T01",
+            "UPD-018-T02",
+            "UPD-018-T03",
+            "UPD-018-T04"
+          ],
+          "dependencies": [],
+          "tests": [
+            "npm test",
+            "node web/selftest/selftest.js",
+            "node web/test/autopilot_test.js"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "id": "UPD-018-T01",
+          "updateId": "UPD-018",
+          "title": "Autopilot de atraque: retrofrenada anticipada (perfil de frenado)",
+          "description": "En _steerStation, si la distancia de frenado v²/(2·a·0.55) supera a la distancia al objetivo, sustituir el bloque de empuje por aimDeg contra la velocidad con taper cónico (BRAKE_TAPER), como _steerStop. Test nuevo web/test/autopilot_test.js.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/js/core/Autopilot.js",
+            "web/test/autopilot_test.js"
+          ],
+          "contextFiles": [
+            "web/js/core/Autopilot.js",
+            "web/selftest/selftest.js",
+            "src/com/example/codegame/Autopilot.java"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-018.md",
+            "docs/DECISIONS.md"
+          ],
+          "artifacts": [
+            "web/js/core/Autopilot.js",
+            "web/test/autopilot_test.js"
+          ],
+          "acceptanceCriteria": [
+            "La retrofrenada se dispara con el perfil v²/(2·a·0.55); la prueba corre la aproximación a velocidad alta y comprueba que la nave no pasa del perfil y llega a acoplar; SelfTest (T-502) y npm test verdes."
+          ],
+          "tests": [
+            "node web/test/autopilot_test.js",
+            "node web/selftest/selftest.js"
+          ],
+          "technicalNotes": "Modelo unicycle sin rozamiento: THRUST_CONE de 35° y no hay forma de frenar al venir demasiado rápido; la retrofrenada es la misma solución que _steerStop pero antes del objetivo.",
+          "executionLog": [
+            {
+              "sessionId": "S-133",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Retrofrenada anticipada en APPROACH; ALIGN/FINAL reescritos con guiado por el eje del muelle (desired anclado al eje con corrección lateral + retro-perfil a lo largo del eje); en ambos casos el rumbo converge sin bang-bang. Escenarios off-axis que congelaban la nave ahora acoplan limpio; con bodega llena también acopla."
+            }
+          ],
+          "evidence": [
+            "web/js/core/Autopilot.js — retrofrenada en APPROACH (perfil v²/2a) + guiado por eje en ALIGN/FINAL (rumbo continuo a need, corrección lateral, retro-perfil a lo largo del eje)",
+            "web/test/autopilot_test.js — NUEVO: aproximación axial 130 u/s, oblicua 130 u/s con bodega vacía y llena, y desde parado; acopla en los 3 escenarios + arranque lento",
+            "node web/selftest/selftest.js — TODO OK (607)",
+            "tcr npm test — 28 suite(s) ok (incluye autopilot_test.js)"
+          ],
+          "verification": {
+            "required": false
+          },
+          "createdAt": "2026-11-12T23:05:00-06:00",
+          "updatedAt": "2026-11-12T23:40:00-06:00",
+          "assignedSessionId": "S-133",
+          "assignedAt": "2026-11-12T22:36:35-06:00"
+        },
+        {
+          "id": "UPD-018-T02",
+          "updateId": "UPD-018",
+          "title": "Zoom limitado en exteriores (botones +/- en el HUD)",
+          "description": "GameApp expone userZoom acotado [0.55, 2.4] (>1 aleja en OrthographicCamera.zoom). Botones +/- a la derecha centrados; taps consumidos por el HUD antes que el mundo. worldCam.zoom = base × userZoom; _worldPoint usa el zoom efectivo.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/js/app/GameApp.js",
+            "web/js/ui/PlayHud.js"
+          ],
+          "contextFiles": [
+            "web/js/app/GameApp.js",
+            "web/js/ui/PlayHud.js",
+            "web/js/gdx/OrthographicCamera.js",
+            "web/js/screens/LocalMapScreen.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-018.md",
+            "docs/DECISIONS.md"
+          ],
+          "artifacts": [
+            "web/js/app/GameApp.js",
+            "web/js/ui/PlayHud.js"
+          ],
+          "acceptanceCriteria": [
+            "Zoom acotado 0.55..2.4; botones consumen el tap; _worldPoint y el render usan el mismo factor."
+          ],
+          "tests": [
+            "npm test"
+          ],
+          "technicalNotes": "Patrón de botones +/- tomado de LocalMapScreen; zoom>1 = alejar; muerte mantiene zoom de fundido multiplicando.",
+          "executionLog": [
+            {
+              "sessionId": "S-133",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Zoom limitado exterior: botones +/- HUD, camera×userZoom, _worldPoint coherente; consumidos antes que el mundo. Verificado por CDP headless (8/8 assertions) y humo 16/16."
+            }
+          ],
+          "evidence": [
+            "web/js/app/GameApp.js — userZoom acotado [0.55, 2.4] (OrthographicCamera.zoom; 1=APK); botones +/- en el borde derecho centrados (54u); toques consumidos (_onControl) y manejadores en PLAYING (no disparan)",
+            "web/js/ui/PlayHud.js — dibuja botones BTN_SECONDARY con arista ACCENT y glifos +/- en PLAYING",
+            "web/test/zoom_cdp.mjs — E2E Chromium: inicial 1; tap + ⇒ 0.8; acotado MIN 0.55 y MAX 2.4; worldCam.zoom = userZoom",
+            "node web/test/smoke.js — humo 16/16 (PLAYING sin errores)",
+            "tcr npm test — 28/28"
+          ],
+          "verification": {
+            "required": false
+          },
+          "createdAt": "2026-11-12T23:05:00-06:00",
+          "updatedAt": "2026-11-12T23:59:00-06:00",
+          "assignedSessionId": "S-133",
+          "assignedAt": "2026-11-12T22:43:08-06:00"
+        },
+        {
+          "id": "UPD-018-T03",
+          "updateId": "UPD-018",
+          "title": "Zoom limitado en interiores (botones +/-)",
+          "description": "InteriorScreen expone userScale; botones +/- a la derecha; alejar nunca más lejos que ver toda la escena (fit); acercar hasta 0.5×zoom natural. Taps consumidos antes que btnAction/interacción libre.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/js/screens/InteriorScreen.js"
+          ],
+          "contextFiles": [
+            "web/js/screens/InteriorScreen.js"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-018.md",
+            "docs/DECISIONS.md"
+          ],
+          "artifacts": [
+            "web/js/screens/InteriorScreen.js"
+          ],
+          "acceptanceCriteria": [
+            "Encuadre acotado al fit; taps de los botones consumidos; smoke de interior verde."
+          ],
+          "tests": [
+            "npm test",
+            "node web/test/interior_test.js",
+            "node web/test/interior_flow_test.js"
+          ],
+          "technicalNotes": "wholeScene: k acotado a [0.5, 1.0]; escena grande (avatar): k acotado a [0.5, fit/1.45].",
+          "executionLog": [
+            {
+              "sessionId": "S-133",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Zoom interior: acotado al encuadre (natural·userZoom clamp a [0.5·natural, max(natural,fit)/... respectivamente), cámara despacio hacia el centro al alejar; botones consumen el tap. Verificado por CDP y smoke 16/16."
+            }
+          ],
+          "evidence": [
+            "web/js/screens/InteriorScreen.js — userZoom acotado al encuadre: wholeScene ∈ [0.5·fit natural, fit natural] (no se aleja más que ver toda la escena); escena grande ∈ [0.5·natural, fit]; cámara desliza de avatar→centro al alejar",
+            "botones +/- en el borde derecho centrados (54u), taps consumidos antes que la interacción contextual (btnAction/_freeTap)",
+            "web/test/zoom_cdp.mjs — E2E: inicial 1; tap + ⇒ 0.8; wholeScene acotado al máximo natural (zoom-out limitado por escena completa)",
+            "node web/test/interior_test.js y interior_flow_test.js — verdes"
+          ],
+          "verification": {
+            "required": false
+          },
+          "createdAt": "2026-11-12T23:05:00-06:00",
+          "updatedAt": "2026-11-12T23:59:00-06:00",
+          "assignedSessionId": "S-133",
+          "assignedAt": "2026-11-12T22:54:12-06:00"
+        },
+        {
+          "id": "UPD-018-T04",
+          "updateId": "UPD-018",
+          "title": "Verificación y registro",
+          "description": "npm test, SelfTest, humo Chromium (15/15), check-docs, sync-dashboard, D-057 en DECISIONS.md, INDEX/inicio/pruebas actualizados, sesión S-133, commits locales.",
+          "category": "documentation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-018-T01",
+            "UPD-018-T02",
+            "UPD-018-T03"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "docs/updates/UPD-018.md",
+            "docs/DECISIONS.md",
+            "docs/INDEX.md",
+            "docs/reference/pruebas.md"
+          ],
+          "contextFiles": [
+            "docs/updates/UPD-018.md"
+          ],
+          "contextDocs": [
+            "docs/update/UPD-017.md"
+          ],
+          "artifacts": [
+            "docs/updates/UPD-018.md"
+          ],
+          "acceptanceCriteria": [
+            "Todas las pruebas en verde; panel y tracker sincronizados; S-133 cerrada."
+          ],
+          "tests": [
+            "npm test",
+            "node web/selftest/selftest.js",
+            "node web/test/smoke.js"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-133",
+              "date": "2026-11-12",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Verificación y documentación completa: pruebas verdes, panel/tracker/DECISIONS/INDEX al día; UPD-018 cerrado."
+            }
+          ],
+          "evidence": [
+            "tcr npm test — 28 suite(s) ok (incluye autopilot_test.js)",
+            "node web/selftest/selftest.js — TODO OK (607)",
+            "node web/test/smoke.js — humo 16/16",
+            "node web/test/zoom_cdp.mjs — 8/8 ok (exterior e interior)",
+            "check-docs OK (239 enlaces); sync-dashboard OK",
+            "DECISIONS D-057 registrada; INDEX.md con UPD-018; docs/reference/pruebas.md ampliado; UPD-018.md con evidencia S-133",
+            "capturas SM-G781U: ?shot=play (exterior con botones zoom) y ?shot=interior (interior completo con botones zoom)"
+          ],
+          "verification": {
+            "required": false
+          },
+          "createdAt": "2026-11-12T23:05:00-06:00",
+          "updatedAt": "2026-11-12T23:59:59-06:00",
+          "assignedSessionId": "S-133",
+          "assignedAt": "2026-11-12T22:54:17-06:00"
+        }
+      ]
     }
   ],
   "reviewCatalog": {
@@ -26548,15 +26897,15 @@
 <!-- DERIVED_DATA_START -->
 <script id="derived-data" type="application/json">
 {
-  "actualizacionActual": "UPD-015",
-  "actualizacionesAprobadas": 17,
+  "actualizacionActual": "UPD-018",
+  "actualizacionesAprobadas": 18,
   "aprobacionesPendientes": 0,
   "conteosPorEstado": {
     "COMPLETADO": 91,
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-12T22:35:00-06:00",
+  "derivadoDe": "2026-11-12T23:59:59-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -26574,9 +26923,10 @@
     "UPD-014": "0.15",
     "UPD-015": "0.16",
     "UPD-016": "0.17",
-    "UPD-017": "0.18"
+    "UPD-017": "0.18",
+    "UPD-018": "0.19"
   },
-  "numeroActualizaciones": 17,
+  "numeroActualizaciones": 18,
   "numeroEtapas": 12,
   "numeroTareas": 93,
   "origen": "tools/sync-dashboard.py:vista_derivada",
@@ -26692,6 +27042,12 @@
       "hechas": 4,
       "porcentaje": 80,
       "total": 5
+    },
+    "UPD-018": {
+      "estado": "COMPLETADA",
+      "hechas": 3,
+      "porcentaje": 100,
+      "total": 3
     }
   },
   "sesionesAbiertas": [
@@ -26742,13 +27098,13 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-12T22:35:00-06:00",
+    "fecha": "2026-11-12T23:59:59-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"
   },
   "version": 1,
-  "versionPorDefecto": "UPD-015"
+  "versionPorDefecto": "UPD-018"
 }
 </script>
 <!-- DERIVED_DATA_END -->

@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-12T22:35:00-06:00 |
+| Última actualización | 2026-11-12T23:59:59-06:00 |
 | Última sesión registrada | S-120 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
@@ -20,12 +20,12 @@
 | Tareas base bloqueadas | 0 |
 | Tareas base pospuestas | 2 |
 | Tareas base que requieren decisión | 0 |
-| Tareas de actualización completadas | 165/167 |
+| Tareas de actualización completadas | 168/170 |
 | Tareas de actualización pendientes | 2 |
 | Actualizaciones pendientes de aprobación | 0 (ninguna) |
 | Decisiones pendientes | 0 (ninguna) |
 | Versión inicial | v0.1 — Implementación inicial |
-| Actualización actual | `UPD-015` — Port del juego a HTML, JS y CSS (web/) (COMPLETADA, 39/39) |
+| Actualización actual | `UPD-018` — Autopilot de atraque anti-oscilación y zoom limitado (port web) (COMPLETADA, 3/3) |
 
 ## Sesiones activas
 
@@ -52,12 +52,13 @@
 - `UPD-015` · v0.16 · Port del juego a HTML, JS y CSS (web/) · COMPLETADA · 39/39 (100 %)
 - `UPD-016` · v0.17 · Estabilizacion del port web (HTML/JS/CSS) · EN_PROGRESO · 8/9 (89 %)
 - `UPD-017` · v0.18 · Estabilizacion del port web — lote del usuario · EN_PROGRESO · 4/5 (80 %)
+- `UPD-018` · v0.19 · Autopilot de atraque anti-oscilación y zoom limitado (port web) · COMPLETADA · 3/3 (100 %)
 
 ## Últimas sesiones
 
+- `S-133` · 2026-11-12T22:35:01-06:00 · UPD-018: autopilot de atraque anti-oscilacion + zoom en exteriores e interiores · [registro](sessions/S-133.md)
 - `S-132` · 2026-11-12T22:24:26-06:00 · Documentacion: WebHarness y estado del port en UPD-017 · [registro](sessions/S-132.md)
 - `S-131` · 2026-11-12T22:10:28-06:00 · WebHarness: navegador fullscreen de la build web en el teléfono · [registro](sessions/S-131.md)
-- `S-130` · 2026-11-12T21:52:10-06:00 · Port web: gradiente de fondo invertido (suY flip en _gradientQuad) · [registro](sessions/S-130.md)
 
 ## Referencias
 

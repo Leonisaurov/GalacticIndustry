@@ -85,6 +85,7 @@ y en el tracker; aquí solo se enlaza el plan de cada actualización.
 | `UPD-015` | 0.16 | Port del juego a HTML, JS y CSS (web/) — COMPLETADA. | [`UPD-015.md`](updates/UPD-015.md) |
 | `UPD-016` | 0.17 | Estabilizacion del port web (HTML/JS/CSS) — EN_PROGRESO (validación del usuario pendiente). | [`UPD-016.md`](updates/UPD-016.md) |
 | `UPD-017` | 0.18 | Estabilizacion del port web — lote del usuario (EN_PROGRESO). | [`UPD-017.md`](updates/UPD-017.md) |
+| `UPD-018` | 0.19 | Autopilot de atraque anti-oscilacion y zoom limitado (port web). | [`UPD-018.md`](updates/UPD-018.md) |
 
 ## Documentos de referencia
 
@@ -109,6 +110,7 @@ y en el tracker; aquí solo se enlaza el plan de cada actualización.
 | [`updates/UPD-015.md`](updates/UPD-015.md) | Port del juego a HTML, JS y CSS en `web/` (COMPLETADA 2026-11-12, S-120). |
 | [`updates/UPD-016.md`](updates/UPD-016.md) | Estabilizacion del port web tras el playtest (EN_PROGRESO, S-124). |
 | [`updates/UPD-017.md`](updates/UPD-017.md) | Estabilizacion del port web — lote del usuario, registro formal de S-125..S-127 (EN_PROGRESO, S-128). |
+| [`updates/UPD-018.md`](updates/UPD-018.md) | Autopilot de atraque anti-oscilacion y zoom limitado en exteriores/interiores (S-133). |
 | [`CONCURRENCY.md`](CONCURRENCY.md) | Bloqueos, escrituras atómicas y coordinación. |
 | [`policies/`](policies/) | Reglas permanentes: arranque, continuidad, commits, actualizaciones, refinamiento, documentación, pruebas y juego. |
 | [`start/README.md`](start/README.md) | Recorrido mínimo de 5 minutos. |

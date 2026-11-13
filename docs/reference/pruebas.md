@@ -361,6 +361,10 @@ adb reverse tcp:8000 tcp:8000
 adb shell am start -n com.example.harness/.MainActivity
 ```
 
+`node web/test/zoom_cdp.mjs` conduce la build en Chromium headless (requiere
+servidor en :8326) y toca los botones +/- del HUD en exteriores e interiores
+verificando el zoom acotado (E2E del HUD de zoom, UPD-018).
+
 `WebHarness` (`harness/`) es un WebView fullscreen inmersivo con
 una barra mínima (URL, **R** recargar, **CAP** captura al álbum, **✕** salir)
 que carga la build del juego sin ningún chrome; ver `harness/README.md`.
