@@ -188,11 +188,12 @@ function _gradientQuad(cBL, cBR, cTR, cTL) {
   canvas.width = 2;
   canvas.height = 2;
   const c2 = canvas.getContext("2d");
-  // Fila 0 del canvas = techo (topLeft, topRight); fila 1 = suelo (bottomLeft, bottomRight).
-  c2.fillStyle = px(cTL); c2.fillRect(0, 0, 1, 1);
-  c2.fillStyle = px(cTR); c2.fillRect(1, 0, 1, 1);
-  c2.fillStyle = px(cBL); c2.fillRect(0, 1, 1, 1);
-  c2.fillStyle = px(cBR); c2.fillRect(1, 1, 1, 1);
+  // Con el sistema y-arriba de la proyección, la fila 0 del canvas queda en
+  // la parte inferior de la pantalla y la fila 1 en la superior.
+  c2.fillStyle = px(cBL); c2.fillRect(0, 0, 1, 1);
+  c2.fillStyle = px(cBR); c2.fillRect(1, 0, 1, 1);
+  c2.fillStyle = px(cTL); c2.fillRect(0, 1, 1, 1);
+  c2.fillStyle = px(cTR); c2.fillRect(1, 1, 1, 1);
   if (_gradientCache.size >= 16) {
     const firstKey = _gradientCache.keys().next().value;
     _gradientCache.delete(firstKey);

@@ -4,7 +4,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-12T20:30:00-06:00",
+    "lastUpdated": "2026-11-12T22:10:00-06:00",
     "lastSessionId": "S-120",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -10955,6 +10955,19 @@
       "outcome": "COMPLETADO",
       "notes": "El joystick del interior vuelve a mover al avatar (rompía por falta de updateJoystick() en _updateInterior). Verificado arrastre real por CDP: avatar 480->608.",
       "document": "docs/sessions/S-129.md"
+    },
+    {
+      "id": "S-130",
+      "date": "2026-11-12T21:52:10-06:00",
+      "agent": "OpenCode / inkling-2-small-free",
+      "title": "Port web: gradiente de fondo invertido (suY flip en _gradientQuad)",
+      "summary": "Sesión abierta; pendiente de cierre.",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "outcome": "COMPLETADO",
+      "notes": "Gradiente de cielo invertido por el flip y en _gradientQuad. Corregido intercambiando filas; npm test 27/27; verificado en captura teléfono real.",
+      "document": "docs/sessions/S-130.md"
     }
   ],
   "issues": [
