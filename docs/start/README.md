@@ -8,6 +8,13 @@ GalacticIndustry: un arcade espacial en Java + libGDX 1.14.2 que se construye
 con **apkc + apkc-deps**, sin Gradle. El plan base está cerrado; los cambios
 posteriores se registran como actualizaciones `UPD-XXX`.
 
+Sus dos plataformas viven en el mismo árbol:
+
+- **Android** — el original (`src/`, libGDX 1.14.2).
+- **Web** — el port HTML/JS/CSS en `web/` (port 1:1, UPD-015); igual que el
+  APK se puede ejecutar en un teléfono real usando el `WebHarness` (`harness/`)
+  o el navegador (`?richman=1` para pruebas).
+
 ## Recorrido mínimo
 
 1. **Estado real:** `docs/STATUS.md` y `python3 tools/continuity.py status`.
@@ -42,6 +49,7 @@ implementes una propuesta sin aprobación explícita.
 | Arquitectura y fórmulas | `docs/reference/arquitectura.md` |
 | Estilo y convenciones | `docs/reference/convenciones.md` |
 | Pruebas de dispositivo | `docs/reference/pruebas.md` |
+| Probar el port web en el teléfono | `harness/README.md` |
 | Build y dependencias | `docs/reference/build.md` |
 | Decisiones | `docs/DECISIONS.md` |
 | Historial | `docs/MASTER_PLAN.md`, `docs/IMPLEMENTATION_LOG.md` |

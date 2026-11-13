@@ -342,3 +342,32 @@ python3 tools/sync-dashboard.py --check
 
 Si cambias la duración o las fases de la muerte, ajusta las esperas de
 `05_death` y `08_visual_death`.
+
+## Pruebas del port web (UPD-015+)
+
+El port web vive en `web/`:
+
+```sh
+node web/selftest/selftest.js     # mismo SelfTest que en Android, 607 aserciones
+npm test                          # 27 suites (lógicas + de navegador) — no requiere instalar nada
+node web/test/smoke.js            # humo E2E en Chromium (requiere :8317 o SMOKE_URL)
+```
+
+Para ver el juego en un teléfono físico sin interferencias del navegador:
+
+```sh
+cd web && python3 -m http.server 8000 --bind 0.0.0.0 &
+adb reverse tcp:8000 tcp:8000
+adb shell am start -n com.example.harness/.MainActivity
+```
+
+`WebHarness` (`harness/`) es un WebView fullscreen inmersivo con
+una barra mínima (URL, **R** recargar, **CAP** captura al álbum, **✕** salir)
+que carga la build del juego sin ningún chrome; ver `harness/README.md`.
+
+Alternativa rápida: abrir `http://127.0.0.1:8000/web/index.html?richman=1` en
+Chrome/Brave del teléfono (mismas pruebas, sin la barra superior del harness).
+
+`?richman=1` arranca una partida nueva con dinero casi infinito (999999999
+CR) y la bodega cargada: sirve para probar compra/venta libremente sin
+farmeo (el juego sigue siendo letal; sólo los créditos son infinitos).
