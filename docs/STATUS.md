@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-12T18:10:00-06:00 |
+| Última actualización | 2026-11-12T18:40:00-06:00 |
 | Última sesión registrada | S-120 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
@@ -53,9 +53,9 @@
 
 ## Últimas sesiones
 
+- `S-123` · 2026-11-12T18:36:46-06:00 · HUD: invisible el joystick y el acelerador (enum GAME_STATE) · [registro](sessions/S-123.md)
 - `S-122` · 2026-11-12T17:56:33-06:00 · Port web: correcciones tras el playtest (HUD y misil) + modo richman · [registro](sessions/S-122.md)
 - `S-121` · 2026-11-11T20:09:22-06:00 · T40: web simple de referencias del APK · [registro](sessions/S-121.md)
-- `S-120` · 2026-11-11T19:34:28-06:00 · UPD-015: port del juego a web (HTML/JS/CSS) COMPLETADO · [registro](sessions/S-120.md)
 
 ## Referencias
 
