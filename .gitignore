@@ -17,6 +17,8 @@ deps.installed.json
 # Generado por aapt2/apkc-deps en cada build: no editar a mano
 src/**/R.java
 src/**/Manifest.java
+harness/src/**/R.java
+harness/src/**/Manifest.java
 
 # Python generado
 __pycache__/
