@@ -22,6 +22,7 @@ import { Ship } from "../core/Ship.js";
 import { PART, PART_COUNT, PART_NAMES } from "../core/ShipConstants.js";
 import { DockingSystem } from "../core/DockingSystem.js";
 import { RescueService } from "../core/RescueService.js";
+import { ShipModuleDef } from "../core/ShipModuleDef.js";
 import { ConstructionService } from "../core/ConstructionService.js";
 import { UiKit } from "../ui/UiKit.js";
 import { PlayHud } from "../ui/PlayHud.js";
@@ -156,6 +157,7 @@ export class GameApp {
     this.pullProgress = 0;
     this.pullStart = new Vector2(0, 0);
     this.pullTo = new Vector2(0, 0);
+    this._worldTouchScratch = new Vector2(0, 0);
     this.telemetryTimer = 0;
     this.lastState = -1;
     this.interiorManagement = false;
@@ -1018,7 +1020,6 @@ export class GameApp {
   }
 
   _worldPoint(i) {
-    const world = this.world;
     const cam = this.worldCam;
     // unproject con la vista de mundo (cámara centrada en la nave)
     const vw = this.worldView.getWorldWidth() * cam.zoom;
@@ -1027,18 +1028,19 @@ export class GameApp {
     const rawY = Gdx.input.getY(i);
     const x = (rawX / Math.max(1, Gdx.graphics.getWidth()) - 0.5) * vw + cam.position.x;
     const y = (0.5 - rawY / Math.max(1, Gdx.graphics.getHeight())) * vh + cam.position.y;
-    return { x, y };
+    // Vector2 real (como el APK): pickTarget usa dst()/closestPoint sobre el resultado.
+    return this._worldTouchScratch.set(x, y);
   }
 
   _pickTarget(p) {
-    const auto = this.upgrades.hasShipModule("autopilot");
-    const dockModule = this.upgrades.hasShipModule("docking_autopilot");
+    const auto = this.upgrades.hasShipModule(ShipModuleDef.AUTOPILOT);
+    const dockModule = this.upgrades.hasShipModule(ShipModuleDef.DOCKING_AUTOPILOT);
     if (!auto && !dockModule) return false;
-    const slop = 30 + (this.upgrades.hasShipModule("radar") ? 70 : 0);
+    const slop = 30 + (this.upgrades.hasShipModule(ShipModuleDef.RADAR) ? 70 : 0);
     const world = this.world;
     if (dockModule
         && world.station.distanceTo(p) - world.station.def.radius < slop) {
-      world.pilot.station(world.station);
+      world.pilot.stationTarget(world.station);
       if (this.gameInput.sliderPointer < 0) {
         this.gameInput.thrustLevel = 0;
         this.hud.throttle = 0;
@@ -1585,6 +1587,23 @@ export class GameApp {
       + "\"}");
   }
 
+  /** Instala DOCKING_AUTOPILOT gratis en la primera ranura NAV libre (una vez). */
+  _grantDockingAutopilot() {
+    const def = ShipModuleDef.byId("DOCKING_AUTOPILOT");
+    if (def == null) return;
+    const loadout = this.upgrades.loadout;
+    if (loadout == null) return;
+    const cls = this.upgrades.shipClass();
+    for (let i = 0; i < loadout.moduleSlots(); i++) {
+      const m = loadout.module(i);
+      if (m != null && String(m).toLowerCase() === def.id.toLowerCase()) return;
+    }
+    const slot = loadout.freeCompatibleSlot(def, cls);
+    if (slot >= 0) {
+      this.upgrades.installShipModule(slot, def);
+    }
+  }
+
   _telemetryLog(event, payload) {
     this.logEvent("{\"event\":\"" + event + "\"," + payload);
   }
@@ -1611,6 +1630,9 @@ export class GameApp {
         this.upgrades.installShipModule(slot, def);
       }
     }
+    // ATRAQUE AUTO por defecto (pedido del usuario): toda compra de nave
+    // instala el módulo de atraque automático en la primera ranura NAV libre.
+    this._grantDockingAutopilot();
     if (this.starterTest && this.interiorScreen.avatar != null) {
       this.interiorScreen.avatar.roomId = "hangar";
       this.interiorScreen.avatar.x = 150;

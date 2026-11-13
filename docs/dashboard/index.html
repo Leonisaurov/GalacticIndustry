@@ -435,7 +435,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-12T19:50:00-06:00",
+    "lastUpdated": "2026-11-12T20:05:00-06:00",
     "lastSessionId": "S-120",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -11347,6 +11347,19 @@
       "outcome": "COMPLETADO",
       "notes": "El joystick del interior vuelve a dibujarse (Y-up propio hudCam) junto con su etiqueta MOVER; npm test 27/27.",
       "document": "docs/sessions/S-126.md"
+    },
+    {
+      "id": "S-127",
+      "date": "2026-11-12T19:53:34-06:00",
+      "agent": "OpenCode / inkling-2-small-free",
+      "title": "Autopilot de atraque por defecto (y bugs del pickTarget)",
+      "summary": "Sesión abierta; pendiente de cierre.",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "outcome": "COMPLETADO",
+      "notes": "ATRAQUE AUTO concedido por defecto en toda compra de nave (D-056). 3 bugs de pickTarget corregidos de paso: pilot.station(->stationTarget), hasShipModule con cadenas y worldPoint como objeto plano. Verificado: tras comprar, slot0=docking y pickTarget en la estación devuelve true.",
+      "document": "docs/sessions/S-127.md"
     }
   ],
   "issues": [
@@ -26125,7 +26138,7 @@
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-12T19:50:00-06:00",
+  "derivadoDe": "2026-11-12T20:05:00-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -26304,7 +26317,7 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-12T19:50:00-06:00",
+    "fecha": "2026-11-12T20:05:00-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"

@@ -66,6 +66,7 @@ Este archivo explica el **contexto** y la **respuesta** de cada decisión. El es
 | D-053 | Destino de `android.jpg` | **APROBADA** (aplicada UPD-015 COMPLETADA 2026-11-12) | Imagen de stock del robot de Android, fuera de la identidad del juego; se descarta y se crea icono propio (T38). Decisión de producto tomada por el usuario en S-120. |
 | D-054 | Portrait-only en la web | **APROBADA** (aplicada UPD-015 COMPLETADA 2026-11-12) | Se mantiene vertical como el nativo; solo opción de pantalla completa. Decisión de producto tomada por el usuario en S-120. |
 | D-055 | PWA/service worker retirada durante la estabilización | **APLICADA** (S-125) | `sw.js` queda como kill-switch (purga cachés y se desregistra); `index.html` sin manifest ni registro; reintroducirla solo al cerrar la estabilización. Decisión de producto tomada por el usuario en S-125. |
+| D-056 | Autopilot de atraque por defecto | **APLICADA** (S-127) | Toda compra de nave instala `DOCKING_AUTOPILOT` ("ATRAQUE AUTO") gratuitamente en la primera ranura NAV compatible; desviación del APK pedida explícitamente por el usuario. Decisión de producto tomada por el usuario en S-127. |
 
 ---
 
@@ -1331,6 +1332,7 @@ análisis (cita literal de cada elección); las seis siguientes tambien las cerr
 | `D-053` | ¿Qué hacer con `android.jpg` (360 KB, sin uso en el código)? | **APROBADA** (usuario) — "Y sobre android.jpg aprovecha y crea un buen icono." | Es stock del robot de Android: se descarta del port y se crea icono propio (T38): nave minera industrial con la paleta D-015 + derivadas favicon/touch/maskable/og:image. |
 | `D-054` | ¿Overlay "gira el dispositivo" en apaisado o permitir horizontal? | **APROBADA** (usuario) — "El juego se juega de manera nativa en vertical, mantenlo en vertical en la web, solo con opcion de pantalla completa." | Portrait-only siempre (aviso en apaisado); la única concesión es Fullscreen API (T30). |
 | `D-055` | ¿Se mantiene la PWA/service worker durante la estabilización del port? | **APROBADA** (usuario) — "Quita lo del worker de cache, hasta que no estabilicemos no lo vuelvas a poner, molesta mucho en desarrollo" | Retirada durante la estabilización: el juego se sirve en caliente (sin caché-first); el kill-switch purga visitas anteriores a la primera carga tras este despliegue; restaurar manifest + registro + cache-first al cerrar la estabilización. Ver `web/README.md` y `UPD-016.md`. |
+| `D-056` | ¿El autopilot de estacionamiento/atracción viene por defecto? | **APROBADA** (usuario) — "Haz que por defecto tenga autopilot de estacionamiento" | Toda compra de nave instala ATRAQUE AUTO (`docking`) gratis en la primera ranura NAV libre; desviación del 1:1 pedida explícitamente. Ver `UPD-016` y `S-127`. |
 
 ---
 
