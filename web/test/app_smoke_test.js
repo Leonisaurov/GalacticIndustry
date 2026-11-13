@@ -50,6 +50,7 @@ import { MemoryStorage } from "../js/save/Storage.js";
 import { GameApp, MENU, INTRO, INTERIOR, DEALER, PLAYING, DOCKED, MARKET, MAP, PAUSED, OVER, DYING, PULL_OUT }
   from "../js/app/GameApp.js";
 import { PART } from "../js/core/ShipConstants.js";
+import { MathUtils } from "../js/gdx/MathUtils.js";
 
 const store = new MemoryStorage();
 const tapQueue = [];
@@ -194,6 +195,60 @@ console.log("== guardado / recarga ==");
   const fresh = new GameApp({ storage: store, font, debug: true });
   fresh.resize(540, 960);
   ok("la partida guardada se carga en pausa", fresh.state === PAUSED || fresh.state === OVER);
+}
+
+console.log("== atraque automático: tras acoplarse, a pie en el INTERIOR ==");
+{
+  // Partida nueva: comprar nave, abordar, y dejar que el ATRAQUE AUTO acopla.
+  const store3 = new MemoryStorage();
+  const app3 = new GameApp({ storage: store3, font, debug: true });
+  app3.resize(540, 960);
+  Gdx.finishFrame();
+  firePointer("pointerdown", { id: 21, x: app3.btnPlay.bounds.x + 10,
+    y: yUpToRaw(app3.btnPlay.bounds.y + app3.btnPlay.bounds.height / 2) });
+  app3.renderFrame(1 / 60);
+  firePointer("pointerup", { id: 21, x: 0, y: 0 });
+  if (app3.state === INTRO) {
+    firePointer("pointerdown", { id: 22, x: app3.intro.btnContinue.bounds.x + 10,
+      y: yUpToRaw(app3.intro.btnContinue.bounds.y + 10) });
+    app3.renderFrame(1 / 60);
+    firePointer("pointerup", { id: 22, x: 0, y: 0 });
+  }
+  // comprar la nave más barata
+  const scr = app3.interiorScreen;
+  scr.avatar.x = 480; scr.avatar.y = 190;  // COMPRAR NAVE (concesionario)
+  scr.update(0);
+  firePointer("pointerdown", { id: 23, x: scr.btnAction.bounds.x + 10,
+    y: yUpToRaw(scr.btnAction.bounds.y + scr.btnAction.bounds.height / 2) });
+  app3.renderFrame(1 / 60);
+  firePointer("pointerup", { id: 23, x: 0, y: 0 });
+  if (app3.state === DEALER) {
+    firePointer("pointerdown", { id: 24, x: app3.dealerScreen.btnBuy.bounds.x + 10,
+      y: yUpToRaw(app3.dealerScreen.btnBuy.bounds.y + app3.dealerScreen.btnBuy.bounds.height / 2) });
+    app3.renderFrame(1 / 60);
+    firePointer("pointerup", { id: 24, x: 0, y: 0 });
+  }
+  // abordar desde el hangar
+  scr.avatar.x = 150; scr.avatar.y = 470;
+  scr.update(0);
+  firePointer("pointerdown", { id: 25, x: scr.btnAction.bounds.x + 10,
+    y: yUpToRaw(scr.btnAction.bounds.y + scr.btnAction.bounds.height / 2) });
+  app3.renderFrame(1 / 60);
+  firePointer("pointerup", { id: 25, x: 0, y: 0 });
+  for (let i = 0; i < 200 && app3.state !== PLAYING; i++) app3.renderFrame(1 / 60);
+  ok("la nave está lista; en PLAYING con ATRAQUE AUTO", app3.state === PLAYING);
+  // Teleport al comienzo del corredor (en eje, 900 u por debajo) y dejar que
+  // el piloto haga la llegada completa; como en el test de autopilot.
+  const st = app3.world.station;
+  app3.world.ship.pos.set(st.pos.x, st.pos.y - 900);
+  app3.world.ship.heading = 90;
+  app3.world.ship.dir.set(0, 1);
+  app3.world.ship.vel.set(0, 0);
+  app3.world.pilot.stationTarget(st);
+  for (let i = 0; i < 60 * 240 && !app3.world.ship.docked; i++) app3.renderFrame(1 / 60);
+  ok("atraque automático acopla a la nodriza", app3.world.ship.docked);
+  ok("tras el atraque, a pie en el INTERIOR (no el menú rápido DOCKED)",
+    app3.state === INTERIOR);
 }
 
 console.log("== telemetría acumulada ==");

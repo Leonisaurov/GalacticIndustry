@@ -7,30 +7,40 @@ set -eu
 ADB="${ADB:-adb}"
 PKG="com.example.harness"
 
+# multi-dispositivo: si hay varios y no se fijó ADB, fallar con aviso claro
+# NB: ADB puede llevar argumentos (ej. ADB="adb -s SERIAL"); se expande sin comillas.
+if [ "${ADB:-adb}" = "adb" ] && [ "$(adb devices | tail -n +2 | grep -cE '(device|emulator)$')" -gt 1 ]; then
+  echo "harness.sh: hay más de un dispositivo ADB conectado." >&2
+  echo "  Usa: ADB='adb -s SERIAL' tools/harness.sh … o desconecta el que no quieras." >&2
+  echo "  Dispositivos:" >&2
+  adb devices -l | sed 's/^/    /' >&2
+  exit 2
+fi
+
 cmd="${1:-help}"
 case "$cmd" in
   launch)
     shift
-    "$ADB" shell am force-stop "$PKG" >/dev/null 2>&1 || true
+    $ADB shell am force-stop "$PKG" >/dev/null 2>&1 || true
     if [ $# -ge 1 ]; then
-      "$ADB" shell am start -n "$PKG/.MainActivity" -e url "$1" >/dev/null
+      $ADB shell am start -n "$PKG/.MainActivity" -e url "$1" >/dev/null
     else
-      "$ADB" shell am start -n "$PKG/.MainActivity" >/dev/null
+      $ADB shell am start -n "$PKG/.MainActivity" >/dev/null
     fi
     echo "harness lanzado"
     ;;
   reload)
-    "$ADB" shell am broadcast -a com.example.harness.RELOAD
+    $ADB shell am broadcast -a com.example.harness.RELOAD
     ;;
   shot)
     PICTURES=/sdcard/Pictures
-    before=$("$ADB" shell "ls -1 $PICTURES/harness-*.jpg 2>/dev/null | wc -l" | tr -d '\r' || true)
-    "$ADB" shell am broadcast -a com.example.harness.SHOT >/dev/null
+    before=$($ADB shell "ls -1 $PICTURES/harness-*.jpg 2>/dev/null | wc -l" | tr -d '\r' || true)
+    $ADB shell am broadcast -a com.example.harness.SHOT >/dev/null
     i=0
     while [ $i -lt 40 ]; do
-      now=$("$ADB" shell "ls -1 $PICTURES/harness-*.jpg 2>/dev/null | wc -l" | tr -d '\r' || true)
+      now=$($ADB shell "ls -1 $PICTURES/harness-*.jpg 2>/dev/null | wc -l" | tr -d '\r' || true)
       if [ "${now:-0}" -gt "${before:-0}" ]; then
-        file=$("$ADB" shell "ls -t $PICTURES/harness-*.jpg | head -1" | tr -d '\r' || true)
+        file=$($ADB shell "ls -t $PICTURES/harness-*.jpg | head -1" | tr -d '\r' || true)
         echo "shot: $file"; exit 0
       fi
       sleep 0.5; i=$((i + 1))
@@ -44,11 +54,11 @@ case "$cmd" in
     FILES_DIR=/sdcard/Android/data/com.example.harness/files
     # El JS viaja base64 para no pelear con el split de argumentos del shell del dispositivo.
     b64=$(printf '%s' "$expr" | base64 -w0)
-    "$ADB" shell rm -f "$FILES_DIR/harness-eval.txt" 2>/dev/null || true
-    "$ADB" shell am broadcast -a com.example.harness.EVAL -e js_b64 "$b64" >/dev/null
+    $ADB shell rm -f "$FILES_DIR/harness-eval.txt" 2>/dev/null || true
+    $ADB shell am broadcast -a com.example.harness.EVAL -e js_b64 "$b64" >/dev/null
     i=0
     while [ $i -lt 40 ]; do
-      out=$("$ADB" shell "cat $FILES_DIR/harness-eval.txt 2>/dev/null" || true)
+      out=$($ADB shell "cat $FILES_DIR/harness-eval.txt 2>/dev/null" || true)
       if [ -n "$out" ]; then echo "EVAL:$out"; exit 0; fi
       sleep 0.5; i=$((i + 1))
     done
@@ -56,14 +66,14 @@ case "$cmd" in
     ;;
   panel)
     mode="${2:-toggle}"
-    "$ADB" shell am broadcast -a com.example.harness.PANEL -e panel "$mode"
+    $ADB shell am broadcast -a com.example.harness.PANEL -e panel "$mode"
     ;;
   logs)
     n="${2:-40}"
-    "$ADB" logcat -d -s WebHarness | tail -"$n"
+    $ADB logcat -d -s WebHarness | tail -"$n"
     ;;
   clear)
-    "$ADB" shell am broadcast -a com.example.harness.CLEAR
+    $ADB shell am broadcast -a com.example.harness.CLEAR
     ;;
   help|*)
     cat <<'EOF'

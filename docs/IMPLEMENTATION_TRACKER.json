@@ -4,7 +4,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-13T19:30:00-06:00",
+    "lastUpdated": "2026-11-13T19:45:00-06:00",
     "lastSessionId": "S-120",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -11098,6 +11098,19 @@
       "outcome": "COMPLETADO",
       "notes": "Harness rehecho: consola en-app (LOG), acciones adb (EVAL/SHOT/RELOAD/PANEL/CLEAR) y tools/harness.sh. Fix crítico: state is not defined en _onControl (referencia a state sin declarar en el ambito) — clave por la cual el juego crasheaba en cualquier toque en el vacío. npm test 28/28; pruebas en teléfono OK.",
       "document": "docs/sessions/S-140.md"
+    },
+    {
+      "id": "S-141",
+      "date": "2026-11-13T14:52:53-06:00",
+      "agent": "OpenCode / inkling-2-small-free",
+      "title": "Atracque/saddock: auto dock lands in INTERIOR (on foot), not DOCKED quick menu",
+      "summary": "Sesión abierta; pendiente de cierre.",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "outcome": "COMPLETADO",
+      "notes": "Ajuste tras feedback del usuario: el atraque automático termina en el INTERIOR a pie (igual que el acople manual por PULL_IN), no en la pantalla DOCKED de menú rápido. Regresión en app_smoke_test; npm test 28/28.",
+      "document": "docs/sessions/S-141.md"
     }
   ],
   "issues": [

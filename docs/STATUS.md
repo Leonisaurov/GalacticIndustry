@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-13T19:30:00-06:00 |
+| Última actualización | 2026-11-13T19:45:00-06:00 |
 | Última sesión registrada | S-120 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
@@ -57,9 +57,9 @@
 
 ## Últimas sesiones
 
+- `S-141` · 2026-11-13T14:52:53-06:00 · Atracque/saddock: auto dock lands in INTERIOR (on foot), not DOCKED quick menu · [registro](sessions/S-141.md)
 - `S-140` · 2026-11-13T12:54:59-06:00 · Harness: consola en-app y control por am/tools/harness.sh; fix _onControl (state is not defined) · [registro](sessions/S-140.md)
 - `S-139` · 2026-11-13T12:26:10-06:00 · UPD-018 ajuste: la camara del interior siempre pegada al avatar · [registro](sessions/S-139.md)
-- `S-138` · 2026-11-13T12:15:39-06:00 · Harness dev-mode sin cache; nocache_serve :8000 · [registro](sessions/S-138.md)
 
 ## Referencias
 

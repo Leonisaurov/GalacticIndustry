@@ -769,8 +769,13 @@ export class GameApp {
   _updatePlaying(dt) {
     // Entrada automática por la boca de atraque
     if (this._isDockAuto()) {
-      this.state = DOCKED;
-      this.layout();
+      this.resetControls();
+      this.bankCoins();
+      if (this.world.dockedAtPlayer) {
+        this.enterInterior();
+      } else {
+        this.enterMothershipInterior();
+      }
       this.playSfx("DOCK");
       this.saveRun();
       this.logEvent("{\"event\":\"dock\",\"auto\":true}");
@@ -917,13 +922,11 @@ export class GameApp {
     if (this.world.ship.docked && this.state === PLAYING) {
       this.resetControls();
       this.bankCoins();
-      this.state = DOCKED;
       if (this.world.dockedAtPlayer) {
-        this.managementScreen.enter();
+        this.enterInterior();
       } else {
-        this.stationScreen.enter();
+        this.enterMothershipInterior();
       }
-      this.layout();
       this.playSfx("DOCK");
       this.saveRun();
       this.logEvent("{\"event\":\"dock\",\"auto\":true}");
