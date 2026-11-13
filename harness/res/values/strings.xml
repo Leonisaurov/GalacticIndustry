@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WebHarness</string>
+    <string name="harness_exit">Salir</string>
+    <string name="harness_reload">Recargar</string>
+    <string name="harness_target">Objetivo</string>
+    <string name="harness_capture">Captura</string>
+</resources>

@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-12T22:10:00-06:00 |
+| Última actualización | 2026-11-12T22:20:00-06:00 |
 | Última sesión registrada | S-120 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
@@ -55,9 +55,9 @@
 
 ## Últimas sesiones
 
+- `S-131` · 2026-11-12T22:10:28-06:00 · WebHarness: navegador fullscreen de la build web en el teléfono · [registro](sessions/S-131.md)
 - `S-130` · 2026-11-12T21:52:10-06:00 · Port web: gradiente de fondo invertido (suY flip en _gradientQuad) · [registro](sessions/S-130.md)
 - `S-129` · 2026-11-12T21:10:29-06:00 · Interior: el joystick no mueve al avatar (updateJoystick no se llamaba) · [registro](sessions/S-129.md)
-- `S-128` · 2026-11-12T19:56:43-06:00 · Estabilización: registrar en el plan las correcciones S-125..S-127 · [registro](sessions/S-128.md)
 
 ## Referencias
 

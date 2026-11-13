@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#05070c">
+
+    <WebView
+        android:id="@+id/web"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Barra mínima translúcida en la esquina superior derecha -->
+    <LinearLayout
+        android:id="@+id/bar"
+        android:orientation="horizontal"
+        android:layout_width="wrap_content"
+        android:layout_height="36dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="2dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="4dp"
+        android:background="#66000000"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/url"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#9Fffffff"
+            android:textSize="10sp"
+            android:maxLines="1"
+            android:ellipsize="middle"
+            android:maxWidth="220dp"
+            android:gravity="center_vertical" />
+
+        <Button
+            android:id="@+id/reload"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:padding="2dp"
+            android:text="R"
+            android:textSize="10sp"
+            android:textColor="#FFFFFF"
+            android:background="#55000000" />
+
+        <Button
+            android:id="@+id/capture"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:padding="2dp"
+            android:layout_marginStart="2dp"
+            android:text="CAP"
+            android:textSize="10sp"
+            android:textColor="#FFFFFF"
+            android:background="#55104040" />
+
+        <Button
+            android:id="@+id/exit"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:padding="2dp"
+            android:layout_marginStart="2dp"
+            android:text="✕"
+            android:textSize="11sp"
+            android:textColor="#FFFFFF"
+            android:background="#55305020" />
+    </LinearLayout>
+</FrameLayout>

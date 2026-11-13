@@ -6,7 +6,7 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-12T22:10:00-06:00",
+      "lastUpdated": "2026-11-12T22:20:00-06:00",
       "lastSessionId": "S-120",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
@@ -10970,6 +10970,19 @@
         "outcome": "COMPLETADO",
         "notes": "Gradiente de cielo invertido por el flip y en _gradientQuad. Corregido intercambiando filas; npm test 27/27; verificado en captura teléfono real.",
         "document": "docs/sessions/S-130.md"
+      },
+      {
+        "id": "S-131",
+        "date": "2026-11-12T22:10:28-06:00",
+        "agent": "OpenCode / inkling-2-small-free",
+        "title": "WebHarness: navegador fullscreen de la build web en el teléfono",
+        "summary": "Sesión abierta; pendiente de cierre.",
+        "tasks": [],
+        "files": [],
+        "tests": [],
+        "outcome": "COMPLETADO",
+        "notes": "WebHarness → WebView fullscreen inmersivo, barra mínima con R/CAP/✕; carga URL por defecto o intent extra; verificado en teléfono.",
+        "document": "docs/sessions/S-131.md"
       }
     ],
     "issues": [
@@ -26090,7 +26103,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-12T22:10:00-06:00",
+    "derivadoDe": "2026-11-12T22:20:00-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -26279,7 +26292,7 @@
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-12T22:10:00-06:00",
+      "fecha": "2026-11-12T22:20:00-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",
