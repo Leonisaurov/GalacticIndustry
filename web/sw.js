@@ -3,7 +3,7 @@
 // el juego vive detrás de una caché-first y un visitante que ya tenga la
 // versión anterior no vería los cambios hasta la nueva purga de cachés.
 // Activa purge de caches antiguos y reclama clientes (skipWaiting + claim).
-const CACHE = "asteroides-web-v2";
+const CACHE = "asteroides-web-v3";
 
 const PRECACHE = [
   "/assets/audio/alarm.wav",
