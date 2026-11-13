@@ -57,6 +57,7 @@ No leas todas las fichas ni todo `MASTER_PLAN.md` para una sola tarea.
 | Audio y música | Implementado (local) | [audio](systems/audio.md) | `AudioService.java`, `assets/audio/` | `MASTER_PLAN.md` §11.5 | D-009 | T-1104, T-1108 | `19_audio`, `21_music` |
 | Persistencia y guardado | Implementado | [persistence](systems/persistence.md) | `SaveService.java`, `SaveCodec.java`, `GameSession.java` | `MASTER_PLAN.md` §11.3 | D-008 | T-104, T-505, T-605, T-803, T-905 | `01_logic`, `16_universe` |
 | Web (port 1:1) | Implementado | [web](systems/web.md) | `web/js/**` (gdx-mini, core, render, screens, ui, app, shell, audio, input) | `web/README.md`, `updates/UPD-015.md` | D-049…D-054 | UPD-015 (T01…T41) | `node web/selftest/selftest.js`, `npm test`, `node web/test/smoke.js` |
+| WebHarness (pruebas en teléfono) | Implementado (herramienta) | [harness/README.md](../harness/README.md) | `harness/src/**`, `harness/res/**` | `harness/README.md` | D-054, D-049 | S-131 | `adb install -r harness/build/app.apk && adb shell am start -n com.example.harness/.MainActivity` |
 | Accesibilidad y localización | Parcial | [accessibility](systems/accessibility.md) | `MyGame.java`, `UiKit.java` | `reference/arquitectura.md` §Accesibilidad; `reference/convenciones.md` | — | T-1106 | `20_accessibility`, `22_ui_polish` |
 | Facciones, combate y online | Aplazado | [deferred](systems/deferred.md) | — (no implementado) | `MASTER_PLAN.md` §11.6 | D-012 | T-107, T-1103 | — |
 

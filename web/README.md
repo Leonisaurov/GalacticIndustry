@@ -159,6 +159,29 @@ No se publican fuentes de Android, SDKs ni secretos.
   juego) carga en web; y viceversa.
 - Exportar/importar save desde la pausa (botones de exportar/importar).
 
+## Probar en un teléfono real — WebHarness
+
+Para ver y probar el juego en un teléfono físico sin pelearse con el chrome
+del navegador (fullscreen, toasts, barras), existe la app `WebHarness`: un
+WebView fullscreen inmersivo y minimalista que abre esta build desde
+`http://127.0.0.1:8000/web/index.html?richman=1` (o cualquier otra URL con
+`-e url "…"`). Ver `harness/README.md` para build/instalación/uso.
+
+```sh
+# servidor en 8000 con web/ como raíz (un solo terminal)
+cd web && python3 -m http.server 8000 --bind 0.0.0.0
+
+# USB al teléfono
+adb reverse tcp:8000 tcp:8000
+
+# lanzar (desde la raíz del repo)
+adb shell am start -n com.example.harness/.MainActivity
+```
+
+Botones de la barra superior mínima: **R** (recargar), **CAP** (captura a
+la galería), **✕** (salir). Útil para verificar la paridad 1:1 con el APK en
+el dispositivo (dimensiones, HUD, fuentes) sin interferencias del navegador.
+
 ## Relación con la versión Android
 
 El proyecto Android **no se toca** durante el port. El web es la plataforma de

@@ -89,6 +89,11 @@ tools/run-tests.sh --list
 tools/run-tests.sh 01_logic 04_autopilot
 tools/run-tests.sh --tools
 
+# Web (port) — probar en el teléfono via adb reverse
+cd web && python3 -m http.server 8000 --bind 0.0.0.0 &
+adb reverse tcp:8000 tcp:8000
+adb shell am start -n com.example.harness/.MainActivity
+
 # Continuidad y panel
 python3 tools/continuity.py status
 python3 tools/continuity.py doctor
