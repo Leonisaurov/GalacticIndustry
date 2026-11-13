@@ -102,7 +102,10 @@ dependencias: cualquier directorio con `index.html` sirve.
 ### PWA y modo offline (UPD-015-T39)
 
 `web/manifest.webmanifest` fuerza `portrait` y referencia los iconos T38.
-El service worker `web/sw.js` (cache-first versionada, `asteroides-web-v1`)
+El service worker `web/sw.js` (cache-first versionada, `asteroides-web-v2`).
+**Regla de despliegue:** cada release sube el número de `CACHE` (y el panel
+checklist de publicación lo incluye) o los jugadores que ya tienen la
+versión anterior no verían los cambios.
 precachea los 146 estáticos del juego: tras la primera carga, **el juego
 arranca y se juega sin red**.
 
@@ -134,6 +137,9 @@ No se publican fuentes de Android, SDKs ni secretos.
       sigue vigente (regenerar capturas con `?shot=<pantalla>` si cambió el HUD).
 - [ ] `docs/reports/`
       `UPD-015-T35-paridad-visual.md` aprobado por el usuario.
+- [ ] **Bump de `CACHE` en `web/sw.js`** (asteroides-web-vN → N+1) si el
+      despliegue cambia cualquier fichero estático; sin bump los visitantes
+      existentes ven la versión anterior (cache-first).
 - [ ] `surge web/` ejecutado **solo con autorización explícita del usuario**
       (D-051), con el dominio elegido.
 - [ ] Tras publicar: verificar el enlace desde un dispositivo/red real y

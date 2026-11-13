@@ -1,7 +1,9 @@
-// ASTEROIDES · Web — Service Worker (UPD-015-T39).
-// Cache-first versionada de todos los estáticos; el juego carga y corre offline
-// tras la primera visita. Sin dependencias.
-const CACHE = "asteroides-web-v1";
+// ASTEROIDES · Web — Service Worker (UPD-015-T39, cache-first versionada).
+// IMPORTANTE: en cada despliegue hay que subir el número de CACHE —
+// el juego vive detrás de una caché-first y un visitante que ya tenga la
+// versión anterior no vería los cambios hasta la nueva purga de cachés.
+// Activa purge de caches antiguos y reclama clientes (skipWaiting + claim).
+const CACHE = "asteroides-web-v2";
 
 const PRECACHE = [
   "/assets/audio/alarm.wav",
@@ -147,8 +149,8 @@ const PRECACHE = [
   "/js/ui/HudView.js",
   "/js/ui/PlayHud.js",
   "/js/ui/UiKit.js",
-  "/package.json",
   "/manifest.webmanifest",
+  "/package.json",
   "/sw.js",
 ];
 
@@ -172,6 +174,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // sw.js NUNCA sirve obsoleto (el navegador lo actualiza solo):
   event.respondWith(
     caches.match(request, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
