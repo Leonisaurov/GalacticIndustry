@@ -89,7 +89,7 @@ const lerpAngle = (from, to, alpha) => {
 // Zoom del port web (UPD-018, D-057): botones +/- acotados (el APK no los
 // tiene). >1 aleja (OrthographicCamera.zoom), <1 acerca. Ver UPD-018.
 const ZOOM_MIN = 0.55;   // acercar como máximo (~1.8x)
-const ZOOM_MAX = 2.4;    // alejar como máximo (campo más amplio)
+const ZOOM_MAX = 1.0;    // nada de ver más que la vista normal (multijugador)
 const ZOOM_STEP = 1.25;  // factor por pulsación
 
 export class GameApp {

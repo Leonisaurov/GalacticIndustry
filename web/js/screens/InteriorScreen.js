@@ -39,7 +39,8 @@ export function interiorCamera(sceneMinX, sceneMaxX, sceneMinY, sceneMaxY,
   // Zoom natural (como el APK) y acotación del zoom del jugador (UPD-018):
   const naturalZoom = wholeScene ? Math.max(0.9, fit) : 1.45;
   const minZoom = naturalZoom * 0.5;
-  const maxZoom = wholeScene ? naturalZoom : Math.max(naturalZoom, fit);
+  // Nunca alejarse más allá del encuadre natural (fair play multijugador).
+  const maxZoom = naturalZoom;
   const zoom = MathUtils.clamp(naturalZoom * userZoom, minZoom, maxZoom);
   const cxScene = (sceneMinX + sceneMaxX) * 0.5;
   const cyScene = (sceneMinY + sceneMaxY) * 0.5;

@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-13T20:35:00-06:00 |
+| Última actualización | 2026-11-13T21:15:00-06:00 |
 | Última sesión registrada | S-120 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
@@ -59,9 +59,9 @@
 
 ## Últimas sesiones
 
+- `S-143` · 2026-11-13T15:12:35-06:00 · Ajuste zoom: nada de ver mas que la vista normal (exterior e interior) por multijugador · [registro](sessions/S-143.md)
 - `S-142` · 2026-11-13T14:59:28-06:00 · UPD-020: 2 zooms independientes y persistidos (analisis, sin codigo) · [registro](sessions/S-142.md)
 - `S-141` · 2026-11-13T14:52:53-06:00 · Atracque/saddock: auto dock lands in INTERIOR (on foot), not DOCKED quick menu · [registro](sessions/S-141.md)
-- `S-140` · 2026-11-13T12:54:59-06:00 · Harness: consola en-app y control por am/tools/harness.sh; fix _onControl (state is not defined) · [registro](sessions/S-140.md)
 
 ## Referencias
 

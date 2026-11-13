@@ -4,7 +4,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-13T20:35:00-06:00",
+    "lastUpdated": "2026-11-13T21:15:00-06:00",
     "lastSessionId": "S-120",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -11124,6 +11124,19 @@
       "outcome": "EN_PROGRESO",
       "notes": "Análisis completo de los 2 zooms: existen como campos separados (GameApp.userZoom exterior [0.55,2.4] / InteriorScreen.userZoom interior [0.40,2.0]) pero ninguno persiste en el guardado v3. Plan UPD-020 en el tracker (T01 persistencia, T02 verificación). Sin código aún. Harness relanzado en SM-G781U tras reconexión (adb reverse re-añadido): EVAL state=14.",
       "document": "docs/sessions/S-142.md"
+    },
+    {
+      "id": "S-143",
+      "date": "2026-11-13T15:12:35-06:00",
+      "agent": "OpenCode / inkling-2-small-free",
+      "title": "Ajuste zoom: nada de ver mas que la vista normal (exterior e interior) por multijugador",
+      "summary": "Sesión abierta; pendiente de cierre.",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "outcome": "COMPLETADO",
+      "notes": "Ajuste tras feedback del usuario (fair play multijugador): nada de ver más que la vista normal, ni fuera ni dentro. ZOOM_MAX 2.4 → 1.0; interior maxZoom = naturalZoom. npm test 28/28.",
+      "document": "docs/sessions/S-143.md"
     }
   ],
   "issues": [
