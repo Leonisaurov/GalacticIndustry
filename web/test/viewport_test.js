@@ -24,12 +24,12 @@ ok("aspecto 9/20 del APK", Math.abs(DESIGN_ASPECT - 0.45) < 1e-12);
 }
 
 console.log("== devicePixelRatio ==");
-ok("tope 2", effectiveDpr(3) === DPR_MAX);
+ok("tope 3", effectiveDpr(4) === DPR_MAX && effectiveDpr(3) === DPR_MAX);
 ok("mínimo 1", effectiveDpr(0.5) === 1);
 ok("DPR 2 conserva", effectiveDpr(2) === 2);
 {
-  const buf = bufferSize(1080, 2400, 3);
-  ok("buffer con tope DPR 2", buf.width === 2160 && buf.height === 4800 && buf.dpr === 2);
+  const buf = bufferSize(1080, 2400, 4);
+  ok("buffer con tope DPR 3", buf.width === 3240 && buf.height === 7200 && buf.dpr === 3);
   const css = bufferSize(1080, 2400, 1);
   ok("buffer CSS 1:1 con DPR 1", css.width === 1080 && css.height === 2400);
 }

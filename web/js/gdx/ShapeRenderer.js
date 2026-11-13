@@ -91,6 +91,7 @@ export class ShapeRenderer {
     if (!ctx || width <= 0 || height <= 0) return;
     ctx.save();
     ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(_gradientQuad(cBL, cBR, cTR, cTL), x, y, width, height);
     ctx.restore();
   }

@@ -1,9 +1,9 @@
-// Carcasa de plataforma (T30): tamaño con devicePixelRatio (tope 2), letterbox
+// Carcasa de plataforma (T30): tamaño con devicePixelRatio (tope 3, como la densidad 3 del teléfono), letterbox
 // vertical (canvas en la proporción de diseño del APK), overlay apaisado
 // mediante CSS + Fullscreen API + supresión de contextmenu.
 // La proporción 9:20 coincide con la captura de referencia del APK (1080x2400).
 export const DESIGN_ASPECT = 9 / 20;
-export const DPR_MAX = 2;
+export const DPR_MAX = 3;
 
 /** Caja del canvas CSS que encaja en (winW x winH) manteniendo el aspecto. */
 export function portraitBox(winW, winH) {

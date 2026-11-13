@@ -22,6 +22,11 @@ export class Gdx {
 
   static init(canvas, { dpr = 1 } = {}) {
     Gdx.ctx = canvas.getContext("2d", { alpha: false });
+    // Filtrado lineal de GPU (como el suavizado de libGDX) en todos los draws.
+    if (Gdx.ctx) {
+      Gdx.ctx.imageSmoothingEnabled = true;
+      Gdx.ctx.imageSmoothingQuality = "high";
+    }
     const graphics = {
       _canvas: canvas,
       _lastT: 0,
