@@ -49,3 +49,17 @@ Android Chrome tapando el juego).
 - El harness pone `android:supportsScreens=small/normal/large/xlarge` para
   que Android no fuerce el modo compatibilidad a ningún tamaño.
 - `adb reverse` se reinicia con `adb reverse --remove-all` o al reiniciar adb.
+
+## Modo desarrollo: sin caché (S-137)
+
+El harness es una herramienta de desarrollo y **nunca debe servir contenido
+cacheado**: la WebView se configura con `LOAD_NO_CACHE`; cada arranque y
+cada **R** purgan la caché (`clearCache`) y recargan con cache-buster
+(`&cb=…`). Sin esto, `python -m http.server` no manda `Cache-Control` y
+la WebView podía servir el JS viejo durante días aunque el build hubiera
+cambiado — por eso el servidor de desarrollo (:8000) también es
+`tools/nocache_serve.py` (sirve sin caché).
+
+Si aún así se viera comportamiento antiguo: Ajustes → Apps → WebHarness →
+Almacenamiento → Borrar datos (nada importante se pierde: el modo
+`?richman=1` no guarda partida).

@@ -67,6 +67,11 @@ public class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         s.setBuiltInZoomControls(false);
         s.setSupportZoom(false);
+        // Harness de desarrollo: nunca servir contenido cacheado — la WebView
+        // podría servir el JS viejo durante días (caché heurística) aunque el
+        // servidor traiga un build nuevo. Siempre pedir a la red.
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        web.clearCache(true);
         web.setBackgroundColor(Color.parseColor("#05070c"));
 
         web.setWebViewClient(new WebViewClient() {
@@ -83,7 +88,12 @@ public class MainActivity extends Activity {
 
         Button reload = findViewById(R.id.reload);
         reload.setOnClickListener(v -> {
-            web.reload();
+            web.clearCache(true);
+            web.clearHistory();
+            // cache-buster en la propia URL: garantiza JS nuevo aunque la
+            // caché del disco sobreviviera al clearCache.
+            String sep = targetUrl.contains("?") ? "&" : "?";
+            web.loadUrl(targetUrl + sep + "cb=" + System.currentTimeMillis());
             Toast.makeText(this, "recargando…", Toast.LENGTH_SHORT).show();
         });
 

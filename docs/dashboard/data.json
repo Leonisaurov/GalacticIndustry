@@ -6,7 +6,7 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-13T18:15:00-06:00",
+      "lastUpdated": "2026-11-13T18:30:00-06:00",
       "lastSessionId": "S-120",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
@@ -11048,6 +11048,32 @@
         "outcome": "COMPLETADO",
         "notes": "Ajuste tras feedback del usuario: el deslizamiento de la cámara interior hacia el avatar era demasiado lento (40% por toque); ahora se completa en 1-2 toques (tIn = (natural−zoom)/(natural·0.22)). interior_test actualizado; npm test 28/28.",
         "document": "docs/sessions/S-136.md"
+      },
+      {
+        "id": "S-137",
+        "date": "2026-11-13T12:15:21-06:00",
+        "agent": "OpenCode / inkling-2-small-free",
+        "title": "Harness dev-mode sin cache; nocache_serve en :8000 y por que R no servia JS nuevo",
+        "summary": "Sesión abierta; pendiente de cierre.",
+        "tasks": [],
+        "files": [],
+        "tests": [],
+        "outcome": "COMPLETADO",
+        "notes": "Sesión duplicada por doble llamada a new-session; contenido consolidado en S-138 (harness dev-mode sin caché; nocache_serve de :8000).",
+        "document": "docs/sessions/S-137.md"
+      },
+      {
+        "id": "S-138",
+        "date": "2026-11-13T12:15:39-06:00",
+        "agent": "OpenCode / inkling-2-small-free",
+        "title": "Harness dev-mode sin cache; nocache_serve :8000",
+        "summary": "Sesión abierta; pendiente de cierre.",
+        "tasks": [],
+        "files": [],
+        "tests": [],
+        "outcome": "COMPLETADO",
+        "notes": "WebHarness en modo desarrollo (LOAD_NO_CACHE + clearCache en arranque y en R con cache-buster); :8000 sirve sin caché vía tools/nocache_serve.py; causa real del 'zoom no sigue al personaje' en todos los reportes del usuario: JS cacheado en la WebView desde la primera build.",
+        "document": "docs/sessions/S-138.md"
       }
     ],
     "issues": [
@@ -26774,7 +26800,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-13T18:15:00-06:00",
+    "derivadoDe": "2026-11-13T18:30:00-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -26977,7 +27003,7 @@
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-13T18:15:00-06:00",
+      "fecha": "2026-11-13T18:30:00-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",
