@@ -77,7 +77,7 @@ Parámetros de URL (solo desarrollo; no son parte del juego):
 |---|---|
 | `?debug=1` | Activa telemetría y atajos T/Y (salto de sector). |
 | `?smoke=1` | Ejecuta el humo en navegador y vuelca el informe en el DOM. |
-| `?richman=1` | «Rico pero mortal»: partida con dinero (casi) infinito y bodega cargada para revisar compra/venta. La partida vive en `MemoryStorage` (no toca tu guardado real). El casco y el O2 no se tocan: **el juego sigue siendo letal**. |
+| `?richman=1` | «Rico pero mortal»: partida de cero (nodriza → intro → concesionario) con dinero (casi) infinito para revisar compra/venta. Al comprar la primera nave la bodega se carga y el depósito se rellena (en memoria, `MemoryStorage` — no toca tu guardado real). El casco y el O2 no se tocan: **el juego sigue siendo letal**. |
 | `?shot=<nombre>` | Escenarios deterministas de captura para la paridad visual (T35). |
 
 ```sh
