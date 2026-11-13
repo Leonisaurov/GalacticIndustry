@@ -86,6 +86,12 @@ const lerpAngle = (from, to, alpha) => {
   return from + diff * Math.min(1, alpha);
 };
 
+// Zoom del port web (UPD-018, D-057): botones +/- acotados (el APK no los
+// tiene). >1 aleja (OrthographicCamera.zoom), <1 acerca. Ver UPD-018.
+const ZOOM_MIN = 0.55;   // acercar como máximo (~1.8x)
+const ZOOM_MAX = 2.4;    // alejar como máximo (campo más amplio)
+const ZOOM_STEP = 1.25;  // factor por pulsación
+
 export class GameApp {
   /**
    * @param opts.storage almacenamiento de guardado (BrowserStorage por defecto; MemoryStorage en tests)
@@ -99,6 +105,8 @@ export class GameApp {
     // --- viewports y cámaras ---
     this.worldCam = new OrthographicCamera();
     this.worldView = new ExtendViewport(MIN_W, MIN_H, this.worldCam);
+    /** Zoom del jugador (botones +/-). 1 = como el APK. */
+    this.userZoom = 1;
     this.hudCam = new OrthographicCamera();
     this.hudView = new ScreenViewport(this.hudCam);
 
@@ -240,6 +248,9 @@ export class GameApp {
     this.btnRadar = new Button("RADAR", navMid + 3 * u, pad, navBtnW, 44 * u);
     this.btnBuildBase = new Button("CONSTRUIR BASE", cx + bw * 0.05, h * 0.54,
       bw * 0.9, 46 * u);
+    // Zoom acotado (UPD-018): acercar/alejar el mundo con +/- (no existe en el APK).
+    this.btnZoomIn = new Button("", w - pad - 54 * u, h * 0.5 + 8 * u, 54 * u, 54 * u);
+    this.btnZoomOut = new Button("", w - pad - 54 * u, h * 0.5 - 62 * u, 54 * u, 54 * u);
 
     // Botón contextual del interior
     const interiorW = Math.min(w * 0.62, 300 * u);
@@ -369,7 +380,7 @@ export class GameApp {
     this.world.pilot.cancel();
     this.deathTimer = 0;
     this.overCoins = 0;
-    this.worldCam.zoom = 1;
+    this.worldCam.zoom = this.userZoom;
     if (!this.runActive) {
       if (this.legacySaves != null && this.legacySaves.hasSave()) {
         this.startNewCharacter();
@@ -420,7 +431,7 @@ export class GameApp {
     this.world.pilot.cancel();
     this.deathTimer = 0;
     this.overCoins = 0;
-    this.worldCam.zoom = 1;
+    this.worldCam.zoom = this.userZoom;
     const legacyLoaded = this.loadLegacyWorld();
     this.session.profile.startNewCharacter(this._nextCharacterId(), PlayerProfile.DEFAULT_NAME);
     this.session.beginStarterFlow(!legacyLoaded);
@@ -811,6 +822,17 @@ export class GameApp {
       return;
     }
 
+    // Zoom acotado (UPD-018): botones +/- consumen el toque (no disparan).
+    if (this.tapped(this.btnZoomIn)) {
+      this._zoom(1 / ZOOM_STEP);
+      return;
+    }
+
+    if (this.tapped(this.btnZoomOut)) {
+      this._zoom(ZOOM_STEP);
+      return;
+    }
+
     if (this._canRescue() && this.tapped(this.btnRescue)) {
       this.bankCoins();
       if (this.rescue.request(this.world, this.session.pilot)) {
@@ -1012,11 +1034,18 @@ export class GameApp {
       || (this.upgrades.loadout.hasRadar() && this._tapHit(this.btnRadar, i))
       || (this._canRecoverLegacy() && this._tapHit(this.btnRecover, i))
       || (this._canDock() && this._tapHit(this.btnDock, i))
-      || (this._canRescue() && this._tapHit(this.btnRescue, i));
+      || (this._canRescue() && this._tapHit(this.btnRescue, i))
+      || (state === PLAYING && this._tapHit(this.btnZoomIn, i))
+      || (state === PLAYING && this._tapHit(this.btnZoomOut, i));
   }
 
   _tapHit(btn, i) {
     return this.gameInput.pointerIn(btn.bounds, i);
+  }
+
+  /** Aplica el factor de zoom del jugador (acercamiento/alejamiento acotado). */
+  _zoom(factor) {
+    this.userZoom = MathUtils.clamp(this.userZoom * factor, ZOOM_MIN, ZOOM_MAX);
   }
 
   _worldPoint(i) {
@@ -1393,10 +1422,10 @@ export class GameApp {
     const sy = shake > 0.01 ? Math.cos(time * 91) * shake * 0.7 : 0;
     const camX = world.ship.pos.x + sx;
     const camY = world.ship.pos.y + sy;
-    this.worldCam.zoom = (this.state === DYING || this.state === OVER)
+    this.worldCam.zoom = ((this.state === DYING || this.state === OVER)
       && !this.upgrades.reduceMotion()
       ? 1 + 0.16 * MathUtils.clamp(this.deathTimer / 1.5, 0, 1)
-      : 1;
+      : 1) * this.userZoom;
     this.worldCam.position.set(camX, camY);
     this.worldCam.update();
     const combined = this.worldCam.combined;
@@ -1505,6 +1534,8 @@ export class GameApp {
     this.hud.recover = this.btnRecover;
     this.hud.canOpenMap = state === PLAYING && this.runActive && !this.rescue.active();
     this.hud.map = this.btnMap;
+    this.hud.zoomIn = this.btnZoomIn;
+    this.hud.zoomOut = this.btnZoomOut;
     this.hud.canOpenRadar = state === PLAYING && this.runActive && !this.rescue.active()
       && this.upgrades.loadout.hasRadar();
     this.hud.radar = this.btnRadar;

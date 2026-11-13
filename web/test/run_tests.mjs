@@ -35,6 +35,7 @@ const SUITES = [
   "viewport_test.js",
   "app_smoke_test.js",
   "random_test.js",
+  "autopilot_test.js",
 ];
 
 let pass = 0, fail = 0;

@@ -235,22 +235,88 @@ export class Autopilot {
       this.dockPhase = APPROACH;
     }
 
-    const goal = this.dockPhase === FINAL ? this.station.dockPoint : this.station.approachPoint;
-    this._toTarget.set(goal).sub(ship.pos);
-    const dist = this._toTarget.len();
-    const d = dist > 1e-3 ? this._toTarget.scl(1 / dist)
-      : this._toTarget.set(MathUtils.cosDeg(this.station.dockHeading()),
-        MathUtils.sinDeg(this.station.dockHeading()));
-    let targetSpeed;
     if (this.dockPhase === APPROACH) {
+      const goal = this.station.approachPoint;
+      this._toTarget.set(goal).sub(ship.pos);
+      const dist = this._toTarget.len();
+      const d = dist > 1e-3 ? this._toTarget.scl(1 / dist)
+        : this._toTarget.set(MathUtils.cosDeg(this.station.dockHeading()),
+          MathUtils.sinDeg(this.station.dockHeading()));
       const slow = dist - 12;
-      targetSpeed = slow > 0 ? Math.min(130, Math.sqrt(2 * accel * 0.55 * slow)) : 0;
-    } else if (this.dockPhase === ALIGN) {
-      targetSpeed = dist > 6 ? Math.min(18, dist * 0.6) : 0;
-    } else {
-      targetSpeed = dist > 4 ? Math.min(26, Math.max(9, dist * 0.9)) : 0;
+      const targetSpeed = slow > 0 ? Math.min(130, Math.sqrt(2 * accel * 0.55 * slow)) : 0;
+      this._desired.set(d).scl(targetSpeed);
+      for (let i = 0; i < w.asteroids.size; i++) this._avoid(w.asteroids.get(i), ship, w.up.maxSpeed());
+      if (!this.station.inDockCorridorPoint(ship.pos)) this._avoidStation(this.station, ship, w.up.maxSpeed());
+      this._relVel.set(ship.vel);
+      // Retrofrenada anticipada (D-057, UPD-018): la nave no tiene rozamiento,
+      // de modo que si viene más rápido que el perfil de frenado, el empuje
+      // de avance nunca llega a frenarla (cono de empuje) y se pasa de largo.
+      // Si la distancia de frenado v²/(2·a·0.55) supera a la que queda, se
+      // apunta contra la velocidad y se retroquema con taper, como _steerStop.
+      const retroDist = (speed * speed) / (2 * accel * 0.55);
+      if (speed > STOP_SPEED && retroDist * 0.8 > dist) {
+        const aimDeg = MathUtils.atan2(-this._relVel.y, -this._relVel.x) * MathUtils.radiansToDegrees;
+        c.aiming = true;
+        c.aimDeg = aimDeg;
+        const misalign = Math.abs(wrapDeg(aimDeg - ship.heading));
+        if (misalign < THRUST_CONE) {
+          c.thrust = speed > BRAKE_TAPER ? 1 : MathUtils.clamp(speed / BRAKE_TAPER, 0.08, 1);
+        }
+        return;
+      }
+      this._need.set(this._desired).sub(this._relVel);
+      const needLen = this._need.len();
+      if (needLen > 4) {
+        const aimDeg = MathUtils.atan2(this._need.y, this._need.x) * MathUtils.radiansToDegrees;
+        const misalign = Math.abs(wrapDeg(aimDeg - ship.heading));
+        c.aiming = true;
+        c.aimDeg = aimDeg;
+        if (misalign < THRUST_CONE) {
+          c.thrust = MathUtils.clamp(needLen / accel, 0, 1);
+        }
+      }
+      return;
     }
-    this._desired.set(d).scl(targetSpeed);
+
+    // ALIGN y FINAL: guiado por el EJE de muelle (D-057, UPD-018). El vector
+    // `desired` queda anclado al eje (perfil de velocidad a lo largo del
+    // eje + corrección lateral de deriva/desplazamiento), así que `need`
+    // rota de forma continua y el rumbo converge solo hacia el corredor.
+    // Sólo se aplica retrofrenada si venimos demasiado rápido (cara contra
+    // la velocidad); fuera de eso el rumbo sigue a `need`, sin el
+    // bang-bang proa-eje/proa-necesidad del APK que bloqueaba la nave.
+    const ang = this.station.dockHeading();
+    const ux = MathUtils.cosDeg(ang), uy = MathUtils.sinDeg(ang);
+    const nx = -uy, ny = ux;
+    const dockPt = this.station.dockPoint;
+    const dxp = dockPt.x - ship.pos.x, dyp = dockPt.y - ship.pos.y;
+    const dAlong = dxp * ux + dyp * uy;
+    // Desfase lateral de la nave respecto del eje que pasa por el muelle
+    // (positivo = nave a offset propio de `n`). La corrección se manda en -n.
+    const latErr = ship.pos.x * nx + ship.pos.y * ny - (dockPt.x * nx + dockPt.y * ny);
+    const vAlong = ship.vel.x * ux + ship.vel.y * uy;
+    const vNorm = ship.vel.x * nx + ship.vel.y * ny;
+    const target = this.dockPhase === FINAL
+      ? (dAlong > 4 ? Math.min(26, Math.max(9, dAlong * 0.9)) : 0)
+      : (dAlong > 6 ? Math.min(18, Math.max(4, dAlong * 0.6)) : 0);
+    // Retrofrenada a lo largo del eje: si venimos demasiado rápido, cara
+    // contra la velocidad (taper) hasta quedar por debajo del perfil.
+    if (vAlong > target + 2.5
+        || (dAlong > 2 && vAlong > Math.sqrt(2 * accel * 0.55 * dAlong) * 1.05 + STOP_SPEED)) {
+      this._relVel.set(ship.vel);
+      const aimDeg = MathUtils.atan2(-this._relVel.y, -this._relVel.x) * MathUtils.radiansToDegrees;
+      c.aiming = true;
+      c.aimDeg = aimDeg;
+      const misalign = Math.abs(wrapDeg(aimDeg - ship.heading));
+      if (misalign < THRUST_CONE) {
+        c.thrust = speed > BRAKE_TAPER ? 1 : MathUtils.clamp(speed / BRAKE_TAPER, 0.08, 1);
+      }
+      return;
+    }
+    // Velocidad lateral deseada: se opone al desplazamiento lateral y
+    // cancela la deriva. Limitada para no serpentear cerca del corredor.
+    const latVel = MathUtils.clamp(-0.9 * latErr, -18, 18) - 1.6 * vNorm;
+    this._desired.set(ux * target + nx * latVel, uy * target + ny * latVel);
     for (let i = 0; i < w.asteroids.size; i++) this._avoid(w.asteroids.get(i), ship, w.up.maxSpeed());
     if (!this.station.inDockCorridorPoint(ship.pos)) this._avoidStation(this.station, ship, w.up.maxSpeed());
     this._relVel.set(ship.vel);
@@ -264,10 +330,10 @@ export class Autopilot {
       if (misalign < THRUST_CONE) {
         c.thrust = MathUtils.clamp(needLen / accel, 0, 1);
       }
-    }
-    if (this.dockPhase !== APPROACH && alignment > ALIGN_ANGLE && speed < 24) {
+    } else {
+      // Casi en el perfil: mantener el rumbo de muelle para entrar en el corredor.
       c.aiming = true;
-      c.aimDeg = this.station.dockHeading();
+      c.aimDeg = ang;
     }
   }
 

@@ -5,6 +5,7 @@
 // Las transiciones de estado (puerto, salir a nave, servicios, gestión) se
 // despachan por el contexto `game`, igual que el resto de pantallas.
 import { Gdx, Keys } from "../gdx/Gdx.js";
+import { MathUtils } from "../gdx/MathUtils.js";
 import { ACTION } from "../core/Interactable.js";
 import { INTERIOR_KIND, InteriorScene } from "../core/InteriorScene.js";
 import { Avatar } from "../core/Avatar.js";
@@ -13,7 +14,8 @@ import { InteriorRenderer } from "../render/InteriorRenderer.js";
 import { Button } from "../ui/Button.js";
 import { fitU } from "../gdx/fitU.js";
 import {
-  Visuals, ACCENT, BTN_PRIMARY, GOOD, GOLD, TEXT, TEXT_DIM, TEXT_OFF,
+  Visuals, ACCENT, BTN_PRIMARY, BTN_SECONDARY, BTN_WARM, GOOD, GOLD, TEXT,
+  TEXT_DIM, TEXT_OFF, PANEL_EDGE,
 } from "../render/Visuals.js";
 
 const MARGIN = 70;
@@ -32,6 +34,10 @@ export class InteriorScreen {
     this.near = null;
     this.fromInteriorManagement = false;
     this.btnAction = new Button("", 0, 0, 200, 52);
+    /** Zoom del jugador, acotado por el encuadre de la escena (UPD-018). */
+    this.userZoom = 1;
+    this.btnZoomIn = new Button("", 0, 0, 54, 54);
+    this.btnZoomOut = new Button("", 0, 0, 54, 54);
     this.layout();
   }
 
@@ -42,6 +48,15 @@ export class InteriorScreen {
     const ibw = Math.min(w * 0.62, 300 * u);
     // pad + 18u desde el borde inferior, como en MyGame (y-arriba).
     this.btnAction.bounds.set((w - ibw) * 0.5, 34 * u, ibw, 52 * u);
+    // Zoom acotado: acercar/alejar (sin APK equivalente; D-057/UPD-018).
+    const pad = 18 * u;
+    this.btnZoomIn.bounds.set(w - pad - 54 * u, h * 0.5 + 8 * u, 54 * u, 54 * u);
+    this.btnZoomOut.bounds.set(w - pad - 54 * u, h * 0.5 - 62 * u, 54 * u, 54 * u);
+  }
+
+  /** Acerca (−) o aleja (+) el encuadre interior, dentro de límites. */
+  _zoom(factor) {
+    this.userZoom = MathUtils.clamp(this.userZoom * factor, 0.40, 2.0);
   }
 
   /** Entrar al interior del jugador: escena derivada de sus módulos. */
@@ -76,6 +91,14 @@ export class InteriorScreen {
       this.game.closeInterior();
       return;
     }
+    if (this.game.tapped(this.btnZoomIn)) {
+      this._zoom(1 / 1.25);
+      return;
+    }
+    if (this.game.tapped(this.btnZoomOut)) {
+      this._zoom(1.25);
+      return;
+    }
     const keys = Gdx.input;
     let mx = 0, my = 0;
     if (keys != null) {
@@ -106,6 +129,20 @@ export class InteriorScreen {
     }
   }
 
+  _drawZoomButton(b) {
+    const u = this.game.u;
+    const x = b.bounds.x;
+    const y = b.bounds.y;
+    const w = b.bounds.width;
+    const h = b.bounds.height;
+    const r = 5 * u;
+    const pressed = this.ui.pressed != null && this.ui.pressed.is(b);
+    this.ui.panel(x, y, w, h, r,
+      pressed ? BTN_WARM : BTN_SECONDARY, PANEL_EDGE);
+    this.shapes.setColor(ACCENT.r, ACCENT.g, ACCENT.b, 0.75);
+    this.shapes.rect(x + 5 * u, y + 6 * u, 2.5 * u, h - 12 * u);
+  }
+
   /** Tap fuera del joystick y del botón contextual: también interactúa. */
   _freeTap() {
     const input = this.game.screenInput;
@@ -117,6 +154,10 @@ export class InteriorScreen {
         continue;
       }
       if (this._pointerIn(this.btnAction.bounds, i)) {
+        continue;
+      }
+      if (this._pointerIn(this.btnZoomIn.bounds, i)
+          || this._pointerIn(this.btnZoomOut.bounds, i)) {
         continue;
       }
       return true;
@@ -219,11 +260,24 @@ export class InteriorScreen {
     const zoomH = (sceneMaxY - sceneMinY + MARGIN * 2) / Math.max(1, h);
     const fit = Math.max(zoomW, zoomH);
     const wholeScene = fit <= 2.0;
-    const zoom = wholeScene ? Math.max(0.9, fit) : 1.45;
-    const camX = wholeScene ? (sceneMinX + sceneMaxX) * 0.5
-      : (this.avatar == null ? 0 : this.avatar.x);
-    const camY = wholeScene ? (sceneMinY + sceneMaxY) * 0.5
-      : (this.avatar == null ? 0 : this.avatar.y);
+    // Zoom natural (como el APK) y acotación del zoom del jugador (UPD-018):
+    // alejar nunca más lejos que ver toda la escena; acercar hasta la mitad
+    // del encuadre natural.
+    const naturalZoom = wholeScene ? Math.max(0.9, fit) : 1.45;
+    let minZoom = naturalZoom * 0.5;
+    let maxZoom = wholeScene ? naturalZoom : Math.max(naturalZoom, fit);
+    const zoom = MathUtils.clamp(naturalZoom * this.userZoom, minZoom, maxZoom);
+    // La cámara sigue al avatar y se desliza hacia el centro de la escena
+    // al alejar (para ver la escena completa).
+    const cxScene = (sceneMinX + sceneMaxX) * 0.5;
+    const cyScene = (sceneMinY + sceneMaxY) * 0.5;
+    const ax = this.avatar == null ? cxScene : this.avatar.x;
+    const ay = this.avatar == null ? cyScene : this.avatar.y;
+    const tOut = maxZoom > naturalZoom
+      ? MathUtils.clamp((zoom - naturalZoom) / (maxZoom - naturalZoom), 0, 1)
+      : 0;
+    const camX = wholeScene ? cxScene : ax + (cxScene - ax) * tOut;
+    const camY = wholeScene ? cyScene : ay + (cyScene - ay) * tOut;
     const s = 1 / zoom;
     const worldCam = {
       a: s, b: 0, c: 0, d: -s,
@@ -278,6 +332,8 @@ export class InteriorScreen {
     if (this.near != null) {
       ui.drawButton(this.btnAction, BTN_PRIMARY, true);
     }
+    this._drawZoomButton(this.btnZoomIn);
+    this._drawZoomButton(this.btnZoomOut);
     shapes.end();
 
     batch.begin();
@@ -296,6 +352,12 @@ export class InteriorScreen {
     if (this.near != null) {
       ui.drawButtonText(this.btnAction, true);
     }
+    const zb = this.btnZoomIn.bounds;
+    ui.textCenteredMiddle("+", zb.x + zb.width * 0.5, zb.y + zb.height * 0.5,
+      1.9 * u, TEXT);
+    const ob = this.btnZoomOut.bounds;
+    ui.textCenteredMiddle("-", ob.x + ob.width * 0.5, ob.y + ob.height * 0.5,
+      2.4 * u, TEXT);
     ui.textCenteredFit(this.near == null
         ? "ACERCATE A UN MODULO O A LA SALIDA"
         : "TOCA EL BOTON PARA INTERACTUAR",
