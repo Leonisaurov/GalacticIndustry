@@ -6,7 +6,7 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-12T18:40:00-06:00",
+      "lastUpdated": "2026-11-12T19:20:00-06:00",
       "lastSessionId": "S-120",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
@@ -10879,6 +10879,19 @@
         "outcome": "COMPLETADO",
         "notes": "enum GAME_STATE alineado con MyGame/GameApp; controles del HUD visibles de nuevo. Commit b3c1aad.",
         "document": "docs/sessions/S-123.md"
+      },
+      {
+        "id": "S-124",
+        "date": "2026-11-12T18:53:13-06:00",
+        "agent": "OpenCode / inkling-2-small-free",
+        "title": "Estabilización del port web: atraque — plan y guía ATRAQUE",
+        "summary": "Sesión abierta; pendiente de cierre.",
+        "tasks": [],
+        "files": [],
+        "tests": [],
+        "outcome": "COMPLETADO",
+        "notes": "dockGuide portado 1:1 (panel ATRAQUE visible tras el fix). UPD-016 registrado en el tracker y el doc; STAB-09 a la espera de validación del usuario en Brave con ?richman=1.",
+        "document": "docs/sessions/S-124.md"
       }
     ],
     "issues": [
@@ -24448,6 +24461,566 @@
             "summary": "Port 1:1 del juego a HTML/JS/CSS en web/ completado y verificado: 101 .java inventariados (96 juego + 5 stubs R.java AndroidX); 91 con gemelo exacto + 5 justificados (plataforma/orquestador/SelfTest); verificación 1:1 en navegador (humo 15/15), en node (SelfTest 607/607) y en dispositivo real (Android SM-G781U); paridad visual a ventana idéntica con 15 pantallas comparadas; PWA offline funcional; sin despliegue (surge.sh pendiente de autorización del usuario, D-051)."
           }
         ]
+      },
+      {
+        "id": "UPD-016",
+        "displayVersion": "0.17",
+        "name": "Estabilizacion del port web (HTML/JS/CSS)",
+        "objective": "Recoger en un plan vivo las correcciones del port derivadas del playtest del usuario y de la auditoria dirigida, con evidencia verificada 1:1 con el APK.",
+        "status": "EN_PROGRESO",
+        "changeType": "MEJORA",
+        "priority": "P1",
+        "createdAt": "2026-11-12T19:20:00-06:00",
+        "updatedAt": "2026-11-12T19:20:00-06:00",
+        "description": "Estabilizacion del port web: defectos de crash, orden de toques, bloques de texto del HUD sin portar, enum de estados erróneo, entrega PWA sin purga de caché, nitidez del texto y guia de atraque ausente. Recoge correcciones ya verificadas y la validacion pendiente del usuario (STAB-09).",
+        "motivation": "El port completado (UPD-015) fue verificado con pruebas automaticas y capturas, pero el playtest del usuario detecto fallos reales de entrega y jugabilidad en su navegador.",
+        "affectedSystems": [
+          "SYS-PILOTO-NAVE",
+          "SYS-ESTACIONES",
+          "SYS-SUPERVIVENCIA",
+          "SYS-CARGA"
+        ],
+        "affectedFeatures": [
+          "F-VUELO",
+          "F-ACOPLAMIENTO",
+          "F-SUPERVIVENCIA",
+          "F-CARGA"
+        ],
+        "relatedStages": [
+          "S11"
+        ],
+        "relatedTasks": [],
+        "relatedUpdates": [
+          "UPD-015"
+        ],
+        "dependencies": [],
+        "document": "docs/updates/UPD-016.md",
+        "approval": {
+          "required": true,
+          "status": "APROBADA",
+          "approvedBy": "Usuario",
+          "approvedAt": "2026-11-12T19:20:00-06:00",
+          "basis": "Instrucción explícita del usuario tras pedir el pase estibilización: crear el plan que recoge todo el trabajo de estabilización del port para que el panel lo refleje.",
+          "explicit": true,
+          "evidence": "Pon todo este trabajo en un plan de Estabilizacion. Estamos estabilizando el port",
+          "legacy": false
+        },
+        "acceptanceCriteria": [
+          "Todas las correcciones del pase están en el tracker con evidencia verificada.",
+          "El usuario valida en Brave con ?richman=1 (STAB-09).",
+          "Ninguna prueba se rompe (27 suites + SelfTest 607/607).",
+          "El panel refleja el plan de estabilización."
+        ],
+        "groups": [
+          {
+            "id": "G1",
+            "name": "Estabilización (playtest)",
+            "objective": "Todas las correcciones del playtest portadas y verificadas 1:1 con el APK.",
+            "description": "Batch de defectos encontrados por el usuario jugando el port, con causa raíz, opción 1:1 del APK y evidencia.",
+            "status": "EN_PROGRESO",
+            "taskIds": [
+              "UPD-016-T01",
+              "UPD-016-T02",
+              "UPD-016-T03",
+              "UPD-016-T04",
+              "UPD-016-T05",
+              "UPD-016-T06",
+              "UPD-016-T07",
+              "UPD-016-T08",
+              "UPD-016-T09"
+            ],
+            "dependencies": [],
+            "tests": [
+              "npm test",
+              "node web/test/smoke.js",
+              "node web/test/pwa_offline_cdp.mjs"
+            ]
+          }
+        ],
+        "tasks": [
+          {
+            "id": "UPD-016-T01",
+            "updateId": "UPD-016",
+            "title": "Misil: drawGlow ausente en el port",
+            "description": "GameWorld.render llama missile.drawGlow(batch, art) (como el APK), pero el método no estaba portado a web/js/core/Missile.js: 'this.missiles.get().drawGlow is not a function' al disparar.",
+            "category": "implementation",
+            "priority": "P1",
+            "status": "COMPLETADO",
+            "countsForProgress": true,
+            "dependencies": [],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [
+              "web/js/core/Missile.js",
+              "web/js/smoke.js"
+            ],
+            "contextFiles": [
+              "web/js/core/Missile.js",
+              "web/js/smoke.js"
+            ],
+            "contextDocs": [
+              "docs/updates/UPD-016.md",
+              "docs/reports/UPD-015-T35-paridad-visual.md"
+            ],
+            "artifacts": [
+              "web/js/core/Missile.js",
+              "web/js/smoke.js"
+            ],
+            "acceptanceCriteria": [
+              "Corrección portada 1:1 del APK o documentada como hardening",
+              "Verificación ejecutada y referenciada",
+              "Sin romper la suite existente"
+            ],
+            "tests": [
+              "node web/test/smoke.js",
+              "npm test"
+            ],
+            "technicalNotes": "",
+            "executionLog": [
+              {
+                "sessionId": "S-122",
+                "date": "2026-11-12",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "COMPLETADO",
+                "summary": "Método portraitado 1:1 del Java Missile; el humo ahora dispara y ejercita el render del misil. Commit bcb41ec."
+              }
+            ],
+            "evidence": [
+              "bcb41ec",
+              "humo 16/16 con aserción de disparo (padta misil → render happy path)"
+            ],
+            "createdAt": "2026-11-12T19:20:00-06:00",
+            "updatedAt": "2026-11-12T19:20:00-06:00"
+          },
+          {
+            "id": "UPD-016-T02",
+            "updateId": "UPD-016",
+            "title": "Toques de botones contextuales antes del avance del mundo",
+            "description": "En PLAYING el port procesaba los botones contextuales DESPUÉS del avance del mundo; el APK los consume ANTES con return temprano. MAPA y CONSTRUIR BASE (sin exclusión en _onControl) y ACOPLAR/RECUPERAR/RESCATE disparaban misil en el mismo frame en la web.",
+            "category": "implementation",
+            "priority": "P1",
+            "status": "COMPLETADO",
+            "countsForProgress": true,
+            "dependencies": [],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [
+              "web/js/app/GameApp.js"
+            ],
+            "contextFiles": [
+              "web/js/app/GameApp.js"
+            ],
+            "contextDocs": [
+              "docs/updates/UPD-016.md",
+              "docs/reports/UPD-015-T35-paridad-visual.md"
+            ],
+            "artifacts": [
+              "web/js/app/GameApp.js"
+            ],
+            "acceptanceCriteria": [
+              "Corrección portada 1:1 del APK o documentada como hardening",
+              "Verificación ejecutada y referenciada",
+              "Sin romper la suite existente"
+            ],
+            "tests": [
+              "node web/test/smoke.js",
+              "npm test"
+            ],
+            "technicalNotes": "",
+            "executionLog": [
+              {
+                "sessionId": "S-122",
+                "date": "2026-11-12",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "COMPLETADO",
+                "summary": "Bloque de botones movido antes de la simulación; mismo orden del APK (buildBase → map → radar → pausa → rescate-request → rescue-active → recover → dock). Commit bcb41ec."
+              }
+            ],
+            "evidence": [
+              "bcb41ec",
+              "orden 1:1 con updatePlaying() de MyGame.java"
+            ],
+            "createdAt": "2026-11-12T19:20:00-06:00",
+            "updatedAt": "2026-11-12T19:20:00-06:00"
+          },
+          {
+            "id": "UPD-016-T03",
+            "updateId": "UPD-016",
+            "title": "HUD de partida: bloque de texto de la fase batch sin portar",
+            "description": "El port nunca invocaba drawButtonText ni escribía los rótulos de la fase batch de PlayHud.java: botones MAPA/RADAR/ACOPLAR/RECUPERAR/PEDIR RESCATE/CONSTRUIR BASE/NAVE LEGADO, avisos de sistemas dañados con nombre y %, leyendas NODRIZA/BASE/¡SIN COMBUSTIBLE, RESCATE EN N.N s, GIRO/ACEL.",
+            "category": "implementation",
+            "priority": "P1",
+            "status": "COMPLETADO",
+            "countsForProgress": true,
+            "dependencies": [],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [
+              "web/js/ui/PlayHud.js",
+              "web/js/app/GameApp.js",
+              "web/js/smoke.js"
+            ],
+            "contextFiles": [
+              "web/js/ui/PlayHud.js",
+              "web/js/app/GameApp.js",
+              "web/js/smoke.js"
+            ],
+            "contextDocs": [
+              "docs/updates/UPD-016.md",
+              "docs/reports/UPD-015-T35-paridad-visual.md"
+            ],
+            "artifacts": [
+              "web/js/ui/PlayHud.js",
+              "web/js/app/GameApp.js",
+              "web/js/smoke.js"
+            ],
+            "acceptanceCriteria": [
+              "Corrección portada 1:1 del APK o documentada como hardening",
+              "Verificación ejecutada y referenciada",
+              "Sin romper la suite existente"
+            ],
+            "tests": [
+              "node web/test/smoke.js",
+              "npm test",
+              "captura ?shot=play"
+            ],
+            "technicalNotes": "",
+            "executionLog": [
+              {
+                "sessionId": "S-122",
+                "date": "2026-11-12",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "COMPLETADO",
+                "summary": "Bloque batch completo portado 1:1; HudView/GameApp alimentan rescue* y la guía de avisos; textos visibles en captura. Commit bcb41ec."
+              }
+            ],
+            "evidence": [
+              "bcb41ec",
+              "captura ?shot=play con HUD completo",
+              "HudView rescueActive/rescueSeconds + canOpenMap/canOpenRadar con runActive && !rescue.active()"
+            ],
+            "createdAt": "2026-11-12T19:20:00-06:00",
+            "updatedAt": "2026-11-12T19:20:00-06:00"
+          },
+          {
+            "id": "UPD-016-T04",
+            "updateId": "UPD-016",
+            "title": "GAME_STATE: enum con valores ajenos ocultaba controles",
+            "description": "web/js/ui/GameState.js definía PLAYING=0, PAUSED=1, DYING=2, OVER=3 — distinto del juego real (PLAYING=1, PAUSED=2, DYING=5, OVER=4, como MyGame). hud.state !== GAME_STATE.PLAYING siempre ⇒ joystick, acelerador, pausa ✎, compás, GIRO/ACEL y guías de atraque nunca se dibujaban.",
+            "category": "implementation",
+            "priority": "P1",
+            "status": "COMPLETADO",
+            "countsForProgress": true,
+            "dependencies": [],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [
+              "web/js/ui/GameState.js"
+            ],
+            "contextFiles": [
+              "web/js/ui/GameState.js"
+            ],
+            "contextDocs": [
+              "docs/updates/UPD-016.md",
+              "docs/reports/UPD-015-T35-paridad-visual.md"
+            ],
+            "artifacts": [
+              "web/js/ui/GameState.js"
+            ],
+            "acceptanceCriteria": [
+              "Corrección portada 1:1 del APK o documentada como hardening",
+              "Verificación ejecutada y referenciada",
+              "Sin romper la suite existente"
+            ],
+            "tests": [
+              "node web/test/smoke.js",
+              "npm test",
+              "captura ?shot=play"
+            ],
+            "technicalNotes": "",
+            "executionLog": [
+              {
+                "sessionId": "S-123",
+                "date": "2026-11-12",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "COMPLETADO",
+                "summary": "Valores alineados con MyGame/GameApp; 8 usos de GAME_STATE.PLAYING vuelven activos; controles visibles. Commit b3c1aad."
+              }
+            ],
+            "evidence": [
+              "b3c1aad",
+              "captura ?shot=play: controles visibles",
+              "enum RAÍZ del 'no veo controles' del usuario"
+            ],
+            "createdAt": "2026-11-12T19:20:00-06:00",
+            "updatedAt": "2026-11-12T19:20:00-06:00"
+          },
+          {
+            "id": "UPD-016-T05",
+            "updateId": "UPD-016",
+            "title": "Service worker: caché-first sin purga — los jugadores veían código antiguo",
+            "description": "La PWA instalaba asteroides-web-v1 y nunca purgaba la caché; los visitantes con SW (instalado en T39) recibían siempre la versión detenida del commit de T35 sin ver ninguna corrección. Síndrome: los fixes 'no llegaban'.",
+            "category": "implementation",
+            "priority": "P1",
+            "status": "COMPLETADO",
+            "countsForProgress": true,
+            "dependencies": [],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [
+              "web/sw.js",
+              "web/README.md"
+            ],
+            "contextFiles": [
+              "web/sw.js",
+              "web/README.md"
+            ],
+            "contextDocs": [
+              "docs/updates/UPD-016.md",
+              "docs/reports/UPD-015-T35-paridad-visual.md"
+            ],
+            "artifacts": [
+              "web/sw.js",
+              "web/README.md"
+            ],
+            "acceptanceCriteria": [
+              "Corrección portada 1:1 del APK o documentada como hardening",
+              "Verificación ejecutada y referenciada",
+              "Sin romper la suite existente"
+            ],
+            "tests": [
+              "node web/test/pwa_offline_cdp.mjs",
+              "node web/test/viewport_test.js",
+              "npm test"
+            ],
+            "technicalNotes": "",
+            "executionLog": [
+              {
+                "sessionId": "S-122",
+                "date": "2026-11-12",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "COMPLETADO",
+                "summary": "sw.js regenerado con CACHE asteroides-web-v2/v3/v4 y purge en activate; README recoge la regla de bump por despliegue; OFFLINE OK verificado tras cada bump."
+              }
+            ],
+            "evidence": [
+              "08f8556",
+              "47b8845",
+              "cache v2, v3 y v4 con purge de cachés antiguas",
+              "regla de despliegue (bump al cambiar cualquier formato de fichero) en README"
+            ],
+            "createdAt": "2026-11-12T19:20:00-06:00",
+            "updatedAt": "2026-11-12T19:20:00-06:00"
+          },
+          {
+            "id": "UPD-016-T06",
+            "updateId": "UPD-016",
+            "title": "Texto nítido: DPR_MAX 2→3 y suavizado lineal",
+            "description": "Densidad CSS 2 capada para desktops/portátiles de alta densidad y sin imageSmoothing definido en los draws principales del juego (el APK renderiza a densidad 3 con filtrado lineal de GPU).",
+            "category": "implementation",
+            "priority": "P1",
+            "status": "COMPLETADO",
+            "countsForProgress": true,
+            "dependencies": [],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [
+              "web/js/shell/viewport.js",
+              "web/test/viewport_test.js",
+              "web/js/gdx/Gdx.js",
+              "web/js/gdx/ShapeRenderer.js"
+            ],
+            "contextFiles": [
+              "web/js/shell/viewport.js",
+              "web/test/viewport_test.js",
+              "web/js/gdx/Gdx.js",
+              "web/js/gdx/ShapeRenderer.js"
+            ],
+            "contextDocs": [
+              "docs/updates/UPD-016.md",
+              "docs/reports/UPD-015-T35-paridad-visual.md"
+            ],
+            "artifacts": [
+              "web/js/shell/viewport.js",
+              "web/test/viewport_test.js",
+              "web/js/gdx/Gdx.js",
+              "web/js/gdx/ShapeRenderer.js"
+            ],
+            "acceptanceCriteria": [
+              "Corrección portada 1:1 del APK o documentada como hardening",
+              "Verificación ejecutada y referenciada",
+              "Sin romper la suite existente"
+            ],
+            "tests": [
+              "npm test",
+              "node --check"
+            ],
+            "technicalNotes": "",
+            "executionLog": [
+              {
+                "sessionId": "S-122",
+                "date": "2026-11-12",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "COMPLETADO",
+                "summary": "DPR_MAX 2→3; ctx.imageSmoothingEnabled/Quality='high' al init; ShapeRenderer igual; viewport_test actualizado. Commit 211520e."
+              }
+            ],
+            "evidence": [
+              "211520e",
+              "npm test 27/27",
+              "captura comparativa DPR 2 vs 3 (texto más nítido)"
+            ],
+            "createdAt": "2026-11-12T19:20:00-06:00",
+            "updatedAt": "2026-11-12T19:20:00-06:00"
+          },
+          {
+            "id": "UPD-016-T07",
+            "updateId": "UPD-016",
+            "title": "dockGuide sin población — panel ATRAQUE ausente",
+            "description": "El bloque de población del HUD de atraque manual (UPD-006-T06) existía en render pero no en datos: GameApp nunca asignaba hud.dockGuide/dockDistance/dockLateral/dockAngle/dockSpeed/inDockCorridor. El jugador no veía distancia, velocidad, ángulo, desviación ni corredor, y no sabía cómo entrar a la nodriza ('solo atravieso').",
+            "category": "implementation",
+            "priority": "P1",
+            "status": "COMPLETADO",
+            "countsForProgress": true,
+            "dependencies": [],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [
+              "web/js/app/GameApp.js"
+            ],
+            "contextFiles": [
+              "web/js/app/GameApp.js"
+            ],
+            "contextDocs": [
+              "docs/updates/UPD-016.md",
+              "docs/reports/UPD-015-T35-paridad-visual.md"
+            ],
+            "artifacts": [
+              "web/js/app/GameApp.js"
+            ],
+            "acceptanceCriteria": [
+              "Corrección portada 1:1 del APK o documentada como hardening",
+              "Verificación ejecutada y referenciada",
+              "Sin romper la suite existente"
+            ],
+            "tests": [
+              "npm test",
+              "captura ?shot=play"
+            ],
+            "technicalNotes": "",
+            "executionLog": [
+              {
+                "sessionId": "S-124",
+                "date": "2026-11-12",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "COMPLETADO",
+                "summary": "Población 1:1 del bloque del APK (playHud HUD): dockGuide (<620 u, PLAYING y no acoplado), distancia, desviación lateral, headingError, velocidad y corredor. Panel visible. Commit 1e54481."
+              }
+            ],
+            "evidence": [
+              "1e54481",
+              "captura ?shot=play: panel ATRAQUE visible (D/V/ANG/LAT, EN/FUERA DE CORREDOR)"
+            ],
+            "createdAt": "2026-11-12T19:20:00-06:00",
+            "updatedAt": "2026-11-12T19:20:00-06:00"
+          },
+          {
+            "id": "UPD-016-T08",
+            "updateId": "UPD-016",
+            "title": "Modo richman (?richman=1) para validar compra/venta",
+            "description": "El usuario necesita revisar compra/venta sin el farmeo previo y sin arriesgar su guardado: partida de cero en MemoryStorage con dinero (casi) infinito; la bodega (55 %) y el depósito se cargan en la compra; casco y O2 INTACTOS (no inmortal).",
+            "category": "implementation",
+            "priority": "P1",
+            "status": "COMPLETADO",
+            "countsForProgress": true,
+            "dependencies": [],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [
+              "web/js/debug/richman.js",
+              "web/js/main.js",
+              "web/README.md"
+            ],
+            "contextFiles": [
+              "web/js/debug/richman.js",
+              "web/js/main.js",
+              "web/README.md"
+            ],
+            "contextDocs": [
+              "docs/updates/UPD-016.md",
+              "docs/reports/UPD-015-T35-paridad-visual.md"
+            ],
+            "artifacts": [
+              "web/js/debug/richman.js",
+              "web/js/main.js",
+              "web/README.md"
+            ],
+            "acceptanceCriteria": [
+              "Corrección portada 1:1 del APK o documentada como hardening",
+              "Verificación ejecutada y referenciada",
+              "Sin romper la suite existente"
+            ],
+            "tests": [
+              "node web/test/app_smoke_test.js",
+              "npm test"
+            ],
+            "technicalNotes": "",
+            "executionLog": [
+              {
+                "sessionId": "S-122",
+                "date": "2026-11-12",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "COMPLETADO",
+                "summary": "Hook de compra enrichShip() (bodega 55 % + fuel máx + setCoins) aplicado dentro del flujo real (intro → nodriza → concesionario → compra → PULL_OUT). Commit 8f37b7c."
+              }
+            ],
+            "evidence": [
+              "8f37b7c",
+              "verificado por CDP en arranque INTRO (hasShip=false) y tras compra (bodega 78/148, fuel 95.7/95.7, coins 999999999)",
+              "navegación: compra/venta/equipo/mapas sin errores de consola"
+            ],
+            "createdAt": "2026-11-12T19:20:00-06:00",
+            "updatedAt": "2026-11-12T19:20:00-06:00"
+          },
+          {
+            "id": "UPD-016-T09",
+            "updateId": "UPD-016",
+            "title": "Validación del usuario tras el pase (richman en Brave)",
+            "description": "El usuario comprueba en Brave con ?richman=1 (tras doble Ctrl+F5, SW v4): joystick/acelerador/pausa/compás/guía ATRAQUE visibles, compra/venta funcionando y los arreglos servidos por la PWA tras el bump.",
+            "category": "implementation",
+            "priority": "P1",
+            "status": "PENDIENTE",
+            "countsForProgress": true,
+            "dependencies": [],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [],
+            "contextFiles": [],
+            "contextDocs": [
+              "docs/updates/UPD-016.md",
+              "docs/reports/UPD-015-T35-paridad-visual.md"
+            ],
+            "artifacts": [],
+            "acceptanceCriteria": [
+              "Corrección portada 1:1 del APK o documentada como hardening",
+              "Verificación ejecutada y referenciada",
+              "Sin romper la suite existente"
+            ],
+            "tests": [
+              "navegador del usuario"
+            ],
+            "technicalNotes": "",
+            "executionLog": [],
+            "evidence": [],
+            "createdAt": "2026-11-12T19:20:00-06:00",
+            "updatedAt": "2026-11-12T19:20:00-06:00"
+          }
+        ],
+        "reviewExports": [],
+        "executionLog": [],
+        "implementationLog": [],
+        "observations": [],
+        "refinements": []
       }
     ],
     "reviewCatalog": {
@@ -25086,7 +25659,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-12T18:40:00-06:00",
+    "derivadoDe": "2026-11-12T19:20:00-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -25191,6 +25764,12 @@
         "total": 39,
         "porcentaje": 100,
         "estado": "COMPLETADA"
+      },
+      "UPD-016": {
+        "hechas": 8,
+        "total": 9,
+        "porcentaje": 89,
+        "estado": "EN_PROGRESO"
       }
     },
     "actualizacionActual": "UPD-015",
@@ -25236,7 +25815,7 @@
     ],
     "versionPorDefecto": "UPD-015",
     "aprobacionesPendientes": 0,
-    "actualizacionesAprobadas": 15,
+    "actualizacionesAprobadas": 16,
     "mapaVersiones": {
       "UPD-002": "0.3",
       "UPD-001": "0.2",
@@ -25252,16 +25831,17 @@
       "UPD-012": "0.13",
       "UPD-013": "0.14",
       "UPD-014": "0.15",
-      "UPD-015": "0.16"
+      "UPD-015": "0.16",
+      "UPD-016": "0.17"
     },
     "decisionesPendientes": [],
     "siguienteTarea": null,
     "numeroEtapas": 12,
-    "numeroActualizaciones": 15,
+    "numeroActualizaciones": 16,
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-12T18:40:00-06:00",
+      "fecha": "2026-11-12T19:20:00-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",

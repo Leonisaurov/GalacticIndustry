@@ -82,6 +82,7 @@ y en el tracker; aquí solo se enlaza el plan de cada actualización.
 | `UPD-013` | 0.14 | Salud, trazabilidad y acabado del harness. | [`UPD-013.md`](updates/UPD-013.md) |
 | `UPD-014` | 0.15 | Aprobacion final, politicas, contexto, panel y refinamientos. | [`UPD-014.md`](updates/UPD-014.md) |
 | `UPD-015` | 0.16 | Port del juego a HTML, JS y CSS (web/) — COMPLETADA. | [`UPD-015.md`](updates/UPD-015.md) |
+| `UPD-016` | 0.17 | Estabilizacion del port web (HTML/JS/CSS) — EN_PROGRESO (validación del usuario pendiente). | [`UPD-016.md`](updates/UPD-016.md) |
 
 ## Documentos de referencia
 
@@ -104,6 +105,7 @@ y en el tracker; aquí solo se enlaza el plan de cada actualización.
 | [`updates/UPD-013.md`](updates/UPD-013.md) | Salud, trazabilidad y acabado del harness. |
 | [`updates/UPD-014.md`](updates/UPD-014.md) | Aprobacion final, politicas, contexto, panel y refinamientos. |
 | [`updates/UPD-015.md`](updates/UPD-015.md) | Port del juego a HTML, JS y CSS en `web/` (COMPLETADA 2026-11-12, S-120). |
+| [`updates/UPD-016.md`](updates/UPD-016.md) | Estabilizacion del port web tras el playtest (EN_PROGRESO, S-124). |
 | [`CONCURRENCY.md`](CONCURRENCY.md) | Bloqueos, escrituras atómicas y coordinación. |
 | [`policies/`](policies/) | Reglas permanentes: arranque, continuidad, commits, actualizaciones, refinamiento, documentación, pruebas y juego. |
 | [`start/README.md`](start/README.md) | Recorrido mínimo de 5 minutos. |
