@@ -1507,6 +1507,19 @@ export class GameApp {
     this.hud.buildBase = this.btnBuildBase;
     this.hud.rescueActive = this.rescue.active();
     this.hud.rescueSeconds = this.rescue.remaining();
+    // Guiado de atraque manual (como el APK): panel ATRAQUE con distancia,
+    // velocidad, ángulo, desviación lateral y corredor (UPD-006-T06).
+    this.hud.dockGuide = state === PLAYING && !this.world.ship.docked
+      && this.world.station != null
+      && this.world.station.distanceToDock(this.world.ship.pos) < 620;
+    if (this.hud.dockGuide) {
+      this.hud.dockDistance = this.world.station.distanceToDock(this.world.ship.pos);
+      this.hud.dockLateral = this.world.station.lateralDeviation(
+        this.world.ship.pos.x, this.world.ship.pos.y);
+      this.hud.dockAngle = this.world.station.headingError(this.world.ship.heading);
+      this.hud.dockSpeed = this.world.ship.vel.len();
+      this.hud.inDockCorridor = this.world.station.inDockCorridor(this.world.ship.pos);
+    }
     this.hud.joyCx = this.gameInput.joyCx;
     this.hud.joyCy = this.gameInput.joyCy;
     this.hud.joyR = this.gameInput.joyR;
