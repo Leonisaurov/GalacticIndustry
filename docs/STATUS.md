@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-12T23:59:59-06:00 |
+| Última actualización | 2026-11-13T00:25:00-06:00 |
 | Última sesión registrada | S-120 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
@@ -56,9 +56,9 @@
 
 ## Últimas sesiones
 
+- `S-134` · 2026-11-13T11:52:03-06:00 · UPD-018 ajuste: la cámara del interior sigue al avatar al hacer zoom · [registro](sessions/S-134.md)
 - `S-133` · 2026-11-12T22:35:01-06:00 · UPD-018: autopilot de atraque anti-oscilacion + zoom en exteriores e interiores · [registro](sessions/S-133.md)
 - `S-132` · 2026-11-12T22:24:26-06:00 · Documentacion: WebHarness y estado del port en UPD-017 · [registro](sessions/S-132.md)
-- `S-131` · 2026-11-12T22:10:28-06:00 · WebHarness: navegador fullscreen de la build web en el teléfono · [registro](sessions/S-131.md)
 
 ## Referencias
 

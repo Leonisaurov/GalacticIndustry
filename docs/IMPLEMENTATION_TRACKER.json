@@ -4,7 +4,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-12T23:59:59-06:00",
+    "lastUpdated": "2026-11-13T00:25:00-06:00",
     "lastSessionId": "S-120",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -11007,6 +11007,19 @@
       "outcome": "COMPLETADO",
       "notes": "UPD-018 COMPLETADO: retrofrenada anticipada + guiado por eje en ALIGN/FINAL; zoom acotado en exteriores (0.55..2.4) e interiores (acoplado al encuadre). npm test 28/28, SelfTest TODO OK, humo 16/16, CDP 8/8. D-057.",
       "document": "docs/sessions/S-133.md"
+    },
+    {
+      "id": "S-134",
+      "date": "2026-11-13T11:52:03-06:00",
+      "agent": "OpenCode / inkling-2-small-free",
+      "title": "UPD-018 ajuste: la cámara del interior sigue al avatar al hacer zoom",
+      "summary": "Sesión abierta; pendiente de cierre.",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "outcome": "COMPLETADO",
+      "notes": "Ajuste UPD-018: la cámara del interior desliza hacia el avatar al hacer zoom in (en modo escena completa quedaba anclada al centro y el avatar salía del plano). interiorCamera() extraído, probado; npm test 28/28; humo 16/16; verificado por CDP.",
+      "document": "docs/sessions/S-134.md"
     }
   ],
   "issues": [

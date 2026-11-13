@@ -5,6 +5,7 @@ import { PlayerStation } from "../js/core/PlayerStation.js";
 import { MODULE_DEF } from "../js/core/ModuleDef.js";
 import { COMMODITY } from "../js/core/Commodity.js";
 import { InteriorScene, INTERIOR_KIND, HUB_W, HUB_H, ROOM_W, ROOM_H } from "../js/core/InteriorScene.js";
+import { interiorCamera } from "../js/screens/InteriorScreen.js";
 import { Room } from "../js/core/Room.js";
 import { Door } from "../js/core/Door.js";
 import { Interactable, ACTION } from "../js/core/Interactable.js";
@@ -142,6 +143,33 @@ console.log("== Avatares y persistencia de sesión ==");
   av.roomId = null;
   s.saveAvatar(null, false);
   ok("saveAvatar(null) solo marca inactivo", s.interiorActive === false && s.interiorRoom === "module-2");
+}
+
+console.log("== Cámara del interior (sigue al avatar al hacer zoom) ==");
+{
+  // Escena pequeña: wholeScene (el caso de la estación del jugador).
+  const minX = 0, maxX = 1000, minY = 0, maxY = 600;
+  const avatar = { x: 900, y: 100 };
+  const w = 1080, h = 2400;
+  const nat = interiorCamera(minX, maxX, minY, maxY, avatar, 1, w, h);
+  ok("zoom natural 1 ⇒ encuadre en el centro de la escena",
+    Math.abs(nat.camX - 500) < 1e-9 && Math.abs(nat.camY - 300) < 1e-9);
+  const z1 = interiorCamera(minX, maxX, minY, maxY, avatar, 0.8, w, h);
+  ok("zoom in desplaza la cámara hacia el avatar (no en el centro)",
+    z1.camX > nat.camX && z1.camX < avatar.x && z1.camY < nat.camY && z1.camY > avatar.y);
+  const z2 = interiorCamera(minX, maxX, minY, maxY, avatar, 0.5, w, h);
+  ok("zoom in máximo ⇒ cámara pegada al avatar",
+    Math.abs(z2.camX - avatar.x) < 1e-9 && Math.abs(z2.camY - avatar.y) < 1e-9);
+  const z3 = interiorCamera(minX, maxX, minY, maxY, avatar, 2.0, w, h);
+  ok("zoom out extremo no pasa de ver toda la escena",
+    Math.abs(z3.zoom - nat.naturalZoom) < 1e-9);
+  // Escena grande (fit > 2.0): close-up natural sobre el avatar.
+  const big = interiorCamera(0, 4000, 0, 1200, { x: 3600, y: 600 }, 1, w, h);
+  ok("escena grande natural ⇒ cámara en el avatar",
+    Math.abs(big.camX - 3600) < 1e-9 && Math.abs(big.camY - 600) < 1e-9);
+  const bigOut = interiorCamera(0, 4000, 0, 1200, { x: 3600, y: 600 }, 2.0, w, h);
+  ok("escena grande alejada ⇒ tiende al centro de la escena",
+    bigOut.camX <= big.camX && bigOut.camX >= 2000 - 1e-9);
 }
 
 console.log("== NPCs ==");

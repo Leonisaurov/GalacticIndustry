@@ -20,6 +20,49 @@ import {
 
 const MARGIN = 70;
 
+/**
+ * Encuadre de cámara del interior (1:1 con drawInterior de MyGame más el
+ * zoom del jugador, D-057/UPD-018). Devuelve el zoom final (acotado) y el
+ * centro cámara; exporta puro para pruebas deterministas.
+ *
+ * Parte del encuadre natural (centro de escena si cabe entera, o el avatar
+ * si la escena es grande) y se DESLIZA hacia el avatar al acercar, para
+ * que el personaje nunca salga del plano. Al alejar (modo close-up) la
+ * cámara se desliza hacia el centro para ver la escena completa.
+ */
+export function interiorCamera(sceneMinX, sceneMaxX, sceneMinY, sceneMaxY,
+  avatar, userZoom, w, h) {
+  const zoomW = (sceneMaxX - sceneMinX + MARGIN * 2) / Math.max(1, w);
+  const zoomH = (sceneMaxY - sceneMinY + MARGIN * 2) / Math.max(1, h);
+  const fit = Math.max(zoomW, zoomH);
+  const wholeScene = fit <= 2.0;
+  // Zoom natural (como el APK) y acotación del zoom del jugador (UPD-018):
+  const naturalZoom = wholeScene ? Math.max(0.9, fit) : 1.45;
+  const minZoom = naturalZoom * 0.5;
+  const maxZoom = wholeScene ? naturalZoom : Math.max(naturalZoom, fit);
+  const zoom = MathUtils.clamp(naturalZoom * userZoom, minZoom, maxZoom);
+  const cxScene = (sceneMinX + sceneMaxX) * 0.5;
+  const cyScene = (sceneMinY + sceneMaxY) * 0.5;
+  const ax = avatar == null ? cxScene : avatar.x;
+  const ay = avatar == null ? cyScene : avatar.y;
+  let camX, camY;
+  if (zoom > naturalZoom) {
+    const tOut = maxZoom > naturalZoom
+      ? MathUtils.clamp((zoom - naturalZoom) / (maxZoom - naturalZoom), 0, 1)
+      : 0;
+    camX = ax + (cxScene - ax) * tOut;
+    camY = ay + (cyScene - ay) * tOut;
+  } else {
+    const tIn = MathUtils.clamp((naturalZoom - zoom)
+      / Math.max(1e-6, naturalZoom - minZoom), 0, 1);
+    const natX = wholeScene ? cxScene : ax;
+    const natY = wholeScene ? cyScene : ay;
+    camX = natX + (ax - natX) * tIn;
+    camY = natY + (ay - natY) * tIn;
+  }
+  return { zoom, camX, camY, fit, wholeScene, naturalZoom };
+}
+
 export class InteriorScreen {
   constructor(game, ui, batch, shapes, art) {
     this.game = game;
@@ -256,28 +299,9 @@ export class InteriorScreen {
         sceneMaxY = Math.max(sceneMaxY, room.y + room.height * 0.5);
       }
     }
-    const zoomW = (sceneMaxX - sceneMinX + MARGIN * 2) / Math.max(1, w);
-    const zoomH = (sceneMaxY - sceneMinY + MARGIN * 2) / Math.max(1, h);
-    const fit = Math.max(zoomW, zoomH);
-    const wholeScene = fit <= 2.0;
-    // Zoom natural (como el APK) y acotación del zoom del jugador (UPD-018):
-    // alejar nunca más lejos que ver toda la escena; acercar hasta la mitad
-    // del encuadre natural.
-    const naturalZoom = wholeScene ? Math.max(0.9, fit) : 1.45;
-    let minZoom = naturalZoom * 0.5;
-    let maxZoom = wholeScene ? naturalZoom : Math.max(naturalZoom, fit);
-    const zoom = MathUtils.clamp(naturalZoom * this.userZoom, minZoom, maxZoom);
-    // La cámara sigue al avatar y se desliza hacia el centro de la escena
-    // al alejar (para ver la escena completa).
-    const cxScene = (sceneMinX + sceneMaxX) * 0.5;
-    const cyScene = (sceneMinY + sceneMaxY) * 0.5;
-    const ax = this.avatar == null ? cxScene : this.avatar.x;
-    const ay = this.avatar == null ? cyScene : this.avatar.y;
-    const tOut = maxZoom > naturalZoom
-      ? MathUtils.clamp((zoom - naturalZoom) / (maxZoom - naturalZoom), 0, 1)
-      : 0;
-    const camX = wholeScene ? cxScene : ax + (cxScene - ax) * tOut;
-    const camY = wholeScene ? cyScene : ay + (cyScene - ay) * tOut;
+    const cam = interiorCamera(sceneMinX, sceneMaxX, sceneMinY, sceneMaxY,
+      this.avatar, this.userZoom, w, h);
+    const { zoom, camX, camY } = cam;
     const s = 1 / zoom;
     const worldCam = {
       a: s, b: 0, c: 0, d: -s,
