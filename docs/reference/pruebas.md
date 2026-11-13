@@ -378,6 +378,8 @@ logea con prefijo `EVAL:`), `panel on|off` (panel de consola), `logs [n]`,
 `WebHarness` (`harness/`) es un WebView fullscreen inmersivo con
 una barra mínima (URL, **R** recargar, **CAP** captura al álbum, **✕** salir)
 que carga la build del juego sin ningún chrome; ver `harness/README.md`.
+Si muestra pantalla negra (`net::ERR_CONNECTION_REFUSED`): el túnel USB se
+perdió — `tools/harness.sh launch` lo re-añade (también `reload`).
 
 Alternativa rápida: abrir `http://127.0.0.1:8000/web/index.html?richman=1` en
 Chrome/Brave del teléfono (mismas pruebas, sin la barra superior del harness).
