@@ -4,7 +4,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-13T00:25:00-06:00",
+    "lastUpdated": "2026-11-13T12:10:00-06:00",
     "lastSessionId": "S-120",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -40,7 +40,7 @@
       "Actualizar tracker, sesión, decisiones, ficha y sincronizar el panel al terminar.",
       "El estado operativo y los resultados de sesión se calculan solo en tools/continuity_model.py."
     ],
-    "currentUpdateId": "UPD-018",
+    "currentUpdateId": "UPD-019",
     "nextUpdateId": null,
     "updatesSchemaVersion": 1,
     "updateProgressDefinition": "El progreso del plan base solo cuenta tracker.tasks con category=implementation y countsForProgress=true. Cada actualización calcula su propio progreso con updates[].tasks y no altera el progreso base.",
@@ -11020,6 +11020,19 @@
       "outcome": "COMPLETADO",
       "notes": "Ajuste UPD-018: la cámara del interior desliza hacia el avatar al hacer zoom in (en modo escena completa quedaba anclada al centro y el avatar salía del plano). interiorCamera() extraído, probado; npm test 28/28; humo 16/16; verificado por CDP.",
       "document": "docs/sessions/S-134.md"
+    },
+    {
+      "id": "S-135",
+      "date": "2026-11-13T11:57:52-06:00",
+      "agent": "OpenCode / inkling-2-small-free",
+      "title": "UPD-019: tests web autocontenidos y sin procesos colgados",
+      "summary": "Sesión abierta; pendiente de cierre.",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "outcome": "COMPLETADO",
+      "notes": "UPD-019 COMPLETADA: harness E2E autocontenidos y autolimpiantes (smoke/zoom/pwa) + kill_test_env.sh + scripts npm; sin procesos colgados; :8000 para el teléfono intacto.",
+      "document": "docs/sessions/S-135.md"
     }
   ],
   "issues": [
@@ -25836,6 +25849,276 @@
           "updatedAt": "2026-11-12T23:59:59-06:00",
           "assignedSessionId": "S-133",
           "assignedAt": "2026-11-12T22:54:17-06:00"
+        }
+      ]
+    },
+    {
+      "id": "UPD-019",
+      "displayVersion": "0.20",
+      "name": "Sistema de pruebas web: autocontenido y sin procesos colgados",
+      "objective": "Que los harness E2E del port web arranquen su propio servidor, se limpien solos pase lo que pase, y exista un barrendero de residuos.",
+      "status": "COMPLETADA",
+      "changeType": "MEJORA",
+      "priority": "P1",
+      "createdAt": "2026-11-13T00:55:00-06:00",
+      "updatedAt": "2026-11-13T12:10:00-06:00",
+      "description": "Tras la iteración del port web quedaban huérfanos servidores http.server y Chromium headless; el usuario pide que no vuelva a pasar y que quede en el plan.",
+      "motivation": "El usuario: «ultimamente me has dejado con un monton de servidores chrome abiertos en segundo plano, mejora el sistema de test para que no vuelva a pasar. Aparte, ve añadiendo todo esto al plan».",
+      "affectedSystems": [
+        "SYS-CONTINUIDAD"
+      ],
+      "affectedFeatures": [],
+      "relatedStages": [
+        "S11"
+      ],
+      "relatedTasks": [],
+      "relatedUpdates": [
+        "UPD-018",
+        "UPD-015",
+        "UPD-016",
+        "UPD-017"
+      ],
+      "dependencies": [],
+      "document": "docs/updates/UPD-019.md",
+      "approval": {
+        "required": true,
+        "status": "APROBADA",
+        "approvedBy": "Usuario",
+        "approvedAt": "2026-11-13T00:55:00-06:00",
+        "basis": "Instrucción explícita en S-135: «ultimamente me has dejado con un monton de servidores chrome abiertos en segundo plano, mejora el sistema de test para que no vuelva a pasar. Aparte, ve añadiendo todo esto al plan para que no se te olvide que hiciste y como».",
+        "explicit": true,
+        "evidence": "mejora el sistema de test para que no vuelva a pasar. Aparte, ve añadiendo todo esto al plan para que no se te olvide que hiciste y como",
+        "legacy": false
+      },
+      "acceptanceCriteria": [
+        "Los tres harness E2E (smoke, zoom, pwa) son autónomos y limpian sus procesos.",
+        "Ningún proceso de prueba cuelga tras ejecutarlos (verificado).",
+        "web/test/kill_test_env.sh barre residuos sin tocar :8000 ni Chromium interactivo.",
+        "Documentación (README, pruebas.md, plan) y panel al día."
+      ],
+      "reviewExports": [],
+      "executionLog": [
+        {
+          "sessionId": "S-135",
+          "date": "2026-11-13",
+          "agent": "OpenCode / inkling-2-small-free",
+          "status": "COMPLETADA",
+          "summary": "Autocontención y autolimpieza de los harness E2E; barrendero de residuos; :8000 se mantiene para el teléfono."
+        }
+      ],
+      "implementationLog": [
+        {
+          "sessionId": "S-135",
+          "date": "2026-11-13",
+          "summary": "Barrendero kill_test_env.sh + harness autocontenidos (smoke/zoom/pwa); verificación completa 28/28 y sin residuos."
+        }
+      ],
+      "observations": [],
+      "refinements": [],
+      "groups": [
+        {
+          "id": "G1",
+          "name": "Barrido y prevención de procesos de prueba colgados",
+          "objective": "Que los tests dejen cero residuos.",
+          "description": "Barrendero + harness autocontenidos + scripts npm + documentación.",
+          "status": "EN_PROGRESO",
+          "taskIds": [
+            "UPD-019-T01",
+            "UPD-019-T02",
+            "UPD-019-T03"
+          ],
+          "dependencies": [],
+          "tests": [
+            "npm run smoke",
+            "npm run zoom",
+            "npm run pwa",
+            "npm run test:clean"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "id": "UPD-019-T01",
+          "updateId": "UPD-019",
+          "title": "Inventario y barrido de procesos de prueba colgados",
+          "description": "Inventario de http.server y chromium colgados; matar los míos; crear web/test/kill_test_env.sh (sólo huellas de los harness); mantener :8000.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/test/kill_test_env.sh"
+          ],
+          "contextFiles": [
+            "web/test/kill_test_env.sh"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-019.md"
+          ],
+          "artifacts": [
+            "web/test/kill_test_env.sh"
+          ],
+          "acceptanceCriteria": [
+            "kill_test_env.sh idempotente; sin residuos de pruebas; :8000 intacto."
+          ],
+          "tests": [
+            "web/test/kill_test_env.sh"
+          ],
+          "technicalNotes": "Zombies <defunct> del PTY fuera de alcance.",
+          "executionLog": [
+            {
+              "sessionId": "S-135",
+              "date": "2026-11-13",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Barrido de procesos de prueba colgados; barrendero kill_test_env.sh creado e idempotente."
+            }
+          ],
+          "evidence": [
+            "inventario: :8000 (PID 23143, se mantiene para el teléfono) y :8317 (PID 244658, matado)",
+            "web/test/kill_test_env.sh creado: barre :8317-:8339 y huellas de los harness; no toca :8000 ni Chromium interactivo",
+            "web/test/kill_test_env.sh ejecutado: ningún residuo de pruebas"
+          ],
+          "verification": {
+            "required": false
+          },
+          "createdAt": "2026-11-13T00:55:00-06:00",
+          "updatedAt": "2026-11-13T12:00:00-06:00",
+          "assignedSessionId": "S-135",
+          "assignedAt": "2026-11-13T11:58:38-06:00"
+        },
+        {
+          "id": "UPD-019-T02",
+          "updateId": "UPD-019",
+          "title": "Harnesses E2E autocontenidos y autolimpiantes",
+          "description": "smoke.js/zoom_cdp.mjs/pwa_offline_cdp.mjs arrancan su propio servidor (:8331/:8332/:8333) y matan Chromium y el servidor pase lo que pase (finally/exit/SIGINT/SIGTERM) + watchdog 90 s.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/test/smoke.js",
+            "web/test/zoom_cdp.mjs",
+            "web/test/pwa_offline_cdp.mjs"
+          ],
+          "contextFiles": [
+            "web/test/smoke.js",
+            "web/test/zoom_cdp.mjs",
+            "web/test/pwa_offline_cdp.mjs"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-019.md"
+          ],
+          "artifacts": [
+            "web/test/smoke.js",
+            "web/test/zoom_cdp.mjs",
+            "web/test/pwa_offline_cdp.mjs"
+          ],
+          "acceptanceCriteria": [
+            "Los tres harness en verde; sin procesos colgados tras cada ejecución."
+          ],
+          "tests": [
+            "npm run smoke",
+            "npm run zoom",
+            "npm run pwa"
+          ],
+          "technicalNotes": "SMOKE_URL/ZOOM_URL/PWA_URL externas siguen soportadas.",
+          "executionLog": [
+            {
+              "sessionId": "S-135",
+              "date": "2026-11-13",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Harnesses E2E autocontenidos: autoservidor + killAll + watchdog; en verde y sin residuos tras cada ejecución."
+            }
+          ],
+          "evidence": [
+            "web/test/smoke.js reescrito: autoservicio en :8331 (SMOKE_PORT), espera de disponibilidad, kill en spawnSync/exit/SIGINT/SIGTERM, watchdog 90 s",
+            "web/test/zoom_cdp.mjs reescrito: autoservidor :8332, try/finally, killAll, watchdog, señales",
+            "web/test/pwa_offline_cdp.mjs reescrito: autoservidor :8333, waitServer, killAll, watchdog, señales",
+            "npm run smoke 16/16, npm run zoom 8/8, npm run pwa KILLSWITCH OK — ninguna deja procesos colgados (verificado)"
+          ],
+          "verification": {
+            "required": false
+          },
+          "createdAt": "2026-11-13T00:55:00-06:00",
+          "updatedAt": "2026-11-13T12:05:00-06:00",
+          "assignedSessionId": "S-135",
+          "assignedAt": "2026-11-13T11:58:54-06:00"
+        },
+        {
+          "id": "UPD-019-T03",
+          "updateId": "UPD-019",
+          "title": "Scripts npm, documentación y registro",
+          "description": "npm scripts (smoke|zoom|pwa|test:clean); README y pruebas.md documentan el patrón; verificación y registro en panel/tracker/sesiones.",
+          "category": "documentation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [
+            "UPD-019-T01",
+            "UPD-019-T02"
+          ],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "web/package.json",
+            "web/README.md",
+            "docs/reference/pruebas.md",
+            "docs/updates/UPD-019.md"
+          ],
+          "contextFiles": [
+            "web/package.json",
+            "web/README.md",
+            "docs/reference/pruebas.md"
+          ],
+          "contextDocs": [
+            "docs/updates/UPD-019.md"
+          ],
+          "artifacts": [
+            "web/package.json",
+            "web/README.md",
+            "docs/reference/pruebas.md"
+          ],
+          "acceptanceCriteria": [
+            "npm run smoke|zoom|pwa autónomos y verdes; npm run test:clean limpio; docs OK; panel sincronizado; sesión S-135 cerrada."
+          ],
+          "tests": [
+            "npm run smoke",
+            "npm run zoom",
+            "npm run pwa",
+            "npm run test:clean",
+            "node web/test/run_tests.mjs"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-135",
+              "date": "2026-11-13",
+              "agent": "OpenCode / inkling-2-small-free",
+              "status": "COMPLETADO",
+              "summary": "Scripts npm + documentación (README, pruebas.md); verificación completa; UPD-019 cerrado."
+            }
+          ],
+          "evidence": [
+            "web/package.json: test:clean= ./test/kill_test_env.sh (cwd=web/), smoke/zoom/pwa autónomos",
+            "web/README.md: patrón autocontenido documentado; docs/reference/pruebas.md ampliado",
+            "npm run test:clean → 'ningún residuo de pruebas'; npm test 28/28",
+            "check-docs OK (244 enlaces)"
+          ],
+          "verification": {
+            "required": false
+          },
+          "createdAt": "2026-11-13T00:55:00-06:00",
+          "updatedAt": "2026-11-13T12:10:00-06:00",
+          "assignedSessionId": "S-135",
+          "assignedAt": "2026-11-13T11:59:18-06:00"
         }
       ]
     }

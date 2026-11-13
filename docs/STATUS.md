@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-13T00:25:00-06:00 |
+| Última actualización | 2026-11-13T12:10:00-06:00 |
 | Última sesión registrada | S-120 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
@@ -20,12 +20,12 @@
 | Tareas base bloqueadas | 0 |
 | Tareas base pospuestas | 2 |
 | Tareas base que requieren decisión | 0 |
-| Tareas de actualización completadas | 168/170 |
+| Tareas de actualización completadas | 170/172 |
 | Tareas de actualización pendientes | 2 |
 | Actualizaciones pendientes de aprobación | 0 (ninguna) |
 | Decisiones pendientes | 0 (ninguna) |
 | Versión inicial | v0.1 — Implementación inicial |
-| Actualización actual | `UPD-018` — Autopilot de atraque anti-oscilación y zoom limitado (port web) (COMPLETADA, 3/3) |
+| Actualización actual | `UPD-019` — Sistema de pruebas web: autocontenido y sin procesos colgados (COMPLETADA, 2/2) |
 
 ## Sesiones activas
 
@@ -53,12 +53,13 @@
 - `UPD-016` · v0.17 · Estabilizacion del port web (HTML/JS/CSS) · EN_PROGRESO · 8/9 (89 %)
 - `UPD-017` · v0.18 · Estabilizacion del port web — lote del usuario · EN_PROGRESO · 4/5 (80 %)
 - `UPD-018` · v0.19 · Autopilot de atraque anti-oscilación y zoom limitado (port web) · COMPLETADA · 3/3 (100 %)
+- `UPD-019` · v0.20 · Sistema de pruebas web: autocontenido y sin procesos colgados · COMPLETADA · 2/2 (100 %)
 
 ## Últimas sesiones
 
+- `S-135` · 2026-11-13T11:57:52-06:00 · UPD-019: tests web autocontenidos y sin procesos colgados · [registro](sessions/S-135.md)
 - `S-134` · 2026-11-13T11:52:03-06:00 · UPD-018 ajuste: la cámara del interior sigue al avatar al hacer zoom · [registro](sessions/S-134.md)
 - `S-133` · 2026-11-12T22:35:01-06:00 · UPD-018: autopilot de atraque anti-oscilacion + zoom en exteriores e interiores · [registro](sessions/S-133.md)
-- `S-132` · 2026-11-12T22:24:26-06:00 · Documentacion: WebHarness y estado del port en UPD-017 · [registro](sessions/S-132.md)
 
 ## Referencias
 

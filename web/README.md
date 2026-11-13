@@ -83,16 +83,23 @@ Parámetros de URL (solo desarrollo; no son parte del juego):
 ```sh
 npm test           # toda la lógica (27 suites + SelfTest), sin red
 npm run selftest   # solo SelfTest (607 aserciones, TODO OK)
-npm run smoke      # humo E2E en navegador (Chromium; requiere servidor en :8317)
-npm start          # http://localhost:8000
+npm run smoke      # humo E2E en navegador (autocontenido; autoservidor en :8331)
+npm run zoom       # E2E del zoom del HUD (autocontenido; autoservidor en :8332)
+npm run pwa        # kill-switch PWA (autocontenido; autoservidor en :8333)
+npm run test:clean # barras de residuos de pruebas (web/test/kill_test_env.sh)
+npm start          # http://localhost:8000 (servidor de desarrollo del teléfono)
 ```
 
-El humo E2E requiere Chromium y un servidor en el puerto **8317**:
+Las herramientas E2E son **autocontenidas y autolimpiantes** (UPD-019):
+cada una arranca su propio `python -m http.server` en su puerto de prueba
+y mata Chromium y el servidor al terminar, pase lo que pase (finally,
+watchdog de 90 s, limpieza en `exit`/`SIGINT`/`SIGTERM`). Si se quiere un
+servidor externo, se fija `SMOKE_URL`/`ZOOM_URL`/`PWA_URL`.
 
-```sh
-python3 -m http.server 8317 --directory web &
-node web/test/smoke.js
-```
+Si aun así se quedan procesos, `npm run test:clean` los barre (sólo las
+huellas de los harness; no toca `:8000` ni el Chromium interactivo). Los
+harness viven en `web/test/smoke.js`, `web/test/zoom_cdp.mjs` y
+`web/test/pwa_offline_cdp.mjs`.
 
 ## Distribución (surge.sh)
 

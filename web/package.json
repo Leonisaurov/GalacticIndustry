@@ -8,6 +8,9 @@
     "start": "python3 -m http.server 8000",
     "test": "node test/run_tests.mjs",
     "selftest": "node selftest/selftest.js",
-    "smoke": "node test/smoke.js"
+    "smoke": "node test/smoke.js",
+    "zoom": "node test/zoom_cdp.mjs",
+    "pwa": "node test/pwa_offline_cdp.mjs",
+    "test:clean": "./test/kill_test_env.sh"
   }
 }

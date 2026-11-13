@@ -1,14 +1,20 @@
 // Verificación E2E del zoom del port web (UPD-018, D-057): conduce la build
 // en Chromium headless y toca los botones +/- tanto en el exterior (PLAYING)
 // como en el interior (INTERIOR), leyendo de vuelta la escala aplicada.
-// Uso:
-//   python3 -m http.server 8326 --directory web &
-//   node web/test/zoom_cdp.mjs
+// Autocontenido y autolimpieza (UPD-019): arranca su propio servidor en
+// :8332 y mata Chromium y el servidor al terminar, pase lo que pase.
+// Uso: node web/test/zoom_cdp.mjs  (sin procesos colgados)
 import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
 
-const PORT = Number(process.env.ZOOM_PORT ?? 8326);
+const WEB_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
+const PORT = Number(process.env.ZOOM_PORT ?? 8332);
 const CDP_PORT = Number(process.env.ZOOM_CDP_PORT ?? 9334);
-const URL_GAME = `http://127.0.0.1:${PORT}/index.html?richman=1`;
+const URL_GAME = process.env.ZOOM_URL ?? `http://127.0.0.1:${PORT}/index.html?richman=1`;
+const ownServer = process.env.ZOOM_URL == null;
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const chromium = spawn("chromium", [
   "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
@@ -16,8 +22,32 @@ const chromium = spawn("chromium", [
   `--remote-debugging-port=${CDP_PORT}`, "about:blank",
 ], { stdio: ["ignore", "ignore", "pipe"] });
 chromium.stderr.on("data", () => {});
+const server = ownServer
+  ? spawn("python3", ["-m", "http.server", String(PORT),
+      "--directory", WEB_DIR], { stdio: "ignore" })
+  : null;
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const killAll = () => {
+  for (const p of [chromium, server]) {
+    if (p && !p.killed) { try { p.kill("SIGKILL"); } catch {} }
+  }
+};
+process.on("exit", killAll);
+process.on("SIGINT", () => { killAll(); process.exit(130); });
+process.on("SIGTERM", () => { killAll(); process.exit(143); });
+const watchdog = setTimeout(() => {
+  console.error("watchdog: zoom CDP superó 90 s; limpiando y saliendo con 3");
+  killAll(); process.exit(3);
+}, 90_000);
+watchdog.unref();
+
+async function waitServer() {
+  for (let i = 0; i < 60; i++) {
+    try { if ((await fetch(`http://127.0.0.1:${PORT}/index.html`)).ok) return; } catch {}
+    await sleep(200);
+  }
+  throw new Error("el servidor de pruebas no arrancó en :" + PORT);
+}
 
 async function cdpList() {
   let lastErr;
@@ -37,6 +67,7 @@ const ok = (name, cond) => {
 };
 
 async function main() {
+  if (ownServer) await waitServer();
   await sleep(1200);
   const targets = await cdpList();
   const page = targets.find((t) => t.type === "page");
@@ -158,12 +189,14 @@ async function main() {
   const failed = results.filter(([, v]) => !v).length;
   console.log(`\nresultado zoom CDP: ${results.length - failed} ok, ${failed} fallo(s)`);
   ws.close();
-  chromium.kill("SIGTERM");
+  killAll();
   process.exit(failed === 0 ? 0 : 1);
 }
 
-main().catch((e) => {
-  console.error("zoom CDP falló:", e.message);
-  chromium.kill("SIGTERM");
-  process.exit(2);
-});
+main()
+  .then(() => { killAll(); })
+  .catch((e) => {
+    console.error("zoom CDP falló:", e && e.message ? e.message : e);
+    killAll();
+    process.exit(2);
+  });
