@@ -47,9 +47,9 @@ class CheckDocsTest(unittest.TestCase):
     def tearDown(self) -> None:
         self._tmp.cleanup()
 
-    def run_tool(self):
+    def run_tool(self, *extra: str):
         return subprocess.run(
-            [sys.executable, str(SCRIPT), "--root", str(self.root)],
+            [sys.executable, str(SCRIPT), "--root", str(self.root), *extra],
             capture_output=True,
             text=True,
             timeout=30,
@@ -73,6 +73,13 @@ class CheckDocsTest(unittest.TestCase):
         result = self.run_tool()
         self.assertEqual(result.returncode, 1)
         self.assertIn("politica obligatoria", result.stderr)
+
+    def test_budgets_reports_cost_and_exits_ok(self) -> None:
+        result = self.run_tool("--budgets")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("coste estimado de lectura", result.stdout)
+        self.assertIn("AGENTS.md", result.stdout)
+        self.assertIn("TOTAL:", result.stdout)
 
     def test_system_fiche_missing_from_index_fails(self) -> None:
         (self.root / "docs" / "systems" / "otra.md").write_text(

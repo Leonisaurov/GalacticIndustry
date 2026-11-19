@@ -1,5 +1,27 @@
 # Arquitectura, render y piloto automático
 
+> Documento grande (≈ 9.5k tokens). **No lo leas de corrido.** Localiza abajo
+> la sección que necesitas y abre solo esa parte (offset/limit o búsqueda
+> dirigida). Índice:
+>
+> El juego · Clases · Estructura de la interfaz · Estación nodriza ·
+> Acoplamiento · Servicios de estación · Rescate por combustible · Universo y
+> galaxias (datos) · Sector finito (runtime) · Persistencia y descarga de
+> sectores · Streaming de sectores y regiones · Viaje warp y TravelService ·
+> Galaxias: contenido diferenciado · Mapa de sectores (MapScreen) · Estación
+> personal (datos) · Marco de interiores (T-1001) · Avatar y movimiento
+> interior (T-1002) · Render de interiores (T-1003) · Interacción por
+> proximidad (T-1004) · Entrada, salida y guardado del interior (T-1005) ·
+> Clases de nave (T-1101) · Contratos de estación (T-1102) · Pulido de
+> interacción (T-1110) · Audio y efectos (T-1104) · Accesibilidad y
+> localización (T-1106) · Música y ambientes dinámicos (T-1108) · Módulos de
+> nave (T-1109) · Pilotos autónomos (datos) · Tráfico cosmético · Render y
+> aspecto visual · Piloto automático · Daño y reparaciones · Secuencia de
+> muerte · Carga y bodega · Asteroides y composición · Minería láser y
+> energía · Extracción y agotamiento · Fragmentos por misiles · Rayo tractor ·
+> Mercado y precios · Comercio · Simulación económica · Venta en estación ·
+> Masa y movimiento · Extensión futura: identidad, facciones y online
+
 ## El juego
 
 - Objetivo: sobrevivir, destruir meteoritos para ganar monedas y comprar

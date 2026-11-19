@@ -43,6 +43,18 @@ No empieces otra tarea sin que el usuario lo pida.
 Cada tarea declara `contextFiles` y `contextDocs`. Si no los declara, el
 validador avisa al completarla (no bloquea tareas históricas).
 
+## Lectura con presupuesto (tokens)
+
+- El arranque (este archivo + `STATUS.md` + `INDEX.md`) cuesta ~4k tokens; no
+  lo amplíes sin motivo.
+- Abre solo las secciones citadas (`§`, `D-XXX`, anclas), nunca el documento
+  entero: `MASTER_PLAN.md` e `IMPLEMENTATION_LOG.md` son históricos; no los
+  leas de corrido.
+- `docs/DECISIONS.md` completo ≈ 13.5k tokens: lee la tabla «Resumen» y salta
+  a la sección citada. `reference/arquitectura.md` ≈ 9.5k: usa su índice.
+- Para estimar el coste de cualquier documento:
+  `python3 tools/check-docs.py --budgets`.
+
 ## Políticas
 
 - [Arranque, lectura y contraste](docs/policies/session-start.md)
@@ -114,3 +126,14 @@ python3 tools/tests/continuity_test.py
 - No añadir servidores, backends, bases de datos, CDN ni APIs.
 - No mantener el bloqueo durante la implementación.
 - No mezclar trabajo ajeno en un commit ni hacer `push` sin pedirlo.
+
+## Orquestación (reglas para agentes IA)
+
+Promovidas desde la skill `gi-game` (2026-11-18). Aplican a toda sesión de agentes en este repo.
+
+1. Todo encargo a subagente exige: carga explícita de la skill `gi-game`, alcance acotado y `## Done` con comando de verificación literal y salida esperada.
+2. Bloque de evidencia ejecutable obligatorio: al menos un comando ejecutado con su salida literal, o `archivo:línea` si el subagente no tiene shell; sin ese bloque, el informe se devuelve sin evaluar (rechazo automático).
+3. "Terminado" = compila + pruebas relevantes + criterios del tracker + sesión/ficha/`INDEX.md` + panel sincronizado; la evidencia de cierre apunta a cada paso.
+4. Nadie implementa, aprueba ni commitea una propuesta sin el contraste obligatorio (IMPLEMENTADA/PARCIAL/AUSENTE/POR VERIFICAR…); la aprobación de un `UPD-XXX` es solo del usuario, por `continuity.py apply` con `approval.explicit=true` y `evidence` literal.
+5. El orquestador es de solo lectura: `git status --short`, `git diff --stat` y la whitelist de `.opencode/opencode.json` (`continuity.py status/doctor/lock-status`, `sync-dashboard.py --check`, `check-docs.py --budgets`). Toda escritura (claims, `apply`, commits) pasa por el usuario o por subagentes con sus permisos.
+6. En investigaciones largas, notas en disco bajo `docs/sessions/S-XXX.md`; la compactación pierde el contexto.

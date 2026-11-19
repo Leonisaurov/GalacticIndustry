@@ -29,6 +29,9 @@ verdad ni se duplican bloques extensos.
   `python3 tools/check-docs.py`.
 - `docs/INDEX.md` es el hub: si cambia un sistema, una ruta, una tarea o una
   prueba, actualiza su fila.
+- Lee con presupuesto: abre solo la sección citada (`§`, `D-XXX`, ancla), nunca
+  el documento entero; `python3 tools/check-docs.py --budgets` estima el coste
+  de cada `.md`.
 - No inventes clases, archivos, pruebas ni rutas.
 - Mantén la fuente ASCII en la UI del juego; en documentación se permiten
   acentos.

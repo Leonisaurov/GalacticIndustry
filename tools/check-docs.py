@@ -14,6 +14,7 @@ No usa red ni valida anclas `#seccion`.
 Uso:
     python3 tools/check-docs.py
     python3 tools/check-docs.py --root /ruta/al/proyecto
+    python3 tools/check-docs.py --budgets
 """
 from __future__ import annotations
 
@@ -70,6 +71,22 @@ def resolve_target(root: Path, source: Path, raw: str) -> tuple[Path | None, str
     return candidate, None
 
 
+def budgets(root: Path) -> None:
+    """Informa del coste estimado de lectura de cada documento (tokens)."""
+    rows: list[tuple[int, int, Path]] = []
+    total_words = 0
+    for source in markdown_files(root):
+        words = len(source.read_text(encoding="utf-8").split())
+        total_words += words
+        rows.append((round(words * 1.35), words, source.relative_to(root)))
+    rows.sort(key=lambda row: row[0], reverse=True)
+    print("check-docs --budgets: coste estimado de lectura (1 token ~= 0.74 palabras)")
+    for tokens, words, rel in rows:
+        print(f"{tokens:7d} tok  {words:6d} w  {rel}")
+    print(f"TOTAL: {round(total_words * 1.35)} tokens ({total_words} palabras) "
+          f"en {len(rows)} documentos")
+
+
 def check(root: Path, quiet: bool = False) -> list[str]:
     errors: list[str] = []
     checked = 0
@@ -118,8 +135,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Valida enlaces y fichas de la documentacion.")
     parser.add_argument("--root", default=None, help="Raiz del proyecto.")
     parser.add_argument("--quiet", action="store_true", help="Solo errores.")
+    parser.add_argument(
+        "--budgets",
+        action="store_true",
+        help="Estima el coste en tokens de cada documento y termina (exit 0).",
+    )
     args = parser.parse_args()
     root = project_root(args.root)
+    if args.budgets:
+        budgets(root)
+        return 0
     return 1 if check(root, args.quiet) else 0
 
 
