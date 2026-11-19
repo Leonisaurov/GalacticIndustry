@@ -5,11 +5,11 @@
 | Campo | Valor |
 |---|---|
 | Estado | **Implementado** |
-| Código | `tools/sync-dashboard.py`, `tools/continuity.py`, `tools/continuity_model.py`, `tools/continuity_io.py`, `tools/check-docs.py`, `docs/dashboard/index.html`, `dashboard.css`, `dashboard.js` |
+| Código | `tools/sync-dashboard.py`, `tools/continuity.py`, `tools/continuity_model.py`, `tools/continuity_io.py`, `tools/check-docs.py`, `tools/panel_serve.py`, `docs/dashboard/index.html`, `dashboard.css`, `dashboard.js`, `resources.js`, `veredictos.json` |
 | Documentación | `docs/dashboard/README.md`, `docs/updates/README.md`, `docs/CONCURRENCY.md`, `docs/sessions/README.md`, `docs/MASTER_PLAN.md` §18 |
 | Decisiones | D-013 (actualizaciones y revisiones), D-014 (coordinación concurrente), D-016 (versiones de presentación y dashboard dinámico), D-017 (contraste obligatorio), D-031…D-039 (dashboard), D-040 (commit por tarea o plan aprobado), D-041 (aprobación final explícita) |
 | Tareas | T-003, T-006, T-007, UPD-001-T01…T06, UPD-002-T01…T06, UPD-005-T01, UPD-006, UPD-008…UPD-014 |
-| Pruebas | `python3 tools/sync-dashboard.py --check`, `python3 tools/check-docs.py`, `python3 tools/tests/continuity_test.py` (30), `node tools/tests/dashboard_versions_test.js`, `python3 tools/tests/dashboard_versions_test.py`, `python3 tools/tests/check_docs_test.py`, apertura del panel con `file://` |
+| Pruebas | `python3 tools/sync-dashboard.py --check`, `python3 tools/check-docs.py`, `python3 tools/tests/continuity_test.py` (30), `node tools/tests/dashboard_versions_test.js`, `python3 tools/tests/dashboard_versions_test.py`, `python3 tools/tests/check_docs_test.py`, `python3 tools/tests/panel_serve_test.py`, apertura del panel con `file://` |
 
 ## 1. Descripción
 
@@ -29,6 +29,7 @@ tracker JSON es la fuente canónica; el panel y `STATUS.md` son derivados.
 | Componentes y accesibilidad | Implementado | Estados hover/foco/activo/deshabilitado, breakpoints ordenados, modales con foco atrapado y devuelto, fondo `inert` y regiones `aria-live`. |
 | Actualizaciones `UPD-XXX` | Implementado | Propuesta, aprobación explícita, tareas propias, `displayVersion`, `groups`, `refinements` y estado de propuesta en el panel. |
 | `data.json` | Implementado | Tracker y derivada juntos para el auto-refresco HTTP; generado bajo el mismo bloqueo. |
+| `Panel por HTTP con veredictos a archivo` | Implementado | `tools/panel_serve.py` sirve el panel sin caché y expone `/api/veredictos`; los votos del tablero se escriben en `docs/dashboard/veredictos.json` (atómico, validado). Por `file://` los votos viven en `localStorage` («solo navegador»). |
 | Políticas y contexto | Implementado | `AGENTS.md` es router; `docs/policies/` reparte reglas; cada tarea declara contexto. |
 | Escrituras atómicas | Implementado | Temporal + `fsync` + `os.replace` en `tools/continuity_io.py`. |
 | Bloqueo entre sesiones | Implementado | `flock` sobre `docs/.continuity.lock`; se libera al morir el proceso. |
@@ -47,6 +48,8 @@ tracker JSON es la fuente canónica; el panel y `STATUS.md` son derivados.
 | `tools/continuity.py` | `status`, `doctor`, `new-session`, `claim`, `apply`, `append`, `replace`, `lock-status`. |
 | `tools/check-docs.py` | Valida enlaces locales de `AGENTS.md` y `docs/**/*.md`, y que cada ficha de sistema esté referenciada en `docs/INDEX.md`. |
 | `tools/sync-dashboard.py` | Valida el tracker, calcula `vista_derivada()`, regenera `STATUS.md` y los bloques `tracker-data` / `derived-data` del panel bajo bloqueo. |
+| `tools/panel_serve.py` | Servidor opcional del panel (http sin caché) con `/api/veredictos` (GET/PUT/POST/DELETE); escribe `docs/dashboard/veredictos.json` de forma atómica. El panel por `file://` no lo necesita (votos en `localStorage`). |
+| `docs/dashboard/veredictos.json` | Estado de ejecución de los votos del tablero (legible por el agente). No es fuente canónica. |
 | `docs/dashboard/dashboard.js` | Modelo de versiones, selector compacto/descriptivo, línea de tiempo, plantilla dinámica, filtros, búsqueda, propuestas, expedientes, refinamientos y scroll interno. Consume `derived-data` con respaldo local y `data.json` por HTTP. |
 | `docs/dashboard/data.json` | Artefacto generado con `tracker` y `derivada`; se descarga completo para no mezclar versiones. |
 | `docs/IMPLEMENTATION_TRACKER.json` | Estado operativo canónico. |

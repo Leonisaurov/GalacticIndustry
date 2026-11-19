@@ -75,6 +75,7 @@ if [ "$RUN_TOOLS" = 1 ]; then
     node tools/tests/dashboard_versions_test.js
     python3 tools/tests/dashboard_versions_test.py
     python3 tools/tests/check_docs_test.py
+    python3 tools/tests/panel_serve_test.py
     echo
     echo "OK runner: grupo --tools superado"
     exit 0

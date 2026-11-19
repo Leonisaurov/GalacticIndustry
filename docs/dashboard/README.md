@@ -7,9 +7,31 @@ Panel visual autocontenido de GalacticIndustry. Se abre con doble clic en
 
 | Archivo | Responsabilidad |
 |---|---|
-| `index.html` | Estructura del panel, plantilla única de versión, bloque `tracker-data` con los datos embebidos para `file://` y bloque `derived-data` con los indicadores derivados |
+| `index.html` | Estructura del panel: plantilla única de versión, nav (Versiones…Reglas + **Tablero**), bloque `tracker-data` con los datos embebidos para `file://`, bloque `derived-data` con los indicadores derivados y la sección «Tablero de propuestas y referencias» (propuestas votables, capturas del APK, icono, paleta y tipografía) + lightbox de recursos |
 | `dashboard.css` | Tema oscuro/claro, selector, línea de tiempo, tarjetas, tablas, badges y responsive |
 | `dashboard.js` | Modelo de versiones, selector compacto/descriptivo, línea de tiempo, contenido dinámico, filtros, propuestas, expedientes, temas y refresco por HTTP. Lee los indicadores y la próxima acción de `derived-data`; si el bloque falta, usa el cálculo local de respaldo |
+| `resources.js` | Fuente única de recursos visuales (UPD-015-T40): `GI_REFERENCES`, `GI_COMPARE_SHOTS`, `GI_ICON_ASSETS`, `GI_PROPOSALS` (con SVG inline), `GI_PALETTE_GROUPS`, `GI_TYPE_SPECIMENS`, `GI_RESOURCES` (taskId → recursos) y votos (`gi-propuestas-v1`). Mismo directorio; la usan este panel y su sección «Tablero de propuestas y referencias». Sin build ni dependencias |
+| `veredictos.json` | Estado de ejecución (no fuente canónica): votos/notas del tablero escritos por `tools/panel_serve.py` (`PUT /api/veredictos`). Lo lee el agente con `cat`; el tracker manda |
+| `../../tools/panel_serve.py` | Servidor opcional: estático sin caché + `GET/PUT/POST/DELETE /api/veredictos` (el panel le escribe los votos). Sin dependencias; localhost. El panel también funciona por `file://` sin él (votos en `localStorage`) |
+
+## Tablero y recursos visuales (UPD-015-T40)
+
+Todo el tablero vive en este panel (no hay página standalone):
+
+- **«Recursos visuales» por subtarea** — bloque que aparece al desplegar la
+  tarea: capturas del APK (UPD-015-T01), comparativos de paridad (T35), icono
+  (T38), propuestas (UPD-015-T16/T22/T24/T26, UPD-007-T01/T03/T06/T11),
+  UPD-003-T01 (paleta) y acceso al tablero (UPD-015-T40). Imágenes **relativas
+  a la raíz** (`../../web/…`); sin `web/` el panel abre igual. Miniaturas con
+  lightbox propio (←/→/Esc/Tab) y carga diferida al expandir.
+- **«Tablero de propuestas y referencias»** (`#tablero`, enlace «Tablero» en la
+  navegación) — propuestas SVG votables (Aprobar/Rechazar + nota, contadores,
+  filtros, veredictos exportables por Copiar/`.txt`), galería de las 36 capturas
+  del APK, icono T38, paleta D-015 con hex copiable y especímenes tipográficos.
+- Los votos enlazan su tarjeta (`#propuesta-<id>`, destello `:target`) y viven en
+  `localStorage` (`gi-propuestas-v1`) o en `docs/dashboard/veredictos.json`
+  cuando se sirve por HTTP con `tools/panel_serve.py` → sección
+  «Veredictos del tablero → archivo». Nunca en el tracker.
 
 `docs/PROJECT_DASHBOARD.html` se conserva como redirección de compatibilidad
 para enlaces antiguos.
@@ -212,14 +234,44 @@ real es el tracker y los archivos de `docs/updates/`, actualizados por un agente
 
 Flujo completo: [`docs/updates/README.md`](../updates/README.md).
 
+## Veredictos del tablero → archivo (`docs/dashboard/veredictos.json`)
+
+El tablero de propuestas guarda los votos en dos sitios, según el protocolo:
+
+| Protocolo | Dónde viven los votos | Señal en la UI |
+|---|---|---|
+| `file://` | Solo `localStorage` del navegador (`gi-propuestas-v1`) | «votos: solo navegador» |
+| `http://` (servidor normal) | `localStorage` + aviso (el endpoint no existe) | «votos: no se pudo escribir» / «votos: solo navegador» |
+| `http://` con `tools/panel_serve.py` | `localStorage` **y** `docs/dashboard/veredictos.json` (escritura atómica en cada voto) | «votos → veredictos.json ✓» |
+
+El servidor lee y escribe **solo** `docs/dashboard/veredictos.json` bajo la
+raíz servida, más la estática:
+
+```sh
+python3 tools/panel_serve.py 8788 .      # raíz del repo
+# → http://127.0.0.1:8788/docs/dashboard/index.html
+```
+
+Endpoint (mismo origen): `GET/PUT/POST/DELETE /api/veredictos`. `PUT` valida
+`{"version": 1, "veredictos": {"<id>": {"s": "aprobada"|"rechazada", "n"?: nota}}}`
+(ids `[a-z0-9-]`, nota ≤ 500 caracteres, ≤ 500 entradas) y escribe atómicamente
+(tempfile + fsync + `os.replace`); `DELETE` restaura el archivo vacío. El
+formato es el mismo que `localStorage`, más `version` y `updatedAt`.
+
+**Para el agente**: `cat docs/dashboard/veredictos.json` es la ruta rápida para
+leer las decisiones del tablero sin abrir el navegador. `veredictos.json` es
+estado de ejecución (como `data.json`), no fuente canónica: el tracker manda.
+Sin dependencias ni base de datos; pensado para localhost.
+
 ## Pruebas
 
 ```sh
-tools/run-tests.sh --tools              # los cuatro comandos, sin dispositivo ni build
+tools/run-tests.sh --tools              # --check, check-docs, continuidad, panel, panel_serve
 python3 tools/sync-dashboard.py --check
 python3 tools/tests/continuity_test.py
 node tools/tests/dashboard_versions_test.js
 python3 tools/tests/dashboard_versions_test.py
+python3 tools/tests/panel_serve_test.py
 ```
 
 `--tools` no forma parte de `--all` (el runner solo descubre

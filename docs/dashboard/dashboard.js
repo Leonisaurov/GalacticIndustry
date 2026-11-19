@@ -1703,6 +1703,494 @@
     return list;
   }
 
+  // Recursos visuales por subtarea (T40): datos en resources.js (mismo directorio).
+  // Tipos: image (miniatura -> lightbox), proposal (enlace al tablero), link.
+  function giBase() {
+    return (typeof window !== "undefined" && window.GI_BASE) ? window.GI_BASE : "../../";
+  }
+  function proposalById(id) {
+    var list = (typeof window !== "undefined" && window.GI_PROPOSALS) || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return null;
+  }
+  // Montaje diferido: las miniaturas se insertan solo al expandir la subtarea,
+  // así el panel no descarga las ~15 MB de imágenes al abrirse.
+  function resourcesMountHtml(t) {
+    var map = (typeof window !== "undefined" && window.GI_RESOURCES) || null;
+    if (!map) return "";
+    var list = map[t.id];
+    if (!list || !list.length) return "";
+    return '<div class="res-row res-lazy" data-res-task="' + esc(t.id) + '"><span class="res-hint">' +
+      list.length + " recursos visuales · se cargan al expandir la tarea</span></div>";
+  }
+  function fillResMount(mount) {
+    if (!mount || mount.getAttribute("data-loaded") === "1") return;
+    if (typeof mount.replaceWith !== "function") return;
+    var map = (typeof window !== "undefined" && window.GI_RESOURCES) || null;
+    var id = mount.getAttribute("data-res-task");
+    var list = map && id ? map[id] : null;
+    if (!list || !list.length) { mount.remove(); return; }
+    var t = { id: id };
+    var row = resourcesHtml(t);
+    var holder = document.createElement("div");
+    holder.innerHTML = row;
+    var frag = document.createDocumentFragment();
+    while (holder.firstChild) frag.appendChild(holder.firstChild);
+    mount.replaceWith(frag);
+  }
+  function resourcesHtml(t) {
+    var map = (typeof window !== "undefined" && window.GI_RESOURCES) || null;
+    if (!map) return "";
+    var list = map[t.id];
+    if (!list || !list.length) return "";
+    var BASE = giBase();
+    var chips = list.map(function (r) {
+      if (!r || !r.type) return "";
+      if (r.type === "image") {
+        var src = BASE + r.src;
+        return '<button type="button" class="res-item" data-res-src="' + esc(src) + '" data-res-cap="' + esc(r.caption || "") + '" title="' + esc(r.caption || "") + '">' +
+          '<img src="' + esc(src) + '" alt="' + esc(r.caption || "") + '">' +
+          (r.tag ? '<span class="res-tag">' + esc(r.tag) + "</span>" : "") +
+          '<span class="res-cap">' + esc(r.caption || "") + "</span>" +
+        "</button>";
+      }
+      if (r.type === "proposal") {
+        var p = proposalById(r.id);
+        if (!p) return "";
+        return '<a class="res-item res-proposal" href="#propuesta-' + esc(p.id) +
+          '" title="Ver en el tablero: ' + esc(p.title) + '">' +
+          '<span class="res-plate">' + (window.GI_proposalSvg ? window.GI_proposalSvg(p, { size: 46 }) : "") + "</span>" +
+          '<span class="res-tag">PROPUESTA</span>' +
+          '<span class="res-cap">' + esc(p.title) + "</span>" +
+        "</a>";
+      }
+      if (r.type === "link") {
+        var href = String(r.href).charAt(0) === "#" ? String(r.href) : BASE + r.href;
+        return '<a class="res-item res-link" href="' + esc(href) + '">' +
+          '<span class="res-link-mark" aria-hidden="true">&rarr;</span>' +
+          (r.tag ? '<span class="res-tag">' + esc(r.tag) + "</span>" : "") +
+          '<span class="res-cap">' + esc(r.caption || "") + "</span>" +
+        "</a>";
+      }
+      return "";
+    }).join("");
+    if (!chips) return "";
+    return '<div class="res-row" data-res-scope>' + chips +
+      '<a class="res-more" href="#tablero">Tablero completo &rarr;</a>' +
+    "</div>";
+  }
+
+  // Lightbox propio para los recursos de las subtareas y la galería (T40).
+  var resLightboxState = { list: [], index: -1, lastFocus: null, scope: null };
+  function resLightboxEl() {
+    return document.getElementById("res-lightbox");
+  }
+  function collectResImages(scope) {
+    return Array.prototype.slice.call((scope || document).querySelectorAll("[data-res-src]"));
+  }
+  function openResLightbox(src, scope) {
+    var lb = resLightboxEl();
+    if (!lb) return;
+    var items = collectResImages(scope);
+    if (!items.length) items = collectResImages(null);
+    var idx = -1;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].getAttribute("data-res-src") === src) { idx = i; break; }
+    }
+    resLightboxState.list = items;
+    resLightboxState.index = idx;
+    resLightboxState.scope = scope || null;
+    resLightboxState.lastFocus = (typeof document !== "undefined" && document.activeElement) || null;
+    updateResLightbox();
+    lb.hidden = false;
+    document.body.style.overflow = "hidden";
+    var closeBtn = document.getElementById("res-lb-close");
+    if (closeBtn && closeBtn.focus) closeBtn.focus();
+  }
+  function updateResLightbox() {
+    var lb = resLightboxEl();
+    if (!lb) return;
+    var img = lb.querySelector("#res-lb-img");
+    var cap = lb.querySelector("#res-lb-cap");
+    var cur = resLightboxState.list[resLightboxState.index];
+    if (!cur) return;
+    var src = cur.getAttribute("data-res-src");
+    var caption = cur.getAttribute("data-res-cap") || "";
+    if (img) { img.src = src; img.alt = caption; }
+    if (cap) cap.textContent = caption + "  ·  " + (resLightboxState.index + 1) + " / " + resLightboxState.list.length;
+  }
+  function stepResLightbox(delta) {
+    if (resLightboxState.index < 0) return;
+    var n = resLightboxState.list.length;
+    resLightboxState.index = ((resLightboxState.index + delta) % n + n) % n;
+    updateResLightbox();
+  }
+  function closeResLightbox() {
+    var lb = resLightboxEl();
+    if (!lb || lb.hidden) return;
+    lb.hidden = true;
+    document.body.style.overflow = "";
+    var back = resLightboxState.lastFocus;
+    if (back && back.focus) {
+      try { back.focus(); } catch (e) { /* foco perdido: no crítico */ }
+    }
+  }
+  function resLightboxOpen() {
+    var lb = resLightboxEl();
+    return !!lb && !lb.hidden;
+  }
+
+  // ============ Tablero de propuestas y referencias (UPD-015-T40) ============
+  // Todo el tablero vive dentro del panel: propuestas votables, capturas del
+  // APK, icono, paleta y tipografía. Datos en resources.js (GI_*).
+  var boardVotes = (window.GI_loadVotes ? window.GI_loadVotes() : {});
+  var boardCat = "all";
+  var boardState = "all";
+  var boardSaveTimer = null;
+  var boardSync = "unknown"; // file | pending | local | ok | error
+
+  // El servidor (tools/panel_serve.py) expone ../../api/veredictos → docs/dashboard/veredictos.json;
+  // por file:// no existe, y los votos viven en localStorage.
+  function baHttpMode() {
+    try { return /^https?:$/.test(window.location.protocol); } catch (e) { return false; }
+  }
+  function baVeredictosUrl() {
+    return giBase() + "api/veredictos";
+  }
+  function baServerDocument() {
+    return {
+      version: 1,
+      updatedAt: new Date().toISOString(),
+      veredictos: boardVotes
+    };
+  }
+  function setBaSync(status) {
+    boardSync = status;
+    var el = document.getElementById("board-sync");
+    if (!el) return;
+    var model = {
+      file:    { text: "votos: solo navegador", cls: "", title: "file://: los votos viven en este navegador (localStorage gi-propuestas-v1). Con tools/panel_serve.py se escriben en docs/dashboard/veredictos.json" },
+      pending: { text: "votos → archivo…", cls: "", title: "Enviando votos a docs/dashboard/veredictos.json" },
+      local:   { text: "votos: solo navegador", cls: "is-warn", title: "El servidor no responde en ../../api/veredictos (¿otro http.server?); los votos siguen guardados en localStorage" },
+      ok:      { text: "votos → veredictos.json ✓", cls: "is-ok", title: "Cada voto se escribe en docs/dashboard/veredictos.json (legible por el agente)" },
+      error:   { text: "votos: no se pudo escribir", cls: "is-warn", title: "El archivo no es escribible; los votos siguen en localStorage" }
+    }[status] || {};
+    el.textContent = model.text || "";
+    el.title = model.title || "";
+    el.classList.toggle("is-warn", model.cls === "is-warn");
+    el.classList.toggle("is-ok", model.cls === "is-ok");
+  }
+  function baLoadFromServer() {
+    if (!baHttpMode()) { setBaSync("file"); return Promise.resolve(false); }
+    return fetch(baVeredictosUrl(), { cache: "no-store" }).then(function (r) {
+      if (r.status === 404) {
+        // panel_serve responde 404 en JSON cuando el archivo aún no existe;
+        // un http.server plano responde HTML → no hay escritura de archivo.
+        return r.json().then(function (doc) {
+          setBaSync(doc && typeof doc.error === "string" ? "ok" : "local");
+          return false;
+        }, function () { setBaSync("local"); return false; });
+      }
+      if (!r.ok) { setBaSync("local"); return false; }
+      return r.json().then(function (doc) {
+        if (!doc || doc.version !== 1 || typeof doc.veredictos !== "object") { setBaSync("local"); return false; }
+        boardVotes = doc.veredictos;
+        try { window.localStorage.setItem(window.GI_VOTE_KEY, JSON.stringify(boardVotes)); } catch (e) { /* sin persistencia local */ }
+        setBaSync("ok");
+        return true;
+      });
+    }).catch(function () { setBaSync("local"); return false; });
+  }
+  function baPersist() {
+    try { window.localStorage.setItem(window.GI_VOTE_KEY, JSON.stringify(boardVotes)); } catch (e) { /* sin persistencia local */ }
+    if (!baHttpMode()) { setBaSync("file"); return; }
+    setBaSync("pending");
+    if (boardSaveTimer) clearTimeout(boardSaveTimer);
+    boardSaveTimer = setTimeout(function () {
+      fetch(baVeredictosUrl(), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(baServerDocument())
+      }).then(function (r) { setBaSync(r.ok ? "ok" : "error"); })
+        .catch(function () { setBaSync("error"); });
+    }, 250);
+  }
+  function baReset() {
+    boardVotes = {};
+    try { window.localStorage.setItem(window.GI_VOTE_KEY, JSON.stringify(boardVotes)); } catch (e) { /* sin persistencia local */ }
+    if (!baHttpMode()) {
+      baRenderAll();
+      toast("Votos reiniciados en este navegador");
+      setBaSync("file");
+      return;
+    }
+    fetch(baVeredictosUrl(), { method: "DELETE" }).then(function (r) {
+      baRenderAll();
+      toast(r.ok ? "Votos y archivo reiniciados" : "Votos borrados; el archivo no se pudo reiniciar");
+      setBaSync(r.ok ? "ok" : "error");
+    }).catch(function () {
+      baRenderAll();
+      toast("Votos borrados; el servidor no responde (localStorage limpio)");
+      setBaSync("local");
+    });
+  }
+
+  function baCounts() {
+    var a = 0, r = 0, p = 0;
+    (window.GI_PROPOSALS || []).forEach(function (pr) {
+      var s = window.GI_voteOf ? window.GI_voteOf(boardVotes, pr.id) : "pendiente";
+      if (s === "aprobada") a++; else if (s === "rechazada") r++; else p++;
+    });
+    return { aprobada: a, rechazada: r, pendiente: p };
+  }
+  function baRenderSummary() {
+    var el = document.getElementById("board-summary");
+    if (!el) return;
+    var c = baCounts();
+    el.innerHTML =
+      '<span class="chip">Aprobadas <b>' + c.aprobada + '</b></span>' +
+      '<span class="chip">Rechazadas <b>' + c.rechazada + '</b></span>' +
+      '<span class="chip">Pendientes <b>' + c.pendiente + '</b></span>' +
+      '<span class="chip mono">Total ' + (window.GI_PROPOSALS || []).length + '</span>';
+  }
+  function baRenderFilters() {
+    var el = document.getElementById("board-filters");
+    if (!el) return;
+    var catChips = [["all", "Todas"]].concat(window.GI_PROPOSAL_CATS || []).map(function (c) {
+      return '<button type="button" class="fchip' + (boardCat === c[0] ? " on" : "") + '" data-cat="' + esc(c[0]) + '">' + esc(c[1]) + "</button>";
+    }).join("");
+    var stateChips = [["all", "Todos los estados"], ["pendiente", "Pendientes"], ["aprobada", "Aprobadas"], ["rechazada", "Rechazadas"]].map(function (c) {
+      return '<button type="button" class="fchip' + (boardState === c[0] ? " on" : "") + '" data-state="' + esc(c[0]) + '">' + esc(c[1]) + "</button>";
+    }).join("");
+    el.innerHTML = '<span class="f-label">Categoría</span>' + catChips +
+      '<span class="f-label" style="margin-left:10px">Estado</span>' + stateChips;
+  }
+  function baVisible() {
+    return (window.GI_PROPOSALS || []).filter(function (p) {
+      if (boardCat !== "all" && p.cat !== boardCat) return false;
+      if (boardState !== "all" && (window.GI_voteOf ? window.GI_voteOf(boardVotes, p.id) : "pendiente") !== boardState) return false;
+      return true;
+    });
+  }
+  function baRenderProposals() {
+    var el = document.getElementById("board-prop-grid");
+    if (!el) return;
+    var list = baVisible();
+    el.innerHTML = list.map(function (p) {
+      var state = window.GI_voteOf ? window.GI_voteOf(boardVotes, p.id) : "pendiente";
+      var note = window.GI_noteOf ? window.GI_noteOf(boardVotes, p.id) : "";
+      return '<article class="prop-card' + (state !== "pendiente" ? " is-" + state : "") + '" id="propuesta-' + esc(p.id) + '" data-id="' + esc(p.id) + '">' +
+        '<div class="prop-plate">' + (window.GI_proposalSvg ? window.GI_proposalSvg(p, { size: 86 }) : "") + "</div>" +
+        '<div class="prop-body">' +
+          '<div class="prop-row"><span class="prop-title">' + esc(p.title) + '</span><span class="prop-id">' + esc(p.id) + "</span></div>" +
+          '<div class="prop-target">' + esc(p.target) + ' · <span class="vote-state">' + esc(state) + "</span></div>" +
+          '<p class="prop-why">' + esc(p.rationale) + "</p>" +
+          '<input class="prop-note" type="text" placeholder="Nota para el agente…" value="' + esc(note) + '" aria-label="Nota para ' + esc(p.title) + '">' +
+          '<div class="prop-foot">' +
+            '<button type="button" class="vote-btn ok' + (state === "aprobada" ? " on" : "") + '" data-vote="aprobada">APROBAR</button>' +
+            '<button type="button" class="vote-btn no' + (state === "rechazada" ? " on" : "") + '" data-vote="rechazada">RECHAZAR</button>' +
+          "</div>" +
+        "</div>" +
+      "</article>";
+    }).join("");
+    if (!list.length) el.innerHTML = '<p class="ba-empty">Ninguna propuesta coincide con el filtro.</p>';
+  }
+  function baRenderAll() {
+    baRenderSummary();
+    baRenderFilters();
+    baRenderProposals();
+  }
+  function baSetVote(id, value) {
+    var current = window.GI_voteOf ? window.GI_voteOf(boardVotes, id) : "pendiente";
+    if (current === value) {
+      if (boardVotes[id]) {
+        delete boardVotes[id].s;
+        if (!boardVotes[id].n) delete boardVotes[id];
+      }
+    } else {
+      boardVotes[id] = boardVotes[id] || {};
+      boardVotes[id].s = value;
+    }
+    baPersist();
+    baRenderAll();
+  }
+  function baSetNote(id, note) {
+    boardVotes[id] = boardVotes[id] || {};
+    var trimmed = note.trim();
+    if (trimmed) boardVotes[id].n = trimmed; else delete boardVotes[id].n;
+    if (!boardVotes[id].s && !boardVotes[id].n) delete boardVotes[id];
+    baPersist();
+  }
+  function baCopyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); resolve(); } catch (e) { reject(e); }
+      document.body.removeChild(ta);
+    });
+  }
+  function baVerdictLines() {
+    var c = baCounts();
+    var lines = [
+      "ASTEROIDES — veredictos de propuestas gráficas",
+      "Fecha: " + new Date().toISOString().slice(0, 10) + " · Aprobadas " + c.aprobada + " · Rechazadas " + c.rechazada + " · Pendientes " + c.pendiente,
+      "",
+    ];
+    (window.GI_PROPOSALS || []).forEach(function (p) {
+      var s = window.GI_voteOf ? window.GI_voteOf(boardVotes, p.id) : "pendiente";
+      var n = window.GI_noteOf ? window.GI_noteOf(boardVotes, p.id) : "";
+      lines.push("[" + s.toUpperCase() + "] " + p.id + " · " + p.title + " — " + p.target + (n ? "\n    nota: " + n : ""));
+    });
+    return lines.join("\n");
+  }
+  function baInit() {
+    var el = document.getElementById("board-prop-grid");
+    if (!el) return; // el tablero no existe en esta página
+
+    // Galería de capturas del APK (lightbox propio con ámbito [data-res-scope])
+    var gridEl = document.getElementById("board-grid");
+    if (gridEl) {
+      var REF_DIR = giBase() + (window.GI_REFERENCE_DIR || "web/test/reference/");
+      gridEl.innerHTML = (window.GI_REFERENCES || []).map(function (ref, i) {
+        var file = ref[0], caption = ref[1];
+        return '<button type="button" class="ba-card" data-res-src="' + esc(REF_DIR + file) + '" data-res-cap="' + esc(caption) + '" aria-label="' + esc(caption) + '">' +
+          '<span class="ba-num">' + String(i + 1).padStart(2, "0") + "</span>" +
+          '<span class="ba-thumb"><img loading="lazy" src="' + esc(REF_DIR + file) + '" alt="' + esc(caption) + '"></span>' +
+          '<span class="ba-cap">' + esc(caption) + '</span>' +
+          '<span class="ba-file">' + esc(file) + "</span>" +
+        "</button>";
+      }).join("");
+    }
+
+    // Icono T38
+    var assetsEl = document.getElementById("board-assets");
+    if (assetsEl) {
+      assetsEl.innerHTML = (window.GI_ICON_ASSETS || []).map(function (a, i) {
+        var big = i === 0, og = /og-image/.test(a[0]);
+        return '<figure class="ba-asset' + (big ? " big" : "") + (og ? " og" : "") + '">' +
+          '<img loading="lazy" src="' + esc(giBase() + a[0]) + '" alt="' + esc(a[1]) + '">' +
+          '<figcaption>' + esc(a[1]) + "<span>" + esc(a[2]) + "</span></figcaption>" +
+        "</figure>";
+      }).join("");
+    }
+
+    // Paleta D-015
+    var palEl = document.getElementById("board-palette");
+    if (palEl) {
+      palEl.innerHTML = (window.GI_PALETTE_GROUPS || []).map(function (group) {
+        var swatches = group[1].map(function (e) {
+          return '<button type="button" class="swatch" data-hex="' + esc(e[1]) + '" title="Copiar ' + esc(e[1]) + '">' +
+            '<span class="chipcolor" style="background:' + esc(e[1]) + '"></span>' +
+            '<span class="meta"><span class="name">' + esc(e[0]) + "</span>" +
+            '<span class="hex">' + esc(e[1]) + "</span>" +
+            '<span class="role">' + esc(e[2]) + "</span></span>" +
+          "</button>";
+        }).join("");
+        return '<div class="pal-group"><h3>' + esc(group[0]) + '</h3><div class="swatches">' + swatches + "</div></div>";
+      }).join("");
+      palEl.addEventListener("click", function (ev) {
+        var btn = closest(ev.target, ".swatch");
+        if (!btn) return;
+        var hex = btn.getAttribute("data-hex");
+        baCopyText(hex).then(function () { toast("Hex copiado: " + hex); }).catch(function () { toast("No se pudo copiar " + hex); });
+      });
+    }
+
+    // Tipografía
+    var typeEl = document.getElementById("board-type");
+    if (typeEl) {
+      var familyFor = function (name) {
+        if (/^lsans/i.test(name)) return "'Courier New', monospace";
+        if (/^ui-monospace/i.test(name)) return "ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace";
+        return "'Segoe UI', system-ui, -apple-system, sans-serif";
+      };
+      typeEl.innerHTML = (window.GI_TYPE_SPECIMENS || []).map(function (t) {
+        var lines = t.sizes.map(function (s) {
+          return '<div class="type-line" style="font-size:' + s.px + 'px"><small>' + esc(s.label) + "</small>" + esc(t.sample) + "</div>";
+        }).join("");
+        var family = String(t.name).split("·")[0].trim();
+        return '<div class="type-card"><h4>' + esc(t.name) + "</h4><p>" + esc(t.role) +
+          '</p><div style="font-family:' + esc(familyFor(family)) + '">' + lines + "</div></div>";
+      }).join("");
+    }
+
+    // Interacciones del tablero de propuestas
+    var filtersEl = document.getElementById("board-filters");
+    if (filtersEl) {
+      filtersEl.addEventListener("click", function (ev) {
+        var chip = closest(ev.target, ".fchip");
+        if (!chip) return;
+        if (chip.hasAttribute("data-cat")) { boardCat = chip.getAttribute("data-cat"); }
+        else if (chip.hasAttribute("data-state")) { boardState = chip.getAttribute("data-state"); }
+        else return;
+        baRenderFilters();
+        baRenderProposals();
+      });
+    }
+    el.addEventListener("click", function (ev) {
+      var btn = closest(ev.target, ".vote-btn");
+      if (!btn) return;
+      var card = btn.closest(".prop-card");
+      if (card) baSetVote(card.getAttribute("data-id"), btn.getAttribute("data-vote"));
+    });
+    el.addEventListener("input", function (ev) {
+      var input = ev.target && ev.target.classList && ev.target.classList.contains("prop-note") ? ev.target : null;
+      if (!input) return;
+      var card = input.closest(".prop-card");
+      if (card) baSetNote(card.getAttribute("data-id"), input.value);
+    });
+    var copyBtn = document.getElementById("board-copy");
+    if (copyBtn) copyBtn.addEventListener("click", function () {
+      baCopyText(baVerdictLines()).then(function () { toast("Veredictos copiados al portapapeles"); })
+        .catch(function () { toast("No se pudo copiar; usa Descargar .txt"); });
+    });
+    var dlBtn = document.getElementById("board-download");
+    if (dlBtn) dlBtn.addEventListener("click", function () {
+      var blob = new Blob([baVerdictLines()], { type: "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "asteroides-veredictos.txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+    var resetBtn = document.getElementById("board-reset");
+    if (resetBtn) resetBtn.addEventListener("click", baReset);
+
+    // Carga desde el servidor si existe (http) y re-renderiza con el archivo como fuente.
+    setBaSync(baHttpMode() ? "pending" : "file");
+    baRenderAll();
+    // Salto en página al abrir con #tablero / #propuesta-<id> / …: los ids del
+    // tablero se crean en JS tras el parseo; el salto nativo del navegador no llega.
+    baLoadFromServer().then(function (changed) { if (changed) baRenderAll(); });
+    try {
+      var h = window.location && window.location.hash ? window.location.hash : "";
+      if (/^#(tablero|propuestas|propuesta-|referencias|icono|paleta)/.test(h)) {
+        var doJump = function () {
+          try {
+            var jumpTarget = document.querySelector(h);
+            if (jumpTarget && jumpTarget.scrollIntoView) {
+              jumpTarget.scrollIntoView({ block: "start", behavior: "instant" });
+            }
+          } catch (e) { /* no crítico */ }
+        };
+        // Dos pasadas: la reconstrucción asíncrona del panel puede ganar a la primera.
+        window.requestAnimationFrame(doJump);
+        setTimeout(doJump, 500);
+      }
+    } catch (e) { /* hash inválido: no crítico */ }
+  }
+
   function taskHtml(t, v) {
     v = v || selectedVersion();
     var context = taskContextLabel(t, v);
@@ -1748,6 +2236,7 @@
         (t.assignedSessionId ? '<span class="chip mono">' + esc(t.assignedSessionId) + "</span>" : '<span class="chip">Sin sesión registrada</span>') +
         (t.assignedAt ? '<span class="chip">' + esc(fmtDate(t.assignedAt)) + "</span>" : "") + "</div></div>"
       : "";
+    var resources = resourcesMountHtml(t);
     var contextChips = (contextFiles || contextDocs)
       ? (contextFiles ? "<div><strong>Código:</strong> " + contextFiles + "</div>" : "") +
         (contextDocs ? "<div><strong>Docs:</strong> " + contextDocs + "</div>" : "")
@@ -1786,6 +2275,7 @@
           (contextChips ? '<div class="meta-block" style="grid-column:1/-1"><h4>Contexto previo</h4><div class="chips">' + contextChips + "</div></div>" : "") +
           (artifacts ? '<div class="meta-block" style="grid-column:1/-1"><h4>Artefactos de implementación</h4><div class="chips">' + artifacts + "</div></div>" : "") +
           assignment +
+          (resources ? '<div class="meta-block" style="grid-column:1/-1"><h4>Recursos visuales</h4>' + resources + "</div>" : "") +
           '<div class="meta-block" style="grid-column:1/-1"><h4>Observaciones técnicas</h4><p style="margin:0;color:var(--muted);font-size:13px">' + esc(t.technicalNotes || "—") + "</p></div>" +
           '<div class="meta-block" style="grid-column:1/-1"><h4>Evidencias</h4><div class="chips">' + (evidence || '<span class="chip">Sin evidencias todavía</span>') + "</div></div>" +
           '<div class="meta-block" style="grid-column:1/-1"><h4>Registro de ejecución</h4><ul class="log-list">' + (logs || "<li>Sin ejecuciones registradas.</li>") + "</ul></div>" +
@@ -2279,7 +2769,10 @@
         }
       }
       var scroll = sessionStorage.getItem("gi-panel-scroll");
-      if (scroll) {
+      // Si el hash apunta al tablero, manda el salto del tablero (no el scroll guardado)
+      var hashNow = window.location && window.location.hash ? window.location.hash : "";
+      var jumpToBoard = /^#(tablero|propuestas|propuesta-|referencias|icono|paleta)/.test(hashNow);
+      if (scroll && !jumpToBoard) {
         setTimeout(function () { window.scrollTo(0, parseInt(scroll, 10) || 0); }, 30);
       }
     } catch (e) { /* ignorar */ }
@@ -3383,12 +3876,35 @@
       updateReviewCount();
     });
 
+    // Lightbox de recursos (T40): botones propios, guardados por existencia de elementos.
+    var lbClose = document.getElementById("res-lb-close");
+    if (lbClose) lbClose.addEventListener("click", closeResLightbox);
+    var lbPrev = document.getElementById("res-lb-prev");
+    if (lbPrev) lbPrev.addEventListener("click", function () { stepResLightbox(-1); });
+    var lbNext = document.getElementById("res-lb-next");
+    if (lbNext) lbNext.addEventListener("click", function () { stepResLightbox(1); });
+    var resLb = resLightboxEl();
+    if (resLb) resLb.addEventListener("click", function (ev) { if (ev.target === resLb) closeResLightbox(); });
+
+    document.addEventListener("toggle", function (ev) {
+      var d = ev.target;
+      if (!d || !d.open || !d.classList || !d.classList.contains("task")) return;
+      var mount = d.querySelector ? d.querySelector("[data-res-task]") : null;
+      if (mount) fillResMount(mount);
+    }, true);
+
     document.getElementById("to-top").addEventListener("click", function () {
       try { window.scrollTo({ top: 0, behavior: motionMode() }); } catch (e) { window.scrollTo(0, 0); }
     });
 
     document.addEventListener("click", function (ev) {
-      var el = closest(ev.target, "[data-close-modal]");
+      var el = closest(ev.target, "[data-res-src]");
+      if (el) {
+        ev.preventDefault();
+        openResLightbox(el.getAttribute("data-res-src"), closest(ev.target, "[data-res-scope]"));
+        return;
+      }
+      el = closest(ev.target, "[data-close-modal]");
       if (el) {
         ev.preventDefault();
         closeModal(el.getAttribute("data-close-modal"));
@@ -3466,6 +3982,37 @@
     });
 
     document.addEventListener("keydown", function (ev) {
+      if (resLightboxOpen()) {
+        if (ev.key === "Escape") {
+          ev.preventDefault();
+          closeResLightbox();
+          return;
+        }
+        if (ev.key === "ArrowLeft") {
+          ev.preventDefault();
+          stepResLightbox(-1);
+          return;
+        }
+        if (ev.key === "ArrowRight") {
+          ev.preventDefault();
+          stepResLightbox(1);
+          return;
+        }
+        if (ev.key === "Tab") {
+          var lb = resLightboxEl();
+          var f = lb ? Array.prototype.slice.call(lb.querySelectorAll("button")) : [];
+          if (f.length) {
+            ev.preventDefault();
+            var i = f.indexOf(document.activeElement);
+            var next = ev.shiftKey
+              ? (i <= 0 ? f.length - 1 : i - 1)
+              : (i === -1 || i === f.length - 1 ? 0 : i + 1);
+            f[next].focus();
+          }
+          return;
+        }
+        return;
+      }
       if (ev.key === "Escape" && anyModalOpen()) {
         ev.preventDefault();
         closeAllModals();
@@ -3546,6 +4093,7 @@
   restoreFilters();
   setupScrollAreas();
   renderAll();
+  baInit();
   initEvents();
   setAuto(autoEnabled());
   setDataSource(window.location.protocol === "file:" ? "embebidos (file://)" : "cargando…", window.location.protocol === "file:" ? "ok" : "warn");
