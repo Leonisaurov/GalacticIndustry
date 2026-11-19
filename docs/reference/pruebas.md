@@ -343,7 +343,7 @@ python3 tools/sync-dashboard.py --check
 Si cambias la duración o las fases de la muerte, ajusta las esperas de
 `05_death` y `08_visual_death`.
 
-## Pruebas del port web (UPD-015+)
+## Pruebas del port web (plan único, UPD-015)
 
 El port web vive en `web/`:
 

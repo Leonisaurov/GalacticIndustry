@@ -6,8 +6,8 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-13T22:15:00-06:00",
-      "lastSessionId": "S-120",
+      "lastUpdated": "2026-11-13T19:07:33-06:00",
+      "lastSessionId": "S-152",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
         "result": "OK",
@@ -42,7 +42,7 @@
         "Actualizar tracker, sesión, decisiones, ficha y sincronizar el panel al terminar.",
         "El estado operativo y los resultados de sesión se calculan solo en tools/continuity_model.py."
       ],
-      "currentUpdateId": "UPD-019",
+      "currentUpdateId": "UPD-015",
       "nextUpdateId": null,
       "updatesSchemaVersion": 1,
       "updateProgressDefinition": "El progreso del plan base solo cuenta tracker.tasks con category=implementation y countsForProgress=true. Cada actualización calcula su propio progreso con updates[].tasks y no altera el progreso base.",
@@ -10846,11 +10846,39 @@
         "date": "2026-11-11T20:09:22-06:00",
         "agent": "OpenCode / inkling-2-small-free",
         "title": "T40: web simple de referencias del APK",
-        "summary": "Sesión abierta; pendiente de cierre.",
-        "tasks": [],
-        "files": [],
-        "tests": [],
-        "outcome": "EN_PROGRESO",
+        "summary": "T40 cerrada (dos fases, peticion del usuario): (1) tablero de referencias y propuestas standalone; (2) sin references.html: todo dentro del panel (docs/dashboard/, seccion #tablero): 29 propuestas SVG votables/exportables, galeria 36 capturas, icono, paleta D-015, tipografia; «Recursos visuales» bajo cada subtarea con lightbox y montaje diferido. Verificado headless http/file://; --tools OK.",
+        "tasks": [
+          "UPD-015-T40"
+        ],
+        "files": [
+          "web/test/resources.js",
+          "docs/dashboard/index.html",
+          "docs/dashboard/dashboard.js",
+          "docs/dashboard/dashboard.css",
+          "docs/dashboard/README.md",
+          "docs/systems/web.md",
+          "docs/updates/UPD-015.md",
+          "docs/PENDING_DECISIONS.md",
+          "docs/INDEX.md",
+          "docs/sessions/S-121.md",
+          "docs/dashboard/resources.js",
+          "tools/panel_serve.py",
+          "tools/tests/panel_serve_test.py",
+          "docs/dashboard/veredictos.json",
+          "tools/run-tests.sh",
+          "docs/systems/continuity.md",
+          "docs/INDEX.md"
+        ],
+        "tests": [
+          "tools/run-tests.sh --tools (OK)",
+          "node tools/tests/dashboard_versions_test.js (84/84)",
+          "python3 tools/sync-dashboard.py --check (OK)",
+          "Chromium headless http y file://: tablero (propuestas/votos/notas/filtros/export) y panel (montaje diferido, lightbox)",
+          "Chromium headless: tablero dentro del panel (http y file://); scroll lazy verificado (36/36)",
+          "tools/tests/panel_serve_test.py (13/13)",
+          "E2E Chromium: voto→veredictos.json, reset→archivo vacio, chip en las tres vias"
+        ],
+        "outcome": "COMPLETADO",
         "notes": "Actualización prevista: UPD-015.",
         "document": "docs/sessions/S-121.md"
       },
@@ -11191,6 +11219,142 @@
         "outcome": "EN_PROGRESO",
         "notes": "Actualización prevista: ninguna.",
         "document": "docs/sessions/S-147.md"
+      },
+      {
+        "id": "S-148",
+        "date": "2026-11-13T16:00:41-06:00",
+        "agent": "OpenCode / inkling-2-small-free",
+        "title": "Harness: boton JUMP con selector de pantalla",
+        "summary": "Boton JUMP en la barra del harness: dialogo oscuro con las 12 pantallas; recarga con ?jump=<pantalla> (camino verificado del arranque).",
+        "tasks": [],
+        "files": [
+          "harness/res/layout/main.xml",
+          "harness/src/com/example/harness/MainActivity.java",
+          "harness/README.md",
+          "docs/sessions/S-148.md"
+        ],
+        "tests": [
+          "apkc build --inc (harness/) OK",
+          "adb install -r build/app.apk OK",
+          "uiautomator dump: boton JUMP presente",
+          "tap en dealer -> EVAL state=13"
+        ],
+        "outcome": "COMPLETADO",
+        "notes": "Verificado en SM-G781U: build verde, JUMP en bounds [928,6][1021,114], salto a dealer -> state=13, barra muestra jump=dealer. Cambios ajenos: web/test/references.html (S-121) intacto.",
+        "document": "docs/sessions/S-148.md"
+      },
+      {
+        "id": "S-149",
+        "date": "2026-11-13T16:14:50-06:00",
+        "agent": "OpenCode / inkling-2-small-free",
+        "title": "UPD-020 R-001: Configuraciones en pausa, modo ajustar zoom (sin botones sueltos)",
+        "summary": "Refinamiento R-001 del UPD-020 (sin plan nuevo): pantalla completa y zoom fuera del HUD; Configuraciones en PAUSA; modo ajustar zoom con el juego visible (solo +/- y ACEPTAR).",
+        "tasks": [],
+        "files": [
+          "web/css/game.css",
+          "web/js/main.js",
+          "web/js/app/GameApp.js",
+          "web/js/ui/PlayHud.js",
+          "web/js/ui/GameState.js",
+          "web/js/render/OverlayRenderer.js",
+          "web/js/screens/InteriorScreen.js",
+          "web/test/zoom_cdp.mjs",
+          "web/test/screens_smoke_test.js",
+          "docs/updates/UPD-020.md",
+          "docs/DECISIONS.md",
+          "docs/sessions/S-149.md"
+        ],
+        "tests": [
+          "npm test → 28/28",
+          "node web/test/zoom_cdp.mjs → 15/15",
+          "npm run smoke → 16/16",
+          "python3 tools/check-docs.py → OK"
+        ],
+        "outcome": "COMPLETADO",
+        "notes": "T01/T02 de UPD-020 siguen LISTO (la persistencia del zoom sigue pendiente). Fullscreen sin efecto en el harness (WebView kiosk). Cambios ajenos intactos: web/test/references.html (S-121).",
+        "document": "docs/sessions/S-149.md"
+      },
+      {
+        "id": "S-150",
+        "date": "2026-11-13T16:42:09-06:00",
+        "agent": "OpenCode / inkling-2-small-free",
+        "title": "Consolidar los planes del port web (UPD-015…020) en un solo plan",
+        "summary": "Los seis planes del port web quedan como un solo plan (UPD-015.md): reescrito como plan único; UPD-016…020 retirados como documentos (autorización del usuario) y conservados en el tracker como ARCHIVADA con document → plan único; abiertas visibles (T40, T09, T05, zooms T01/T02). Sin cambios de código ni commits.",
+        "tasks": [],
+        "files": [
+          "docs/updates/UPD-015.md",
+          "docs/INDEX.md",
+          "docs/systems/web.md",
+          "docs/PENDING_DECISIONS.md",
+          "docs/DECISIONS.md",
+          "docs/reference/pruebas.md",
+          "docs/sessions/S-150.md",
+          "docs/IMPLEMENTATION_TRACKER.json",
+          "docs/STATUS.md",
+          "docs/dashboard/index.html",
+          "docs/dashboard/data.json"
+        ],
+        "tests": [
+          "continuity.py apply → OK (3 planes)",
+          "sync-dashboard.py → OK",
+          "check-docs.py → OK (229 enlaces)"
+        ],
+        "outcome": "COMPLETADO",
+        "notes": "Sin commits a petición del usuario. La PWA (D-055) sigue retirada. Trabajo ajeno (S-144…S-149, S-121) intacto.",
+        "document": "docs/sessions/S-150.md"
+      },
+      {
+        "id": "S-151",
+        "date": "2026-11-13T16:58:26-06:00",
+        "agent": "OpenCode / inkling-2-small-free",
+        "title": "Borrar del tracker las actualizaciones ARCHIVADA del port web (a peticion del usuario)",
+        "summary": "Borradas del tracker las cinco actualizaciones ARCHIVADA del port web (UPD-016…020) a petición del usuario; la línea de versiones vuelve a 0.16. El port queda con UPD-015 como única actualización (COMPLETADA, 39/39). Open items conservados en el plan único §14 y en git.",
+        "tasks": [],
+        "files": [
+          "docs/IMPLEMENTATION_TRACKER.json",
+          "docs/STATUS.md",
+          "docs/dashboard/index.html",
+          "docs/dashboard/data.json",
+          "docs/updates/UPD-015.md",
+          "docs/INDEX.md",
+          "docs/systems/web.md",
+          "docs/PENDING_DECISIONS.md",
+          "docs/DECISIONS.md",
+          "docs/sessions/S-151.md"
+        ],
+        "tests": [
+          "sync-dashboard.py → OK (15 actualizaciones)",
+          "check-docs.py → OK",
+          "continuity.py doctor → OK (avisos preexistentes)"
+        ],
+        "outcome": "COMPLETADO",
+        "notes": "Sin commits a petición del usuario. Las tareas abiertas de los lotes (T09/T05/zooms T01/T02) ya no están en el tracker; seguimiento en el plan único §14. Respaldo: /tmp/opencode/tracker-backup-S151.json.",
+        "document": "docs/sessions/S-151.md"
+      },
+      {
+        "id": "S-152",
+        "date": "2026-11-13T18:56:52-06:00",
+        "agent": "OpenCode / inkling-2-small-free",
+        "title": "Optimizar la documentacion: lectura con presupuesto de tokens",
+        "summary": "Lectura con presupuesto de tokens: router (AGENTS.md), indice de secciones en reference/arquitectura.md, regla en policies/documentation.md, nuevo flag --budgets en tools/check-docs.py (con test). Usuario decidio no ampliar el alcance (nada mas por ahora).",
+        "tasks": [],
+        "files": [
+          "AGENTS.md",
+          "docs/reference/arquitectura.md",
+          "docs/policies/documentation.md",
+          "tools/check-docs.py",
+          "tools/tests/check_docs_test.py",
+          "docs/sessions/S-152.md"
+        ],
+        "tests": [
+          "python3 tools/check-docs.py",
+          "python3 tools/tests/check_docs_test.py (5/5)",
+          "tools/run-tests.sh --tools (OK)",
+          "python3 tools/check-docs.py --budgets"
+        ],
+        "outcome": "COMPLETADO",
+        "notes": "Actualización prevista: ninguna.",
+        "document": "docs/sessions/S-152.md"
       }
     ],
     "issues": [
@@ -21388,13 +21552,13 @@
       {
         "id": "UPD-015",
         "displayVersion": "0.16",
-        "name": "Port del juego a HTML, JS y CSS (web/)",
+        "name": "Port del juego a HTML, JS y CSS (web/) — plan único",
         "objective": "Portar GalacticIndustry a la web, fiel 1:1 a la version Android actual, en web/ y sin dependencias.",
         "status": "COMPLETADA",
         "changeType": "CARACTERISTICA",
         "priority": "P1",
         "createdAt": "2026-11-11T19:37:45-06:00",
-        "updatedAt": "2026-11-12T11:15:00-06:00",
+        "updatedAt": "2026-11-13T18:47:05-06:00",
         "description": "Port fiel 1:1 del juego a HTML/JS/CSS con Canvas 2D y ES modules sobre hosting estatico (surge.sh, D-051); portrait-only con opcion de pantalla completa (D-054); SelfTest portado a node y paridad visual sistematica (D-048); el web es la plataforma de refinamiento prioritaria y Android queda para despues del cierre (D-049); PWA/offline como mejora final (D-052, G12); icono propio en lugar de android.jpg (D-053, T38). Nace pendiente: no se implementa hasta que el usuario confirme el plan final.",
         "motivation": "La version Android es completa pero ata el juego al telefono. Una version web lo abre a cualquier navegador y permite probarlo con un enlace.",
         "affectedSystems": [
@@ -24593,14 +24757,26 @@
             "description": "Pagina provisional en web/test/references.html que muestra las 36 capturas del APK con lightbox y contadores; sin dependencias; funciona desde file:// y http local. Punto de partida para mejorar la vista de referencias mas adelante (no es parte del port).",
             "category": "preparation",
             "priority": "P2",
-            "status": "EN_PROGRESO",
+            "status": "COMPLETADO",
             "countsForProgress": false,
             "dependencies": [],
             "relatedTaskIds": [],
             "decisionIds": [],
             "files": [
               "web/test/references.html",
-              "web/test/reference/*.png"
+              "web/test/reference/*.png",
+              "web/test/resources.js",
+              "docs/dashboard/index.html",
+              "docs/dashboard/dashboard.js",
+              "docs/dashboard/dashboard.css",
+              "docs/dashboard/README.md",
+              "docs/sessions/S-121.md",
+              "docs/dashboard/resources.js",
+              "tools/panel_serve.py",
+              "tools/tests/panel_serve_test.py",
+              "docs/dashboard/veredictos.json",
+              "tools/run-tests.sh",
+              "docs/systems/continuity.md"
             ],
             "contextFiles": [
               "web/test/references.html"
@@ -24609,7 +24785,10 @@
               "docs/updates/UPD-015.md"
             ],
             "artifacts": [
-              "web/test/references.html"
+              "web/test/references.html",
+              "web/test/resources.js",
+              "docs/dashboard/resources.js",
+              "docs/dashboard/index.html"
             ],
             "acceptanceCriteria": [
               "La pagina muestra las 36 capturas en orden de flujo del juego.",
@@ -24619,7 +24798,7 @@
             "tests": [
               "Apertura manual en navegador (brave)"
             ],
-            "technicalNotes": "Pagina provisional solicitada por el usuario en S-120; se dejara EN_PROGRESO como punto de partida para una mejora posterior.",
+            "technicalNotes": "Ampliada en S-121 (dos fases): (1) tablero de referencias y propuestas standalone; (2) a peticion del usuario, sin references.html: todo vive dentro del panel (docs/dashboard/, seccion «Tablero de propuestas y referencias») con «Recursos visuales» bajo cada subtarea. No cuenta para progreso.",
             "executionLog": [
               {
                 "sessionId": "S-121",
@@ -24627,11 +24806,49 @@
                 "agent": "OpenCode / inkling-2-small-free",
                 "status": "EN_PROGRESO",
                 "summary": "Pagina provisional web/test/references.html: galeria de las 36 fotos del APK con lightbox; punto de partida para una mejora posterior."
+              },
+              {
+                "sessionId": "S-121",
+                "date": "2026-11-13T17:40:00-06:00",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "COMPLETADO",
+                "summary": "T40 cerrada: web/test/references.html ampliada a tablero de referencias y propuestas (36 capturas + icono T38 + paleta D-015/tipografia + 29 propuestas SVG con votos Aprobar/Rechazar, notas, contadores, filtros y veredictos exportables a portapapeles/.txt; localStorage gi-propuestas-v1). web/test/resources.js = fuente unica de datos. Panel: «Recursos visuales» en cada subtarea (UPD-015-T01/T22/T24/T26/T35/T38/T40, UPD-003-T01, UPD-007-T01/T03/T06/T11) con lightbox propio (<-/->/Esc/Tab) y montaje diferido. Sin dependencias; funciona desde file:// y http."
+              },
+              {
+                "sessionId": "S-121",
+                "date": "2026-11-13T18:35:00-06:00",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "COMPLETADO",
+                "summary": "Consolidacion a peticion del usuario: eliminado web/test/references.html; el tablero vive dentro del panel (seccion «Tablero de propuestas y referencias» en docs/dashboard/index.html: propuestas votables con veredictos exportables, galeria 36 capturas, icono T38, paleta D-015 y tipografia). docs/dashboard/resources.js = fuente unica; «Recursos visuales» por subtarea con lightbox de ambito ([data-res-scope]) y montaje diferido. Verificado headless http/file://; --tools OK; panel_versions_test 84/84."
+              },
+              {
+                "sessionId": "S-121",
+                "date": "2026-11-13T19:05:00-06:00",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "COMPLETADO",
+                "summary": "Votos del tablero a archivo cuando se sirve por HTTP: tools/panel_serve.py (estatico sin cache + GET/PUT/POST/DELETE /api/veredictos, escritura atomica y validada en docs/dashboard/veredictos.json). Por file:// los votos quedan en localStorage; el panel muestra chip de estado (file/archivo OK/no escribible). tools/tests/panel_serve_test.py en --tools. Verificado E2E con Chromium (votar/nota/reset escriben el archivo; chip correcto en las tres vias)."
               }
             ],
-            "evidence": [],
+            "evidence": [
+              "web/test/references.html (tablero completo, autocontenido)",
+              "web/test/resources.js (GI_RESOURCES/GI_PROPOSALS/GI_PALETTE_GROUPS)",
+              "docs/dashboard/index.html + dashboard.js + dashboard.css («Recursos visuales» + lightbox por subtarea)",
+              "Verificado headless http/file://: tablero (29 propuestas, votos, notas, filtros, export .txt, lightbox teclado) y panel (montaje diferido 58 recursos, lightbox <-/->/Esc); sin excepciones",
+              "tools/run-tests.sh --tools OK; python3 tools/sync-dashboard.py --check OK; node tools/tests/dashboard_versions_test.js 84/84",
+              "docs/dashboard/index.html (seccion #tablero + nav «Tablero» + lightbox por ambito)",
+              "docs/dashboard/resources.js (fuente unica, mismo directorio)",
+              "docs/dashboard/dashboard.js / dashboard.css (tablero + montaje diferido + lightbox)",
+              "web/test/references.html eliminado a peticion del usuario",
+              "Verificado headless: galeria 36/36 imagenes al scroll, icono 7/7, 24 swatches, veredictos copiados/.txt, lightbox <-/->/Esc, votos/notas en gi-propuestas-v1",
+              "tools/run-tests.sh --tools OK; sync-dashboard.py --check OK; dashboard_versions_test.js 84/84",
+              "tools/panel_serve.py (endpoint /api/veredictos; escritura atomica)",
+              "tools/tests/panel_serve_test.py (13 comprobaciones; en --tools)",
+              "docs/dashboard/veredictos.json (esqueleto version 1)",
+              "Verificacion E2E headless: http+endpoint escribe el archivo; http plano avisa; file:// no escribe",
+              "tools/run-tests.sh --tools OK (incluye panel_serve_test); sync-dashboard.py --check OK"
+            ],
             "createdAt": "2026-11-11T20:05:00-06:00",
-            "updatedAt": "2026-11-11T20:09:25-06:00",
+            "updatedAt": "2026-11-13T18:47:05-06:00",
             "assignedSessionId": "S-121",
             "assignedAt": "2026-11-11T20:09:25-06:00"
           },
@@ -24716,7 +24933,8 @@
           "2026-11-11 S-120: portrait-only en web; solo pantalla completa como opcion (D-054).",
           "2026-11-11 S-120: el port se mantiene fiel; ninguna mejora de codigo de camino (los sistemas con huecos se refinan despues, en web).",
           "2026-11-11 S-121: el usuario pidio un paso final de revision de port correcto (T41); se añade al final de G12 y T37 depende de ella.",
-          "2026-11-11 S-120: orden de trabajo reordenado (T09→G4 F3→T10→T11): GameSession compone Pilot/LifeSupport/GameWorld/PlayerStation, así que Datos y persistencia no puede cerrarse sin la simulación; T10/T11 quedan como cierre de G3 tras F3."
+          "2026-11-11 S-120: orden de trabajo reordenado (T09→G4 F3→T10→T11): GameSession compone Pilot/LifeSupport/GameWorld/PlayerStation, así que Datos y persistencia no puede cerrarse sin la simulación; T10/T11 quedan como cierre de G3 tras F3.",
+          "2026-11-13 S-150: reescrito como PLAN ÚNICO del port web. Reunifica las seis actualizaciones del port (0.16 port · 0.17 estabilización · 0.18 lote del usuario · 0.19 atraque/zoom · 0.20 pruebas web · 0.21 dos zooms); los cinco documentos sobrantes se retiraron a petición del usuario. UPD-016…020 conservados en el tracker como ARCHIVADA con sus IDs de tarea intactos. Abiertas: UPD-015-T40 (EN_PROGRESO, S-121), UPD-016-T09 y UPD-017-T05 (validación del usuario), UPD-020-T01/T02 (LISTO)."
         ],
         "implementationLog": [
           {
@@ -24758,1689 +24976,13 @@
             "agent": "OpenCode / inkling-2-small-free",
             "status": "COMPLETADA",
             "summary": "Port 1:1 del juego a HTML/JS/CSS en web/ completado y verificado: 101 .java inventariados (96 juego + 5 stubs R.java AndroidX); 91 con gemelo exacto + 5 justificados (plataforma/orquestador/SelfTest); verificación 1:1 en navegador (humo 15/15), en node (SelfTest 607/607) y en dispositivo real (Android SM-G781U); paridad visual a ventana idéntica con 15 pantallas comparadas; PWA offline funcional; sin despliegue (surge.sh pendiente de autorización del usuario, D-051)."
-          }
-        ]
-      },
-      {
-        "id": "UPD-016",
-        "displayVersion": "0.17",
-        "name": "Estabilizacion del port web (HTML/JS/CSS)",
-        "objective": "Recoger en un plan vivo las correcciones del port derivadas del playtest del usuario y de la auditoria dirigida, con evidencia verificada 1:1 con el APK.",
-        "status": "EN_PROGRESO",
-        "changeType": "MEJORA",
-        "priority": "P1",
-        "createdAt": "2026-11-12T19:20:00-06:00",
-        "updatedAt": "2026-11-12T19:20:00-06:00",
-        "description": "Estabilizacion del port web: defectos de crash, orden de toques, bloques de texto del HUD sin portar, enum de estados erróneo, entrega PWA sin purga de caché, nitidez del texto y guia de atraque ausente. Recoge correcciones ya verificadas y la validacion pendiente del usuario (STAB-09).",
-        "motivation": "El port completado (UPD-015) fue verificado con pruebas automaticas y capturas, pero el playtest del usuario detecto fallos reales de entrega y jugabilidad en su navegador.",
-        "affectedSystems": [
-          "SYS-PILOTO-NAVE",
-          "SYS-ESTACIONES",
-          "SYS-SUPERVIVENCIA",
-          "SYS-CARGA"
-        ],
-        "affectedFeatures": [
-          "F-VUELO",
-          "F-ACOPLAMIENTO",
-          "F-SUPERVIVENCIA",
-          "F-CARGA"
-        ],
-        "relatedStages": [
-          "S11"
-        ],
-        "relatedTasks": [],
-        "relatedUpdates": [
-          "UPD-015"
-        ],
-        "dependencies": [],
-        "document": "docs/updates/UPD-016.md",
-        "approval": {
-          "required": true,
-          "status": "APROBADA",
-          "approvedBy": "Usuario",
-          "approvedAt": "2026-11-12T19:20:00-06:00",
-          "basis": "Instrucción explícita del usuario tras pedir el pase estibilización: crear el plan que recoge todo el trabajo de estabilización del port para que el panel lo refleje.",
-          "explicit": true,
-          "evidence": "Pon todo este trabajo en un plan de Estabilizacion. Estamos estabilizando el port",
-          "legacy": false
-        },
-        "acceptanceCriteria": [
-          "Todas las correcciones del pase están en el tracker con evidencia verificada.",
-          "El usuario valida en Brave con ?richman=1 (STAB-09).",
-          "Ninguna prueba se rompe (27 suites + SelfTest 607/607).",
-          "El panel refleja el plan de estabilización."
-        ],
-        "groups": [
-          {
-            "id": "G1",
-            "name": "Estabilización (playtest)",
-            "objective": "Todas las correcciones del playtest portadas y verificadas 1:1 con el APK.",
-            "description": "Batch de defectos encontrados por el usuario jugando el port, con causa raíz, opción 1:1 del APK y evidencia.",
-            "status": "EN_PROGRESO",
-            "taskIds": [
-              "UPD-016-T01",
-              "UPD-016-T02",
-              "UPD-016-T03",
-              "UPD-016-T04",
-              "UPD-016-T05",
-              "UPD-016-T06",
-              "UPD-016-T07",
-              "UPD-016-T08",
-              "UPD-016-T09"
-            ],
-            "dependencies": [],
-            "tests": [
-              "npm test",
-              "node web/test/smoke.js",
-              "node web/test/pwa_offline_cdp.mjs"
-            ]
-          }
-        ],
-        "tasks": [
-          {
-            "id": "UPD-016-T01",
-            "updateId": "UPD-016",
-            "title": "Misil: drawGlow ausente en el port",
-            "description": "GameWorld.render llama missile.drawGlow(batch, art) (como el APK), pero el método no estaba portado a web/js/core/Missile.js: 'this.missiles.get().drawGlow is not a function' al disparar.",
-            "category": "implementation",
-            "priority": "P1",
-            "status": "COMPLETADO",
-            "countsForProgress": true,
-            "dependencies": [],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [
-              "web/js/core/Missile.js",
-              "web/js/smoke.js"
-            ],
-            "contextFiles": [
-              "web/js/core/Missile.js",
-              "web/js/smoke.js"
-            ],
-            "contextDocs": [
-              "docs/updates/UPD-016.md",
-              "docs/reports/UPD-015-T35-paridad-visual.md"
-            ],
-            "artifacts": [
-              "web/js/core/Missile.js",
-              "web/js/smoke.js"
-            ],
-            "acceptanceCriteria": [
-              "Corrección portada 1:1 del APK o documentada como hardening",
-              "Verificación ejecutada y referenciada",
-              "Sin romper la suite existente"
-            ],
-            "tests": [
-              "node web/test/smoke.js",
-              "npm test"
-            ],
-            "technicalNotes": "",
-            "executionLog": [
-              {
-                "sessionId": "S-122",
-                "date": "2026-11-12",
-                "agent": "OpenCode / inkling-2-small-free",
-                "status": "COMPLETADO",
-                "summary": "Método portraitado 1:1 del Java Missile; el humo ahora dispara y ejercita el render del misil. Commit bcb41ec."
-              }
-            ],
-            "evidence": [
-              "bcb41ec",
-              "humo 16/16 con aserción de disparo (padta misil → render happy path)"
-            ],
-            "createdAt": "2026-11-12T19:20:00-06:00",
-            "updatedAt": "2026-11-12T19:20:00-06:00"
           },
           {
-            "id": "UPD-016-T02",
-            "updateId": "UPD-016",
-            "title": "Toques de botones contextuales antes del avance del mundo",
-            "description": "En PLAYING el port procesaba los botones contextuales DESPUÉS del avance del mundo; el APK los consume ANTES con return temprano. MAPA y CONSTRUIR BASE (sin exclusión en _onControl) y ACOPLAR/RECUPERAR/RESCATE disparaban misil en el mismo frame en la web.",
-            "category": "implementation",
-            "priority": "P1",
-            "status": "COMPLETADO",
-            "countsForProgress": true,
-            "dependencies": [],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [
-              "web/js/app/GameApp.js"
-            ],
-            "contextFiles": [
-              "web/js/app/GameApp.js"
-            ],
-            "contextDocs": [
-              "docs/updates/UPD-016.md",
-              "docs/reports/UPD-015-T35-paridad-visual.md"
-            ],
-            "artifacts": [
-              "web/js/app/GameApp.js"
-            ],
-            "acceptanceCriteria": [
-              "Corrección portada 1:1 del APK o documentada como hardening",
-              "Verificación ejecutada y referenciada",
-              "Sin romper la suite existente"
-            ],
-            "tests": [
-              "node web/test/smoke.js",
-              "npm test"
-            ],
-            "technicalNotes": "",
-            "executionLog": [
-              {
-                "sessionId": "S-122",
-                "date": "2026-11-12",
-                "agent": "OpenCode / inkling-2-small-free",
-                "status": "COMPLETADO",
-                "summary": "Bloque de botones movido antes de la simulación; mismo orden del APK (buildBase → map → radar → pausa → rescate-request → rescue-active → recover → dock). Commit bcb41ec."
-              }
-            ],
-            "evidence": [
-              "bcb41ec",
-              "orden 1:1 con updatePlaying() de MyGame.java"
-            ],
-            "createdAt": "2026-11-12T19:20:00-06:00",
-            "updatedAt": "2026-11-12T19:20:00-06:00"
-          },
-          {
-            "id": "UPD-016-T03",
-            "updateId": "UPD-016",
-            "title": "HUD de partida: bloque de texto de la fase batch sin portar",
-            "description": "El port nunca invocaba drawButtonText ni escribía los rótulos de la fase batch de PlayHud.java: botones MAPA/RADAR/ACOPLAR/RECUPERAR/PEDIR RESCATE/CONSTRUIR BASE/NAVE LEGADO, avisos de sistemas dañados con nombre y %, leyendas NODRIZA/BASE/¡SIN COMBUSTIBLE, RESCATE EN N.N s, GIRO/ACEL.",
-            "category": "implementation",
-            "priority": "P1",
-            "status": "COMPLETADO",
-            "countsForProgress": true,
-            "dependencies": [],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [
-              "web/js/ui/PlayHud.js",
-              "web/js/app/GameApp.js",
-              "web/js/smoke.js"
-            ],
-            "contextFiles": [
-              "web/js/ui/PlayHud.js",
-              "web/js/app/GameApp.js",
-              "web/js/smoke.js"
-            ],
-            "contextDocs": [
-              "docs/updates/UPD-016.md",
-              "docs/reports/UPD-015-T35-paridad-visual.md"
-            ],
-            "artifacts": [
-              "web/js/ui/PlayHud.js",
-              "web/js/app/GameApp.js",
-              "web/js/smoke.js"
-            ],
-            "acceptanceCriteria": [
-              "Corrección portada 1:1 del APK o documentada como hardening",
-              "Verificación ejecutada y referenciada",
-              "Sin romper la suite existente"
-            ],
-            "tests": [
-              "node web/test/smoke.js",
-              "npm test",
-              "captura ?shot=play"
-            ],
-            "technicalNotes": "",
-            "executionLog": [
-              {
-                "sessionId": "S-122",
-                "date": "2026-11-12",
-                "agent": "OpenCode / inkling-2-small-free",
-                "status": "COMPLETADO",
-                "summary": "Bloque batch completo portado 1:1; HudView/GameApp alimentan rescue* y la guía de avisos; textos visibles en captura. Commit bcb41ec."
-              }
-            ],
-            "evidence": [
-              "bcb41ec",
-              "captura ?shot=play con HUD completo",
-              "HudView rescueActive/rescueSeconds + canOpenMap/canOpenRadar con runActive && !rescue.active()"
-            ],
-            "createdAt": "2026-11-12T19:20:00-06:00",
-            "updatedAt": "2026-11-12T19:20:00-06:00"
-          },
-          {
-            "id": "UPD-016-T04",
-            "updateId": "UPD-016",
-            "title": "GAME_STATE: enum con valores ajenos ocultaba controles",
-            "description": "web/js/ui/GameState.js definía PLAYING=0, PAUSED=1, DYING=2, OVER=3 — distinto del juego real (PLAYING=1, PAUSED=2, DYING=5, OVER=4, como MyGame). hud.state !== GAME_STATE.PLAYING siempre ⇒ joystick, acelerador, pausa ✎, compás, GIRO/ACEL y guías de atraque nunca se dibujaban.",
-            "category": "implementation",
-            "priority": "P1",
-            "status": "COMPLETADO",
-            "countsForProgress": true,
-            "dependencies": [],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [
-              "web/js/ui/GameState.js"
-            ],
-            "contextFiles": [
-              "web/js/ui/GameState.js"
-            ],
-            "contextDocs": [
-              "docs/updates/UPD-016.md",
-              "docs/reports/UPD-015-T35-paridad-visual.md"
-            ],
-            "artifacts": [
-              "web/js/ui/GameState.js"
-            ],
-            "acceptanceCriteria": [
-              "Corrección portada 1:1 del APK o documentada como hardening",
-              "Verificación ejecutada y referenciada",
-              "Sin romper la suite existente"
-            ],
-            "tests": [
-              "node web/test/smoke.js",
-              "npm test",
-              "captura ?shot=play"
-            ],
-            "technicalNotes": "",
-            "executionLog": [
-              {
-                "sessionId": "S-123",
-                "date": "2026-11-12",
-                "agent": "OpenCode / inkling-2-small-free",
-                "status": "COMPLETADO",
-                "summary": "Valores alineados con MyGame/GameApp; 8 usos de GAME_STATE.PLAYING vuelven activos; controles visibles. Commit b3c1aad."
-              }
-            ],
-            "evidence": [
-              "b3c1aad",
-              "captura ?shot=play: controles visibles",
-              "enum RAÍZ del 'no veo controles' del usuario"
-            ],
-            "createdAt": "2026-11-12T19:20:00-06:00",
-            "updatedAt": "2026-11-12T19:20:00-06:00"
-          },
-          {
-            "id": "UPD-016-T05",
-            "updateId": "UPD-016",
-            "title": "Service worker: caché-first sin purga — los jugadores veían código antiguo",
-            "description": "La PWA instalaba asteroides-web-v1 y nunca purgaba la caché; los visitantes con SW (instalado en T39) recibían siempre la versión detenida del commit de T35 sin ver ninguna corrección. Síndrome: los fixes 'no llegaban'.",
-            "category": "implementation",
-            "priority": "P1",
-            "status": "COMPLETADO",
-            "countsForProgress": true,
-            "dependencies": [],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [
-              "web/sw.js",
-              "web/README.md"
-            ],
-            "contextFiles": [
-              "web/sw.js",
-              "web/README.md"
-            ],
-            "contextDocs": [
-              "docs/updates/UPD-016.md",
-              "docs/reports/UPD-015-T35-paridad-visual.md"
-            ],
-            "artifacts": [
-              "web/sw.js",
-              "web/README.md"
-            ],
-            "acceptanceCriteria": [
-              "Corrección portada 1:1 del APK o documentada como hardening",
-              "Verificación ejecutada y referenciada",
-              "Sin romper la suite existente"
-            ],
-            "tests": [
-              "node web/test/pwa_offline_cdp.mjs",
-              "node web/test/viewport_test.js",
-              "npm test"
-            ],
-            "technicalNotes": "",
-            "executionLog": [
-              {
-                "sessionId": "S-122",
-                "date": "2026-11-12",
-                "agent": "OpenCode / inkling-2-small-free",
-                "status": "COMPLETADO",
-                "summary": "sw.js regenerado con CACHE asteroides-web-v2/v3/v4 y purge en activate; README recoge la regla de bump por despliegue; OFFLINE OK verificado tras cada bump."
-              }
-            ],
-            "evidence": [
-              "08f8556",
-              "47b8845",
-              "cache v2, v3 y v4 con purge de cachés antiguas",
-              "regla de despliegue (bump al cambiar cualquier formato de fichero) en README"
-            ],
-            "createdAt": "2026-11-12T19:20:00-06:00",
-            "updatedAt": "2026-11-12T19:20:00-06:00"
-          },
-          {
-            "id": "UPD-016-T06",
-            "updateId": "UPD-016",
-            "title": "Texto nítido: DPR_MAX 2→3 y suavizado lineal",
-            "description": "Densidad CSS 2 capada para desktops/portátiles de alta densidad y sin imageSmoothing definido en los draws principales del juego (el APK renderiza a densidad 3 con filtrado lineal de GPU).",
-            "category": "implementation",
-            "priority": "P1",
-            "status": "COMPLETADO",
-            "countsForProgress": true,
-            "dependencies": [],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [
-              "web/js/shell/viewport.js",
-              "web/test/viewport_test.js",
-              "web/js/gdx/Gdx.js",
-              "web/js/gdx/ShapeRenderer.js"
-            ],
-            "contextFiles": [
-              "web/js/shell/viewport.js",
-              "web/test/viewport_test.js",
-              "web/js/gdx/Gdx.js",
-              "web/js/gdx/ShapeRenderer.js"
-            ],
-            "contextDocs": [
-              "docs/updates/UPD-016.md",
-              "docs/reports/UPD-015-T35-paridad-visual.md"
-            ],
-            "artifacts": [
-              "web/js/shell/viewport.js",
-              "web/test/viewport_test.js",
-              "web/js/gdx/Gdx.js",
-              "web/js/gdx/ShapeRenderer.js"
-            ],
-            "acceptanceCriteria": [
-              "Corrección portada 1:1 del APK o documentada como hardening",
-              "Verificación ejecutada y referenciada",
-              "Sin romper la suite existente"
-            ],
-            "tests": [
-              "npm test",
-              "node --check"
-            ],
-            "technicalNotes": "",
-            "executionLog": [
-              {
-                "sessionId": "S-122",
-                "date": "2026-11-12",
-                "agent": "OpenCode / inkling-2-small-free",
-                "status": "COMPLETADO",
-                "summary": "DPR_MAX 2→3; ctx.imageSmoothingEnabled/Quality='high' al init; ShapeRenderer igual; viewport_test actualizado. Commit 211520e."
-              }
-            ],
-            "evidence": [
-              "211520e",
-              "npm test 27/27",
-              "captura comparativa DPR 2 vs 3 (texto más nítido)"
-            ],
-            "createdAt": "2026-11-12T19:20:00-06:00",
-            "updatedAt": "2026-11-12T19:20:00-06:00"
-          },
-          {
-            "id": "UPD-016-T07",
-            "updateId": "UPD-016",
-            "title": "dockGuide sin población — panel ATRAQUE ausente",
-            "description": "El bloque de población del HUD de atraque manual (UPD-006-T06) existía en render pero no en datos: GameApp nunca asignaba hud.dockGuide/dockDistance/dockLateral/dockAngle/dockSpeed/inDockCorridor. El jugador no veía distancia, velocidad, ángulo, desviación ni corredor, y no sabía cómo entrar a la nodriza ('solo atravieso').",
-            "category": "implementation",
-            "priority": "P1",
-            "status": "COMPLETADO",
-            "countsForProgress": true,
-            "dependencies": [],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [
-              "web/js/app/GameApp.js"
-            ],
-            "contextFiles": [
-              "web/js/app/GameApp.js"
-            ],
-            "contextDocs": [
-              "docs/updates/UPD-016.md",
-              "docs/reports/UPD-015-T35-paridad-visual.md"
-            ],
-            "artifacts": [
-              "web/js/app/GameApp.js"
-            ],
-            "acceptanceCriteria": [
-              "Corrección portada 1:1 del APK o documentada como hardening",
-              "Verificación ejecutada y referenciada",
-              "Sin romper la suite existente"
-            ],
-            "tests": [
-              "npm test",
-              "captura ?shot=play"
-            ],
-            "technicalNotes": "",
-            "executionLog": [
-              {
-                "sessionId": "S-124",
-                "date": "2026-11-12",
-                "agent": "OpenCode / inkling-2-small-free",
-                "status": "COMPLETADO",
-                "summary": "Población 1:1 del bloque del APK (playHud HUD): dockGuide (<620 u, PLAYING y no acoplado), distancia, desviación lateral, headingError, velocidad y corredor. Panel visible. Commit 1e54481."
-              }
-            ],
-            "evidence": [
-              "1e54481",
-              "captura ?shot=play: panel ATRAQUE visible (D/V/ANG/LAT, EN/FUERA DE CORREDOR)"
-            ],
-            "createdAt": "2026-11-12T19:20:00-06:00",
-            "updatedAt": "2026-11-12T19:20:00-06:00"
-          },
-          {
-            "id": "UPD-016-T08",
-            "updateId": "UPD-016",
-            "title": "Modo richman (?richman=1) para validar compra/venta",
-            "description": "El usuario necesita revisar compra/venta sin el farmeo previo y sin arriesgar su guardado: partida de cero en MemoryStorage con dinero (casi) infinito; la bodega (55 %) y el depósito se cargan en la compra; casco y O2 INTACTOS (no inmortal).",
-            "category": "implementation",
-            "priority": "P1",
-            "status": "COMPLETADO",
-            "countsForProgress": true,
-            "dependencies": [],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [
-              "web/js/debug/richman.js",
-              "web/js/main.js",
-              "web/README.md"
-            ],
-            "contextFiles": [
-              "web/js/debug/richman.js",
-              "web/js/main.js",
-              "web/README.md"
-            ],
-            "contextDocs": [
-              "docs/updates/UPD-016.md",
-              "docs/reports/UPD-015-T35-paridad-visual.md"
-            ],
-            "artifacts": [
-              "web/js/debug/richman.js",
-              "web/js/main.js",
-              "web/README.md"
-            ],
-            "acceptanceCriteria": [
-              "Corrección portada 1:1 del APK o documentada como hardening",
-              "Verificación ejecutada y referenciada",
-              "Sin romper la suite existente"
-            ],
-            "tests": [
-              "node web/test/app_smoke_test.js",
-              "npm test"
-            ],
-            "technicalNotes": "",
-            "executionLog": [
-              {
-                "sessionId": "S-122",
-                "date": "2026-11-12",
-                "agent": "OpenCode / inkling-2-small-free",
-                "status": "COMPLETADO",
-                "summary": "Hook de compra enrichShip() (bodega 55 % + fuel máx + setCoins) aplicado dentro del flujo real (intro → nodriza → concesionario → compra → PULL_OUT). Commit 8f37b7c."
-              }
-            ],
-            "evidence": [
-              "8f37b7c",
-              "verificado por CDP en arranque INTRO (hasShip=false) y tras compra (bodega 78/148, fuel 95.7/95.7, coins 999999999)",
-              "navegación: compra/venta/equipo/mapas sin errores de consola"
-            ],
-            "createdAt": "2026-11-12T19:20:00-06:00",
-            "updatedAt": "2026-11-12T19:20:00-06:00"
-          },
-          {
-            "id": "UPD-016-T09",
-            "updateId": "UPD-016",
-            "title": "Validación del usuario tras el pase (richman en Brave)",
-            "description": "El usuario comprueba en Brave con ?richman=1 (tras doble Ctrl+F5, SW v4): joystick/acelerador/pausa/compás/guía ATRAQUE visibles, compra/venta funcionando y los arreglos servidos por la PWA tras el bump.",
-            "category": "implementation",
-            "priority": "P1",
-            "status": "PENDIENTE",
-            "countsForProgress": true,
-            "dependencies": [],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [],
-            "contextFiles": [],
-            "contextDocs": [
-              "docs/updates/UPD-016.md",
-              "docs/reports/UPD-015-T35-paridad-visual.md"
-            ],
-            "artifacts": [],
-            "acceptanceCriteria": [
-              "Corrección portada 1:1 del APK o documentada como hardening",
-              "Verificación ejecutada y referenciada",
-              "Sin romper la suite existente"
-            ],
-            "tests": [
-              "navegador del usuario"
-            ],
-            "technicalNotes": "",
-            "executionLog": [],
-            "evidence": [],
-            "createdAt": "2026-11-12T19:20:00-06:00",
-            "updatedAt": "2026-11-12T19:20:00-06:00"
-          }
-        ],
-        "reviewExports": [],
-        "executionLog": [],
-        "implementationLog": [],
-        "observations": [],
-        "refinements": []
-      },
-      {
-        "id": "UPD-017",
-        "displayVersion": "0.18",
-        "name": "Estabilizacion del port web — lote del usuario",
-        "objective": "Recoger en un plan rastreable las correcciones del pase de estabilización S-125..S-127 (D-055, D-056, joystick del interior, pickTarget) y cerrar la validación pendiente del usuario.",
-        "status": "EN_PROGRESO",
-        "changeType": "MEJORA",
-        "priority": "P1",
-        "createdAt": "2026-11-12T20:15:00-06:00",
-        "updatedAt": "2026-11-12T20:15:00-06:00",
-        "description": "Lote de cuatro correcciones verificadas por CDP/captura + una tarea de validación del usuario (T05). Documentadas hasta ahora sólo en el doc del plan/cambios y los commits sueltos; el usuario pidió explícitamente que consten en el plan de estabilización.",
-        "motivation": "Las sesiones S-125..S-127 aplicaron correcciones reales sin tarea de plan asociada; el usuario pidió explícitamente que se incluyeran.",
-        "affectedSystems": [
-          "SYS-PILOTO-NAVE",
-          "SYS-ESTACIONES",
-          "SYS-INTERIORES"
-        ],
-        "affectedFeatures": [
-          "F-VUELO",
-          "F-ACOPLAMIENTO",
-          "F-INTERIORES"
-        ],
-        "relatedStages": [
-          "S11"
-        ],
-        "relatedTasks": [],
-        "relatedUpdates": [
-          "UPD-015",
-          "UPD-016"
-        ],
-        "dependencies": [],
-        "document": "docs/updates/UPD-017.md",
-        "approval": {
-          "required": true,
-          "status": "APROBADA",
-          "approvedBy": "Usuario",
-          "approvedAt": "2026-11-12T20:15:00-06:00",
-          "basis": "Comando explícito del usuario: 'No veo que agregues tus cambios al plan, se que es de prueba, pero deberias' — el usuario pide incluir en el plan las correcciones aplicadas y pide trabajo nuevo registrado.",
-          "explicit": true,
-          "evidence": "No veo que agregues tus cambios al plan, se que es de prueba, pero deberias",
-          "legacy": false
-        },
-        "acceptanceCriteria": [
-          "Todas las correcciones de las sesiones S-125..S-127 figuran en el tracker con evidencia.",
-          "El usuario valida en Brave con ?richman=1 (T05).",
-          "npm test mantiene 27/27 + SelfTest 607/607.",
-          "El panel refleja el lote (S-125..S-127) como tareas completadas."
-        ],
-        "reviewExports": [],
-        "executionLog": [],
-        "implementationLog": [],
-        "observations": [],
-        "refinements": [],
-        "groups": [
-          {
-            "id": "G1",
-            "name": "Lote del usuario (S-125..S-127)",
-            "objective": "Registrar y verificar cada corrección del usuario en la estabilización.",
-            "description": "Tareas de la tanda de estabilización tras el primer pase; cada una con archivo, prueba y evidencia.",
-            "status": "EN_PROGRESO",
-            "taskIds": [
-              "UPD-017-T01",
-              "UPD-017-T02",
-              "UPD-017-T03",
-              "UPD-017-T04",
-              "UPD-017-T05"
-            ],
-            "dependencies": [],
-            "tests": [
-              "npm test",
-              "node web/test/smoke.js",
-              "node web/test/pwa_offline_cdp.mjs"
-            ]
-          }
-        ],
-        "tasks": [
-          {
-            "id": "UPD-017-T01",
-            "updateId": "UPD-017",
-            "title": "PWA/service worker retirada durante la estabilización (D-055)",
-            "description": "El usuario pide quitar el worker de caché durante la estabilización: el navegador servía el código antiguo tras cada arreglo; 'molesta mucho en desarrollo'.",
-            "category": "implementation",
-            "priority": "P1",
-            "status": "COMPLETADO",
-            "countsForProgress": true,
-            "dependencies": [],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [
-              "web/sw.js",
-              "web/index.html",
-              "web/manifest.webmanifest",
-              "web/README.md",
-              "web/test/viewport_test.js",
-              "web/test/pwa_offline_cdp.mjs"
-            ],
-            "contextFiles": [
-              "web/sw.js",
-              "web/index.html",
-              "web/manifest.webmanifest",
-              "web/README.md",
-              "web/test/viewport_test.js",
-              "web/test/pwa_offline_cdp.mjs"
-            ],
-            "contextDocs": [
-              "docs/updates/UPD-017.md",
-              "docs/updates/UPD-016.md",
-              "docs/reports/UPD-015-T35-paridad-visual.md"
-            ],
-            "artifacts": [
-              "web/sw.js",
-              "web/index.html",
-              "web/manifest.webmanifest",
-              "web/README.md",
-              "web/test/viewport_test.js",
-              "web/test/pwa_offline_cdp.mjs"
-            ],
-            "acceptanceCriteria": [
-              "Cambio portado 1:1 del APK o desviación pedida por el usuario (D-055, D-056); funcionando en navegador; verificación ejecutada y referenciada."
-            ],
-            "tests": [
-              "npm test",
-              "node web/test/pwa_offline_cdp.mjs",
-              "node web/test/viewport_test.js"
-            ],
-            "technicalNotes": "",
-            "executionLog": [
-              {
-                "sessionId": "S-125",
-                "date": "2026-11-12",
-                "agent": "OpenCode / inkling-2-small-free",
-                "status": "COMPLETADO",
-                "summary": "PWA/SW retirada por orden explícita del usuario (D-055); juego en caliente durante la estabilización; kill-switch verificado en navegador; README y DECISIONS actualizados."
-              }
-            ],
-            "evidence": [
-              "commit ca42da4",
-              "sw.js → kill-switch (purga cachés + unregister)",
-              "manifest.webmanifest eliminado; index.html sin registro SW ni manifest",
-              "KILLSWITCH OK verificado por CDP",
-              "DECISIONS D-055"
-            ],
-            "createdAt": "2026-11-12T20:15:00-06:00",
-            "updatedAt": "2026-11-12T20:15:00-06:00"
-          },
-          {
-            "id": "UPD-017-T02",
-            "updateId": "UPD-017",
-            "title": "Joystick y etiqueta «MOVER» en los interiores",
-            "description": "Dentro de la nave/interior no se veía el joystick ni su etiqueta; además el render lanzaba IndexSizeError (radio negativa) al llegar a arctan/circle por datos stale.",
-            "category": "implementation",
-            "priority": "P1",
-            "status": "COMPLETADO",
-            "countsForProgress": true,
-            "dependencies": [],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [
-              "web/js/screens/InteriorScreen.js",
-              "web/js/ui/PlayHud.js",
-              "web/js/app/GameApp.js",
-              "web/js/main.js",
-              "web/test/interior_flow_test.js"
-            ],
-            "contextFiles": [
-              "web/js/screens/InteriorScreen.js",
-              "web/js/ui/PlayHud.js",
-              "web/js/app/GameApp.js",
-              "web/js/main.js",
-              "web/test/interior_flow_test.js"
-            ],
-            "contextDocs": [
-              "docs/updates/UPD-017.md",
-              "docs/updates/UPD-016.md",
-              "docs/reports/UPD-015-T35-paridad-visual.md"
-            ],
-            "artifacts": [
-              "web/js/screens/InteriorScreen.js",
-              "web/js/ui/PlayHud.js",
-              "web/js/app/GameApp.js",
-              "web/js/main.js",
-              "web/test/interior_flow_test.js"
-            ],
-            "acceptanceCriteria": [
-              "Cambio portado 1:1 del APK o desviación pedida por el usuario (D-055, D-056); funcionando en navegador; verificación ejecutada y referenciada."
-            ],
-            "tests": [
-              "npm test",
-              "node --check",
-              "captura ?shot=interior"
-            ],
-            "technicalNotes": "",
-            "executionLog": [
-              {
-                "sessionId": "S-126",
-                "date": "2026-11-12",
-                "agent": "OpenCode / inkling-2-small-free",
-                "status": "COMPLETADO",
-                "summary": "El interior no construía los valores del HUD del APK (joy*); GameApp no exponía drawJoystickOnly; PlayHud.drawJoystickOnly sin hudCam propia. Los tres arreglos verifican con captura de joystick visible y tests verdes."
-              }
-            ],
-            "evidence": [
-              "commit 68e9721",
-              "captura ?shot=interior: joystick y etiqueta MOVER visibles",
-              "InteriorScreen alimenta hud.time/joy* como el APK; drawJoystickOnly autocontenido con hudCam",
-              "npm test 27/27"
-            ],
-            "createdAt": "2026-11-12T20:15:00-06:00",
-            "updatedAt": "2026-11-12T20:15:00-06:00"
-          },
-          {
-            "id": "UPD-017-T03",
-            "updateId": "UPD-017",
-            "title": "ATRAQUE AUTO por defecto al comprar una nave (D-056)",
-            "description": "Pedido del usuario: 'Haz que por defecto tenga autopilot de estacionamiento'. Toda compra de nave instala DOCKING_AUTOPILOT ('docking') gratis en la primera ranura NAV compatible.",
-            "category": "implementation",
-            "priority": "P1",
-            "status": "COMPLETADO",
-            "countsForProgress": true,
-            "dependencies": [],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [
-              "web/js/app/GameApp.js",
-              "docs/DECISIONS.md",
-              "docs/updates/UPD-016.md"
-            ],
-            "contextFiles": [
-              "web/js/app/GameApp.js",
-              "docs/DECISIONS.md",
-              "docs/updates/UPD-016.md"
-            ],
-            "contextDocs": [
-              "docs/updates/UPD-017.md",
-              "docs/updates/UPD-016.md",
-              "docs/reports/UPD-015-T35-paridad-visual.md"
-            ],
-            "artifacts": [
-              "web/js/app/GameApp.js",
-              "docs/DECISIONS.md",
-              "docs/updates/UPD-016.md"
-            ],
-            "acceptanceCriteria": [
-              "Cambio portado 1:1 del APK o desviación pedida por el usuario (D-055, D-056); funcionando en navegador; verificación ejecutada y referenciada."
-            ],
-            "tests": [
-              "npm test",
-              "node /tmp (CDP) compra+módulo"
-            ],
-            "technicalNotes": "",
-            "executionLog": [
-              {
-                "sessionId": "S-127",
-                "date": "2026-11-12",
-                "agent": "OpenCode / inkling-2-small-free",
-                "status": "COMPLETADO",
-                "summary": "purchaseShip concede DOCKING_AUTOPILOT gratuitamente tras la compra; decisión D-056 (APROBADA explícita). Verificado por CDP."
-              }
-            ],
-            "evidence": [
-              "commit b319332",
-              "CDP ?richman=1: slot0='docking' tras compra; hasModule('docking')=true",
-              "DECISIONS D-056",
-              "npm test 27/27"
-            ],
-            "createdAt": "2026-11-12T20:15:00-06:00",
-            "updatedAt": "2026-11-12T20:15:00-06:00"
-          },
-          {
-            "id": "UPD-017-T04",
-            "updateId": "UPD-017",
-            "title": "pickTarget: 3 bugs que nunca activaban el atraque AUTO",
-            "description": "El atraque automático no funcionaba ni con el módulo: pilot.station() → stationTarget(); hasShipModule con cadenas crudas (autopilot/docking_autopilot/radar) siempre false; _worldPoint devolvía {x,y} plano donde exige Vector2 — el tap libre reventaba en station.distanceTo(p).",
-            "category": "implementation",
-            "priority": "P1",
-            "status": "COMPLETADO",
-            "countsForProgress": true,
-            "dependencies": [],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [
-              "web/js/app/GameApp.js"
-            ],
-            "contextFiles": [
-              "web/js/app/GameApp.js"
-            ],
-            "contextDocs": [
-              "docs/updates/UPD-017.md",
-              "docs/updates/UPD-016.md",
-              "docs/reports/UPD-015-T35-paridad-visual.md"
-            ],
-            "artifacts": [
-              "web/js/app/GameApp.js"
-            ],
-            "acceptanceCriteria": [
-              "Cambio portado 1:1 del APK o desviación pedida por el usuario (D-055, D-056); funcionando en navegador; verificación ejecutada y referenciada."
-            ],
-            "tests": [
-              "npm test",
-              "node /tmp (CDP) pickTarget"
-            ],
-            "technicalNotes": "",
-            "executionLog": [
-              {
-                "sessionId": "S-127",
-                "date": "2026-11-12",
-                "agent": "OpenCode / inkling-2-small-free",
-                "status": "COMPLETADO",
-                "summary": "Tres bugs de la misma clase corregidos: llamada de método equivocado, cadenas vs definiciones y tipo de dato erróneo. El atraque automático vuelve a funcionar verificado por CDP (pickTarget=true cerca de la estación)."
-              }
-            ],
-            "evidence": [
-              "commit b319332",
-              "CDP: _pickTarget cerca de la estación devuelve true; piloto de atraque disponible",
-              "npm test 27/27"
-            ],
-            "createdAt": "2026-11-12T20:15:00-06:00",
-            "updatedAt": "2026-11-12T20:15:00-06:00"
-          },
-          {
-            "id": "UPD-017-T05",
-            "updateId": "UPD-017",
-            "title": "Validación del usuario en Brave (pendiente)",
-            "description": "Comprar una nave desde 0 con ?richman=1: ver ATRAQUE AUTO instalado de serie, joystick visible en el interior, venta/compra libres, y que las correcciones se sirven sin caché. Marcado pendiente hasta la validación del usuario.",
-            "category": "implementation",
-            "priority": "P1",
-            "status": "PENDIENTE",
-            "countsForProgress": true,
-            "dependencies": [],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [],
-            "contextFiles": [],
-            "contextDocs": [
-              "docs/updates/UPD-017.md",
-              "docs/updates/UPD-016.md",
-              "docs/reports/UPD-015-T35-paridad-visual.md"
-            ],
-            "artifacts": [],
-            "acceptanceCriteria": [
-              "Cambio portado 1:1 del APK o desviación pedida por el usuario (D-055, D-056); funcionando en navegador; verificación ejecutada y referenciada."
-            ],
-            "tests": [
-              "navegador del usuario"
-            ],
-            "technicalNotes": "",
-            "executionLog": [],
-            "evidence": [],
-            "createdAt": "2026-11-12T20:15:00-06:00",
-            "updatedAt": "2026-11-12T20:15:00-06:00"
-          }
-        ]
-      },
-      {
-        "id": "UPD-018",
-        "displayVersion": "0.19",
-        "name": "Autopilot de atraque anti-oscilación y zoom limitado (port web)",
-        "objective": "Estabilizar la retrofrenada del piloto de atraque (el unicycle sin rozamiento no podía retroquemar al venir más rápido que el perfil) y añadir zoom acotado (in y out) en exteriores e interiores para que se vea la nave nodriza.",
-        "status": "COMPLETADA",
-        "changeType": "MEJORA",
-        "priority": "P1",
-        "createdAt": "2026-11-12T23:05:00-06:00",
-        "updatedAt": "2026-11-12T23:59:59-06:00",
-        "description": "Dos mejoras pedidas por el usuario tras probar en el teléfono: (1) el piloto de atraque oscila por inercia; (2) zoom limitado en exteriores e interiores para ver la nodriza.",
-        "motivation": "El autopilot de atraque no puede retroquemar por el cono de empuje y la nodriza no cabe en el teléfono a zoom 1.",
-        "affectedSystems": [
-          "SYS-PILOTO-NAVE",
-          "SYS-ESTACIONES",
-          "SYS-INTERIORES"
-        ],
-        "affectedFeatures": [
-          "F-VUELO",
-          "F-ACOPLAMIENTO",
-          "F-INTERIORES"
-        ],
-        "relatedStages": [
-          "S11"
-        ],
-        "relatedTasks": [],
-        "relatedUpdates": [
-          "UPD-015",
-          "UPD-016",
-          "UPD-017"
-        ],
-        "dependencies": [],
-        "document": "docs/updates/UPD-018.md",
-        "approval": {
-          "required": true,
-          "status": "APROBADA",
-          "approvedBy": "Usuario",
-          "approvedAt": "2026-11-12T23:05:00-06:00",
-          "basis": "Instrucción explícita en S-133: «El piloto automatico de aterrisaje, a veces se pone loco y se pone a dar vuelta y vuelta de un lado a otro debido a la inercia quiero creer. aparte no veo la nave nodriza bien, has que tanto en exteriores como interiores se pueda hacer zoom, zoom out no.» — y respuestas del usuario: zoom in y zoom out ambos limitados; UPD-018 nuevo.",
-          "explicit": true,
-          "evidence": "El piloto automatico de aterrisaje, a veces se pone loco y se pone a dar vuelta y vuelta de un lado a otro debido a la inercia quiero creer. aparte no veo la nave nodriza bien, has que tanto en exteriores como interiores se pueda hacer zoom, zoom out no.",
-          "legacy": false
-        },
-        "acceptanceCriteria": [
-          "T01: retrofrenada anticipada en el atraque; nuevo test web/test/autopilot_test.js en verde; SelfTest (T-502) y npm test sin regresiones.",
-          "T02: zoom limitado con botones +/- en exteriores (acotado 0.55..2.4), taps consumidos por el HUD.",
-          "T03: zoom limitado con botones +/- en interiores acotado al encuadre.",
-          "T04: npm test + SelfTest + humo en verde; documentación (D-057, panel, INDEX) al día."
-        ],
-        "reviewExports": [],
-        "executionLog": [
-          {
-            "sessionId": "S-133",
-            "date": "2026-11-12",
+            "sessionId": "S-121",
+            "date": "2026-11-13T17:40:00-06:00",
             "agent": "OpenCode / inkling-2-small-free",
             "status": "COMPLETADO",
-            "summary": "Lote del usuario: autopilot de atraque reparado (se congelaba/pasaba por inercia) y zoom acotado en ambos contextos. D-057."
-          }
-        ],
-        "implementationLog": [
-          {
-            "sessionId": "S-133",
-            "date": "2026-11-12",
-            "summary": "Autopilot estable (retrofrenada + guiado por eje) y zoom acotado en exteriores/interiores verificado por CDP y en SM-G781U. 28 suites + SelfTest TODO OK + humo 16/16."
-          }
-        ],
-        "observations": [],
-        "refinements": [],
-        "groups": [
-          {
-            "id": "G1",
-            "name": "Lote del usuario (S-133)",
-            "objective": "Autopilot de atraque estable y zoom limitado en exteriores/interiores.",
-            "description": "Tareas del lote del usuario en el teléfono.",
-            "status": "EN_PROGRESO",
-            "taskIds": [
-              "UPD-018-T01",
-              "UPD-018-T02",
-              "UPD-018-T03",
-              "UPD-018-T04"
-            ],
-            "dependencies": [],
-            "tests": [
-              "npm test",
-              "node web/selftest/selftest.js",
-              "node web/test/autopilot_test.js"
-            ]
-          }
-        ],
-        "tasks": [
-          {
-            "id": "UPD-018-T01",
-            "updateId": "UPD-018",
-            "title": "Autopilot de atraque: retrofrenada anticipada (perfil de frenado)",
-            "description": "En _steerStation, si la distancia de frenado v²/(2·a·0.55) supera a la distancia al objetivo, sustituir el bloque de empuje por aimDeg contra la velocidad con taper cónico (BRAKE_TAPER), como _steerStop. Test nuevo web/test/autopilot_test.js.",
-            "category": "implementation",
-            "priority": "P1",
-            "status": "COMPLETADO",
-            "countsForProgress": true,
-            "dependencies": [],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [
-              "web/js/core/Autopilot.js",
-              "web/test/autopilot_test.js"
-            ],
-            "contextFiles": [
-              "web/js/core/Autopilot.js",
-              "web/selftest/selftest.js",
-              "src/com/example/codegame/Autopilot.java"
-            ],
-            "contextDocs": [
-              "docs/updates/UPD-018.md",
-              "docs/DECISIONS.md"
-            ],
-            "artifacts": [
-              "web/js/core/Autopilot.js",
-              "web/test/autopilot_test.js"
-            ],
-            "acceptanceCriteria": [
-              "La retrofrenada se dispara con el perfil v²/(2·a·0.55); la prueba corre la aproximación a velocidad alta y comprueba que la nave no pasa del perfil y llega a acoplar; SelfTest (T-502) y npm test verdes."
-            ],
-            "tests": [
-              "node web/test/autopilot_test.js",
-              "node web/selftest/selftest.js"
-            ],
-            "technicalNotes": "Modelo unicycle sin rozamiento: THRUST_CONE de 35° y no hay forma de frenar al venir demasiado rápido; la retrofrenada es la misma solución que _steerStop pero antes del objetivo.",
-            "executionLog": [
-              {
-                "sessionId": "S-133",
-                "date": "2026-11-12",
-                "agent": "OpenCode / inkling-2-small-free",
-                "status": "COMPLETADO",
-                "summary": "Retrofrenada anticipada en APPROACH; ALIGN/FINAL reescritos con guiado por el eje del muelle (desired anclado al eje con corrección lateral + retro-perfil a lo largo del eje); en ambos casos el rumbo converge sin bang-bang. Escenarios off-axis que congelaban la nave ahora acoplan limpio; con bodega llena también acopla."
-              }
-            ],
-            "evidence": [
-              "web/js/core/Autopilot.js — retrofrenada en APPROACH (perfil v²/2a) + guiado por eje en ALIGN/FINAL (rumbo continuo a need, corrección lateral, retro-perfil a lo largo del eje)",
-              "web/test/autopilot_test.js — NUEVO: aproximación axial 130 u/s, oblicua 130 u/s con bodega vacía y llena, y desde parado; acopla en los 3 escenarios + arranque lento",
-              "node web/selftest/selftest.js — TODO OK (607)",
-              "tcr npm test — 28 suite(s) ok (incluye autopilot_test.js)"
-            ],
-            "verification": {
-              "required": false
-            },
-            "createdAt": "2026-11-12T23:05:00-06:00",
-            "updatedAt": "2026-11-12T23:40:00-06:00",
-            "assignedSessionId": "S-133",
-            "assignedAt": "2026-11-12T22:36:35-06:00"
-          },
-          {
-            "id": "UPD-018-T02",
-            "updateId": "UPD-018",
-            "title": "Zoom limitado en exteriores (botones +/- en el HUD)",
-            "description": "GameApp expone userZoom acotado [0.55, 2.4] (>1 aleja en OrthographicCamera.zoom). Botones +/- a la derecha centrados; taps consumidos por el HUD antes que el mundo. worldCam.zoom = base × userZoom; _worldPoint usa el zoom efectivo.",
-            "category": "implementation",
-            "priority": "P1",
-            "status": "COMPLETADO",
-            "countsForProgress": true,
-            "dependencies": [],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [
-              "web/js/app/GameApp.js",
-              "web/js/ui/PlayHud.js"
-            ],
-            "contextFiles": [
-              "web/js/app/GameApp.js",
-              "web/js/ui/PlayHud.js",
-              "web/js/gdx/OrthographicCamera.js",
-              "web/js/screens/LocalMapScreen.js"
-            ],
-            "contextDocs": [
-              "docs/updates/UPD-018.md",
-              "docs/DECISIONS.md"
-            ],
-            "artifacts": [
-              "web/js/app/GameApp.js",
-              "web/js/ui/PlayHud.js"
-            ],
-            "acceptanceCriteria": [
-              "Zoom acotado 0.55..2.4; botones consumen el tap; _worldPoint y el render usan el mismo factor."
-            ],
-            "tests": [
-              "npm test"
-            ],
-            "technicalNotes": "Patrón de botones +/- tomado de LocalMapScreen; zoom>1 = alejar; muerte mantiene zoom de fundido multiplicando.",
-            "executionLog": [
-              {
-                "sessionId": "S-133",
-                "date": "2026-11-12",
-                "agent": "OpenCode / inkling-2-small-free",
-                "status": "COMPLETADO",
-                "summary": "Zoom limitado exterior: botones +/- HUD, camera×userZoom, _worldPoint coherente; consumidos antes que el mundo. Verificado por CDP headless (8/8 assertions) y humo 16/16."
-              }
-            ],
-            "evidence": [
-              "web/js/app/GameApp.js — userZoom acotado [0.55, 2.4] (OrthographicCamera.zoom; 1=APK); botones +/- en el borde derecho centrados (54u); toques consumidos (_onControl) y manejadores en PLAYING (no disparan)",
-              "web/js/ui/PlayHud.js — dibuja botones BTN_SECONDARY con arista ACCENT y glifos +/- en PLAYING",
-              "web/test/zoom_cdp.mjs — E2E Chromium: inicial 1; tap + ⇒ 0.8; acotado MIN 0.55 y MAX 2.4; worldCam.zoom = userZoom",
-              "node web/test/smoke.js — humo 16/16 (PLAYING sin errores)",
-              "tcr npm test — 28/28"
-            ],
-            "verification": {
-              "required": false
-            },
-            "createdAt": "2026-11-12T23:05:00-06:00",
-            "updatedAt": "2026-11-12T23:59:00-06:00",
-            "assignedSessionId": "S-133",
-            "assignedAt": "2026-11-12T22:43:08-06:00"
-          },
-          {
-            "id": "UPD-018-T03",
-            "updateId": "UPD-018",
-            "title": "Zoom limitado en interiores (botones +/-)",
-            "description": "InteriorScreen expone userScale; botones +/- a la derecha; alejar nunca más lejos que ver toda la escena (fit); acercar hasta 0.5×zoom natural. Taps consumidos antes que btnAction/interacción libre.",
-            "category": "implementation",
-            "priority": "P1",
-            "status": "COMPLETADO",
-            "countsForProgress": true,
-            "dependencies": [],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [
-              "web/js/screens/InteriorScreen.js"
-            ],
-            "contextFiles": [
-              "web/js/screens/InteriorScreen.js"
-            ],
-            "contextDocs": [
-              "docs/updates/UPD-018.md",
-              "docs/DECISIONS.md"
-            ],
-            "artifacts": [
-              "web/js/screens/InteriorScreen.js"
-            ],
-            "acceptanceCriteria": [
-              "Encuadre acotado al fit; taps de los botones consumidos; smoke de interior verde."
-            ],
-            "tests": [
-              "npm test",
-              "node web/test/interior_test.js",
-              "node web/test/interior_flow_test.js"
-            ],
-            "technicalNotes": "wholeScene: k acotado a [0.5, 1.0]; escena grande (avatar): k acotado a [0.5, fit/1.45].",
-            "executionLog": [
-              {
-                "sessionId": "S-133",
-                "date": "2026-11-12",
-                "agent": "OpenCode / inkling-2-small-free",
-                "status": "COMPLETADO",
-                "summary": "Zoom interior: acotado al encuadre (natural·userZoom clamp a [0.5·natural, max(natural,fit)/... respectivamente), cámara despacio hacia el centro al alejar; botones consumen el tap. Verificado por CDP y smoke 16/16."
-              }
-            ],
-            "evidence": [
-              "web/js/screens/InteriorScreen.js — userZoom acotado al encuadre: wholeScene ∈ [0.5·fit natural, fit natural] (no se aleja más que ver toda la escena); escena grande ∈ [0.5·natural, fit]; cámara desliza de avatar→centro al alejar",
-              "botones +/- en el borde derecho centrados (54u), taps consumidos antes que la interacción contextual (btnAction/_freeTap)",
-              "web/test/zoom_cdp.mjs — E2E: inicial 1; tap + ⇒ 0.8; wholeScene acotado al máximo natural (zoom-out limitado por escena completa)",
-              "node web/test/interior_test.js y interior_flow_test.js — verdes"
-            ],
-            "verification": {
-              "required": false
-            },
-            "createdAt": "2026-11-12T23:05:00-06:00",
-            "updatedAt": "2026-11-12T23:59:00-06:00",
-            "assignedSessionId": "S-133",
-            "assignedAt": "2026-11-12T22:54:12-06:00"
-          },
-          {
-            "id": "UPD-018-T04",
-            "updateId": "UPD-018",
-            "title": "Verificación y registro",
-            "description": "npm test, SelfTest, humo Chromium (15/15), check-docs, sync-dashboard, D-057 en DECISIONS.md, INDEX/inicio/pruebas actualizados, sesión S-133, commits locales.",
-            "category": "documentation",
-            "priority": "P1",
-            "status": "COMPLETADO",
-            "countsForProgress": true,
-            "dependencies": [
-              "UPD-018-T01",
-              "UPD-018-T02",
-              "UPD-018-T03"
-            ],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [
-              "docs/updates/UPD-018.md",
-              "docs/DECISIONS.md",
-              "docs/INDEX.md",
-              "docs/reference/pruebas.md"
-            ],
-            "contextFiles": [
-              "docs/updates/UPD-018.md"
-            ],
-            "contextDocs": [
-              "docs/update/UPD-017.md"
-            ],
-            "artifacts": [
-              "docs/updates/UPD-018.md"
-            ],
-            "acceptanceCriteria": [
-              "Todas las pruebas en verde; panel y tracker sincronizados; S-133 cerrada."
-            ],
-            "tests": [
-              "npm test",
-              "node web/selftest/selftest.js",
-              "node web/test/smoke.js"
-            ],
-            "technicalNotes": "",
-            "executionLog": [
-              {
-                "sessionId": "S-133",
-                "date": "2026-11-12",
-                "agent": "OpenCode / inkling-2-small-free",
-                "status": "COMPLETADO",
-                "summary": "Verificación y documentación completa: pruebas verdes, panel/tracker/DECISIONS/INDEX al día; UPD-018 cerrado."
-              }
-            ],
-            "evidence": [
-              "tcr npm test — 28 suite(s) ok (incluye autopilot_test.js)",
-              "node web/selftest/selftest.js — TODO OK (607)",
-              "node web/test/smoke.js — humo 16/16",
-              "node web/test/zoom_cdp.mjs — 8/8 ok (exterior e interior)",
-              "check-docs OK (239 enlaces); sync-dashboard OK",
-              "DECISIONS D-057 registrada; INDEX.md con UPD-018; docs/reference/pruebas.md ampliado; UPD-018.md con evidencia S-133",
-              "capturas SM-G781U: ?shot=play (exterior con botones zoom) y ?shot=interior (interior completo con botones zoom)"
-            ],
-            "verification": {
-              "required": false
-            },
-            "createdAt": "2026-11-12T23:05:00-06:00",
-            "updatedAt": "2026-11-12T23:59:59-06:00",
-            "assignedSessionId": "S-133",
-            "assignedAt": "2026-11-12T22:54:17-06:00"
-          }
-        ]
-      },
-      {
-        "id": "UPD-019",
-        "displayVersion": "0.20",
-        "name": "Sistema de pruebas web: autocontenido y sin procesos colgados",
-        "objective": "Que los harness E2E del port web arranquen su propio servidor, se limpien solos pase lo que pase, y exista un barrendero de residuos.",
-        "status": "COMPLETADA",
-        "changeType": "MEJORA",
-        "priority": "P1",
-        "createdAt": "2026-11-13T00:55:00-06:00",
-        "updatedAt": "2026-11-13T12:10:00-06:00",
-        "description": "Tras la iteración del port web quedaban huérfanos servidores http.server y Chromium headless; el usuario pide que no vuelva a pasar y que quede en el plan.",
-        "motivation": "El usuario: «ultimamente me has dejado con un monton de servidores chrome abiertos en segundo plano, mejora el sistema de test para que no vuelva a pasar. Aparte, ve añadiendo todo esto al plan».",
-        "affectedSystems": [
-          "SYS-CONTINUIDAD"
-        ],
-        "affectedFeatures": [],
-        "relatedStages": [
-          "S11"
-        ],
-        "relatedTasks": [],
-        "relatedUpdates": [
-          "UPD-018",
-          "UPD-015",
-          "UPD-016",
-          "UPD-017"
-        ],
-        "dependencies": [],
-        "document": "docs/updates/UPD-019.md",
-        "approval": {
-          "required": true,
-          "status": "APROBADA",
-          "approvedBy": "Usuario",
-          "approvedAt": "2026-11-13T00:55:00-06:00",
-          "basis": "Instrucción explícita en S-135: «ultimamente me has dejado con un monton de servidores chrome abiertos en segundo plano, mejora el sistema de test para que no vuelva a pasar. Aparte, ve añadiendo todo esto al plan para que no se te olvide que hiciste y como».",
-          "explicit": true,
-          "evidence": "mejora el sistema de test para que no vuelva a pasar. Aparte, ve añadiendo todo esto al plan para que no se te olvide que hiciste y como",
-          "legacy": false
-        },
-        "acceptanceCriteria": [
-          "Los tres harness E2E (smoke, zoom, pwa) son autónomos y limpian sus procesos.",
-          "Ningún proceso de prueba cuelga tras ejecutarlos (verificado).",
-          "web/test/kill_test_env.sh barre residuos sin tocar :8000 ni Chromium interactivo.",
-          "Documentación (README, pruebas.md, plan) y panel al día."
-        ],
-        "reviewExports": [],
-        "executionLog": [
-          {
-            "sessionId": "S-135",
-            "date": "2026-11-13",
-            "agent": "OpenCode / inkling-2-small-free",
-            "status": "COMPLETADA",
-            "summary": "Autocontención y autolimpieza de los harness E2E; barrendero de residuos; :8000 se mantiene para el teléfono."
-          }
-        ],
-        "implementationLog": [
-          {
-            "sessionId": "S-135",
-            "date": "2026-11-13",
-            "summary": "Barrendero kill_test_env.sh + harness autocontenidos (smoke/zoom/pwa); verificación completa 28/28 y sin residuos."
-          }
-        ],
-        "observations": [],
-        "refinements": [],
-        "groups": [
-          {
-            "id": "G1",
-            "name": "Barrido y prevención de procesos de prueba colgados",
-            "objective": "Que los tests dejen cero residuos.",
-            "description": "Barrendero + harness autocontenidos + scripts npm + documentación.",
-            "status": "EN_PROGRESO",
-            "taskIds": [
-              "UPD-019-T01",
-              "UPD-019-T02",
-              "UPD-019-T03"
-            ],
-            "dependencies": [],
-            "tests": [
-              "npm run smoke",
-              "npm run zoom",
-              "npm run pwa",
-              "npm run test:clean"
-            ]
-          }
-        ],
-        "tasks": [
-          {
-            "id": "UPD-019-T01",
-            "updateId": "UPD-019",
-            "title": "Inventario y barrido de procesos de prueba colgados",
-            "description": "Inventario de http.server y chromium colgados; matar los míos; crear web/test/kill_test_env.sh (sólo huellas de los harness); mantener :8000.",
-            "category": "implementation",
-            "priority": "P1",
-            "status": "COMPLETADO",
-            "countsForProgress": true,
-            "dependencies": [],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [
-              "web/test/kill_test_env.sh"
-            ],
-            "contextFiles": [
-              "web/test/kill_test_env.sh"
-            ],
-            "contextDocs": [
-              "docs/updates/UPD-019.md"
-            ],
-            "artifacts": [
-              "web/test/kill_test_env.sh"
-            ],
-            "acceptanceCriteria": [
-              "kill_test_env.sh idempotente; sin residuos de pruebas; :8000 intacto."
-            ],
-            "tests": [
-              "web/test/kill_test_env.sh"
-            ],
-            "technicalNotes": "Zombies <defunct> del PTY fuera de alcance.",
-            "executionLog": [
-              {
-                "sessionId": "S-135",
-                "date": "2026-11-13",
-                "agent": "OpenCode / inkling-2-small-free",
-                "status": "COMPLETADO",
-                "summary": "Barrido de procesos de prueba colgados; barrendero kill_test_env.sh creado e idempotente."
-              }
-            ],
-            "evidence": [
-              "inventario: :8000 (PID 23143, se mantiene para el teléfono) y :8317 (PID 244658, matado)",
-              "web/test/kill_test_env.sh creado: barre :8317-:8339 y huellas de los harness; no toca :8000 ni Chromium interactivo",
-              "web/test/kill_test_env.sh ejecutado: ningún residuo de pruebas"
-            ],
-            "verification": {
-              "required": false
-            },
-            "createdAt": "2026-11-13T00:55:00-06:00",
-            "updatedAt": "2026-11-13T12:00:00-06:00",
-            "assignedSessionId": "S-135",
-            "assignedAt": "2026-11-13T11:58:38-06:00"
-          },
-          {
-            "id": "UPD-019-T02",
-            "updateId": "UPD-019",
-            "title": "Harnesses E2E autocontenidos y autolimpiantes",
-            "description": "smoke.js/zoom_cdp.mjs/pwa_offline_cdp.mjs arrancan su propio servidor (:8331/:8332/:8333) y matan Chromium y el servidor pase lo que pase (finally/exit/SIGINT/SIGTERM) + watchdog 90 s.",
-            "category": "implementation",
-            "priority": "P1",
-            "status": "COMPLETADO",
-            "countsForProgress": true,
-            "dependencies": [],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [
-              "web/test/smoke.js",
-              "web/test/zoom_cdp.mjs",
-              "web/test/pwa_offline_cdp.mjs"
-            ],
-            "contextFiles": [
-              "web/test/smoke.js",
-              "web/test/zoom_cdp.mjs",
-              "web/test/pwa_offline_cdp.mjs"
-            ],
-            "contextDocs": [
-              "docs/updates/UPD-019.md"
-            ],
-            "artifacts": [
-              "web/test/smoke.js",
-              "web/test/zoom_cdp.mjs",
-              "web/test/pwa_offline_cdp.mjs"
-            ],
-            "acceptanceCriteria": [
-              "Los tres harness en verde; sin procesos colgados tras cada ejecución."
-            ],
-            "tests": [
-              "npm run smoke",
-              "npm run zoom",
-              "npm run pwa"
-            ],
-            "technicalNotes": "SMOKE_URL/ZOOM_URL/PWA_URL externas siguen soportadas.",
-            "executionLog": [
-              {
-                "sessionId": "S-135",
-                "date": "2026-11-13",
-                "agent": "OpenCode / inkling-2-small-free",
-                "status": "COMPLETADO",
-                "summary": "Harnesses E2E autocontenidos: autoservidor + killAll + watchdog; en verde y sin residuos tras cada ejecución."
-              }
-            ],
-            "evidence": [
-              "web/test/smoke.js reescrito: autoservicio en :8331 (SMOKE_PORT), espera de disponibilidad, kill en spawnSync/exit/SIGINT/SIGTERM, watchdog 90 s",
-              "web/test/zoom_cdp.mjs reescrito: autoservidor :8332, try/finally, killAll, watchdog, señales",
-              "web/test/pwa_offline_cdp.mjs reescrito: autoservidor :8333, waitServer, killAll, watchdog, señales",
-              "npm run smoke 16/16, npm run zoom 8/8, npm run pwa KILLSWITCH OK — ninguna deja procesos colgados (verificado)"
-            ],
-            "verification": {
-              "required": false
-            },
-            "createdAt": "2026-11-13T00:55:00-06:00",
-            "updatedAt": "2026-11-13T12:05:00-06:00",
-            "assignedSessionId": "S-135",
-            "assignedAt": "2026-11-13T11:58:54-06:00"
-          },
-          {
-            "id": "UPD-019-T03",
-            "updateId": "UPD-019",
-            "title": "Scripts npm, documentación y registro",
-            "description": "npm scripts (smoke|zoom|pwa|test:clean); README y pruebas.md documentan el patrón; verificación y registro en panel/tracker/sesiones.",
-            "category": "documentation",
-            "priority": "P1",
-            "status": "COMPLETADO",
-            "countsForProgress": true,
-            "dependencies": [
-              "UPD-019-T01",
-              "UPD-019-T02"
-            ],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [
-              "web/package.json",
-              "web/README.md",
-              "docs/reference/pruebas.md",
-              "docs/updates/UPD-019.md"
-            ],
-            "contextFiles": [
-              "web/package.json",
-              "web/README.md",
-              "docs/reference/pruebas.md"
-            ],
-            "contextDocs": [
-              "docs/updates/UPD-019.md"
-            ],
-            "artifacts": [
-              "web/package.json",
-              "web/README.md",
-              "docs/reference/pruebas.md"
-            ],
-            "acceptanceCriteria": [
-              "npm run smoke|zoom|pwa autónomos y verdes; npm run test:clean limpio; docs OK; panel sincronizado; sesión S-135 cerrada."
-            ],
-            "tests": [
-              "npm run smoke",
-              "npm run zoom",
-              "npm run pwa",
-              "npm run test:clean",
-              "node web/test/run_tests.mjs"
-            ],
-            "technicalNotes": "",
-            "executionLog": [
-              {
-                "sessionId": "S-135",
-                "date": "2026-11-13",
-                "agent": "OpenCode / inkling-2-small-free",
-                "status": "COMPLETADO",
-                "summary": "Scripts npm + documentación (README, pruebas.md); verificación completa; UPD-019 cerrado."
-              }
-            ],
-            "evidence": [
-              "web/package.json: test:clean= ./test/kill_test_env.sh (cwd=web/), smoke/zoom/pwa autónomos",
-              "web/README.md: patrón autocontenido documentado; docs/reference/pruebas.md ampliado",
-              "npm run test:clean → 'ningún residuo de pruebas'; npm test 28/28",
-              "check-docs OK (244 enlaces)"
-            ],
-            "verification": {
-              "required": false
-            },
-            "createdAt": "2026-11-13T00:55:00-06:00",
-            "updatedAt": "2026-11-13T12:10:00-06:00",
-            "assignedSessionId": "S-135",
-            "assignedAt": "2026-11-13T11:59:18-06:00"
-          }
-        ]
-      },
-      {
-        "id": "UPD-020",
-        "displayVersion": "0.21",
-        "name": "Dos zooms distintos (exterior e interior) y persistidos",
-        "objective": "Zoom independiente para el exterior (vuelo) y el interior (nave nodriza/estación), y persistidos en el guardado v3.",
-        "status": "EN_PROGRESO",
-        "changeType": "MEJORA",
-        "priority": "P1",
-        "createdAt": "2026-11-13T20:30:00-06:00",
-        "updatedAt": "2026-11-13T20:30:00-06:00",
-        "description": "El usuario percibe que el zoom no se conserva y pide dos zooms distintos (exterior/interior).",
-        "motivation": "S-142: «no se conserva el zoom que se selecciono, me gustaria que existiera 2 zoom distintos, el de fuera, en el espacio y el de dentro, cuando estas por ejemplo dentro de la nave nodriza.»",
-        "affectedSystems": [
-          "SYS-PILOTO-NAVE"
-        ],
-        "affectedFeatures": [
-          "F-VUELO"
-        ],
-        "relatedStages": [
-          "S11"
-        ],
-        "relatedTasks": [],
-        "relatedUpdates": [
-          "UPD-018",
-          "UPD-019"
-        ],
-        "dependencies": [],
-        "document": "docs/updates/UPD-020.md",
-        "approval": {
-          "required": true,
-          "status": "APROBADA",
-          "approvedBy": "Usuario",
-          "approvedAt": "2026-11-13T20:30:00-06:00",
-          "basis": "Instrucción explícita en S-142: «no se conserva el zoom que se selecciono, me gustaria que existiera 2 zoom distintos, el de fuera, en el espacio y el de dentro, cuando estas por ejemplo dentro de la nave nodriza.»",
-          "explicit": true,
-          "evidence": "me gustaria que existiera 2 zoom distintos, el de fuera, en el espacio y el de dentro, cuando estas por ejemplo dentro de la nave nodriza",
-          "legacy": false
-        },
-        "acceptanceCriteria": [
-          "Dos zoom persistidos: exterior (ranger [0.55,2.4]) e interior ([0.40,2.0]) en el guardado v3.",
-          "Partida nueva parte de 1/1; el harness R mantiene la preferencia.",
-          "npm test y humo en verde.",
-          "Verificado por EVAL en el teléfono."
-        ],
-        "reviewExports": [],
-        "executionLog": [],
-        "implementationLog": [],
-        "observations": [],
-        "refinements": [],
-        "groups": [
-          {
-            "id": "G1",
-            "name": "Persistencia de zooms",
-            "objective": "Zoom exterior e interior como preferencias persistidas (additive v3).",
-            "description": "Implementación completa de UPD-020.",
-            "status": "EN_PROGRESO",
-            "taskIds": [
-              "UPD-020-T01",
-              "UPD-020-T02"
-            ],
-            "dependencies": [],
-            "tests": [
-              "npm test",
-              "node web/selftest/selftest.js",
-              "node web/test/save_roundtrip_test.js"
-            ]
-          }
-        ],
-        "tasks": [
-          {
-            "id": "UPD-020-T01",
-            "updateId": "UPD-020",
-            "title": "Persistir los dos zooms en el guardado v3",
-            "description": "Añadir zoomExterior/zoomInterior a GameSession; SaveCodec v3 additive root.zoom; GameApp/InteriorScreen leen y escriben back; resincronización tras loadRun; roundtrip en save_roundtrip_test.",
-            "category": "implementation",
-            "priority": "P1",
-            "status": "LISTO",
-            "countsForProgress": true,
-            "dependencies": [],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [
-              "web/js/core/GameSession.js",
-              "web/js/save/SaveCodec.js",
-              "web/js/app/GameApp.js",
-              "web/js/screens/InteriorScreen.js",
-              "web/test/save_roundtrip_test.js"
-            ],
-            "contextFiles": [
-              "web/js/core/GameSession.js",
-              "web/js/save/SaveCodec.js",
-              "web/js/app/GameApp.js",
-              "web/js/screens/InteriorScreen.js"
-            ],
-            "contextDocs": [
-              "docs/updates/UPD-020.md",
-              "docs/DECISIONS.md"
-            ],
-            "artifacts": [
-              "web/js/core/GameSession.js",
-              "web/js/save/SaveCodec.js"
-            ],
-            "acceptanceCriteria": [
-              "roundtrip de zooms en v3; npm test 28/28; EVAL tras R muestra valores guardados; valores 1/1 en partida nueva."
-            ],
-            "tests": [
-              "node web/test/save_roundtrip_test.js",
-              "npm test"
-            ],
-            "technicalNotes": "Format additive no bump; APK compatible.",
-            "executionLog": [],
-            "evidence": [],
-            "verification": {
-              "required": false
-            },
-            "createdAt": "2026-11-13T20:30:00-06:00",
-            "updatedAt": "2026-11-13T20:30:00-06:00"
-          },
-          {
-            "id": "UPD-020-T02",
-            "updateId": "UPD-020",
-            "title": "Verificación y registro",
-            "description": "npm test, humo, EVAL en teléfono, documentación del UPD-020 y cierre de la sesión S-142.",
-            "category": "documentation",
-            "priority": "P1",
-            "status": "LISTO",
-            "countsForProgress": true,
-            "dependencies": [
-              "UPD-020-T01"
-            ],
-            "relatedTaskIds": [],
-            "decisionIds": [],
-            "files": [
-              "docs/updates/UPD-020.md",
-              "docs/reference/pruebas.md"
-            ],
-            "contextFiles": [
-              "docs/updates/UPD-020.md"
-            ],
-            "contextDocs": [
-              "docs/updates/UPD-020.md"
-            ],
-            "artifacts": [
-              "docs/updates/UPD-020.md"
-            ],
-            "acceptanceCriteria": [
-              "npm test en verde; roundtrip de zooms; verificación EVAL en teléfono; docs/panel al día."
-            ],
-            "tests": [
-              "npm test",
-              "node web/test/smoke.js",
-              "node web/test/save_roundtrip_test.js"
-            ],
-            "technicalNotes": "",
-            "executionLog": [],
-            "evidence": [],
-            "verification": {
-              "required": false
-            },
-            "createdAt": "2026-11-13T20:30:00-06:00",
-            "updatedAt": "2026-11-13T20:30:00-06:00"
+            "summary": "T40 cerrada: tablero de referencias y propuestas (29 propuestas SVG votables + paleta D-015 + tipografia); el panel muestra «Recursos visuales» bajo cada subtarea enlazando capturas, comparativos, icono y propuestas."
           }
         ]
       }
@@ -27081,7 +25623,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-13T22:15:00-06:00",
+    "derivadoDe": "2026-11-13T19:07:33-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -27186,49 +25728,17 @@
         "total": 39,
         "porcentaje": 100,
         "estado": "COMPLETADA"
-      },
-      "UPD-016": {
-        "hechas": 8,
-        "total": 9,
-        "porcentaje": 89,
-        "estado": "EN_PROGRESO"
-      },
-      "UPD-017": {
-        "hechas": 4,
-        "total": 5,
-        "porcentaje": 80,
-        "estado": "EN_PROGRESO"
-      },
-      "UPD-018": {
-        "hechas": 3,
-        "total": 3,
-        "porcentaje": 100,
-        "estado": "COMPLETADA"
-      },
-      "UPD-019": {
-        "hechas": 2,
-        "total": 2,
-        "porcentaje": 100,
-        "estado": "COMPLETADA"
-      },
-      "UPD-020": {
-        "hechas": 0,
-        "total": 1,
-        "porcentaje": 0,
-        "estado": "EN_PROGRESO"
       }
     },
-    "actualizacionActual": "UPD-019",
+    "actualizacionActual": "UPD-015",
     "siguienteAccion": {
-      "tipo": "tarea",
-      "id": "UPD-015-T40",
-      "titulo": "Web simple de referencias del APK",
-      "origen": "UPD-015",
-      "estado": "EN_PROGRESO",
-      "sessions": [
-        "S-121"
-      ],
-      "detalle": "Recuperala antes de empezar otra."
+      "tipo": "ninguna",
+      "id": null,
+      "titulo": "",
+      "origen": "",
+      "estado": "",
+      "sessions": [],
+      "detalle": "No hay trabajo pendiente ni propuestas registradas."
     },
     "sesionesAbiertas": [
       {
@@ -27247,15 +25757,6 @@
         "fecha": "2026-11-10T20:15:10-06:00",
         "documento": "docs/sessions/S-119.md",
         "sinTarea": true,
-        "sinDocumento": false
-      },
-      {
-        "id": "S-121",
-        "titulo": "T40: web simple de referencias del APK",
-        "agente": "OpenCode / inkling-2-small-free",
-        "fecha": "2026-11-11T20:09:22-06:00",
-        "documento": "docs/sessions/S-121.md",
-        "sinTarea": false,
         "sinDocumento": false
       },
       {
@@ -27292,12 +25793,12 @@
         "fecha": "2026-11-13T15:51:28-06:00",
         "documento": "docs/sessions/S-147.md",
         "sinTarea": true,
-        "sinDocumento": true
+        "sinDocumento": false
       }
     ],
-    "versionPorDefecto": "UPD-019",
+    "versionPorDefecto": "UPD-015",
     "aprobacionesPendientes": 0,
-    "actualizacionesAprobadas": 20,
+    "actualizacionesAprobadas": 15,
     "mapaVersiones": {
       "UPD-002": "0.3",
       "UPD-001": "0.2",
@@ -27313,21 +25814,16 @@
       "UPD-012": "0.13",
       "UPD-013": "0.14",
       "UPD-014": "0.15",
-      "UPD-015": "0.16",
-      "UPD-016": "0.17",
-      "UPD-017": "0.18",
-      "UPD-018": "0.19",
-      "UPD-019": "0.20",
-      "UPD-020": "0.21"
+      "UPD-015": "0.16"
     },
     "decisionesPendientes": [],
     "siguienteTarea": null,
     "numeroEtapas": 12,
-    "numeroActualizaciones": 20,
+    "numeroActualizaciones": 15,
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-13T22:15:00-06:00",
+      "fecha": "2026-11-13T19:07:33-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",

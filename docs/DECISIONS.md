@@ -68,6 +68,7 @@ Este archivo explica el **contexto** y la **respuesta** de cada decisión. El es
 | D-055 | PWA/service worker retirada durante la estabilización | **APLICADA** (S-125) | `sw.js` queda como kill-switch (purga cachés y se desregistra); `index.html` sin manifest ni registro; reintroducirla solo al cerrar la estabilización. Decisión de producto tomada por el usuario en S-125. |
 | D-056 | Autopilot de atraque por defecto | **APLICADA** (S-127) | Toda compra de nave instala `DOCKING_AUTOPILOT` ("ATRAQUE AUTO") gratuitamente en la primera ranura NAV compatible; desviación del APK pedida explícitamente por el usuario. Decisión de producto tomada por el usuario en S-127. |
 | D-057 | Autopilot de atraque anti-oscilación y zoom en el HUD | **APLICADA** (S-133) | En el port web se aplica retrofrenada anticipada al atraque (APPROACH y ALIGN/FINAL reestructurados a un guiado por el eje del muelle) y se añaden botones de zoom limitado (+/−) en exteriores e interiores. Desviación del 1:1 pedida explícitamente por el usuario en S-133. |
+| D-058 | Sección/pantalla propia de Configuraciones (propuesta futura) | **APLAZADA** (S-149) | Botón/pantalla de «Configuraciones» propia (con pantalla completa, zoom y ajustes futuros) en vez del panel de PAUSA. Por ahora los ajustes viven en el panel de PAUSA; el usuario pidió anotar que se proponga como sección propia más adelante. Ver UPD-020 R-001. |
 
 ---
 
@@ -1314,6 +1315,15 @@ Detalle del refinamiento (14 tareas, `R-001`…`R-007`) en
 
 ## D-044…D-054 — UPD-015: port del juego a web (registro 2026-11-11, S-120)
 
+> **Consolidación (S-150, 2026-11-13) y retirada del tracker (S-151,
+> 2026-11-13).** Los cinco planes posteriores al port (UPD-016, UPD-017,
+> UPD-018, UPD-019, UPD-020) se retiraron como documentos y se integraron en
+> el plan único [`UPD-015.md`](updates/UPD-015.md); en S-151 se borraron
+> además sus entradas del tracker (petición del usuario) para que la línea de
+> versiones no creciera de 0.16 a 0.21 por los lotes. Las citas a ellos en
+> este archivo son referencias históricas a sus IDs; el historial completo
+> está en git.
+
 Registro de decisiones de producto tomadas o pendientes a raíz de la propuesta
 [`UPD-015.md`](updates/UPD-015.md) (port a HTML/JS/CSS en `web/`). Las cinco
 primeras las eligió el usuario explícitamente en S-120 al responder el
@@ -1332,9 +1342,18 @@ análisis (cita literal de cada elección); las seis siguientes tambien las cerr
 | `D-052` | ¿PWA/instalable/offline (service worker)? | **APROBADA** (usuario) — "Si, añade el offline, pero hasta el final, como una mejora." | Se implementa al final (G12 / T39), tras T36 y antes del cierre; nunca como requisito del port inicial. |
 | `D-053` | ¿Qué hacer con `android.jpg` (360 KB, sin uso en el código)? | **APROBADA** (usuario) — "Y sobre android.jpg aprovecha y crea un buen icono." | Es stock del robot de Android: se descarta del port y se crea icono propio (T38): nave minera industrial con la paleta D-015 + derivadas favicon/touch/maskable/og:image. |
 | `D-054` | ¿Overlay "gira el dispositivo" en apaisado o permitir horizontal? | **APROBADA** (usuario) — "El juego se juega de manera nativa en vertical, mantenlo en vertical en la web, solo con opcion de pantalla completa." | Portrait-only siempre (aviso en apaisado); la única concesión es Fullscreen API (T30). |
-| `D-055` | ¿Se mantiene la PWA/service worker durante la estabilización del port? | **APROBADA** (usuario) — "Quita lo del worker de cache, hasta que no estabilicemos no lo vuelvas a poner, molesta mucho en desarrollo" | Retirada durante la estabilización: el juego se sirve en caliente (sin caché-first); el kill-switch purga visitas anteriores a la primera carga tras este despliegue; restaurar manifest + registro + cache-first al cerrar la estabilización. Ver `web/README.md` y `UPD-016.md`. |
+| `D-055` | ¿Se mantiene la PWA/service worker durante la estabilización del port? | **APROBADA** (usuario) — "Quita lo del worker de cache, hasta que no estabilicemos no lo vuelvas a poner, molesta mucho en desarrollo" | Retirada durante la estabilización: el juego se sirve en caliente (sin caché-first); el kill-switch purga visitas anteriores a la primera carga tras este despliegue; restaurar manifest + registro + cache-first al cerrar la estabilización. Ver `web/README.md` y el plan único (`updates/UPD-015.md` §7 y §14.6). |
 | `D-056` | ¿El autopilot de estacionamiento/atracción viene por defecto? | **APROBADA** (usuario) — "Haz que por defecto tenga autopilot de estacionamiento" | Toda compra de nave instala ATRAQUE AUTO (`docking`) gratis en la primera ranura NAV libre; desviación del 1:1 pedida explícitamente. Ver `UPD-016` y `S-127`. |
 | `D-057` | ¿Qué hace falta para el port web: atraque estable y zoom? | **APROBADA** (usuario) — "El piloto automatico de aterrisaje, a veces se pone loco y se pone a dar vuelta y vuelta de un lado a otro debido a la inercia quiero creer. aparte no veo la nave nodriza bien, has que tanto en exteriores como interiores se pueda hacer zoom, zoom out no." | Retrofrenada anticipada en APPROACH (perfil v²/2a) y guiado por el eje del muelle en ALIGN/FINAL (desired anclado al eje + corrección lateral + retro-perfil a lo largo del eje). Botones +/− acotados en exteriores ([0.55, 2.4]) e interiores (acotado al encuadre). Sólo port web; Android intacto. Ver `UPD-018` y `S-133`. |
+
+## D-058 — Sección/pantalla propia de Configuraciones (propuesta futura, 2026-11-13, S-149)
+
+Registro de una propuesta futura que el usuario pidió anotar al tiempo que
+difería su implementación:
+
+| ID | Pregunta | Estado | Respuesta / recomendación |
+|---|---|---|---|
+| `D-058` | ¿Debe existir una sección propia de «Configuraciones» (más allá del panel de PAUSA)? | **APLAZADA** (usuario) — "por el momento dejalo en el panel de pausa, pero pon en propuestas futuras agregar una seccion de configuraciones" | Por ahora las configuraciones (pantalla completa, ajuste de zoom) viven en el panel de PAUSA (UPD-020, refinamiento R-001 / T03). Queda propuesta para el futuro una sección/pantalla propia de «Configuraciones» que las agrupe y abra desde el menú principal y/o la pausa. No implementar hasta aprobación explícita. |
 
 ---
 
