@@ -6,4 +6,6 @@ export const GAME_STATE = Object.freeze({
   PAUSED: 2,
   DYING: 5,
   OVER: 4,
+  /** Modo ajuste de zoom del contexto actual (R-001 del UPD-020). */
+  ZOOM_CONFIG: 17,
 });

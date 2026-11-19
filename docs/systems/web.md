@@ -5,11 +5,11 @@
 | Campo | Valor |
 |---|---|
 | Estado | **Implementado** |
-| Código | `web/js/gdx/` (gdx-mini), `web/js/core/`, `web/js/render/`, `web/js/ui/`, `web/js/screens/`, `web/js/app/`, `web/js/input/`, `web/js/audio/`, `web/js/save/`, `web/js/shell/` |
-| Documentación | `docs/updates/UPD-015.md`, `docs/reports/UPD-015-T35-paridad-visual.md`, `web/README.md` |
-| Decisiones | D-049 (web prioritaria, back-port fuera de alcance), D-050 (surge.sh), D-051 (publicar solo con autorización), D-052 (PWA/offline al final), D-055 (PWA retirada en estabilización), D-054 (portrait-only), D-015 (identidad visual industrial) |
-| Tareas | UPD-015 completa (T01…T41) |
-| Pruebas | `web/selftest/selftest.js` (607), `web/test/smoke.js`, `npm test` (27 suites), `web/test/reference/` (37 refs), paridad visual `web/test/shots/`, dispositivo Android SM-G781U |
+| Código | `web/js/gdx/` (gdx-mini), `web/js/core/`, `web/js/render/`, `web/js/ui/`, `web/js/screens/`, `web/js/app/`, `web/js/input/`, `web/js/audio/`, `web/js/save/`, `web/js/shell/`; tablero T40: `docs/dashboard/` (sección «Tablero de propuestas y referencias» + `resources.js`) |
+| Documentación | `docs/updates/UPD-015.md` (**plan único del port web**, consolidación S-150), `docs/reports/UPD-015-T35-paridad-visual.md`, `web/README.md`, `docs/sessions/S-121.md` (tablero T40) |
+| Decisiones | D-049 (web prioritaria, back-port fuera de alcance), D-050 (exportar/importar), D-051 (surge.sh, solo con autorización), D-052 (PWA/offline al final), D-055 (PWA retirada en estabilización), D-056 (ATRAQUE AUTO por defecto), D-057 (desviaciones del 1:1: atraque estable y zoom acotado), D-058 («Configuraciones» propia: APLAZADA), D-054 (portrait-only), D-015 (identidad visual industrial) |
+| Tareas | Plan único del port web (`UPD-015`, S-150): port COMPLETO (T01…T41; T40 cerrado en S-121); lotes del port integrados en el plan único (UPD-016…020 retirados del tracker en S-151, a petición del usuario). Abiertas: UPD-016-T09, UPD-017-T05 (validación del usuario), UPD-020-T01/T02 (persistir zooms, LISTO) |
+| Pruebas | `web/selftest/selftest.js` (607), `web/test/smoke.js`, `npm test` (28 suites), `web/test/autopilot_test.js`, `web/test/reference/` (37 refs), paridad visual `web/test/shots/`, dispositivo Android SM-G781U |
 
 ## 1. Descripción
 
@@ -51,6 +51,8 @@ juego.
 | `web/js/input/` | Puntero multitéctil y teclado: `GameInput` (joystick, slider, toques). |
 | `web/js/app/` | `GameApp`: orquestador 16 estados (equivalente a `MyGame`). |
 | `web/js/shell/` | Plataforma: tamaño con DPR≤2, letterbox portrait 9:20, pantalla completa. |
+| `docs/dashboard/index.html` (§ «Tablero de propuestas y referencias») | Tablero T40: propuestas SVG votables/exportables, capturas del APK, icono T38, paleta D-015 y tipografía; «Recursos visuales» bajo cada subtarea. |
+| `docs/dashboard/resources.js` | Fuente única de datos del tablero y de «Recursos visuales»: referencias, comparativos, icono, propuestas (+votos), paleta y mapa `GI_RESOURCES` (taskId → recursos). |
 
 ## 4. Flujo
 
@@ -63,24 +65,29 @@ juego.
 ## 5. Decisiones aplicables
 
 - **D-049**: la web es la plataforma de refinamiento prioritaria; el back-port a Android se planificará aparte.
-- **D-050**: hosting estático surge.sh.
+- **D-050**: exportar/importar guardado; hosting estático surge.sh.
 - **D-051**: deploy surge.sh solo con autorización explícita; nunca sin ella.
 - **D-052**: PWA/offline como mejora final; implementado (T39), y retirado temporalmente durante la estabilización (**D-055**).
-- **D-054**: portrait-only en web; única concesión es pantalla completa.
+- **D-054**: portrait-only en web; única concesión es pantalla completa (visible solo en el panel de PAUSA desde S-149).
+- **D-055**: PWA/service worker como kill-switch durante la estabilización; restaurar cache-first al cerrar (ver el plan único, §14.6).
+- **D-056**: toda compra de nave instala ATRAQUE AUTO gratis (S-127).
+- **D-057**: desviaciones del 1:1 solo en web: atraque estable (retrofrenada, S-133) y zoom acotado exterior/interior; máximo igualado a la vista normal (S-143).
+- **D-058**: sección propia de «Configuraciones» **APLAZADA** (S-149); por ahora viven en el panel de PAUSA.
 - **D-015**: identidad visual industrial (grafito/acero/ámbar/cian); idéntica al APK.
 
 ## 6. Tareas relacionadas
 
-UPD-015 completa (T01…T41). Ver `docs/updates/UPD-015.md` (incluida su §12, revisión final del port).
+**Plan único del port web** (`docs/updates/UPD-015.md`, consolidación S-150): port COMPLETO (T01…T41, aborda también la revisión final T41 y el cierre documental T37). Los lotes del port (estabilización, lote del usuario, atraque/zoom, pruebas web, dos zooms) están integrados en ese plan; sus entradas y tareas se borraron del tracker en S-151 a petición del usuario (historial en git). **Abiertas** (seguimiento en el §14 del plan único, ya no en el tracker): UPD-016-T09 y UPD-017-T05 (validación del usuario), UPD-020-T01/T02 (persistir los zooms en el v3; LISTO). **UPD-015-T40** (tablero de referencias y propuestas) **COMPLETADA** en S-121.
 
 ## 7. Pruebas existentes
 
 - `node web/selftest/selftest.js` — 607 aserciones, TODO OK (Random bit-exact vs JVM verificado).
-- `node web/test/run_tests.mjs` (`npm test`) — 27 suites sin red ni navegador.
+- `node web/test/run_tests.mjs` (`npm test`) — 28 suites sin red ni navegador.
 - `node web/test/smoke.js` — humo E2E en navegador (Chromium headless): menú → intro → interior → compra → vuelo → muerte.
 - `node web/test/random_test.js` — identidad bit a bit con `java.util.Random`.
 - `node web/test/pwa_offline_cdp.mjs` — verifica el kill-switch: sin registro SW ni cachés tras la primera visita (D-055).
 - `docs/reports/UPD-015-T35-paridad-visual.md` — 15 pantallas a ventana idéntica 1080×2400; comparativos y fotos del dispositivo.
+- `docs/dashboard/` («Tablero de propuestas y referencias» + «Recursos visuales» por subtarea) — tablero T40: 36 capturas del APK, icono T38, paleta D-015, tipografía y 29 propuestas SVG votables (estado en `localStorage`, veredictos exportables).
 
 ## 8. Problemas conocidos
 

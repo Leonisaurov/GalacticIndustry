@@ -79,6 +79,16 @@ const game = {
   btnMusic: new Button("MUSICA", 140, 30, 240, 54),
   btnReduceFlash: new Button("DESTELLOS", 140, 200, 240, 54),
   btnReduceMotion: new Button("MOVIMIENTO", 140, 270, 240, 54),
+  btnFullscreen: new Button("PANTALLA COMPLETA", 140, 320, 240, 54),
+  btnZoom: new Button("ZOOM", 140, 370, 240, 54),
+  fullscreenPreferred: false,
+  btnZoomIn: new Button("", 470, 480, 54, 54),
+  btnZoomOut: new Button("", 470, 420, 54, 54),
+  btnZoomAccept: new Button("ACEPTAR", 140, 40, 260, 56),
+  interiorScreen: {
+    btnZoomIn: new Button("", 470, 480, 54, 54),
+    btnZoomOut: new Button("", 470, 420, 54, 54),
+  },
   btnRetry: new Button("OTRA VEZ", 140, 100, 240, 60),
   btnOverMenu: new Button("MENU", 140, 30, 240, 54),
   audioMuted: () => false,
@@ -105,6 +115,14 @@ game.audioMuted = () => true;
 let okPause2 = false;
 try { renderer.drawPause(540, 960); okPause2 = true; } catch (e) { console.error("  detalle:", e.message); }
 ok("drawPause con sonido/musica muteados no lanza", okPause2);
+
+console.log("== Ajuste de zoom (R-001) ==");
+let okZoomExt = false;
+try { renderer.drawZoomConfig(540, 960, "exterior"); okZoomExt = true; } catch (e) { console.error("  detalle:", e.message); }
+ok("drawZoomConfig exterior no lanza", okZoomExt);
+let okZoomInt = false;
+try { renderer.drawZoomConfig(540, 960, "interior"); okZoomInt = true; } catch (e) { console.error("  detalle:", e.message); }
+ok("drawZoomConfig interior no lanza", okZoomInt);
 
 console.log("== Fin de partida ==");
 let okOver = false;

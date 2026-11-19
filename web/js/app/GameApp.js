@@ -71,10 +71,14 @@ export const DEALER = 13;
 export const INTRO = 14;
 export const PULL_IN = 15;
 export const PULL_OUT = 16;
+/** Modo ajuste de zoom del contexto actual (R-001 del UPD-020, S-149):
+ *  se ve el juego con solo los botones +/- y un ACEPTAR. */
+export const ZOOM_CONFIG = 17;
 
 export const GameState = Object.freeze({
   MENU, PLAYING, PAUSED, OVER, DYING, DOCKED, MARKET, MAP,
   INTERIOR, RADAR, LOCAL_MAP, EQUIPMENT, DEALER, INTRO, PULL_IN, PULL_OUT,
+  ZOOM_CONFIG,
 });
 
 const MIN_W = 480;
@@ -175,6 +179,12 @@ export class GameApp {
     this.laserWasActive = false;
     this.lastMissiles = 0;
     this.debug = debug;
+    // Configuración en PAUSA (R-001, UPD-020): modo ajuste de zoom y toggle
+    // de pantalla completa (el botón HTML queda oculto).
+    this.zoomConfigContext = "exterior";
+    this.zoomConfigReturn = PAUSED;
+    this.fullscreenPreferred = typeof document !== "undefined"
+      ? Boolean(document.fullscreenElement) : false;
 
     // botones del HUD y overlays
     this.layout(1, 1); // tamaño real llega en resize()
@@ -248,26 +258,33 @@ export class GameApp {
     const menuCy = h * 0.33;
     this.btnPlay = new Button(this.runActive ? "CONTINUAR" : "JUGAR", cx, menuCy, bw, bh);
 
-    // Pausa: panel centrado de 440u; acciones y audio en bloques separados.
-    const pausePh = 440 * u;
+    // Pausa: panel centrado (Configuraciones por ahora; D-058 propondrá una
+    // sección propia). S-149: gana PANTALLA COMPLETA y ZOOM (R-001).
+    const pausePh = 560 * u;
     const pausePy = (h - pausePh) * 0.5;
     const pauseMuted = this.audio != null && this.audio.muted();
     const musicMuted = this.audio != null && this.audio.musicMuted();
     const reduceFlash = this.upgrades.reduceFlash();
     const reduceMotion = this.upgrades.reduceMotion();
-    this.btnResume = new Button("CONTINUAR", cx, pausePy + 270 * u, bw, 56 * u);
-    this.btnMenu = new Button("MENU", cx, pausePy + 200 * u, bw, 52 * u);
+    const fullscreenOn = this.fullscreenPreferred === true;
+    this.btnResume = new Button("CONTINUAR", cx, pausePy + 384 * u, bw, 56 * u);
+    this.btnMenu = new Button("MENU", cx, pausePy + 318 * u, bw, 52 * u);
     this.btnMute = new Button(pauseMuted ? "SONIDO OFF" : "SONIDO ON",
-      cx, pausePy + 142 * u, bw, 44 * u);
+      cx, pausePy + 262 * u, bw, 44 * u);
     this.btnMusic = new Button(musicMuted ? "MUSICA OFF" : "MUSICA ON",
-      cx, pausePy + 86 * u, bw, 44 * u);
+      cx, pausePy + 206 * u, bw, 44 * u);
     const half = bw * 0.36;
     const pairW = half * 2 + 12 * u;
     const pairX = (w - pairW) * 0.5;
     this.btnReduceFlash = new Button(reduceFlash ? "MENOS FLASH  ON" : "MENOS FLASH  OFF",
-      pairX, pausePy + 4 * u, half, 36 * u);
+      pairX, pausePy + 158 * u, half, 36 * u);
     this.btnReduceMotion = new Button(reduceMotion ? "MENOS MOVIM  ON" : "MENOS MOVIM  OFF",
-      pairX + half + 12 * u, pausePy + 4 * u, half, 36 * u);
+      pairX + half + 12 * u, pausePy + 158 * u, half, 36 * u);
+    this.btnFullscreen = new Button(fullscreenOn ? "PANTALLA COMPLETA  ON" : "PANTALLA COMPLETA  OFF",
+      cx, pausePy + 104 * u, bw, 44 * u);
+    this.btnZoom = new Button("ZOOM", cx, pausePy + 52 * u, bw, 44 * u);
+    // ACEPTAR del modo ajuste de zoom (R-001): fondo con el juego visible.
+    this.btnZoomAccept = new Button("ACEPTAR", cx, 40 * u, bw, 56 * u);
 
     // Fin de partida: panel centrado de 400u.
     const overPh = 400 * u;
@@ -577,6 +594,9 @@ export class GameApp {
         if (this.interiorManagement) this.managementScreen.handle();
         else this._updateInterior(dt);
         break;
+      case ZOOM_CONFIG:
+        this._handleZoomConfig();
+        break;
       case OVER: this._handleOver(); break;
       case DYING: this._updateDying(dt); break;
       default: this._handleMenu(); break;
@@ -585,9 +605,11 @@ export class GameApp {
     if (this.audio != null && this.state !== PLAYING) {
       this.audio.setEngine(false);
     }
-    if (this.state === INTERIOR) {
+    if (this.state === INTERIOR
+        || (this.state === ZOOM_CONFIG && this.zoomConfigContext === "interior")) {
       this.interiorScreen.draw(w, h);
-    } else if ([PLAYING, PAUSED, OVER, DYING, PULL_IN, PULL_OUT].includes(this.state)) {
+    } else if ([PLAYING, PAUSED, OVER, DYING, PULL_IN, PULL_OUT].includes(this.state)
+        || (this.state === ZOOM_CONFIG && this.zoomConfigContext === "exterior")) {
       this._drawWorld();
     }
     this._drawHud(w, h);
@@ -636,6 +658,19 @@ export class GameApp {
       this.saveRun();
       return;
     }
+    if (this.tapped(this.btnFullscreen)) {
+      // Configuración: toggle de pantalla completa (botón HTML oculto; R-001).
+      this._toggleFullscreenPreferred();
+      this.resetControls();
+      this.layout();
+      return;
+    }
+    if (this.tapped(this.btnZoom)) {
+      // Configuración: ajustar el zoom del contexto (exterior, desde pausa).
+      this.resetControls();
+      this.enterZoomConfig("exterior");
+      return;
+    }
     if (this.tapped(this.btnMusic)) {
       this.audio.toggleMusicMuted();
       this.resetControls();
@@ -668,6 +703,59 @@ export class GameApp {
     }
     this.state = PLAYING;
     this.layout();
+  }
+
+  /** Abre el modo ajuste de zoom del contexto dado ('exterior' | 'interior'). */
+  enterZoomConfig(context) {
+    this.zoomConfigContext = context === "interior" ? "interior" : "exterior";
+    this.zoomConfigReturn = this.zoomConfigContext === "interior" ? INTERIOR : PAUSED;
+    this.state = ZOOM_CONFIG;
+    this.resetControls();
+    this.layout();
+  }
+
+  /** Modo ajuste de zoom: solo +/- y ACEPTAR responden; el juego se ve. */
+  _handleZoomConfig() {
+    if (this.tapped(this.btnZoomAccept)) {
+      this.state = this.zoomConfigReturn;
+      this.resetControls();
+      this.layout();
+      if (this.state === PAUSED) this.saveRun();
+      return;
+    }
+    if (this.zoomConfigContext === "interior") {
+      const s = this.interiorScreen;
+      if (this.tapped(s.btnZoomIn)) { s._zoom(1 / 1.25); return; }
+      if (this.tapped(s.btnZoomOut)) { s._zoom(1.25); return; }
+      return; // nada más responde al toque durante el ajuste
+    }
+    if (this.tapped(this.btnZoomIn)) { this._zoom(1 / ZOOM_STEP); return; }
+    if (this.tapped(this.btnZoomOut)) { this._zoom(ZOOM_STEP); return; }
+    // nada más responde al toque durante el ajuste
+  }
+
+  /** Toggle de pantalla completa pedido desde PAUSA (Configuraciones). */
+  _toggleFullscreenPreferred() {
+    try {
+      if (typeof window !== "undefined" && typeof window.__toggleFullscreen === "function") {
+        // toggleFullscreen es async: el estado real se lee al asentarse la
+        // promesa (en el harness la WebView no entra en fullscreen y el
+        // botón queda honestamente en OFF).
+        Promise.resolve(window.__toggleFullscreen()).then(
+          () => { this._syncFullscreenPreferred(); this.layout(); },
+          () => { this._syncFullscreenPreferred(); this.layout(); });
+        return;
+      }
+    } catch (e) { /* best-effort */ }
+    this.fullscreenPreferred = !this.fullscreenPreferred; // tests/node
+    this.layout();
+  }
+
+  _syncFullscreenPreferred() {
+    try {
+      this.fullscreenPreferred = typeof document !== "undefined"
+        && Boolean(document.fullscreenElement);
+    } catch (e) { /* sin documento */ }
   }
 
   _handleOver() {
@@ -874,16 +962,7 @@ export class GameApp {
       return;
     }
 
-    // Zoom acotado (UPD-018): botones +/- consumen el toque (no disparan).
-    if (this.tapped(this.btnZoomIn)) {
-      this._zoom(1 / ZOOM_STEP);
-      return;
-    }
-
-    if (this.tapped(this.btnZoomOut)) {
-      this._zoom(ZOOM_STEP);
-      return;
-    }
+    // Zoom: ya no se ajusta en la partida (R-001, UPD-020); vive en PAUSA → ZOOM.
 
     if (this._canRescue() && this.tapped(this.btnRescue)) {
       this.bankCoins();
@@ -1077,7 +1156,6 @@ export class GameApp {
 
   _onControl(i) {
     const hud = this.gameInput;
-    const state = this.state;
     return hud.pointerInCircle(this.gameInput.joyCx, this.gameInput.joyCy,
         this.gameInput.joyR * 1.45, i)
       || hud.pointerIn(this.gameInput.sliderZone, i)
@@ -1085,9 +1163,7 @@ export class GameApp {
       || (this.upgrades.loadout.hasRadar() && this._tapHit(this.btnRadar, i))
       || (this._canRecoverLegacy() && this._tapHit(this.btnRecover, i))
       || (this._canDock() && this._tapHit(this.btnDock, i))
-      || (this._canRescue() && this._tapHit(this.btnRescue, i))
-      || (state === PLAYING && this._tapHit(this.btnZoomIn, i))
-      || (state === PLAYING && this._tapHit(this.btnZoomOut, i));
+      || (this._canRescue() && this._tapHit(this.btnRescue, i));
   }
 
   _tapHit(btn, i) {
@@ -1302,6 +1378,11 @@ export class GameApp {
         break;
       case PAUSED:
         this.resumeGame();
+        break;
+      case ZOOM_CONFIG:
+        this.state = this.zoomConfigReturn;
+        this.resetControls();
+        this.layout();
         break;
       case PULL_IN:
       case PULL_OUT:
@@ -1565,6 +1646,11 @@ export class GameApp {
         Gdx.graphics.getDensity());
       return;
     }
+    if (state === ZOOM_CONFIG) {
+      // Solo los controles del ajuste (R-001); el juego se dibuja detrás.
+      this.overlay.drawZoomConfig(w, h, this.zoomConfigContext);
+      return;
+    }
     if (state === INTERIOR) {
       // El interior dibuja sus dos pasadas y su HUD; aquí no se pisa.
       return;
@@ -1696,7 +1782,7 @@ export class GameApp {
   _stateName() {
     return ["MENU", "PLAYING", "PAUSED", "3", "OVER", "DYING", "DOCKED", "MARKET",
       "MAP", "INTERIOR", "RADAR", "LOCAL_MAP", "EQUIPMENT", "DEALER", "INTRO",
-      "PULL_IN", "PULL_OUT"][this.state] ?? "?";
+      "PULL_IN", "PULL_OUT", "ZOOM_CONFIG"][this.state] ?? "?";
   }
 
 

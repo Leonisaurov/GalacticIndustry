@@ -108,8 +108,7 @@ export class PlayHud {
     if (hud.canOpenRadar && hud.radar) ui.drawButton(hud.radar, BTN_SECONDARY, true);
     if (hud.canBuildBase && hud.buildBase) ui.drawButton(hud.buildBase, BTN_PRIMARY, true);
     if (hud.state === GAME_STATE.PLAYING) this._drawIconButton(hud.pause);
-    if (hud.state === GAME_STATE.PLAYING && hud.zoomIn) this._drawZoomButton(hud.zoomIn);
-    if (hud.state === GAME_STATE.PLAYING && hud.zoomOut) this._drawZoomButton(hud.zoomOut);
+    // Ajuste de zoom: ya no vive en la partida (R-001, UPD-020); ver PAUSA → ZOOM.
     ui.drawCoinIcon(pad + 18 * u, h - 54 * u, 13 * u);
     if (hud.state === GAME_STATE.PLAYING) {
       this._drawJoystick();
@@ -196,13 +195,6 @@ export class PlayHud {
         hud.dock.bounds.x + hud.dock.bounds.width * 0.5,
         hud.dock.bounds.y + hud.dock.bounds.height + 22 * u,
         0.72 * u, w - 2 * pad, ACCENT);
-    }
-    if (hud.state === GAME_STATE.PLAYING && hud.zoomIn) {
-      const bx = hud.zoomIn.bounds.x + hud.zoomIn.bounds.width * 0.5;
-      const by = hud.zoomIn.bounds.y + hud.zoomIn.bounds.height * 0.5;
-      ui.textCenteredMiddle("+", bx, by, 1.9 * u, WHITE);
-      ui.textCenteredMiddle("-", hud.zoomOut.bounds.x + hud.zoomOut.bounds.width * 0.5,
-        hud.zoomOut.bounds.y + hud.zoomOut.bounds.height * 0.5, 2.4 * u, WHITE);
     }
     if (hud.canOpenMap) ui.drawButtonText(hud.map, true);
     if (hud.canOpenRadar) ui.drawButtonText(hud.radar, true);
@@ -523,22 +515,6 @@ export class PlayHud {
       this.ui.drawAlertIcon(x + 18 * this.u, y + this._alertH() * 0.5, 6 * this.u, UiKit.partColor(frac));
       slot++;
     }
-  }
-
-  /** Botón de zoom (+/-) del port web (D-057, UPD-018). */
-  _drawZoomButton(b) {
-    const u = this.u;
-    const x = b.bounds.x;
-    const y = b.bounds.y;
-    const w = b.bounds.width;
-    const h = b.bounds.height;
-    const r = 5 * u;
-    const pressed = this.ui.pressed != null && this.ui.pressed.is(b);
-    this.ui.panel(x, y, w, h, r,
-      pressed ? tint2.set(BTN_PRIMARY).lerp(WHITE, 0.12) : BTN_SECONDARY,
-      PANEL_EDGE);
-    this.shapes.setColor(ACCENT.r, ACCENT.g, ACCENT.b, 0.75);
-    this.shapes.rect(x + 5 * u, y + 6 * u, 2.5 * u, h - 12 * u);
   }
 
   _drawIconButton(b) {

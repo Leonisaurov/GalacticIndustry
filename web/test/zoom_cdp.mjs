@@ -1,6 +1,7 @@
-// Verificación E2E del zoom del port web (UPD-018, D-057): conduce la build
-// en Chromium headless y toca los botones +/- tanto en el exterior (PLAYING)
-// como en el interior (INTERIOR), leyendo de vuelta la escala aplicada.
+// Verificación E2E del ajuste de zoom del port web (UPD-020, refinamiento
+// R-001): el HUD ya no muestra +/- ni pantalla completa; el ajuste vive en
+// PAUSA / Configuraciones («ZOOM») con el juego visible (exterior) o en la
+// barra superior del interior. Conduce la build en Chromium headless.
 // Autocontenido y autolimpieza (UPD-019): arranca su propio servidor en
 // :8332 y mata Chromium y el servidor al terminar, pase lo que pase.
 // Uso: node web/test/zoom_cdp.mjs  (sin procesos colgados)
@@ -106,7 +107,7 @@ async function main() {
   await send("Runtime.enable");
   await send("Page.navigate", { url: URL_GAME });
   await sleep(8000);
-  console.log("== zoom exterior (PLAYING) ==");
+  console.log("== zoom exterior (PAUSA → ZOOM, R-001) ==");
 
   // Coloca el juego en PLAYING con la nave más barata (como `?shot=play`).
   await evalJs(`(() => {
@@ -123,7 +124,6 @@ async function main() {
     return true;
   })()`);
   await sleep(500);
-  console.log("state tras comprar:", JSON.stringify(await evalJs(`(() => ({ state: window.__APP.state, docked: window.__APP.world.ship.docked, pos: [window.__APP.world.ship.pos.x, window.__APP.world.ship.pos.y], runActive: window.__APP.runActive }))()`)));
 
   const rectInfo = await evalJs(`(() => {
     const c = document.getElementById("game");
@@ -133,58 +133,98 @@ async function main() {
              dpr: window.devicePixelRatio, bodyH: document.body.getBoundingClientRect().height };
   })()`);
   console.log("rect:", JSON.stringify(rectInfo));
-  await evalJs("window.__tap = 0; window.__pos = null; document.getElementById('game').addEventListener('pointerdown', (e) => { window.__tap++; window.__pos = [e.clientX, e.clientY]; }, false)");
   const sx = rectInfo.cw / rectInfo.w;
   const sy = rectInfo.ch / rectInfo.h;
   const yUpToRow = (yUp) => rectInfo.ch - yUp; // fila de buffer desde y-arriba
   const toCss = (bp) => ({ x: rectInfo.x + bp.x / sx, y: rectInfo.y + yUpToRow(bp.y) / sy });
+  const boundsOf = async (expr) => JSON.parse(JSON.stringify(
+    await evalJs(`(() => { const b = ${expr}; return b ? { x: b.x, y: b.y, width: b.width, height: b.height } : null; })()`)
+  ));
+  const tapBounds = async (expr) => {
+    const b = await boundsOf(expr);
+    if (!b) return false;
+    const c = toCss({ x: b.x + b.width * 0.5, y: b.y + b.height * 0.5 });
+    await tap(c.x, c.y);
+    return true;
+  };
 
-  const p1 = await evalJs("(() => { const b = window.__APP.btnZoomIn.bounds; return { x: b.x + b.width * 0.5, y: b.y + b.height * 0.5 }; })()");
-  const p2 = await evalJs("(() => { const b = window.__APP.btnZoomOut.bounds; return { x: b.x + b.width * 0.5, y: b.y + b.height * 0.5 }; })()");
-  const c1 = toCss(p1), c2 = toCss(p2);
-  console.log("+ en CSS px:", JSON.stringify(c1), "| - en CSS px:", JSON.stringify(c2));
+  // 1) En PLAYING los botones de zoom ya NO existen en el HUD: tocar en su
+  //    antigua posición no cambia userZoom.
+  const oldP1 = await boundsOf("window.__APP.btnZoomIn.bounds");
+  const old1 = toCss({ x: oldP1.x + oldP1.width * 0.5, y: oldP1.y + oldP1.height * 0.5 });
+  await tap(old1.x, old1.y);
+  await sleep(120);
+  ok("HUD sin zoom: tocar la posición antigua no acerca",
+    (await evalJs("window.__APP.userZoom")) === 1);
 
-  const z0 = await evalJs("window.__APP.userZoom");
-  console.log("z0 =", z0);
-  ok("zoom inicial 1 (=APK)", z0 === 1);
-  await tap(c1.x, c1.y);
-  await sleep(120);
-  const z1 = await evalJs("window.__APP.userZoom");
-  ok("+ acerca a 1/1.25", Math.abs(z1 - 0.8) < 1e-6);
-  await tap(c1.x, c1.y);
-  await tap(c1.x, c1.y);
-  await sleep(120);
-  const z2 = await evalJs("window.__APP.userZoom");
-  ok("+ acotado a ZOOM_MIN=0.55", Math.abs(z2 - 0.55) < 1e-6);
-  for (let i = 0; i < 10; i++) await tap(c2.x, c2.y);
-  await sleep(120);
-  const z3 = await evalJs("window.__APP.userZoom");
-  ok("- acotado a ZOOM_MAX=2.4", Math.abs(z3 - 2.4) < 1e-6);
-  const camZ = await evalJs("window.__APP.worldCam.zoom");
-  ok("worldCam.zoom = userZoom (sin muerte)", Math.abs(camZ - 2.4) < 1e-6);
+  // 2) Abrir PAUSA y tocar ZOOM → modo ajuste (state 17).
+  await tapBounds("window.__APP.btnPause.bounds");
+  await sleep(150);
+  ok("PAUSA abierta (state=2)", (await evalJs("window.__APP.state")) === 2);
+  await tapBounds("window.__APP.btnZoom.bounds");
+  await sleep(150);
+  ok("PAUSA → ZOOM entra en ZOOM_CONFIG (state=17)",
+    (await evalJs("window.__APP.state")) === 17);
 
-  console.log("== zoom interior (INTERIOR) ==");
+  // 3) En el modo ajuste, +/- responden y nada más: tocar donde antes estaba
+  //    el botón de pausa no hace nada.
+  await tapBounds("window.__APP.btnZoomIn.bounds");
+  await sleep(120);
+  ok("+ acerca a 1/1.25", Math.abs((await evalJs("window.__APP.userZoom")) - 0.8) < 1e-6);
+  await tapBounds("window.__APP.btnZoomIn.bounds");
+  await tapBounds("window.__APP.btnZoomIn.bounds");
+  await sleep(120);
+  ok("+ acotado a ZOOM_MIN=0.55", Math.abs((await evalJs("window.__APP.userZoom")) - 0.55) < 1e-6);
+  for (let i = 0; i < 10; i++) await tapBounds("window.__APP.btnZoomOut.bounds");
+  await sleep(120);
+  ok("- acotado a ZOOM_MAX=1.0", Math.abs((await evalJs("window.__APP.userZoom")) - 1.0) < 1e-6);
+  await tapBounds("window.__APP.btnPause.bounds");
+  await sleep(120);
+  ok("el toque fuera de +/- ACEPTAR no sale del ajuste (state=17)",
+    (await evalJs("window.__APP.state")) === 17);
+
+  // 4) ACEPTAR devuelve al menú de configuraciones (PAUSA).
+  await tapBounds("window.__APP.btnZoomAccept.bounds");
+  await sleep(150);
+  ok("ACEPTAR vuelve a PAUSA (state=2)", (await evalJs("window.__APP.state")) === 2);
+  await tapBounds("window.__APP.btnResume.bounds");
+  await sleep(150);
+  ok("CONTINUAR vuelve a PLAYING (state=1)", (await evalJs("window.__APP.state")) === 1);
+
+  console.log("== zoom interior (INTERIOR → barra superior ZOOM) ==");
   await evalJs(`(() => {
     const app = window.__APP;
     app.enterMothershipInterior();
     return true;
   })()`);
   await sleep(600);
-  const ip1 = await evalJs("(() => { const b = window.__APP.interiorScreen.btnZoomIn.bounds; return { x: b.x + b.width * 0.5, y: b.y + b.height * 0.5 }; })()");
-  const ip2 = await evalJs("(() => { const b = window.__APP.interiorScreen.btnZoomOut.bounds; return { x: b.x + b.width * 0.5, y: b.y + b.height * 0.5 }; })()");
-  const ci1 = toCss(ip1), ci2 = toCss(ip2);
-  console.log("+ interior en CSS px:", JSON.stringify(ci1), "| - interior:", JSON.stringify(ci2));
-  const iz0 = await evalJs("window.__APP.interiorScreen.userZoom");
-  ok("zoom interior inicial 1", iz0 === 1);
-  await tap(ci1.x, ci1.y);
+  ok("interior abierto (state=9)", (await evalJs("window.__APP.state")) === 9);
+  // En INTERIOR el HUD no muestra zoom; tocar la antigua posición no cambia nada.
+  const oldI1 = await boundsOf("window.__APP.interiorScreen.btnZoomIn.bounds");
+  const oldI1c = toCss({ x: oldI1.x + oldI1.width * 0.5, y: oldI1.y + oldI1.height * 0.5 });
+  await tap(oldI1c.x, oldI1c.y);
   await sleep(120);
-  const iz1 = await evalJs("window.__APP.interiorScreen.userZoom");
-  ok("+ interior acerca a 1/1.25", Math.abs(iz1 - 0.8) < 1e-6);
-  for (let i = 0; i < 12; i++) await tap(ci2.x, ci2.y);
+  ok("HUD interior sin zoom: tocar la posición antigua no acerca",
+    (await evalJs("window.__APP.interiorScreen.userZoom")) === 1);
+
+  await tapBounds("window.__APP.interiorScreen.btnZoomMenu.bounds");
+  await sleep(150);
+  ok("barra superior ZOOM entra en ZOOM_CONFIG interior (state=17)",
+    (await evalJs("window.__APP.state")) === 17
+    && (await evalJs("window.__APP.zoomConfigContext")) === "interior");
+
+  await tapBounds("window.__APP.interiorScreen.btnZoomIn.bounds");
   await sleep(120);
-  const iz2 = await evalJs("window.__APP.interiorScreen.userZoom");
-  ok("- interior acotado (wholeScene: no aleja más que toda la escena)",
-    iz2 >= 1 && iz2 <= 2.0);
+  ok("+ interior acerca a 1/1.25",
+    Math.abs((await evalJs("window.__APP.interiorScreen.userZoom")) - 0.8) < 1e-6);
+  for (let i = 0; i < 12; i++) await tapBounds("window.__APP.interiorScreen.btnZoomOut.bounds");
+  await sleep(120);
+  ok("- interior acotado a 2.0",
+    Math.abs((await evalJs("window.__APP.interiorScreen.userZoom")) - 2.0) < 1e-6);
+
+  await tapBounds("window.__APP.btnZoomAccept.bounds");
+  await sleep(150);
+  ok("ACEPTAR vuelve al interior (state=9)", (await evalJs("window.__APP.state")) === 9);
 
   const failed = results.filter(([, v]) => !v).length;
   console.log(`\nresultado zoom CDP: ${results.length - failed} ok, ${failed} fallo(s)`);

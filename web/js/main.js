@@ -80,9 +80,16 @@ function fail(message) {
   fullscreenBtn?.addEventListener("click", async () => {
     await toggleFullscreen(document);
   });
+  // La app (GameApp) alterna el fullscreen desde PAUSA / CONFIGURACIONES; el
+  // DOM/CSS queda oculto (R-001, UPD-020). window.__toggleFullscreen es el
+  // único puente que el juego conoce.
+  window.__toggleFullscreen = () => toggleFullscreen(document);
   document.addEventListener("fullscreenchange", () => {
     if (fullscreenBtn) {
       fullscreenBtn.textContent = document.fullscreenElement ? "✕" : "⛶";
+    }
+    if (window.__APP) {
+      window.__APP.fullscreenPreferred = Boolean(document.fullscreenElement);
     }
     resize();
   });

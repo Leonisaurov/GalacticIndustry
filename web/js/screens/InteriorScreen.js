@@ -14,9 +14,10 @@ import { InteriorRenderer } from "../render/InteriorRenderer.js";
 import { Button } from "../ui/Button.js";
 import { fitU } from "../gdx/fitU.js";
 import {
-  Visuals, ACCENT, BTN_PRIMARY, BTN_SECONDARY, BTN_WARM, GOOD, GOLD, TEXT,
-  TEXT_DIM, TEXT_OFF, PANEL_EDGE,
+  Visuals, ACCENT, BTN_PRIMARY, BTN_SECONDARY, GOOD, TEXT,
+  TEXT_DIM, TEXT_OFF,
 } from "../render/Visuals.js";
+import { GAME_STATE } from "../ui/GameState.js";
 
 const MARGIN = 70;
 
@@ -81,6 +82,8 @@ export class InteriorScreen {
     this.userZoom = 1;
     this.btnZoomIn = new Button("", 0, 0, 54, 54);
     this.btnZoomOut = new Button("", 0, 0, 54, 54);
+    // Acceso al ajuste de zoom desde la barra superior (R-001, UPD-020).
+    this.btnZoomMenu = new Button("ZOOM", 0, 0, 96, 32);
     this.layout();
   }
 
@@ -91,10 +94,13 @@ export class InteriorScreen {
     const ibw = Math.min(w * 0.62, 300 * u);
     // pad + 18u desde el borde inferior, como en MyGame (y-arriba).
     this.btnAction.bounds.set((w - ibw) * 0.5, 34 * u, ibw, 52 * u);
-    // Zoom acotado: acercar/alejar (sin APK equivalente; D-057/UPD-018).
+    // Zoom acotado: se ajusta en el modo ZOOM_CONFIG (R-001), no aquí.
     const pad = 18 * u;
     this.btnZoomIn.bounds.set(w - pad - 54 * u, h * 0.5 + 8 * u, 54 * u, 54 * u);
     this.btnZoomOut.bounds.set(w - pad - 54 * u, h * 0.5 - 62 * u, 54 * u, 54 * u);
+    // Botón ZOOM en la barra superior (Configuraciones del interior); flota
+    // bajo la franja para no quedar bajo el chrome del harness (R-001).
+    this.btnZoomMenu.bounds.set(w - 24 * u - 96 * u, h - 128 * u, 96 * u, 34 * u);
   }
 
   /** Acerca (−) o aleja (+) el encuadre interior, dentro de límites. */
@@ -134,12 +140,9 @@ export class InteriorScreen {
       this.game.closeInterior();
       return;
     }
-    if (this.game.tapped(this.btnZoomIn)) {
-      this._zoom(1 / 1.25);
-      return;
-    }
-    if (this.game.tapped(this.btnZoomOut)) {
-      this._zoom(1.25);
+    if (this.game.tapped(this.btnZoomMenu)) {
+      // Configuración: ajustar el zoom del interior (R-001).
+      this.game.enterZoomConfig("interior");
       return;
     }
     const keys = Gdx.input;
@@ -172,20 +175,6 @@ export class InteriorScreen {
     }
   }
 
-  _drawZoomButton(b) {
-    const u = this.game.u;
-    const x = b.bounds.x;
-    const y = b.bounds.y;
-    const w = b.bounds.width;
-    const h = b.bounds.height;
-    const r = 5 * u;
-    const pressed = this.ui.pressed != null && this.ui.pressed.is(b);
-    this.ui.panel(x, y, w, h, r,
-      pressed ? BTN_WARM : BTN_SECONDARY, PANEL_EDGE);
-    this.shapes.setColor(ACCENT.r, ACCENT.g, ACCENT.b, 0.75);
-    this.shapes.rect(x + 5 * u, y + 6 * u, 2.5 * u, h - 12 * u);
-  }
-
   /** Tap fuera del joystick y del botón contextual: también interactúa. */
   _freeTap() {
     const input = this.game.screenInput;
@@ -199,8 +188,7 @@ export class InteriorScreen {
       if (this._pointerIn(this.btnAction.bounds, i)) {
         continue;
       }
-      if (this._pointerIn(this.btnZoomIn.bounds, i)
-          || this._pointerIn(this.btnZoomOut.bounds, i)) {
+      if (this._pointerIn(this.btnZoomMenu.bounds, i)) {
         continue;
       }
       return true;
@@ -342,51 +330,56 @@ export class InteriorScreen {
     this.renderer.drawLabels(this.scene, this.avatar);
     batch.end();
 
+    // Modo ajuste de zoom (R-001): solo la escena y las etiquetas; el
+    // OverlayRenderer pinta los botones +/- y el ACEPTAR del contexto.
+    const zoomOnly = this.game.state === GAME_STATE.ZOOM_CONFIG
+      && this.game.zoomConfigContext === "interior";
+
     // --- Pasada de HUD (y-arriba; título en el borde superior) ---
     shapes.begin(0);
     shapes.setProjectionMatrix(hudCam);
-    shapes.setColor(0.030, 0.042, 0.058, 0.94);
-    shapes.rect(0, h - 84 * u, w, 84 * u);
-    shapes.setColor(ACCENT.r, ACCENT.g, ACCENT.b, 0.70);
-    shapes.rect(0, h - 86 * u, w, 2 * u);
-    shapes.setColor(0, 0, 0, 0.35);
-    shapes.rect(0, h - 84 * u, w, 2 * u);
-    shapes.setColor(0.030, 0.042, 0.058, 0.94);
-    ui.led(24 * u, h - 42 * u, 3 * u, GOOD);
-    if (this.near != null) {
-      ui.drawButton(this.btnAction, BTN_PRIMARY, true);
+    if (!zoomOnly) {
+      shapes.setColor(0.030, 0.042, 0.058, 0.94);
+      shapes.rect(0, h - 84 * u, w, 84 * u);
+      shapes.setColor(ACCENT.r, ACCENT.g, ACCENT.b, 0.70);
+      shapes.rect(0, h - 86 * u, w, 2 * u);
+      shapes.setColor(0, 0, 0, 0.35);
+      shapes.rect(0, h - 84 * u, w, 2 * u);
+      shapes.setColor(0.030, 0.042, 0.058, 0.94);
+      ui.led(24 * u, h - 42 * u, 3 * u, GOOD);
+      if (this.near != null) {
+        ui.drawButton(this.btnAction, BTN_PRIMARY, true);
+      }
+      ui.drawButton(this.btnZoomMenu, BTN_SECONDARY, true);
     }
-    this._drawZoomButton(this.btnZoomIn);
-    this._drawZoomButton(this.btnZoomOut);
     shapes.end();
 
     batch.begin();
     batch.setProjectionMatrix(hudCam);
-    ui.textLeft("INTERIOR / " + this._roomName().toUpperCase(),
-      42 * u, h - 34 * u, 0.86 * u, TEXT);
-    ui.textLeft("MOVIMIENTO CON JOYSTICK O FLECHAS",
-      42 * u, h - 60 * u, 0.60 * u, TEXT_DIM);
-    ui.textRight("SISTEMA DE A BORDO", w - 24 * u, h - 34 * u,
-      0.60 * u, TEXT_OFF);
+    if (!zoomOnly) {
+      ui.textLeft("INTERIOR / " + this._roomName().toUpperCase(),
+        42 * u, h - 34 * u, 0.86 * u, TEXT);
+      ui.textLeft("MOVIMIENTO CON JOYSTICK O FLECHAS",
+        42 * u, h - 60 * u, 0.60 * u, TEXT_DIM);
+      this.ui.drawButtonText(this.btnZoomMenu, true);
+    }
     batch.end();
-    // El joystick hace sus propias pasadas (shapes/batch y-up).
-    this.game.drawJoystickOnly(w, h);
+    if (!zoomOnly) {
+      // El joystick hace sus propias pasadas (shapes/batch y-up).
+      this.game.drawJoystickOnly(w, h);
+    }
     batch.begin();
     batch.setProjectionMatrix(hudCam);
-    if (this.near != null) {
+    if (!zoomOnly && this.near != null) {
       ui.drawButtonText(this.btnAction, true);
     }
-    const zb = this.btnZoomIn.bounds;
-    ui.textCenteredMiddle("+", zb.x + zb.width * 0.5, zb.y + zb.height * 0.5,
-      1.9 * u, TEXT);
-    const ob = this.btnZoomOut.bounds;
-    ui.textCenteredMiddle("-", ob.x + ob.width * 0.5, ob.y + ob.height * 0.5,
-      2.4 * u, TEXT);
-    ui.textCenteredFit(this.near == null
-        ? "ACERCATE A UN MODULO O A LA SALIDA"
-        : "TOCA EL BOTON PARA INTERACTUAR",
-      w * 0.5, 16 * u + 104 * u, 0.68 * u, w - 32 * u,
-      this.near == null ? TEXT_OFF : ACCENT);
+    if (!zoomOnly) {
+      ui.textCenteredFit(this.near == null
+          ? "ACERCATE A UN MODULO O A LA SALIDA"
+          : "TOCA EL BOTON PARA INTERACTUAR",
+        w * 0.5, 16 * u + 104 * u, 0.68 * u, w - 32 * u,
+        this.near == null ? TEXT_OFF : ACCENT);
+    }
     batch.end();
   }
 }

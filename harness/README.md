@@ -40,6 +40,7 @@ tools/harness.sh launch "http://127.0.0.1:8000/web/index.html?shot=play"
 | `R` | Purga la caché y recarga (siempre sirve el JS nuevo) |
 | `CAP` | Guarda el canvas en la galería (`pictures/harness-<ts>.jpg`) |
 | `LOG` | Muestra/oculta el panel de consola (últimos 200 mensajes) |
+| `JUMP` | Abre un diálogo con las pantallas; salta cargando `?jump=<pantalla>` |
 | `✕` | Salir de la app |
 
 ## Panel de consola (ver lo que ven los desarrolladores)
@@ -85,6 +86,12 @@ escritura del resultado en el log con prefijo `EVAL:` y en el archivo
 `harness-eval.txt` (leíble con `adb shell`, para tolerar rotación del logcat).
 
 ## Salto directo a una pantalla: `jump`
+
+En el propio teléfono: botón **`JUMP`** de la barra (junto a `LOG`). Abre un
+diálogo oscuro con las 12 pantallas; al elegir una, el harness limpia caché e
+historia y recarga con `?jump=<pantalla>` (el mismo camino que el arranque y
+que `debugJump()`), y la barra muestra la URL resultante. `R` después conserva
+el salto.
 
 `tools/harness.sh jump <pantalla>` cierra y reabre el harness cargando la
 pantalla directamente (`?jump=<pantalla>` con `GameApp.debugJump()` existente);

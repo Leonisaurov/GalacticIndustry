@@ -11,7 +11,7 @@ import { PART } from "../core/ShipConstants.js";
 import { Ship } from "../core/Ship.js";
 import {
   Visuals, ACCENT, GOOD, TEXT, TEXT_DIM, TEXT_OFF, GOLD,
-  BTN_PRIMARY, BTN_SECONDARY, BTN_OFF, CARD_EDGE, GLASS, PANEL, PANEL_EDGE,
+  BTN_PRIMARY, BTN_SECONDARY, BTN_OFF, BTN_WARM, CARD_EDGE, GLASS, PANEL, PANEL_EDGE,
 } from "../render/Visuals.js";
 
 const PLANET_GLOW = new Color(0.30, 0.50, 0.70, 1);
@@ -184,18 +184,20 @@ export class OverlayRenderer {
     const u = game.u;
     const pad = 16 * u;
     const pw = Math.min(w - 4 * pad, 520 * u);
-    const ph = 440 * u;
+    // PAUSA = Configuraciones (por ahora; D-058 propondrá sección propia).
+    const ph = 560 * u;
     const px = (w - pw) * 0.5;
     const py = (h - ph) * 0.5;
 
     const soundOn = !game.audioMuted();
     const musicOn = !game.musicMuted();
+    const fsOn = game.fullscreenPreferred === true;
 
     this._beginShapes();
     this.shapes.setColor(0, 0, 0, 0.64);
     this.shapes.rect(0, 0, w, h);
     this.ui.frame(px, py, pw, ph, 18 * u, PANEL, PANEL_EDGE, ACCENT);
-    this.ui.divider(px + 30 * u, py + 190 * u, pw - 60 * u,
+    this.ui.divider(px + 30 * u, py + 312 * u, pw - 60 * u,
       PANEL_EDGE, ACCENT);
     this.ui.drawButton(game.btnResume, BTN_PRIMARY, true);
     this.ui.drawButton(game.btnMenu, BTN_SECONDARY, true);
@@ -207,6 +209,9 @@ export class OverlayRenderer {
       game.upgrades.reduceFlash() ? BTN_PRIMARY : BTN_OFF, true);
     this.ui.drawButton(game.btnReduceMotion,
       game.upgrades.reduceMotion() ? BTN_PRIMARY : BTN_OFF, true);
+    this.ui.drawButton(game.btnFullscreen,
+      fsOn ? BTN_PRIMARY : BTN_OFF, true);
+    this.ui.drawButton(game.btnZoom, BTN_SECONDARY, true);
     this.ui.led(px + 34 * u, py + ph - 34 * u, 3 * u, WARN_TEXT);
     // Iconos de acción dentro de cada botón, alineados con su borde izquierdo.
     const iconX = game.btnResume.bounds.x + 24 * u;
@@ -219,8 +224,8 @@ export class OverlayRenderer {
     this.shapes.end();
 
     this.batch.begin();
-    this.ui.textLeft("SISTEMA / PAUSA", px + 54 * u, py + ph - 22 * u,
-      0.74 * u, TEXT_DIM);
+    this.ui.textLeft("SISTEMA / PAUSA / CONFIGURACIONES", px + 54 * u, py + ph - 22 * u,
+      0.66 * u, TEXT_DIM);
     this.ui.textCenteredMiddle("PAUSA", w * 0.5, py + ph - 58 * u,
       1.70 * u, new Color(1, 1, 1, 1));
     this.ui.textCenteredMiddle("OLEADA " + game.world.wave + "   -   PUNTOS " + game.world.score,
@@ -231,9 +236,65 @@ export class OverlayRenderer {
     this.ui.drawButtonText(game.btnMusic, true);
     this.ui.drawButtonText(game.btnReduceFlash, true);
     this.ui.drawButtonText(game.btnReduceMotion, true);
+    this.ui.drawButtonText(game.btnFullscreen, true);
+    this.ui.drawButtonText(game.btnZoom, true);
     this.ui.textCenteredMiddle("PARTIDA GUARDADA",
-      w * 0.5, py + 48 * u, 0.54 * u, GOLD);
+      w * 0.5, py + 18 * u, 0.54 * u, GOLD);
     this.batch.end();
+  }
+
+  /**
+   * Modo ajuste de zoom (R-001, UPD-020): el juego se ve detrás con solo los
+   * botones +/- del contexto y un ACEPTAR que devuelve al menú de
+   * configuraciones. Nada más responde al toque (lo consume GameApp).
+   */
+  drawZoomConfig(w, h, context) {
+    const game = this.game;
+    const u = game.u;
+    const ext = context !== "interior";
+    const btZoomIn = ext ? game.btnZoomIn : game.interiorScreen.btnZoomIn;
+    const btZoomOut = ext ? game.btnZoomOut : game.interiorScreen.btnZoomOut;
+    const pressed = this.ui.pressed;
+
+    this._beginShapes();
+    // Franja superior translúcida: contexto + ayuda mínima.
+    this.shapes.setColor(0.030, 0.042, 0.058, 0.82);
+    this.shapes.rect(0, h - 64 * u, w, 64 * u);
+    this.shapes.setColor(ACCENT.r, ACCENT.g, ACCENT.b, 0.70);
+    this.shapes.rect(0, h - 66 * u, w, 2 * u);
+    // Botones +/- del contexto (mismo lenguaje visual que el HUD).
+    this._drawZoomButton(btZoomIn, pressed);
+    this._drawZoomButton(btZoomOut, pressed);
+    // ACEPTAR
+    this.ui.drawButton(game.btnZoomAccept, BTN_PRIMARY, true);
+    this.shapes.end();
+
+    this.batch.begin();
+    this.ui.textLeft("SISTEMA / ZOOM", 42 * u, h - 44 * u, 0.74 * u, TEXT_DIM);
+    this.ui.textRight(ext ? "EXTERIOR" : "INTERIOR", w - 24 * u, h - 44 * u,
+      0.74 * u, ACCENT);
+    this.ui.textCenteredMiddle("SOLO + / - Y ACEPTAR RESPONDEN", w * 0.5, 128 * u,
+      0.60 * u, HINT_TEXT);
+    this.ui.textCenteredMiddle("+", btZoomIn.bounds.x + btZoomIn.bounds.width * 0.5,
+      btZoomIn.bounds.y + btZoomIn.bounds.height * 0.5, 1.9 * u, new Color(1, 1, 1, 1));
+    this.ui.textCenteredMiddle("-", btZoomOut.bounds.x + btZoomOut.bounds.width * 0.5,
+      btZoomOut.bounds.y + btZoomOut.bounds.height * 0.5, 2.4 * u, new Color(1, 1, 1, 1));
+    this.ui.drawButtonText(game.btnZoomAccept, true);
+    this.batch.end();
+  }
+
+  _drawZoomButton(b, pressed) {
+    const u = this.game.u;
+    const x = b.bounds.x;
+    const y = b.bounds.y;
+    const w = b.bounds.width;
+    const h = b.bounds.height;
+    const r = 5 * u;
+    const down = pressed != null && pressed.is(b);
+    this.ui.panel(x, y, w, h, r,
+      down ? BTN_WARM : BTN_SECONDARY, PANEL_EDGE);
+    this.shapes.setColor(ACCENT.r, ACCENT.g, ACCENT.b, 0.75);
+    this.shapes.rect(x + 5 * u, y + 6 * u, 2.5 * u, h - 12 * u);
   }
 
   drawOver(w, h) {

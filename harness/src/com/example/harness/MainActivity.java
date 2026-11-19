@@ -1,6 +1,7 @@
 package com.example.harness;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -42,10 +43,11 @@ import java.util.ArrayDeque;
  *   adb shell am start -n com.example.harness/.MainActivity -e url "<url>"
  *
  * Barra mínima (arriba-derecha):
- *   R   → purg-a caché y recarga (siempre sirve JS nuevo)
- *   CAP → guarda el canvas en la galería (Pictures/harness-<ts>.jpg)
- *   LOG → muestra/oculta el panel de consola (últimos 120 mensajes)
- *   ✕   → salir
+ *   R    → purga caché y recarga (siempre sirve JS nuevo)
+ *   CAP  → guarda el canvas en la galería (Pictures/harness-<ts>.jpg)
+ *   LOG  → muestra/oculta el panel de consola (últimos 200 mensajes)
+ *   JUMP → diálogo con las pantallas; salta cargando ?jump=<pantalla>
+ *   ✕    → salir
  *
  * Acciones vía `am broadcast` (usables desde tools/harness.sh o a mano):
  *   com.example.harness.SHOT   → captura SÓLO el WebView en la galería;
@@ -60,6 +62,11 @@ public class MainActivity extends Activity {
     private static final String TAG = "WebHarness";
     private static final String DEFAULT_URL = "http://127.0.0.1:8000/web/index.html?richman=1";
     private static final int MAX_LINES = 200;
+    /** Pantallas a las que JUMP puede saltar (mismas que tools/harness.sh jump). */
+    private static final String[] JUMP_SCREENS = {
+            "menu", "intro", "interior", "dealer", "playing", "docked",
+            "market", "map", "localmap", "radar", "equipment", "death"
+    };
 
     static final String ACTION_SHOT = "com.example.harness.SHOT";
     static final String ACTION_EVAL = "com.example.harness.EVAL";
@@ -69,6 +76,7 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private String targetUrl = DEFAULT_URL;
+    private TextView urlView;
 
     // Consola: buffer circular en memoria (LOG lo muestra en pantalla).
     private final ArrayDeque<String> consoleBuf = new ArrayDeque<>();
@@ -191,7 +199,7 @@ public class MainActivity extends Activity {
         consoleText = findViewById(R.id.console_text);
         consoleScroll = findViewById(R.id.console_scroll);
 
-        TextView urlView = findViewById(R.id.url);
+        urlView = findViewById(R.id.url);
         urlView.setText(String.valueOf(targetUrl));
 
         Button reload = findViewById(R.id.reload);
@@ -202,6 +210,9 @@ public class MainActivity extends Activity {
 
         Button log = findViewById(R.id.log);
         log.setOnClickListener(v -> showPanel(!panelVisible));
+
+        Button jump = findViewById(R.id.jump);
+        jump.setOnClickListener(v -> showJumpDialog());
 
         Button exit = findViewById(R.id.exit);
         exit.setOnClickListener(v -> finish());
@@ -247,6 +258,50 @@ public class MainActivity extends Activity {
         String sep = targetUrl.contains("?") ? "&" : "?";
         web.loadUrl(targetUrl + sep + "cb=" + System.currentTimeMillis());
         Toast.makeText(this, "recargando…", Toast.LENGTH_SHORT).show();
+    }
+
+    /** Diálogo JUMP: elegir pantalla y saltar (equivale a tools/harness.sh jump). */
+    private void showJumpDialog() {
+        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                .setTitle("JUMP — saltar a pantalla")
+                .setItems(JUMP_SCREENS, (dialog, which) -> jumpTo(JUMP_SCREENS[which]))
+                .setNegativeButton("cancelar", null)
+                .show();
+    }
+
+    /** Recarga el WebView apuntando a ?jump=<screen> (mismo camino que el arranque). */
+    private void jumpTo(String screen) {
+        String cleaned = stripQueryParams(targetUrl, "jump", "cb");
+        String sep = cleaned.contains("?") ? "&" : "?";
+        targetUrl = cleaned + sep + "jump=" + screen;
+        web.clearCache(true);
+        web.clearHistory();
+        web.loadUrl(targetUrl);
+        if (urlView != null) urlView.setText(String.valueOf(targetUrl));
+        Toast.makeText(this, "jump → " + screen, Toast.LENGTH_SHORT).show();
+        Log.i(TAG, "JUMP " + screen);
+    }
+
+    /** Quita los parámetros {@code names} de la query de {@code url} (conserva base y el resto). */
+    private String stripQueryParams(String url, String... names) {
+        int q = url.indexOf('?');
+        if (q < 0) return url;
+        StringBuilder sb = new StringBuilder(url.substring(0, q));
+        StringBuilder qs = new StringBuilder();
+        for (String part : url.substring(q + 1).split("&")) {
+            if (part.isEmpty()) continue;
+            int eq = part.indexOf('=');
+            String key = eq < 0 ? part : part.substring(0, eq);
+            boolean drop = false;
+            for (String n : names) {
+                if (n.equals(key)) { drop = true; break; }
+            }
+            if (drop) continue;
+            if (qs.length() > 0) qs.append('&');
+            qs.append(part);
+        }
+        if (qs.length() > 0) sb.append('?').append(qs);
+        return sb.toString();
     }
 
     /** Captura SÓLO el WebView (no el chrome del harness) en la galería. */

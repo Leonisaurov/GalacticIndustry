@@ -76,6 +76,20 @@
             android:background="#55201010" />
 
         <Button
+            android:id="@+id/jump"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:padding="2dp"
+            android:layout_marginStart="2dp"
+            android:text="JUMP"
+            android:textSize="10sp"
+            android:textColor="#FFFFFF"
+            android:background="#55241e50" />
+
+        <Button
             android:id="@+id/exit"
             style="?android:attr/borderlessButtonStyle"
             android:layout_width="wrap_content"

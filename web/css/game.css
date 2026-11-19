@@ -28,8 +28,11 @@ canvas#game {
   background: #05070c;
 }
 
-/* Opción de pantalla completa (D-054): único control fuera del canvas */
+/* Opción de pantalla completa (D-054): el botón HTML queda oculto (R-001,
+   UPD-020); el toggle vive en PAUSA / CONFIGURACIONES. El elemento sigue en el
+   DOM por compatibilidad con tests. */
 #fullscreen-btn {
+  display: none;
   position: fixed;
   right: max(14px, env(safe-area-inset-right));
   bottom: max(14px, env(safe-area-inset-bottom));
