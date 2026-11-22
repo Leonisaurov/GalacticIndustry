@@ -32,15 +32,8 @@ export class HudView {
     this.rescueActive = false;
     this.rescueSeconds = 0;
 
-    /** Brújula básica: dirección relativa a la nodriza más cercana. */
-    this.compassValid = false;
-    this.compassLocal = false;
-    this.compassBehind = false;
-    this.compassHere = false;
-    this.compassAngle = 0;
-    this.compassDistance = 0;
-    this.compassLabel = "";
-    /** Brújula avanzada (módulo NAVEGACION). */
+    /** Brújula avanzada (módulo NAVEGACION); se publica en GameApp._drawHud
+     *  con el chequeo de objetivo vivo (paridad MyGame 3382-3386). */
     this.hasNavigation = false;
     this.navTarget = null;
     /** Guiado de atraque manual (UPD-006-T06). */

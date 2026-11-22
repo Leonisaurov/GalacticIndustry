@@ -143,7 +143,6 @@ function fail(message) {
     return;
   }
 
-  let last = 0;
   let dead = false;
   function frame(t) {
     if (dead) return; // error fatal ya reportado: no volver a renderizar

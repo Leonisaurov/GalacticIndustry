@@ -185,6 +185,9 @@ export class GameApp {
     this.starterTest = true; // nueva partida → flujo de arranque a pie (como MyGame en modo real)
     this.laserWasActive = false;
     this.lastMissiles = 0;
+    this.lastHull = 0;
+    this.lastCargoUnits = 0;
+    this.alarmWas = false;
     this.debug = debug;
     // Configuración en PAUSA (R-001, UPD-020): modo ajuste de zoom y toggle
     // de pantalla completa (el botón HTML queda oculto).
@@ -585,6 +588,7 @@ export class GameApp {
     this.refreshSkyEnvironment();
     this.playHud.setWorld(this.world);
     this.world.fx.flash(0, -220, WHITE_COLOR, 30, 0.30);
+    this.playSfx("WARP");
     this.logEvent("{\"event\":\"warp_arrived\",\"sector\":\"" + id + "\"}");
     return true;
   }
@@ -1158,11 +1162,9 @@ export class GameApp {
   }
 
   applyUpgradeToRun(index) {
-    this.session.updateListeners?.();
     // El HUD de partida lee el mundo en cada frame; nada que refrescar aquí.
   }
 
-  /** Reparación rápida accesible por nombre (para teleportes de telemetría). */
   /** SFX por nombre (Sfx del AudioService). */
   playSfx(name) {
     const sfx = Sfx[String(name).toUpperCase()];
@@ -1178,14 +1180,35 @@ export class GameApp {
     const danger = hullFrac < 0.40 || o2 > 0 || this._canRescue() || this.rescue.active();
     audio.updateMusic(dt, danger);
     if (ship.laser.active && !this.laserWasActive) {
-      audio.play("LASER");
+      audio.play(Sfx.LASER);
     }
     this.laserWasActive = ship.laser.active;
     if (this.world.missiles.size > this.lastMissiles) {
-      audio.play("MISSILE");
+      audio.play(Sfx.MISSILE);
     }
     this.lastMissiles = this.world.missiles.size;
-    audio.setEngine(ship.thrusting);
+    // IMPACT/PICKUP/ALARM por detección de borde, como MyGame 2702-2719.
+    // Los nombres van con las CONSTANTES del catálogo (Sfx): _sounds se
+    // indexa por su valor ("laser", "impact", …); un string crudo no suena.
+    if (this.lastHull <= 0) {
+      this.lastHull = ship.part[PART.HULL];
+    } else if (ship.part[PART.HULL] < this.lastHull - 0.5) {
+      audio.play(Sfx.IMPACT);
+      this.lastHull = ship.part[PART.HULL];
+    } else {
+      this.lastHull = ship.part[PART.HULL];
+    }
+    const cargoUnits = ship.cargo.totalUnits();
+    if (cargoUnits > this.lastCargoUnits) {
+      audio.play(Sfx.PICKUP);
+    }
+    this.lastCargoUnits = cargoUnits;
+    const alarm = this.session.pilot.o2AlertLevel() > 0 || this._canRescue();
+    if (alarm && !this.alarmWas) {
+      audio.play(Sfx.ALARM);
+    }
+    this.alarmWas = alarm;
+    audio.setEngine(ship.thrusting && !ship.docked);
   }
 
   // --- helpers de puntero del mundo (handleTaps) ---
@@ -1717,6 +1740,13 @@ export class GameApp {
     this.hud.buildBase = this.btnBuildBase;
     this.hud.rescueActive = this.rescue.active();
     this.hud.rescueSeconds = this.rescue.remaining();
+    // Brújula avanzada (paridad MyGame 3382-3386): publicar el objetivo vivo
+    // en el HUD; un objetivo cuya entidad ya no existe se limpia solo.
+    this.hud.hasNavigation = this.upgrades.loadout.hasNavigation();
+    if (this._navTarget != null && !this._navTarget.alive(this.world)) {
+      this.clearNavTarget();
+    }
+    this.hud.navTarget = this.navTarget();
     // Guiado de atraque manual (como el APK): panel ATRAQUE con distancia,
     // velocidad, ángulo, desviación lateral y corredor (UPD-006-T06).
     this.hud.dockGuide = state === PLAYING && !this.world.ship.docked

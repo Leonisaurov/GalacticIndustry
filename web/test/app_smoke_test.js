@@ -50,7 +50,11 @@ import { MemoryStorage } from "../js/save/Storage.js";
 import { GameApp, MENU, INTRO, INTERIOR, DEALER, PLAYING, DOCKED, MARKET, MAP, PAUSED, OVER, DYING, PULL_OUT }
   from "../js/app/GameApp.js";
 import { PART } from "../js/core/ShipConstants.js";
+import { ShipModuleDef } from "../js/core/ShipModuleDef.js";
 import { MathUtils } from "../js/gdx/MathUtils.js";
+import { NavTarget } from "../js/core/NavTarget.js";
+import { TravelService } from "../js/core/TravelService.js";
+import { COMMODITIES } from "../js/core/Commodity.js";
 
 const store = new MemoryStorage();
 const tapQueue = [];
@@ -282,6 +286,71 @@ console.log("== autosave periódico en PLAYING (D-059) ==");
   appC._autosave(1);
   ok("autosave guarda al cruzar los 45 s", storeC.exists("slot1.json"));
   ok("el temporizador se reinicia tras guardar", appC.autosaveTimer === 0);
+}
+
+console.log("== HUD de navegación: objetivo publicado y vivo (S-156) ==");
+{
+  const appN = new GameApp({ storage: new MemoryStorage(), font, debug: true });
+  appN.resize(540, 960);
+  const navDef = ShipModuleDef.byId("NAVIGATION");
+  ok("NAVIGATION existe en el catálogo", navDef != null);
+  appN.upgrades.setCoins(1000); // installShipModule cobra el coste del módulo
+  const slot = appN.upgrades.loadout.freeCompatibleSlot(navDef, appN.upgrades.shipClass());
+  appN.upgrades.installShipModule(slot, navDef);
+  appN.state = PLAYING;
+  appN.runActive = true;
+  appN.world.ship.pos.set(appN.world.station.pos.x, appN.world.station.pos.y + 2000);
+  const target = NavTarget.ofStation(appN.world.station, true);
+  appN.setNavTarget(target);
+  appN.renderFrame(1 / 60);
+  ok("hud.hasNavigation alimentado", appN.hud.hasNavigation === true);
+  ok("hud.navTarget publicado al HUD", appN.hud.navTarget === target);
+  // Un objetivo cuya entidad ya no existe se limpia solo (paridad MyGame 3383).
+  const ghost = new NavTarget("ASTEROID", "x", "FANTASMA", 1, 1);
+  ghost.ref = {};
+  appN.setNavTarget(ghost);
+  appN.renderFrame(1 / 60);
+  ok("objetivo muerto se limpia automáticamente", appN.navTarget() === null);
+  ok("hud.navTarget refleja la limpieza", appN.hud.navTarget === null);
+}
+
+console.log("== SFX por detección de borde, paridad MyGame (S-156) ==");
+{
+  const appS = new GameApp({ storage: new MemoryStorage(), font, debug: true });
+  appS.resize(540, 960);
+  const calls = [];
+  appS.audio.play = (sfx) => calls.push(sfx);
+  appS.state = PLAYING;
+  appS.runActive = true;
+  appS.world.ship.pos.set(appS.world.station.pos.x, appS.world.station.pos.y + 2000);
+  appS.renderFrame(1 / 60); // fija lastHull/lastCargoUnits
+  // IMPACT: caída de casco superior a 0.5 en un frame.
+  const hull0 = appS.world.ship.part[PART.HULL];
+  appS.world.ship.part[PART.HULL] = hull0 - 5;
+  appS.renderFrame(1 / 60);
+  ok("IMPACT al perder casco", calls.includes("impact"));
+  // PICKUP: la carga total sube.
+  appS.world.ship.cargo.add(COMMODITIES[0], 3);
+  appS.renderFrame(1 / 60);
+  ok("PICKUP al ganar carga", calls.includes("pickup"));
+  // ALARM: o2 crítico (borde, una sola vez). alarmWas se reinicia para
+  // simular la transición real «la alarma empieza ahora» (la nave fresca ya
+  // está en rescate posible por combustible, así que el borde se consumió).
+  calls.length = 0;
+  appS.session.pilot.oxygen = 0;
+  appS.alarmWas = false;
+  appS._updateAudio(1 / 60);
+  ok("ALARM con o2 crítico", calls.includes("alarm"));
+  calls.length = 0; // separar el frame de persistencia del de borde
+  appS._updateAudio(1 / 60);
+  ok("ALARM no repite mientras la alarma persiste", !calls.includes("alarm"));
+  // WARP: travelTo dispara el sonido en el éxito (valor del catálogo).
+  const realTravel = TravelService.travelMode;
+  TravelService.travelMode = () => ({ ok: true, error: "" });
+  calls.length = 0;
+  const traveled = appS.travelTo("OTRO", "WARP");
+  TravelService.travelMode = realTravel;
+  ok("travelTo dispara WARP", traveled === true && calls.includes("warp"));
 }
 
 console.log("== telemetría acumulada ==");
