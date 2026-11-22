@@ -6,7 +6,7 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-22T14:12:35-06:00",
+      "lastUpdated": "2026-11-22T14:34:14-06:00",
       "lastSessionId": "S-153",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
@@ -11462,6 +11462,31 @@
         "outcome": "COMPLETADO",
         "notes": "Decisión D-059 (autosave, desviación 1:1) con la cita del usuario en docs/DECISIONS.md. Pendiente vivo: medir render exterior en el teléfono (SM-G781U); PWA (D-055) no se toca. Otra sesión activa en worktree deps-mismo-origen durante la medición; sin interferencias.",
         "document": "docs/sessions/S-155.md"
+      },
+      {
+        "id": "S-156",
+        "date": "2026-11-22T14:26:32-06:00",
+        "agent": "CodeBuddy/GLM-5.3-Flash",
+        "title": "Coherencia web: cadena del HUD de navegacion rota, 4 SFX sin cablear y limpieza de huertos",
+        "summary": "Segunda auditoría de coherencia web: (1) la brújula avanzada nunca se dibujaba — GameApp no publicaba hud.hasNavigation/hud.navTarget (Java lo hace cada frame, MyGame 3382-3386); ahora _drawHud publica ambos y auto-limpia objetivos muertos via NavTarget.alive, y clearNavTarget deja de ser código muerto. (2) audio.play recibia nombres crudos ('LASER') que no existen en _sounds (indexado por valores 'laser') — el láser y el misil nunca sonaron; ahora usa Sfx.* y se cablearon IMPACT/PICKUP/ALARM por detección de borde y WARP en travelTo (paridad MyGame 2688-2719/2314). (3) limpieza: 7 campos muertos de brújula básica en HudView, llamada muerta session.updateListeners, JSDoc huérfano y let last sin usar. Suite web 28/28 + selftest 607; app_smoke +12 aserciones. Android intacto.",
+        "tasks": [],
+        "files": [
+          "web/js/app/GameApp.js",
+          "web/js/ui/HudView.js",
+          "web/js/main.js",
+          "web/test/app_smoke_test.js",
+          "docs/systems/web.md",
+          "docs/sessions/S-156.md"
+        ],
+        "tests": [
+          "cd web && node test/app_smoke_test.js → TODOS LOS TESTS EN VERDE (+12 aserciones)",
+          "cd web && node test/run_tests.mjs → 28 suites ok, 0 fallidas (selftest 607)",
+          "python3 tools/sync-dashboard.py --check → OK",
+          "python3 tools/check-docs.py → OK"
+        ],
+        "outcome": "COMPLETADO",
+        "notes": "Sin decisión nueva: son restauraciones de paridad Java, no desviaciones. Pendiente de dispositivo real: verificar brújula dibujada y SFX audibles. Depuraciones intermedias documentadas en la sesión (saldo para NAVIGATION, bug de nombres crudos SFX, orden de limpieza del array de captura).",
+        "document": "docs/sessions/S-156.md"
       }
     ],
     "issues": [
@@ -25898,7 +25923,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-22T14:12:35-06:00",
+    "derivadoDe": "2026-11-22T14:34:14-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -26043,7 +26068,7 @@
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-22T14:12:35-06:00",
+      "fecha": "2026-11-22T14:34:14-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",

@@ -30,10 +30,10 @@ juego.
 | Núcleo del mundo | Implementado | `GameWorld`, nave, masa, supervivencia, minería, autopilot, agentes, estaciones. |
 | Persistencia v2/v3 | Implementado | `SaveCodec`/`SaveService` idénticos al APK; `localStorage` + `.bak`. Bloque `zoom {exterior, interior}` aditivo en v3 (sin bump; clamps `[0.55,1.0]`/`[0.40,2.0]` en `web/js/core/ZoomLimits.js`, fuente única compartida con `GameApp` e `InteriorScreen`), S-153/S-154. Autosave cada 45 s en PLAYING (`GameApp._autosave`, D-059/S-155) y `GameApp.onBackground()` con paridad `MyGame.pause` (guarda siempre; PAUSED solo desde PLAYING). Bucle de render con flag `dead` tras error fatal (`main.js`, S-155): la pantalla de error no se reescribe por frame. |
 | Universo y estaciones | Implementado | Mapa, local map, radar, concesionario, equipamiento, estación personal. |
-| HUD y pantallas | Implementado | Menú, pausa, intro, muerte, interiores, mercado, mapa, estación, HUD contextual. |
+| HUD y pantallas | Implementado | Menú, pausa, intro, muerte, interiores, mercado, mapa, estación, HUD contextual. Brújula avanzada del módulo NAVEGACION operativa: `GameApp._drawHud` publica `hud.hasNavigation`/`hud.navTarget` con chequeo de objetivo vivo (paridad MyGame 3382-3386, S-156). |
 | Interiores | Implementado | `InteriorScene` + `Avatar` + `InteriorRenderer`; entrada por joystick o flechas; ABRIR/SALIR A LA NAVE; gestión desde interior. |
 | Entrada | Implementado | Puntero multitéctil (5 slots), joystick con adquisición por dedo nuevo, slider/acelerador persistente, teclado, Escape=atrás, T/Y solo con flag debug. |
-| Audio | Implementado | SFX + música dinámica con `unlock()` por gesto (autoplay del navegador). |
+| Audio | Implementado | SFX + música dinámica con `unlock()` por gesto (autoplay del navegador). `_updateAudio` dispara LASER/MISSILE/IMPACT/PICKUP/ALARM por detección de borde con las constantes `Sfx.*` y WARP en `travelTo` (paridad MyGame 2688-2719/2314, S-156); antes los nombres crudos (`"LASER"`) no encontraban el sonido en `_sounds` y el láser/el misil nunca sonaron. |
 | Paridad visual | Verificada | 15 pantallas a ventana idéntica 1080×2400; dump con identidad `1:1` del flujo completo; verificado también en dispositivo real. |
 | PWA/offline | Retirada (D-055) | Durante la estabilización el juego va en caliente: `sw.js` es kill-switch (purga cachés + se desregistra); `index.html` sin manifest ni registro. Se restaura en el deploy final. |
 | Distribución | Pendiente autorización | surge.sh (D-051); `npm test` sin red; checklist de publicación en `web/README.md`. |
