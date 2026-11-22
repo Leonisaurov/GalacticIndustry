@@ -498,7 +498,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-22T15:10:53-06:00",
+    "lastUpdated": "2026-11-22T15:17:07-06:00",
     "lastSessionId": "S-153",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -12032,6 +12032,28 @@
       "outcome": "COMPLETADO",
       "notes": "Sin cambios ajenos. El defecto existia desde el primer commit del port; el escenario fisico a verificar en telefono es comprar DEPOSITO con partida activa y ver el deposito nuevo lleno.",
       "document": "docs/sessions/S-158.md"
+    },
+    {
+      "id": "S-159",
+      "date": "2026-11-22T15:16:35-06:00",
+      "agent": "CodeBuddy/GLM-5.3-Flash",
+      "title": "Profundidad 6: misiones, deuda, soporte vital, mercados y sectores contrastados; duplicacion o2AlertLevel eliminada",
+      "summary": "6a pasada profunda: misiones (ciclo, semilla determinista con hash Java, tick por Station.update, persistencia), deuda (bankCoins), soporte vital (constantes, fugas, brecha por impacto y cableado), mercados (sin deriva en ambos), cambio de sector (switchSector/streamer/copyTravelStateFrom), coinsEarned y acople (canDockAngle) — todo en paridad exacta Java↔web. Un hallazgo menor corregido: Pilot.js definia o2AlertLevel dos veces (identicas; editar la primera copia no tendria efecto) — se elimino el duplicado. Barrido de metodos con cuerpo vacio: solo no-ops legitimos. Suite 28/28 en verde.",
+      "tasks": [],
+      "files": [
+        "web/js/core/Pilot.js",
+        "docs/sessions/S-159.md"
+      ],
+      "tests": [
+        "cd web && node test/run_tests.mjs → 28 suites ok, 0 fallidas (selftest 607)",
+        "grep -c o2AlertLevel web/js/core/Pilot.js → 1",
+        "python3 tools/sync-dashboard.py --check → OK",
+        "python3 tools/check-docs.py → OK",
+        "python3 tools/continuity.py doctor → Arbol git: LIMPIO"
+      ],
+      "outcome": "COMPLETADO",
+      "notes": "Sin cambios ajenos. Restan AgentRoster/AgentBrain y StationTraffic por contrastar a fondo (ambientales, sin impacto en guardado ni economia).",
+      "document": "docs/sessions/S-159.md"
     }
   ],
   "issues": [
@@ -26479,7 +26501,7 @@
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-22T15:10:53-06:00",
+  "derivadoDe": "2026-11-22T15:17:07-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -26621,7 +26643,7 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-22T15:10:53-06:00",
+    "fecha": "2026-11-22T15:17:07-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"
