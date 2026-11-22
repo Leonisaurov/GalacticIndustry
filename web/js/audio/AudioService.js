@@ -90,6 +90,8 @@ export class AudioService {
     this._tensionWeight = 0;
     this._tension = false;
     this._musicStarted = false;
+    /** La música sonaba antes de onBackground (para restituirla). */
+    this._musicWasPlaying = false;
 
     this._exploreMusic = null;
     this._tensionMusic = null;
@@ -153,6 +155,29 @@ export class AudioService {
     if (!this._musicMuted) {
       this._startMusic();
     }
+  }
+
+  /**
+   * Paridad de plataforma con libGDX Android (AndroidAudio.pause()): al
+   * ocultar la app el navegador no pausa el audio por sí solo (y el bucle
+   * rAF queda detenido, así que setEngine(false) por frame no llega). Aquí
+   * se detiene el motor y la música; los SFX cortos se auto-detienen.
+   */
+  onBackground() {
+    this._stopEngine();
+    this._musicWasPlaying = this._musicStarted;
+    if (this._musicStarted) {
+      this._stopMusic();
+    }
+  }
+
+  /** Restituye la música si sonaba antes de ocultar la pestaña. */
+  onForeground() {
+    if (this._musicWasPlaying && !this._musicMuted && this.unlocked
+        && this._exploreMusic != null && this._tensionMusic != null) {
+      this._startMusic();
+    }
+    this._musicWasPlaying = false;
   }
 
   /** Mezcla suave entre exploración y tensión (como updateMusic). */

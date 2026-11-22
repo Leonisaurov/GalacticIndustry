@@ -460,11 +460,22 @@ export class GameApp {
    *  PLAYING; en INTERIOR/MAP/etc. el estado se conserva y el guardado se
    *  hace igualmente. */
   onBackground() {
+    // Paridad de plataforma: libGDX Android pausa todo el audio en pause().
+    if (this.audio != null) {
+      this.audio.onBackground();
+    }
     if (this.state === PLAYING) {
       this.resetControls();
       this.state = PAUSED;
     }
     this.saveRun();
+  }
+
+  /** Restitución del audio al volver la pestaña a primer plano. */
+  onForeground() {
+    if (this.audio != null) {
+      this.audio.onForeground();
+    }
   }
 
   clearRun() {

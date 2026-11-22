@@ -220,5 +220,14 @@ fireKey("KeyY");
 ok("con debug: Y → sector anterior", giDebug.debugWarp() === "prev");
 finishFrame();
 
+console.log("== blur de ventana: teclas soltadas (S-157) ==");
+fireKey("ArrowUp");
+finishFrame();
+ok("tecla pulsada antes del blur", Gdx.input.isKeyPressed(Keys.UP));
+for (const fn of winListeners["blur"] ?? []) fn({});
+ok("blur limpia las teclas mantenidas", !Gdx.input.isKeyPressed(Keys.UP));
+ok("blur limpia las teclas de 'just pressed'", !Gdx.input.isKeyJustPressed(Keys.UP));
+finishFrame();
+
 console.log(fail === 0 ? "TODOS LOS TESTS EN VERDE" : `${fail} prueba(s) fallida(s)`);
 process.exit(fail === 0 ? 0 : 1);

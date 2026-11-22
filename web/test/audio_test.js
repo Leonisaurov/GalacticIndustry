@@ -137,6 +137,44 @@ ok("la música sigue con SFX silenciados", audio6._musicStarted === true);
 audio6.setEngine(true);
 audio6.setMuted(false);
 
+console.log("== Segundo plano/foreground: paridad de plataforma libGDX (S-157) ==");
+const fakeBg = makeFakeFactory();
+const audioBg = new AudioService(new Upgrades(true), fakeBg);
+audioBg.unlock();            // música arranca (play de explore + tension)
+audioBg.setEngine(true);     // bucle de motor
+ok("preparación: música y motor activos",
+  audioBg._musicStarted === true && audioBg._engineHandle != null);
+fakeBg.log.length = 0;
+audioBg.onBackground();
+ok("onBackground detiene el motor",
+  audioBg._engineHandle === null && fakeBg.log.some((e) => e[0] === "sfx.stop"));
+ok("onBackground detiene ambas pistas de música",
+  fakeBg.log.filter((e) => e[0] === "music.stop").length === 2
+  && audioBg._musicStarted === false);
+ok("onBackground recuerda que la música sonaba", audioBg._musicWasPlaying === true);
+fakeBg.log.length = 0;
+audioBg.onBackground();      // segunda ocultación sin música: sin doble stop
+ok("onBackground idempotente sin música activa",
+  !fakeBg.log.some((e) => e[0] === "music.stop") && audioBg._musicWasPlaying === false);
+audioBg.onForeground();      // no estaba sonando: no restituye
+ok("onForeground sin música previa no restituye", audioBg._musicStarted === false);
+fakeBg.log.length = 0;
+audioBg.updateMusic(0.2, true); // vuelve a sonar por el flujo normal
+ok("updateMusic re-enciende tras foreground limpio", audioBg._musicStarted === true);
+fakeBg.log.length = 0;
+audioBg.onBackground();      // con música activa esta vez
+audioBg.onForeground();
+ok("onForeground restituye la música que sonaba",
+  audioBg._musicStarted === true
+  && fakeBg.log.filter((e) => e[0] === "music.play").length === 2);
+const upBg = new Upgrades(true);
+upBg.setMusicMuted(true);
+const audioBgMuted = new AudioService(upBg, makeFakeFactory());
+audioBgMuted.onBackground();
+audioBgMuted.onForeground();
+ok("música silenciada: foreground no enciende nada",
+  audioBgMuted._musicStarted === false);
+
 console.log("== Dispose ==");
 const fake7 = makeFakeFactory();
 const audio7 = new AudioService(new Upgrades(true), fake7);

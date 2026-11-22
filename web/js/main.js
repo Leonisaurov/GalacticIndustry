@@ -71,6 +71,9 @@ function fail(message) {
       // libGDX pause (paridad MyGame.pause): guarda SIEMPRE; PAUSED solo
       // desde PLAYING. Ver GameApp.onBackground().
       app.onBackground();
+    } else {
+      // La música se restituye si sonaba (GameApp.onForeground).
+      app.onForeground();
     }
   });
 

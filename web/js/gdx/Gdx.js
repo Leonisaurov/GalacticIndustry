@@ -195,6 +195,11 @@ class InputSystem {
       this._keyDown.delete(k);
       if (k === Keys.ESCAPE) this._keyDown.delete(Keys.BACK);
     });
+    // Sin foco no llega keyup: alt-tab en escritorio dejaría teclas clavadas.
+    window.addEventListener("blur", () => {
+      this._keyDown.clear();
+      this._justKey.clear();
+    });
   }
 
   isTouched(i = 0) { return i < MAX_TOUCHES && this._down[i]; }
