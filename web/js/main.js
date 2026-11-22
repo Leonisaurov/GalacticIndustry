@@ -3,7 +3,7 @@
 // ejecuta la secuencia del humo y publica __SMOKE_RESULT.
 import { Gdx, Keys } from "./gdx/Gdx.js";
 import { BitmapFont, BitmapFontData } from "./gdx/BitmapFont.js";
-import { layoutCanvas, toggleFullscreen, suppressContextMenu } from "./shell/viewport.js";
+import { layoutCanvas, toggleFullscreen, suppressContextMenu, effectiveDpr } from "./shell/viewport.js";
 import { GameApp } from "./app/GameApp.js";
 import { MemoryStorage } from "./save/Storage.js";
 
@@ -48,7 +48,7 @@ function fail(message) {
     return;
   }
 
-  Gdx.init(canvas, { dpr: Math.min(window.devicePixelRatio || 1, 2) });
+  Gdx.init(canvas, { dpr: effectiveDpr(window.devicePixelRatio) });
   const debug = new URL(window.location.href).searchParams.get("debug") === "1";
   const smoke = new URL(window.location.href).searchParams.get("smoke") === "1";
   const richman = new URL(window.location.href).searchParams.get("richman") === "1";
@@ -68,12 +68,9 @@ function fail(message) {
   window.addEventListener("orientationchange", resize);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
-      // libGDX pause: la partida pasa a PAUSED y se guarda.
-      if (app.state === 1) {
-        app.resetControls();
-        app.state = 2;
-        app.saveRun();
-      }
+      // libGDX pause (paridad MyGame.pause): guarda SIEMPRE; PAUSED solo
+      // desde PLAYING. Ver GameApp.onBackground().
+      app.onBackground();
     }
   });
 
@@ -147,13 +144,18 @@ function fail(message) {
   }
 
   let last = 0;
+  let dead = false;
   function frame(t) {
+    if (dead) return; // error fatal ya reportado: no volver a renderizar
     requestAnimationFrame(frame);
     Gdx.tick(t);
     const dt = Math.min(0.1, Gdx.graphics.getDeltaTime());
     try {
       app.renderFrame(dt);
     } catch (e) {
+      // rAF ya quedó agendado arriba: sin el flag, el siguiente frame
+      // volvería a fallar y reescribiría fail() cada frame para siempre.
+      dead = true;
       fail("error en el juego: " + (e?.message ?? e));
       throw e;
     }

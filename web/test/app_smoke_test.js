@@ -251,6 +251,39 @@ console.log("== atraque automático: tras acoplarse, a pie en el INTERIOR ==");
     app3.state === INTERIOR);
 }
 
+console.log("== onBackground: paridad con MyGame.pause (S-155) ==");
+{
+  const storeB = new MemoryStorage();
+  const appB = new GameApp({ storage: storeB, font, debug: true });
+  appB.resize(540, 960);
+  appB.onBackground();
+  ok("MENU oculto: no cambia de estado", appB.state === MENU);
+  ok("MENU oculto: no guarda partida inactiva", !storeB.exists("slot1.json"));
+  appB.state = PLAYING;
+  appB.runActive = true;
+  appB.onBackground();
+  ok("PLAYING oculto: pasa a PAUSED", appB.state === PAUSED);
+  ok("PLAYING oculto: guardó la partida", storeB.exists("slot1.json"));
+}
+
+console.log("== autosave periódico en PLAYING (D-059) ==");
+{
+  const storeC = new MemoryStorage();
+  const appC = new GameApp({ storage: storeC, font, debug: true });
+  appC.resize(540, 960);
+  appC.state = PLAYING;
+  appC.runActive = true;
+  // Lejos de la boca de atraque para que el frame no dispare el dock auto.
+  appC.world.ship.pos.set(appC.world.station.pos.x, appC.world.station.pos.y + 2000);
+  appC.renderFrame(1 / 60);
+  ok("renderFrame alimenta el autosave", appC.autosaveTimer > 0);
+  for (let i = 0; i < 44; i++) appC._autosave(1);
+  ok("sin guardado antes del intervalo", !storeC.exists("slot1.json"));
+  appC._autosave(1);
+  ok("autosave guarda al cruzar los 45 s", storeC.exists("slot1.json"));
+  ok("el temporizador se reinicia tras guardar", appC.autosaveTimer === 0);
+}
+
 console.log("== telemetría acumulada ==");
 {
   const events = window.__TELEMETRY?.events ?? [];

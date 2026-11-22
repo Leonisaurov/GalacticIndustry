@@ -85,6 +85,12 @@ export const GameState = Object.freeze({
 const MIN_W = 480;
 const MIN_H = 800;
 
+/** Autosave periódico del port (D-059, S-155): segundos entre guardados
+ *  automáticos en PLAYING. Desviación del 1:1 aprobada por el usuario: el
+ *  APK solo guarda en transiciones, pero el navegador/WebView puede morir
+ *  sin evento. saveRun() medido en ~1.2 ms: imperceptible. */
+const AUTOSAVE_INTERVAL = 45;
+
 const smoothstep = (t) => t * t * (3 - 2 * t);
 const lerpAngle = (from, to, alpha) => {
   const diff = ((to - from + 540) % 360) - 180;
@@ -171,6 +177,7 @@ export class GameApp {
     this.pullTo = new Vector2(0, 0);
     this._worldTouchScratch = new Vector2(0, 0);
     this.telemetryTimer = 0;
+    this.autosaveTimer = 0;
     this.lastState = -1;
     this.interiorManagement = false;
     this.interiorService = false;
@@ -433,6 +440,28 @@ export class GameApp {
     if (avatar != null && (this.state === INTERIOR || this.interiorManagement)) {
       this.session.saveAvatar(avatar, true);
     }
+  }
+
+  /** Autosave periódico en PLAYING (D-059): saveRun() ya filtra
+   *  runActive/partida terminada, así que llamarlo es seguro aquí. */
+  _autosave(dt) {
+    this.autosaveTimer += dt;
+    if (this.autosaveTimer < AUTOSAVE_INTERVAL) return;
+    this.autosaveTimer = 0;
+    this.saveRun();
+    this.logEvent("{\"event\":\"autosave\"}");
+  }
+
+  /** La plataforma oculta la pestaña/app (equivalente de libGDX pause()).
+   *  Paridad con MyGame.pause(): guarda SIEMPRE y solo pasa a PAUSED desde
+   *  PLAYING; en INTERIOR/MAP/etc. el estado se conserva y el guardado se
+   *  hace igualmente. */
+  onBackground() {
+    if (this.state === PLAYING) {
+      this.resetControls();
+      this.state = PAUSED;
+    }
+    this.saveRun();
   }
 
   clearRun() {
@@ -906,6 +935,9 @@ export class GameApp {
   // ---------- PLAYING ----------
 
   _updatePlaying(dt) {
+    // Autosave periódico (D-059): acumula también en frames que terminan en
+    // return temprano (dock auto, botones), antes de cualquier rama.
+    this._autosave(dt);
     // Entrada automática por la boca de atraque
     if (this._isDockAuto()) {
       this.resetControls();
