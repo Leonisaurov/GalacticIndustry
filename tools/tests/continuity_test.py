@@ -960,6 +960,49 @@ class ContinuityTest(unittest.TestCase):
         self.assertEqual(text.returncode, 0, text.stderr)
         self.assertIn("Harness:", text.stdout)
         self.assertIn("Proxima accion:", text.stdout)
+        # S-154: doctor informa del arbol git. El sandbox no tiene .git,
+        # asi que la senal debe degradarse a N/D sin romper el diagnostico.
+        self.assertIn("gitArbol", data)
+        self.assertEqual(data["gitArbol"]["estado"], "ND")
+        self.assertIn("Arbol git:", text.stdout)
+
+    # S2. Doctor ve el arbol git: LIMPIO tras commit, SUCIO con cambios ------
+    def test_s2_doctor_reports_git_tree_state(self) -> None:
+        git = ["git", "-C", str(self.root)]
+        subprocess.run(git + ["init", "-q"], check=True, capture_output=True)
+        subprocess.run(
+            git + ["-c", "user.email=gi@test", "-c", "user.name=GI", "add", "-A"],
+            check=True, capture_output=True,
+        )
+        subprocess.run(
+            git + ["-c", "user.email=gi@test", "-c", "user.name=GI",
+                   "commit", "-q", "-m", "sandbox"],
+            check=True, capture_output=True,
+        )
+        clean = self.run_continuity("doctor", "--json")
+        self.assertEqual(clean.returncode, 0, clean.stderr)
+        data = json.loads(clean.stdout)
+        self.assertEqual(data["gitArbol"]["estado"], "LIMPIO")
+        self.assertEqual(data["gitArbol"]["archivos"], 0)
+        # El aviso solo aparece con el arbol sucio.
+        self.assertNotIn("Arbol git", "\n".join(data["avisos"]))
+        dirty_marker = self.root / "docs" / "sessions" / "S-900.md"
+        dirty_marker.write_text("# S-900 (sandbox)\n", encoding="utf-8")
+        dirty = self.run_continuity("doctor", "--json")
+        self.assertEqual(dirty.returncode, 0, dirty.stderr)
+        data = json.loads(dirty.stdout)
+        self.assertEqual(data["estado"], "AVISOS")
+        self.assertEqual(data["gitArbol"]["estado"], "SUCIO")
+        self.assertTrue(
+            any(p.endswith("S-900.md") for p in data["gitArbol"]["muestra"]),
+            data["gitArbol"]["muestra"],
+        )
+        self.assertTrue(
+            any("Arbol git" in aviso for aviso in data["avisos"]),
+            data["avisos"],
+        )
+        text = self.run_continuity("doctor")
+        self.assertIn("Arbol git: SUCIO (", text.stdout)
 
     # T. Doctor falla si los derivados no coinciden ------------------------
     def test_t_doctor_fails_on_stale_derived(self) -> None:

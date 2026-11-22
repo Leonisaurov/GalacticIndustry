@@ -776,6 +776,33 @@ def status(base: Path | None = None, as_json: bool = False) -> dict:
     return data
 
 
+def _git_arbol(base: Path) -> dict:
+    """Estado del arbol de trabajo git: LIMPIO, SUCIO o N/D (sin repositorio).
+
+    S-154: doctor era ciego al commit pendiente (el tracker puede estar al
+    100% con el trabajo aun en el arbol); esta señal lo hace visible.
+    """
+    try:
+        result = subprocess.run(
+            ["git", "status", "--porcelain"],
+            cwd=str(base),
+            capture_output=True,
+            text=True,
+            timeout=10.0,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return {"estado": "ND", "archivos": 0, "muestra": []}
+    if result.returncode != 0:
+        return {"estado": "ND", "archivos": 0, "muestra": []}
+    files = [line[3:].strip().strip('"') for line in result.stdout.splitlines() if line.strip()]
+    return {
+        "estado": "SUCIO" if files else "LIMPIO",
+        "archivos": len(files),
+        "muestra": files[:5],
+    }
+
+
 def doctor(base: Path | None = None, as_json: bool = False) -> int:
     """Diagnostico unico del harness: tracker, derivados, sesiones y accion."""
     base = Path(base or root()).resolve()
@@ -796,6 +823,14 @@ def doctor(base: Path | None = None, as_json: bool = False) -> int:
     if check.returncode != 0:
         detail = (check.stderr or check.stdout).strip()
         errors.append("derivados: " + (detail or f"--check salio con {check.returncode}"))
+
+    git_arbol = _git_arbol(base)
+    if git_arbol["estado"] == "SUCIO":
+        muestra = ", ".join(git_arbol["muestra"])
+        extra = " y otros" if git_arbol["archivos"] > len(git_arbol["muestra"]) else ""
+        warnings.append(
+            f"Arbol git con {git_arbol['archivos']} archivo(s) sin commit: {muestra}{extra}."
+        )
 
     # Incluye los avisos del validador (por ejemplo, tareas completadas sin
     # contexto declarado) aunque --check haya pasado: no bloquean, pero doctor
@@ -834,6 +869,7 @@ def doctor(base: Path | None = None, as_json: bool = False) -> int:
             "actualizaciones": len(tracker.get("updates", [])),
         },
         "derivados": "ERROR" if any(e.startswith("derivados:") for e in errors) else "OK",
+        "gitArbol": git_arbol,
         "sesionesAbiertas": abiertas,
         "propuestasPendientes": [
             {
@@ -859,6 +895,12 @@ def doctor(base: Path | None = None, as_json: bool = False) -> int:
             f"{data['tracker']['tareas']} tareas · {data['tracker']['actualizaciones']} actualizaciones"
         )
         print(f"Derivados: {data['derivados']}")
+        if git_arbol["estado"] == "SUCIO":
+            print(f"Arbol git: SUCIO ({git_arbol['archivos']} archivo(s) sin commit)")
+        elif git_arbol["estado"] == "LIMPIO":
+            print("Arbol git: LIMPIO")
+        else:
+            print("Arbol git: N/D (sin repositorio)")
         if abiertas:
             for session in abiertas:
                 extra = " (sin tarea activa)" if session["sinTarea"] else ""
