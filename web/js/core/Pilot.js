@@ -56,12 +56,6 @@ export class Pilot {
 
   incapacitated() { return this.status === STATUS.INCAPACITATED; }
 
-  o2AlertLevel() {
-    const fraction = this.oxygenFraction();
-    if (fraction <= O2_CRITICAL_FRACTION) return 2;
-    return fraction <= O2_WARN_FRACTION ? 1 : 0;
-  }
-
   refillOxygen() {
     this.oxygen = this.o2Max;
     this.oxygenGrace = O2_GRACE_SECONDS;
