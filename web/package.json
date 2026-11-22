@@ -11,6 +11,7 @@
     "smoke": "node test/smoke.js",
     "zoom": "node test/zoom_cdp.mjs",
     "pwa": "node test/pwa_offline_cdp.mjs",
+    "config": "node test/save_config_cdp.mjs",
     "test:clean": "./test/kill_test_env.sh"
   }
 }

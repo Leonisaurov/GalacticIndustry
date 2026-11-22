@@ -199,8 +199,8 @@ export class GameApp {
     this.lastCargoUnits = 0;
     this.alarmWas = false;
     this.debug = debug;
-    // Configuración en PAUSA (R-001, UPD-020): modo ajuste de zoom y toggle
-    // de pantalla completa (el botón HTML queda oculto).
+    // Ajuste de zoom (R-001, UPD-020) y pantalla completa, alojados en CONFIG
+    // desde S-160 (D-058); el botón HTML ⛶ queda oculto.
     this.zoomConfigContext = "exterior";
     this.zoomConfigReturn = PAUSED;
     this.fullscreenPreferred = typeof document !== "undefined"
@@ -328,8 +328,6 @@ export class GameApp {
       bw * 0.9, 46 * u);
     this.btnDock = new Button("ACOPLAR", cx + bw * 0.05, h * 0.38,
       bw * 0.9, 46 * u);
-    this.btnUndock = new Button("DESPEGAR", cx + bw * 0.05, h * 0.30,
-      bw * 0.9, 46 * u);
     this.btnRescue = new Button("PEDIR RESCATE", cx + bw * 0.05, h * 0.46,
       bw * 0.9, 46 * u);
     const navZoneL = this.gameInput.joyCx + this.gameInput.joyR * 1.1;
@@ -343,11 +341,6 @@ export class GameApp {
     // Zoom acotado (UPD-018): acercar/alejar el mundo con +/- (no existe en el APK).
     this.btnZoomIn = new Button("", w - pad - 54 * u, h * 0.5 + 8 * u, 54 * u, 54 * u);
     this.btnZoomOut = new Button("", w - pad - 54 * u, h * 0.5 - 62 * u, 54 * u, 54 * u);
-
-    // Botón contextual del interior
-    const interiorW = Math.min(w * 0.62, 300 * u);
-    this.btnInteriorAction = new Button("", (w - interiorW) * 0.5, pad + 18 * u,
-      interiorW, 52 * u);
 
     this.gameInput.layout(w, h, u, this.btnThrust.bounds);
     this.intro.layout(w, h, Gdx.graphics.getWidth(), Gdx.graphics.getHeight(),

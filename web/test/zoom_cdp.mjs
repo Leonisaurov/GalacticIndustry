@@ -1,7 +1,7 @@
 // Verificación E2E del ajuste de zoom del port web (UPD-020, refinamiento
 // R-001): el HUD ya no muestra +/- ni pantalla completa; el ajuste vive en
-// PAUSA / Configuraciones («ZOOM») con el juego visible (exterior) o en la
-// barra superior del interior. Conduce la build en Chromium headless.
+// CONFIGURACIONES (al que se llega desde PAUSA, D-058) con el juego visible
+// (exterior) o en la barra superior del interior. Conduce en Chromium headless.
 // Autocontenido y autolimpieza (UPD-019): arranca su propio servidor en
 // :8332 y mata Chromium y el servidor al terminar, pase lo que pase.
 // Uso: node web/test/zoom_cdp.mjs  (sin procesos colgados)
@@ -107,7 +107,7 @@ async function main() {
   await send("Runtime.enable");
   await send("Page.navigate", { url: URL_GAME });
   await sleep(8000);
-  console.log("== zoom exterior (PAUSA → ZOOM, R-001) ==");
+  console.log("== zoom exterior (PAUSA → CONFIG → ZOOM, R-001) ==");
 
   // Coloca el juego en PLAYING con la nave más barata (como `?shot=play`).
   await evalJs(`(() => {
@@ -157,14 +157,18 @@ async function main() {
   ok("HUD sin zoom: tocar la posición antigua no acerca",
     (await evalJs("window.__APP.userZoom")) === 1);
 
-  // 2) Abrir PAUSA y tocar ZOOM → modo ajuste (state 17).
+  // 2) Abrir PAUSA → CONFIGURACIONES → ZOOM → modo ajuste (state 17).
   await tapBounds("window.__APP.btnPause.bounds");
   await sleep(150);
   ok("PAUSA abierta (state=2)", (await evalJs("window.__APP.state")) === 2);
+  await tapBounds("window.__APP.btnConfig.bounds");
+  await sleep(150);
+  ok("PAUSA → CONFIG (state=18)", (await evalJs("window.__APP.state")) === 18);
   await tapBounds("window.__APP.btnZoom.bounds");
   await sleep(150);
-  ok("PAUSA → ZOOM entra en ZOOM_CONFIG (state=17)",
-    (await evalJs("window.__APP.state")) === 17);
+  ok("CONFIG → ZOOM entra en ZOOM_CONFIG (state=17)",
+    (await evalJs("window.__APP.state")) === 17
+    && (await evalJs("window.__APP.zoomConfigReturn")) === 18);
 
   // 3) En el modo ajuste, +/- responden y nada más: tocar donde antes estaba
   //    el botón de pausa no hace nada.
@@ -183,10 +187,13 @@ async function main() {
   ok("el toque fuera de +/- ACEPTAR no sale del ajuste (state=17)",
     (await evalJs("window.__APP.state")) === 17);
 
-  // 4) ACEPTAR devuelve al menú de configuraciones (PAUSA).
+  // 4) ACEPTAR devuelve a CONFIGURACIONES; VOLVER a PAUSA; CONTINUAR al juego.
   await tapBounds("window.__APP.btnZoomAccept.bounds");
   await sleep(150);
-  ok("ACEPTAR vuelve a PAUSA (state=2)", (await evalJs("window.__APP.state")) === 2);
+  ok("ACEPTAR vuelve a CONFIG (state=18)", (await evalJs("window.__APP.state")) === 18);
+  await tapBounds("window.__APP.btnConfigBack.bounds");
+  await sleep(150);
+  ok("VOLVER vuelve a PAUSA (state=2)", (await evalJs("window.__APP.state")) === 2);
   await tapBounds("window.__APP.btnResume.bounds");
   await sleep(150);
   ok("CONTINUAR vuelve a PLAYING (state=1)", (await evalJs("window.__APP.state")) === 1);
