@@ -1113,6 +1113,17 @@ export class GameApp {
       return;
     }
 
+    // Atajos de depuración T/Y (MyGame.java:1986-1990): con el flag debug,
+    // viajan al sector siguiente/anterior. debugWarp() ya exige ese flag.
+    const warp = this.gameInput.debugWarp();
+    if (warp != null) {
+      this.resetControls();
+      this.travelTo(warp === "next"
+        ? TravelService.nextSectorId(this.session)
+        : TravelService.previousSectorId(this.session));
+      return;
+    }
+
     if (this.tapped(this.btnPause)) {
       this.resetControls();
       this.state = PAUSED;

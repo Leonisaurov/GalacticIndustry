@@ -385,6 +385,48 @@ console.log("== mejoras compradas con partida activa afectan a la nave viva ==")
   ok("la bodega crece con la partida activa", ship.cargo.capacity() > cap0);
 }
 
+console.log("== atajos de debug T/Y viajan de sector (MyGame 1986-1990) ==");
+{
+  const appK = new GameApp({ storage: new MemoryStorage(), font, debug: true });
+  appK.resize(540, 960);
+  appK.startRun();
+  const market = appK.session.shipMarket;
+  let idx = 0;
+  for (let i = 1; i < market.size(); i++) {
+    if (market.offer(i).spec.price < market.offer(idx).spec.price) idx = i;
+  }
+  appK.purchaseShip(market.offer(idx), 60, []);
+  appK.state = PLAYING;
+  appK.runActive = true;
+  appK.layout();
+  const from = appK.session.currentSector.id;
+  const nextId = TravelService.nextSectorId(appK.session);
+  // El viaje warp exige motor de nivel 1 y sector descubierto.
+  appK.upgrades.addCoins(100000);
+  appK.upgrades.buy(Upgrades.MOTOR);
+  appK.applyUpgradeToRun(Upgrades.MOTOR);
+  appK.session.universe.discover(nextId);
+  appK.world.ship.docked = false;
+  appK.world.ship.fuel = 99999;
+  appK.world.ship.capacitor.energy = 99999;
+  Gdx.finishFrame();
+  fireKey("KeyT");
+  appK.renderFrame(1 / 60);
+  ok("T viaja al sector siguiente",
+    nextId != null && nextId !== from && appK.session.currentSector.id === nextId);
+
+  const backId = TravelService.previousSectorId(appK.session);
+  appK.session.universe.discover(backId);
+  appK.world.ship.docked = false;
+  appK.world.ship.fuel = 99999;
+  appK.world.ship.capacitor.energy = 99999;
+  Gdx.finishFrame();
+  fireKey("KeyY");
+  appK.renderFrame(1 / 60);
+  ok("Y vuelve al sector anterior",
+    backId != null && appK.session.currentSector.id === backId);
+}
+
 console.log("== telemetría acumulada ==");
 {
   const events = window.__TELEMETRY?.events ?? [];
