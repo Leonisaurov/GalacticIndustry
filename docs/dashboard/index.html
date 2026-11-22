@@ -498,8 +498,8 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-22T15:17:07-06:00",
-    "lastSessionId": "S-153",
+    "lastUpdated": "2026-11-22T15:39:41-06:00",
+    "lastSessionId": "S-160",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
       "result": "OK",
@@ -12054,6 +12054,39 @@
       "outcome": "COMPLETADO",
       "notes": "Sin cambios ajenos. Restan AgentRoster/AgentBrain y StationTraffic por contrastar a fondo (ambientales, sin impacto en guardado ni economia).",
       "document": "docs/sessions/S-159.md"
+    },
+    {
+      "id": "S-160",
+      "date": "2026-11-22T15:21:01-06:00",
+      "agent": "codebuddy/hy3",
+      "title": "Profundidad 7: auditoria de implementaciones falsas y verificacion funcional",
+      "summary": "Auditadas implementaciones falsas del port web: accesibilidad sin efecto (arreglada con TDD) y D-050 solo en storage (cableada en UI). Añadida pantalla CONFIG (D-058) con ajustes y exportar/importar, y 3 suites de prueba funcional.",
+      "tasks": [],
+      "files": [
+        "web/js/app/GameApp.js",
+        "web/js/main.js",
+        "web/js/render/OverlayRenderer.js",
+        "web/js/ui/GameState.js",
+        "web/js/save/DomSaveBridge.js",
+        "web/test/accessibility_sync_test.js",
+        "web/test/save_export_import_test.js",
+        "web/test/dom_save_bridge_test.js",
+        "web/test/screens_smoke_test.js",
+        "web/test/run_tests.mjs",
+        "docs/DECISIONS.md",
+        "docs/systems/web.md",
+        "docs/sessions/S-160.md"
+      ],
+      "tests": [
+        "web: node test/run_tests.mjs (31 suites, 0 fallos)",
+        "web: node test/accessibility_sync_test.js (8 aserciones, OK)",
+        "web: node test/save_export_import_test.js (32 aserciones, OK)",
+        "web: node test/dom_save_bridge_test.js (17 aserciones, OK)",
+        "node --check en 5 modulos JS tocados (OK)"
+      ],
+      "outcome": "COMPLETADO",
+      "notes": "Sin cambios ajenos. Pendientes las confirmaciones fisicas del usuario en telefono (brujula, 5 SFX, audio al ocultar app, compra de DEPOSITO con partida activa). Sin publicacion (D-051).",
+      "document": "docs/sessions/S-160.md"
     }
   ],
   "issues": [
@@ -26501,7 +26534,7 @@
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-22T15:17:07-06:00",
+  "derivadoDe": "2026-11-22T15:39:41-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -26643,7 +26676,7 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-22T15:17:07-06:00",
+    "fecha": "2026-11-22T15:39:41-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"

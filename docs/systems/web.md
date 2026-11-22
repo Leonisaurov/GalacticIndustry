@@ -7,9 +7,9 @@
 | Estado | **Implementado** |
 | Código | `web/js/gdx/` (gdx-mini), `web/js/core/`, `web/js/render/`, `web/js/ui/`, `web/js/screens/`, `web/js/app/`, `web/js/input/`, `web/js/audio/`, `web/js/save/`, `web/js/shell/`; tablero T40: `docs/dashboard/` (sección «Tablero de propuestas y referencias» + `resources.js`) |
 | Documentación | `docs/updates/UPD-015.md` (**plan único del port web**, consolidación S-150), `docs/reports/UPD-015-T35-paridad-visual.md`, `web/README.md`, `docs/sessions/S-121.md` (tablero T40) |
-| Decisiones | D-049 (web prioritaria, back-port fuera de alcance), D-050 (exportar/importar), D-051 (surge.sh, solo con autorización), D-052 (PWA/offline al final), D-055 (PWA retirada en estabilización), D-056 (ATRAQUE AUTO por defecto), D-057 (desviaciones del 1:1: atraque estable y zoom acotado), D-058 («Configuraciones» propia: APLAZADA), D-059 (autosave periódico en el port), D-054 (portrait-only), D-015 (identidad visual industrial) |
+| Decisiones | D-049 (web prioritaria, back-port fuera de alcance), D-050 (exportar/importar), D-051 (surge.sh, solo con autorización), D-052 (PWA/offline al final), D-055 (PWA retirada en estabilización), D-056 (ATRAQUE AUTO por defecto), D-057 (desviaciones del 1:1: atraque estable y zoom acotado), D-058 («Configuraciones» propia: APLICADA en S-160), D-059 (autosave periódico en el port), D-054 (portrait-only), D-015 (identidad visual industrial) |
 | Tareas | Plan único del port web (`UPD-015`, S-150): **COMPLETADA** (S-153, 2026-11-19); port T01…T41 y lotes del port integrados (UPD-016…020 retirados del tracker en S-151, a petición del usuario); validación del usuario cerrada (antiguas UPD-016-T09/UPD-017-T05). Zooms persistidos en v3: UPD-015-T42/T43 (S-153) |
-| Pruebas | `web/selftest/selftest.js` (607), `web/test/smoke.js`, `npm test` (28 suites), `web/test/autopilot_test.js`, `web/test/reference/` (37 refs), paridad visual `web/test/shots/`, dispositivo Android SM-G781U |
+| Pruebas | `web/selftest/selftest.js` (607), `web/test/smoke.js`, `npm test` (31 suites), `web/test/autopilot_test.js`, `web/test/reference/` (37 refs), paridad visual `web/test/shots/`, dispositivo Android SM-G781U |
 
 ## 1. Descripción
 
@@ -65,14 +65,14 @@ juego.
 ## 5. Decisiones aplicables
 
 - **D-049**: la web es la plataforma de refinamiento prioritaria; el back-port a Android se planificará aparte.
-- **D-050**: exportar/importar guardado; hosting estático surge.sh.
+- **D-050**: exportar/importar guardado; hosting estático surge.sh. El storage existía desde UPD-015, pero el cableado de la UI llegó en S-160: botones EXPORTAR SAVE / IMPORTAR SAVE en CONFIGURACIONES; el puente DOM vive en `web/js/save/DomSaveBridge.js` y GameApp sigue puro para node.
 - **D-051**: deploy surge.sh solo con autorización explícita; nunca sin ella.
 - **D-052**: PWA/offline como mejora final; implementado (T39), y retirado temporalmente durante la estabilización (**D-055**).
-- **D-054**: portrait-only en web; única concesión es pantalla completa (visible solo en el panel de PAUSA desde S-149).
+- **D-054**: portrait-only en web; única concesión es pantalla completa (visible en CONFIGURACIONES desde S-160; antes en el panel de PAUSA desde S-149).
 - **D-055**: PWA/service worker como kill-switch durante la estabilización; restaurar cache-first al cerrar (ver el plan único, §14.6).
 - **D-056**: toda compra de nave instala ATRAQUE AUTO gratis (S-127).
 - **D-057**: desviaciones del 1:1 solo en web: atraque estable (retrofrenada, S-133) y zoom acotado exterior/interior; máximo igualado a la vista normal (S-143).
-- **D-058**: sección propia de «Configuraciones» **APLAZADA** (S-149); por ahora viven en el panel de PAUSA.
+- **D-058**: sección propia de «Configuraciones» **APLICADA** (S-160): estado `CONFIG` (18) al que lleva PAUSA; la pausa solo navega (CONTINUAR / MENU / CONFIGURACION) y los ajustes + exportar/importar viven en CONFIG. Estuvo aplazada en S-149.
 - **D-015**: identidad visual industrial (grafito/acero/ámbar/cian); idéntica al APK.
 
 ## 6. Tareas relacionadas
@@ -82,7 +82,7 @@ juego.
 ## 7. Pruebas existentes
 
 - `node web/selftest/selftest.js` — 607 aserciones, TODO OK (Random bit-exact vs JVM verificado).
-- `node web/test/run_tests.mjs` (`npm test`) — 28 suites sin red ni navegador.
+- `node web/test/run_tests.mjs` (`npm test`) — 31 suites sin red ni navegador. Añadidas en S-160: `accessibility_sync_test.js` (banderas de accesibilidad), `save_export_import_test.js` (D-050 sobre el slot real) y `dom_save_bridge_test.js` (puente DOM con stubs).
 - `node web/test/smoke.js` — humo E2E en navegador (Chromium headless): menú → intro → interior → compra → vuelo → muerte.
 - `node web/test/random_test.js` — identidad bit a bit con `java.util.Random`.
 - `node web/test/pwa_offline_cdp.mjs` — verifica el kill-switch: sin registro SW ni cachés tras la primera visita (D-055).

@@ -6,8 +6,8 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-22T15:17:07-06:00 |
-| Última sesión registrada | S-153 |
+| Última actualización | 2026-11-22T15:39:41-06:00 |
+| Última sesión registrada | S-160 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
 | Próxima tarea disponible | Ninguna |
@@ -51,9 +51,9 @@
 
 ## Últimas sesiones
 
+- `S-160` · 2026-11-22T15:21:01-06:00 · Profundidad 7: auditoria de implementaciones falsas y verificacion funcional · [registro](sessions/S-160.md)
 - `S-159` · 2026-11-22T15:16:35-06:00 · Profundidad 6: misiones, deuda, soporte vital, mercados y sectores contrastados; duplicacion o2AlertLevel eliminada · [registro](sessions/S-159.md)
 - `S-158` · 2026-11-22T15:10:13-06:00 · Integridad web: mejoras de nivel compradas con partida activa no afectaban a la nave viva (applyUpgradeToRun vacio) · [registro](sessions/S-158.md)
-- `S-157` · 2026-11-22T14:58:00-06:00 · Armonia web: audio pausado al ocultar pestana (paridad plataforma) y teclas clavadas al perder foco · [registro](sessions/S-157.md)
 
 ## Referencias
 
