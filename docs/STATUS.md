@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-22T14:34:14-06:00 |
+| Última actualización | 2026-11-22T15:00:56-06:00 |
 | Última sesión registrada | S-153 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
@@ -51,9 +51,9 @@
 
 ## Últimas sesiones
 
+- `S-157` · 2026-11-22T14:58:00-06:00 · Armonia web: audio pausado al ocultar pestana (paridad plataforma) y teclas clavadas al perder foco · [registro](sessions/S-157.md)
 - `S-156` · 2026-11-22T14:26:32-06:00 · Coherencia web: cadena del HUD de navegacion rota, 4 SFX sin cablear y limpieza de huertos · [registro](sessions/S-156.md)
 - `S-155` · 2026-11-22T14:05:06-06:00 · Defectos web S-155: bucle de error en main.js, paridad de pausa en background y autosave periódico · [registro](sessions/S-155.md)
-- `S-154` · 2026-11-22T13:38:45-06:00 · Diagnostico y mejoras de continuidad: commit del arbol, senal git en doctor, politica de cierre y ZoomLimits · [registro](sessions/S-154.md)
 
 ## Referencias
 

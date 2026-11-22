@@ -4,7 +4,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-22T14:34:14-06:00",
+    "lastUpdated": "2026-11-22T15:00:56-06:00",
     "lastSessionId": "S-153",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -11485,6 +11485,35 @@
       "outcome": "COMPLETADO",
       "notes": "Sin decisión nueva: son restauraciones de paridad Java, no desviaciones. Pendiente de dispositivo real: verificar brújula dibujada y SFX audibles. Depuraciones intermedias documentadas en la sesión (saldo para NAVIGATION, bug de nombres crudos SFX, orden de limpieza del array de captura).",
       "document": "docs/sessions/S-156.md"
+    },
+    {
+      "id": "S-157",
+      "date": "2026-11-22T14:58:00-06:00",
+      "agent": "CodeBuddy/GLM-5.3-Flash",
+      "title": "Armonia web: audio pausado al ocultar pestana (paridad plataforma) y teclas clavadas al perder foco",
+      "summary": "Auditoria interna de armonia (4a pasada): contrastes nuevos de simetria economica, rescate, estados y entrada. Dos defectos reales corregidos: (1) el audio (motor y musica) seguia sonando con la pestana oculta porque rAF detenido no llega a setEngine(false) y el navegador no pausa el audio por si solo — fix AudioService.onBackground/onForeground con paridad de plataforma libGDX Android, cableado en GameApp y visibilitychange; (2) teclas clavadas al perder el foco de la ventana (alt-tab) — fix window.blur que limpia _keyDown/_justKey en Gdx. Descartados con evidencia: pointercancel ya cubierto, handleBack completo en 17 estados, paridad de combustible inicial y umbral de rescate, simetria TradeService, zoom seguro en guardados v1/v2. Suites audio/input extendidas (+12 aserciones) y 28/28 en verde.",
+      "tasks": [],
+      "files": [
+        "web/js/audio/AudioService.js",
+        "web/js/app/GameApp.js",
+        "web/js/main.js",
+        "web/js/gdx/Gdx.js",
+        "web/test/audio_test.js",
+        "web/test/input_test.js",
+        "docs/systems/web.md",
+        "docs/sessions/S-157.md"
+      ],
+      "tests": [
+        "cd web && node test/audio_test.js → TODOS EN VERDE (+9 aserciones)",
+        "cd web && node test/input_test.js → TODOS EN VERDE (+3 aserciones)",
+        "cd web && node test/run_tests.mjs → 28 suites ok, 0 fallidas (selftest 607)",
+        "python3 tools/sync-dashboard.py --check → OK",
+        "python3 tools/check-docs.py → OK",
+        "python3 tools/continuity.py doctor → Arbol git: LIMPIO"
+      ],
+      "outcome": "COMPLETADO",
+      "notes": "Sin cambios ajenos. Pendiente de verificacion en telefono: cortar audio al ocultar la app y restituir la musica al volver.",
+      "document": "docs/sessions/S-157.md"
     }
   ],
   "issues": [
