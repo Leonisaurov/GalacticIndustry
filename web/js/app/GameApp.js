@@ -47,6 +47,8 @@ import { StationManagementScreen } from "../screens/StationManagementScreen.js";
 import { GameInput } from "../input/GameInput.js";
 import { AudioService, Sfx } from "../audio/AudioService.js";
 import { SaveService, LoadStatus } from "../save/SaveService.js";
+import { SaveStore } from "../save/SaveStore.js";
+import { validate } from "../save/SaveCodec.js";
 import { BrowserStorage, MemoryStorage } from "../save/Storage.js";
 import { GlyphLayout } from "../gdx/GlyphLayout.js";
 import { PlayerProfile } from "../core/PlayerProfile.js";
@@ -76,11 +78,14 @@ export const PULL_OUT = 16;
 /** Modo ajuste de zoom del contexto actual (R-001 del UPD-020, S-149):
  *  se ve el juego con solo los botones +/- y un ACEPTAR. */
 export const ZOOM_CONFIG = 17;
+/** Pantalla propia de Configuraciones (D-058, S-160): la pausa lleva aquí y
+ *  aquí viven los ajustes (audio, accesibilidad, pantalla, zoom, guardado). */
+export const CONFIG = 18;
 
 export const GameState = Object.freeze({
   MENU, PLAYING, PAUSED, OVER, DYING, DOCKED, MARKET, MAP,
   INTERIOR, RADAR, LOCAL_MAP, EQUIPMENT, DEALER, INTRO, PULL_IN, PULL_OUT,
-  ZOOM_CONFIG,
+  ZOOM_CONFIG, CONFIG,
 });
 
 const MIN_W = 480;
@@ -162,9 +167,13 @@ export class GameApp {
     this.world.immortal = false;
 
     // --- guardado (1:1 Slot + .bak; slots: partida, mundo legado) ---
-    this.saves = new SaveService(storage ?? new BrowserStorage(), this.upgrades);
-    this.legacySaves = new SaveService(storage ?? new BrowserStorage(), this.upgrades,
+    // SaveStore comparte el MISMO storage que SaveService: exportar/importar
+    // (D-050) operate sobre el slot real, no sobre una copia desconectada.
+    const saveStorage = storage ?? new BrowserStorage();
+    this.saves = new SaveService(saveStorage, this.upgrades);
+    this.legacySaves = new SaveService(saveStorage, this.upgrades,
       SaveService.LEGACY_SLOT);
+    this.saveStore = new SaveStore(saveStorage);
 
     // --- estado ---
     this.state = MENU;
@@ -269,31 +278,39 @@ export class GameApp {
     const menuCy = h * 0.33;
     this.btnPlay = new Button(this.runActive ? "CONTINUAR" : "JUGAR", cx, menuCy, bw, bh);
 
-    // Pausa: panel centrado (Configuraciones por ahora; D-058 propondrá una
-    // sección propia). S-149: gana PANTALLA COMPLETA y ZOOM (R-001).
-    const pausePh = 560 * u;
+    // Pausa: SOLO navegación (D-058, S-160). Los ajustes viven en CONFIG.
+    const pausePh = 320 * u;
     const pausePy = (h - pausePh) * 0.5;
+    this.btnResume = new Button("CONTINUAR", cx, pausePy + 210 * u, bw, 56 * u);
+    this.btnMenu = new Button("MENU", cx, pausePy + 130 * u, bw, 52 * u);
+    this.btnConfig = new Button("CONFIGURACION", cx, pausePy + 58 * u, bw, 52 * u);
+
+    // Configuraciones: pantalla propia (D-058). Audio/accesibilidad/pantalla/
+    // zoom + exportar/importar (D-050). S-149 agrupó esto antes en la pausa.
+    const configPh = 680 * u;
+    const configPy = (h - configPh) * 0.5;
     const pauseMuted = this.audio != null && this.audio.muted();
     const musicMuted = this.audio != null && this.audio.musicMuted();
     const reduceFlash = this.upgrades.reduceFlash();
     const reduceMotion = this.upgrades.reduceMotion();
     const fullscreenOn = this.fullscreenPreferred === true;
-    this.btnResume = new Button("CONTINUAR", cx, pausePy + 384 * u, bw, 56 * u);
-    this.btnMenu = new Button("MENU", cx, pausePy + 318 * u, bw, 52 * u);
     this.btnMute = new Button(pauseMuted ? "SONIDO OFF" : "SONIDO ON",
-      cx, pausePy + 262 * u, bw, 44 * u);
+      cx, configPy + 560 * u, bw, 48 * u);
     this.btnMusic = new Button(musicMuted ? "MUSICA OFF" : "MUSICA ON",
-      cx, pausePy + 206 * u, bw, 44 * u);
+      cx, configPy + 500 * u, bw, 48 * u);
     const half = bw * 0.36;
     const pairW = half * 2 + 12 * u;
     const pairX = (w - pairW) * 0.5;
     this.btnReduceFlash = new Button(reduceFlash ? "MENOS FLASH  ON" : "MENOS FLASH  OFF",
-      pairX, pausePy + 158 * u, half, 36 * u);
+      pairX, configPy + 440 * u, half, 42 * u);
     this.btnReduceMotion = new Button(reduceMotion ? "MENOS MOVIM  ON" : "MENOS MOVIM  OFF",
-      pairX + half + 12 * u, pausePy + 158 * u, half, 36 * u);
+      pairX + half + 12 * u, configPy + 440 * u, half, 42 * u);
     this.btnFullscreen = new Button(fullscreenOn ? "PANTALLA COMPLETA  ON" : "PANTALLA COMPLETA  OFF",
-      cx, pausePy + 104 * u, bw, 44 * u);
-    this.btnZoom = new Button("ZOOM", cx, pausePy + 52 * u, bw, 44 * u);
+      cx, configPy + 382 * u, bw, 48 * u);
+    this.btnZoom = new Button("ZOOM", cx, configPy + 324 * u, bw, 48 * u);
+    this.btnExport = new Button("EXPORTAR SAVE", cx, configPy + 252 * u, bw, 48 * u);
+    this.btnImport = new Button("IMPORTAR SAVE", cx, configPy + 196 * u, bw, 48 * u);
+    this.btnConfigBack = new Button("VOLVER", cx, configPy + 120 * u, bw, 52 * u);
     // ACEPTAR del modo ajuste de zoom (R-001): fondo con el juego visible.
     this.btnZoomAccept = new Button("ACEPTAR", cx, 40 * u, bw, 56 * u);
 
@@ -621,6 +638,7 @@ export class GameApp {
     switch (this.state) {
       case PLAYING: this._updatePlaying(dt); break;
       case PAUSED: this._handlePause(); break;
+      case CONFIG: this._handleConfig(); break;
       case PULL_IN: this._updatePullIn(dt); break;
       case PULL_OUT: this._updatePullOut(dt); break;
       case DOCKED:
@@ -657,7 +675,7 @@ export class GameApp {
     if (this.state === INTERIOR
         || (this.state === ZOOM_CONFIG && this.zoomConfigContext === "interior")) {
       this.interiorScreen.draw(w, h);
-    } else if ([PLAYING, PAUSED, OVER, DYING, PULL_IN, PULL_OUT].includes(this.state)
+    } else if ([PLAYING, PAUSED, CONFIG, OVER, DYING, PULL_IN, PULL_OUT].includes(this.state)
         || (this.state === ZOOM_CONFIG && this.zoomConfigContext === "exterior")) {
       this._drawWorld();
     }
@@ -686,6 +704,23 @@ export class GameApp {
   }
 
   _handlePause() {
+    if (this.tapped(this.btnConfig)) {
+      // D-058/S-160: la pausa lleva a la pantalla propia de Configuraciones.
+      this.state = CONFIG;
+      this.resetControls();
+      this.layout();
+      return;
+    }
+    if (this.tapped(this.btnResume)) {
+      this.resumeGame();
+    } else if (this.tapped(this.btnMenu)) {
+      this.state = MENU;
+      this.saveRun();
+    }
+  }
+
+  /** Configuraciones (D-058): ajustes + exportar/importar del guardado (D-050). */
+  _handleConfig() {
     if (this.tapped(this.btnReduceFlash)) {
       this.upgrades.setReduceFlash(!this.upgrades.reduceFlash());
       this.resetControls();
@@ -707,19 +742,6 @@ export class GameApp {
       this.saveRun();
       return;
     }
-    if (this.tapped(this.btnFullscreen)) {
-      // Configuración: toggle de pantalla completa (botón HTML oculto; R-001).
-      this._toggleFullscreenPreferred();
-      this.resetControls();
-      this.layout();
-      return;
-    }
-    if (this.tapped(this.btnZoom)) {
-      // Configuración: ajustar el zoom del contexto (exterior, desde pausa).
-      this.resetControls();
-      this.enterZoomConfig("exterior");
-      return;
-    }
     if (this.tapped(this.btnMusic)) {
       this.audio.toggleMusicMuted();
       this.resetControls();
@@ -727,11 +749,93 @@ export class GameApp {
       this.saveRun();
       return;
     }
-    if (this.tapped(this.btnResume)) {
-      this.resumeGame();
-    } else if (this.tapped(this.btnMenu)) {
-      this.state = MENU;
-      this.saveRun();
+    if (this.tapped(this.btnFullscreen)) {
+      this._toggleFullscreenPreferred();
+      this.resetControls();
+      this.layout();
+      return;
+    }
+    if (this.tapped(this.btnZoom)) {
+      this.resetControls();
+      this.enterZoomConfig("exterior");
+      return;
+    }
+    if (this.tapped(this.btnExport)) {
+      this.exportSave();
+      this.resetControls();
+      return;
+    }
+    if (this.tapped(this.btnImport)) {
+      this.requestImportSave();
+      this.resetControls();
+      return;
+    }
+    if (this.tapped(this.btnConfigBack)) {
+      this.state = PAUSED;
+      this.resetControls();
+      this.layout();
+    }
+  }
+
+  /**
+   * D-050: descarga el slot activo como JSON. El puente DOM (Blob + <a>) se
+   * inyecta desde main.js como window.__exportSaveText para que GameApp siga
+   * siendo puro y testeable en node; sin puente solo registra telemetría.
+   */
+  exportSave() {
+    const raw = this.saveStore.loadRaw(SaveService.DEFAULT_SLOT, validate);
+    if (raw.raw == null) {
+      this.logEvent("{\"event\":\"save_export\",\"status\":\"NONE\"}");
+      return false;
+    }
+    const bridge = typeof window !== "undefined" ? window.__exportSaveText : null;
+    let ok = false;
+    if (typeof bridge === "function") {
+      try {
+        ok = bridge(raw.raw, "galacticindustry-slot1.json") !== false;
+      } catch (e) {
+        ok = false;
+      }
+    }
+    this.logEvent("{\"event\":\"save_export\",\"status\":\""
+      + (ok ? "OK" : "NO_BRIDGE") + "\",\"source\":\"" + raw.source + "\"}");
+    return ok;
+  }
+
+  /**
+   * D-050: valida e importa un texto de guardado, preservando el slot actual
+   * como .bak (SaveStore.importSlot) y recargando la partida al terminar.
+   * Devuelve true solo si el JSON era un guardado válido y se aplicó.
+   */
+  importSaveText(text) {
+    if (typeof text !== "string" || !validate(text)) {
+      this.logEvent("{\"event\":\"save_import\",\"status\":\"INVALID\"}");
+      return false;
+    }
+    const result = this.saveStore.importSlot(text, SaveService.DEFAULT_SLOT);
+    if (!result.ok) {
+      this.logEvent("{\"event\":\"save_import\",\"status\":\"" + result.status + "\"}");
+      return false;
+    }
+    this.loadRun();
+    this.resetControls();
+    this.state = PAUSED;
+    this.layout();
+    this.logEvent("{\"event\":\"save_import\",\"status\":\"IMPORTED\"}");
+    return true;
+  }
+
+  /** D-050: abre el selector de fichero inyectado por main.js. */
+  requestImportSave() {
+    const bridge = typeof window !== "undefined" ? window.__importSavePick : null;
+    if (typeof bridge === "function") {
+      try {
+        bridge((text) => this.importSaveText(text));
+      } catch (e) {
+        this.logEvent("{\"event\":\"save_import\",\"status\":\"NO_BRIDGE\"}");
+      }
+    } else {
+      this.logEvent("{\"event\":\"save_import\",\"status\":\"NO_BRIDGE\"}");
     }
   }
 
@@ -757,7 +861,10 @@ export class GameApp {
   /** Abre el modo ajuste de zoom del contexto dado ('exterior' | 'interior'). */
   enterZoomConfig(context) {
     this.zoomConfigContext = context === "interior" ? "interior" : "exterior";
-    this.zoomConfigReturn = this.zoomConfigContext === "interior" ? INTERIOR : PAUSED;
+    // Desde CONFIG se vuelve a CONFIG; desde el HUD de vuelo/interior, a su
+    // pantalla de origen (S-160: la pausa ya no aloja los ajustes).
+    this.zoomConfigReturn = this.state === CONFIG ? CONFIG
+      : this.zoomConfigContext === "interior" ? INTERIOR : PAUSED;
     this.state = ZOOM_CONFIG;
     this.resetControls();
     this.layout();
@@ -951,6 +1058,12 @@ export class GameApp {
   // ---------- PLAYING ----------
 
   _updatePlaying(dt) {
+    // Paridad con MyGame.updatePlaying (MyGame.java:1940-1941): los flags de
+    // accesibilidad se leen desde Visuals en el mundo (flash de muerte,
+    // temblor, techo alfa); sincronizarlos aquí hace que los toggles de PAUSA
+    // surtan efecto en los efectos, no solo en la etiqueta y el guardado.
+    Visuals.reduceFlash = this.upgrades.reduceFlash();
+    Visuals.reduceMotion = this.upgrades.reduceMotion();
     // Autosave periódico (D-059): acumula también en frames que terminan en
     // return temprano (dock auto, botones), antes de cualquier rama.
     this._autosave(dt);
@@ -1480,6 +1593,11 @@ export class GameApp {
       case PAUSED:
         this.resumeGame();
         break;
+      case CONFIG:
+        this.state = PAUSED;
+        this.resetControls();
+        this.layout();
+        break;
       case ZOOM_CONFIG:
         this.state = this.zoomConfigReturn;
         this.resetControls();
@@ -1757,7 +1875,7 @@ export class GameApp {
       return;
     }
 
-    // HUD de partida (PLAYING / PAUSED / OVER / PULL_IN / PULL_OUT)
+    // HUD de partida (PLAYING / PAUSED / CONFIG / OVER / PULL_IN / PULL_OUT)
     this.hud.state = state;
     this.hud.runActive = this.runActive;
     this.hud.time = this.time;
@@ -1812,6 +1930,8 @@ export class GameApp {
 
     if (state === PAUSED) {
       this.overlay.drawPause(w, h);
+    } else if (state === CONFIG) {
+      this.overlay.drawConfig(w, h);
     } else if (state === OVER) {
       this.overlay.drawOver(w, h);
     }

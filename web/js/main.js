@@ -6,6 +6,7 @@ import { BitmapFont, BitmapFontData } from "./gdx/BitmapFont.js";
 import { layoutCanvas, toggleFullscreen, suppressContextMenu, effectiveDpr } from "./shell/viewport.js";
 import { GameApp } from "./app/GameApp.js";
 import { MemoryStorage } from "./save/Storage.js";
+import { installSaveBridges } from "./save/DomSaveBridge.js";
 
 const canvas = document.getElementById("game");
 const fullscreenBtn = document.getElementById("fullscreen-btn");
@@ -84,6 +85,10 @@ function fail(message) {
   // DOM/CSS queda oculto (R-001, UPD-020). window.__toggleFullscreen es el
   // único puente que el juego conoce.
   window.__toggleFullscreen = () => toggleFullscreen(document);
+
+  // D-050 (S-160): GameApp sigue siendo puro (testeable en node); el puente
+  // DOM que descarga el slot y abre el selector JSON se instala aquí.
+  installSaveBridges(window, document);
   document.addEventListener("fullscreenchange", () => {
     if (fullscreenBtn) {
       fullscreenBtn.textContent = document.fullscreenElement ? "✕" : "⛶";

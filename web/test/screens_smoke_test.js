@@ -75,12 +75,16 @@ const game = {
   btnPlay: new Button("CONTINUAR", 140, 100, 260, 72),
   btnResume: new Button("REANUDAR", 140, 100, 260, 72),
   btnMenu: new Button("MENU", 140, 20, 200, 54),
+  btnConfig: new Button("CONFIGURACION", 140, 150, 200, 54),
   btnMute: new Button("SONIDO", 140, 100, 240, 54),
   btnMusic: new Button("MUSICA", 140, 30, 240, 54),
   btnReduceFlash: new Button("DESTELLOS", 140, 200, 240, 54),
   btnReduceMotion: new Button("MOVIMIENTO", 140, 270, 240, 54),
   btnFullscreen: new Button("PANTALLA COMPLETA", 140, 320, 240, 54),
   btnZoom: new Button("ZOOM", 140, 370, 240, 54),
+  btnExport: new Button("EXPORTAR SAVE", 140, 420, 240, 54),
+  btnImport: new Button("IMPORTAR SAVE", 140, 470, 240, 54),
+  btnConfigBack: new Button("VOLVER", 140, 520, 240, 54),
   fullscreenPreferred: false,
   btnZoomIn: new Button("", 470, 480, 54, 54),
   btnZoomOut: new Button("", 470, 420, 54, 54),
@@ -106,15 +110,20 @@ game.runActive = false;
 renderer.drawMenu(540, 960);
 ok("botón JUGAR sin partida", game.btnPlay.label === "JUGAR");
 
-console.log("== Pausa ==");
+console.log("== Pausa (solo navegación, D-058) ==");
 let okPause = false;
 try { renderer.drawPause(540, 960); okPause = true; } catch (e) { console.error("  detalle:", e.message); }
 ok("drawPause no lanza", okPause);
+
+console.log("== Configuraciones (D-058) ==");
+let okConfig = false;
+try { renderer.drawConfig(540, 960); okConfig = true; } catch (e) { console.error("  detalle:", e.message); }
+ok("drawConfig no lanza", okConfig);
 game.musicMuted = () => false;
 game.audioMuted = () => true;
-let okPause2 = false;
-try { renderer.drawPause(540, 960); okPause2 = true; } catch (e) { console.error("  detalle:", e.message); }
-ok("drawPause con sonido/musica muteados no lanza", okPause2);
+let okConfig2 = false;
+try { renderer.drawConfig(540, 960); okConfig2 = true; } catch (e) { console.error("  detalle:", e.message); }
+ok("drawConfig con sonido/musica muteados no lanza", okConfig2);
 
 console.log("== Ajuste de zoom (R-001) ==");
 let okZoomExt = false;

@@ -184,8 +184,46 @@ export class OverlayRenderer {
     const u = game.u;
     const pad = 16 * u;
     const pw = Math.min(w - 4 * pad, 520 * u);
-    // PAUSA = Configuraciones (por ahora; D-058 propondrá sección propia).
-    const ph = 560 * u;
+    // D-058/S-160: la pausa es SOLO navegación; los ajustes van en drawConfig.
+    const ph = 320 * u;
+    const px = (w - pw) * 0.5;
+    const py = (h - ph) * 0.5;
+
+    this._beginShapes();
+    this.shapes.setColor(0, 0, 0, 0.64);
+    this.shapes.rect(0, 0, w, h);
+    this.ui.frame(px, py, pw, ph, 18 * u, PANEL, PANEL_EDGE, ACCENT);
+    this.ui.drawButton(game.btnResume, BTN_PRIMARY, true);
+    this.ui.drawButton(game.btnMenu, BTN_SECONDARY, true);
+    this.ui.drawButton(game.btnConfig, BTN_SECONDARY, true);
+    this.ui.led(px + 34 * u, py + ph - 34 * u, 3 * u, WARN_TEXT);
+    const iconX = game.btnResume.bounds.x + 24 * u;
+    this.ui.drawWarpIcon(iconX, game.btnResume.bounds.y + 28 * u, 8 * u, ACCENT);
+    this._drawMenuGlyph(iconX, game.btnMenu.bounds.y + 26 * u, 8 * u, STEEL_LIGHT_C);
+    this.shapes.end();
+
+    this.batch.begin();
+    this.ui.textLeft("SISTEMA / PAUSA", px + 54 * u, py + ph - 22 * u,
+      0.66 * u, TEXT_DIM);
+    this.ui.textCenteredMiddle("PAUSA", w * 0.5, py + ph - 58 * u,
+      1.70 * u, new Color(1, 1, 1, 1));
+    this.ui.textCenteredMiddle("OLEADA " + game.world.wave + "   -   PUNTOS " + game.world.score,
+      w * 0.5, py + ph - 98 * u, 0.82 * u, ACCENT);
+    this.ui.drawButtonText(game.btnResume, true);
+    this.ui.drawButtonText(game.btnMenu, true);
+    this.ui.drawButtonText(game.btnConfig, true);
+    this.ui.textCenteredMiddle("PARTIDA GUARDADA",
+      w * 0.5, py + 18 * u, 0.54 * u, GOLD);
+    this.batch.end();
+  }
+
+  /** Configuraciones (D-058/S-160): ajustes + exportar/importar (D-050). */
+  drawConfig(w, h) {
+    const game = this.game;
+    const u = game.u;
+    const pad = 16 * u;
+    const pw = Math.min(w - 4 * pad, 520 * u);
+    const ph = 680 * u;
     const px = (w - pw) * 0.5;
     const py = (h - ph) * 0.5;
 
@@ -197,48 +235,40 @@ export class OverlayRenderer {
     this.shapes.setColor(0, 0, 0, 0.64);
     this.shapes.rect(0, 0, w, h);
     this.ui.frame(px, py, pw, ph, 18 * u, PANEL, PANEL_EDGE, ACCENT);
-    this.ui.divider(px + 30 * u, py + 312 * u, pw - 60 * u,
-      PANEL_EDGE, ACCENT);
-    this.ui.drawButton(game.btnResume, BTN_PRIMARY, true);
-    this.ui.drawButton(game.btnMenu, BTN_SECONDARY, true);
-    this.ui.drawButton(game.btnMute,
-      soundOn ? BTN_SECONDARY : BTN_OFF, true);
-    this.ui.drawButton(game.btnMusic,
-      musicOn ? BTN_SECONDARY : BTN_OFF, true);
+    this.ui.drawButton(game.btnMute, soundOn ? BTN_SECONDARY : BTN_OFF, true);
+    this.ui.drawButton(game.btnMusic, musicOn ? BTN_SECONDARY : BTN_OFF, true);
     this.ui.drawButton(game.btnReduceFlash,
       game.upgrades.reduceFlash() ? BTN_PRIMARY : BTN_OFF, true);
     this.ui.drawButton(game.btnReduceMotion,
       game.upgrades.reduceMotion() ? BTN_PRIMARY : BTN_OFF, true);
-    this.ui.drawButton(game.btnFullscreen,
-      fsOn ? BTN_PRIMARY : BTN_OFF, true);
+    this.ui.drawButton(game.btnFullscreen, fsOn ? BTN_PRIMARY : BTN_OFF, true);
     this.ui.drawButton(game.btnZoom, BTN_SECONDARY, true);
+    this.ui.drawButton(game.btnExport, BTN_SECONDARY, true);
+    this.ui.drawButton(game.btnImport, BTN_SECONDARY, true);
+    this.ui.drawButton(game.btnConfigBack, BTN_PRIMARY, true);
     this.ui.led(px + 34 * u, py + ph - 34 * u, 3 * u, WARN_TEXT);
-    // Iconos de acción dentro de cada botón, alineados con su borde izquierdo.
-    const iconX = game.btnResume.bounds.x + 24 * u;
-    this.ui.drawWarpIcon(iconX, game.btnResume.bounds.y + 28 * u, 8 * u, ACCENT);
-    this._drawMenuGlyph(iconX, game.btnMenu.bounds.y + 26 * u, 8 * u, STEEL_LIGHT_C);
-    this._drawSpeakerGlyph(iconX, game.btnMute.bounds.y + 22 * u, 8 * u,
+    const iconX = game.btnMute.bounds.x + 24 * u;
+    this._drawSpeakerGlyph(iconX, game.btnMute.bounds.y + 24 * u, 8 * u,
       soundOn ? GOOD : TEXT_OFF);
-    this._drawNoteGlyph(iconX, game.btnMusic.bounds.y + 22 * u, 8 * u,
+    this._drawNoteGlyph(iconX, game.btnMusic.bounds.y + 24 * u, 8 * u,
       musicOn ? GOOD : TEXT_OFF);
     this.shapes.end();
 
     this.batch.begin();
-    this.ui.textLeft("SISTEMA / PAUSA / CONFIGURACIONES", px + 54 * u, py + ph - 22 * u,
+    this.ui.textLeft("SISTEMA / CONFIGURACIONES", px + 54 * u, py + ph - 22 * u,
       0.66 * u, TEXT_DIM);
-    this.ui.textCenteredMiddle("PAUSA", w * 0.5, py + ph - 58 * u,
-      1.70 * u, new Color(1, 1, 1, 1));
-    this.ui.textCenteredMiddle("OLEADA " + game.world.wave + "   -   PUNTOS " + game.world.score,
-      w * 0.5, py + ph - 98 * u, 0.82 * u, ACCENT);
-    this.ui.drawButtonText(game.btnResume, true);
-    this.ui.drawButtonText(game.btnMenu, true);
+    this.ui.textCenteredMiddle("CONFIGURACIONES", w * 0.5, py + ph - 58 * u,
+      1.25 * u, new Color(1, 1, 1, 1));
     this.ui.drawButtonText(game.btnMute, true);
     this.ui.drawButtonText(game.btnMusic, true);
     this.ui.drawButtonText(game.btnReduceFlash, true);
     this.ui.drawButtonText(game.btnReduceMotion, true);
     this.ui.drawButtonText(game.btnFullscreen, true);
     this.ui.drawButtonText(game.btnZoom, true);
-    this.ui.textCenteredMiddle("PARTIDA GUARDADA",
+    this.ui.drawButtonText(game.btnExport, true);
+    this.ui.drawButtonText(game.btnImport, true);
+    this.ui.drawButtonText(game.btnConfigBack, true);
+    this.ui.textCenteredMiddle("GUARDADO LOCAL · SLOT1.JSON",
       w * 0.5, py + 18 * u, 0.54 * u, GOLD);
     this.batch.end();
   }

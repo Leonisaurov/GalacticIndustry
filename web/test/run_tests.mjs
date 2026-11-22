@@ -34,6 +34,9 @@ const SUITES = [
   "audio_test.js",
   "viewport_test.js",
   "app_smoke_test.js",
+  "accessibility_sync_test.js",
+  "save_export_import_test.js",
+  "dom_save_bridge_test.js",
   "random_test.js",
   "autopilot_test.js",
 ];
