@@ -1,5 +1,27 @@
 # Pruebas
 
+## Emulador de dispositivo (Droidloom) y escritorios
+
+- Dispositivo autorizado ÚNICO: el emulador Droidloom `10.177.0.2:5555`
+  (pásalo con `export ANDROID_SERIAL=10.177.0.2:5555` en todo lo que use adb;
+  el teléfono físico está PROHIBIDO).
+- **El emulador vive en otro escritorio GNOME, no en el activo.** Acuerdo con el
+  usuario (S-163, 2026-11-22): él deja la ventana del emulador en un escritorio
+  distinto y trabaja en el suyo. Los tests de dispositivo **no crean ventanas
+  nuevas** en la sesión GNOME: todo va por adb (`input swipe`, `screencap` —
+  framebuffer del Android, no del monitor— y logcat). La ventana solo muestra lo
+  que ya ocurre dentro de la VM.
+- No se puede mover ni crear ventanas por programación en Wayland:
+  `org.gnome.Shell.Eval` está desactivado y no hay `ydotool`/`wtype`. El
+  posicionamiento en otro espacio lo hace el usuario una vez; la ventana se
+  queda en ese escritorio para toda la sesión.
+- No abrir el emulador en el escritorio activo del usuario sin avisarle antes.
+- Geometría: `wm size` es apaisado (1920x1080); las coordenadas de
+  `tools/tests/testlib.sh` ya lo tienen en cuenta.
+- Los toques de `testlib.sh` usan `input swipe x y x y 200` (pulsación de
+  200 ms): un `input tap` plano no siempre registra en Droidloom, no lo uses en
+  repros manuales.
+
 ## SelfTest (lógica, sin dispositivo)
 
 No usa Android ni abre ventana. Requiere que `apkc build` haya creado
