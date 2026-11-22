@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-22T13:40:30-06:00 |
+| Última actualización | 2026-11-22T14:12:35-06:00 |
 | Última sesión registrada | S-153 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
@@ -51,9 +51,9 @@
 
 ## Últimas sesiones
 
+- `S-155` · 2026-11-22T14:05:06-06:00 · Defectos web S-155: bucle de error en main.js, paridad de pausa en background y autosave periódico · [registro](sessions/S-155.md)
 - `S-154` · 2026-11-22T13:38:45-06:00 · Diagnostico y mejoras de continuidad: commit del arbol, senal git en doctor, politica de cierre y ZoomLimits · [registro](sessions/S-154.md)
 - `S-153` · 2026-11-18T23:55:14-06:00 · Persistir los dos zooms (UPD-015-T42/T43) · [registro](sessions/S-153.md)
-- `S-152` · 2026-11-13T18:56:52-06:00 · Optimizar la documentacion: lectura con presupuesto de tokens · [registro](sessions/S-152.md)
 
 ## Referencias
 
