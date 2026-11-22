@@ -23,6 +23,7 @@ import { PART, PART_COUNT, PART_NAMES } from "../core/ShipConstants.js";
 import { DockingSystem } from "../core/DockingSystem.js";
 import { RescueService } from "../core/RescueService.js";
 import { ShipModuleDef } from "../core/ShipModuleDef.js";
+import { ZOOM_EXTERIOR_MIN, ZOOM_EXTERIOR_MAX } from "../core/ZoomLimits.js";
 import { ConstructionService } from "../core/ConstructionService.js";
 import { UiKit } from "../ui/UiKit.js";
 import { PlayHud } from "../ui/PlayHud.js";
@@ -91,9 +92,8 @@ const lerpAngle = (from, to, alpha) => {
 };
 
 // Zoom del port web (UPD-018, D-057): botones +/- acotados (el APK no los
-// tiene). >1 aleja (OrthographicCamera.zoom), <1 acerca. Ver UPD-018.
-const ZOOM_MIN = 0.55;   // acercar como máximo (~1.8x)
-const ZOOM_MAX = 1.0;    // nada de ver más que la vista normal (multijugador)
+// tiene). Los límites viven en core/ZoomLimits.js (compartidos con
+// InteriorScreen y SaveCodec). >1 aleja (OrthographicCamera.zoom), <1 acerca.
 const ZOOM_STEP = 1.25;  // factor por pulsación
 
 export class GameApp {
@@ -1176,7 +1176,7 @@ export class GameApp {
 
   /** Aplica el factor de zoom del jugador (acercamiento/alejamiento acotado). */
   _zoom(factor) {
-    this.userZoom = MathUtils.clamp(this.userZoom * factor, ZOOM_MIN, ZOOM_MAX);
+    this.userZoom = MathUtils.clamp(this.userZoom * factor, ZOOM_EXTERIOR_MIN, ZOOM_EXTERIOR_MAX);
     this.session.zoomExterior = this.userZoom;
   }
 

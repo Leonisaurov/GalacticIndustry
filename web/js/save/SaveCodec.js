@@ -8,6 +8,8 @@ import { Pilot, PilotStatus } from "../core/Pilot.js";
 import { LifeSupport } from "../core/LifeSupport.js";
 import { MathUtils } from "../gdx/MathUtils.js";
 import { GameSession, RUN_KEY } from "../core/GameSession.js";
+import { ZOOM_EXTERIOR_MIN, ZOOM_EXTERIOR_MAX,
+         ZOOM_INTERIOR_MIN, ZOOM_INTERIOR_MAX } from "../core/ZoomLimits.js";
 import { GameData } from "../core/GameData.js";
 import { UniverseState } from "../core/UniverseState.js";
 import { PlayerProfile } from "../core/PlayerProfile.js";
@@ -810,10 +812,10 @@ function apply(d, session) {
   }
   session.universe.clearSnapshots();
   for (const s of d.snapshots) session.universe.putSnapshot(s);
-  // Zooms del jugador: mismos límites que GameApp (ZOOM_MIN/ZOOM_MAX) e
-  // InteriorScreen._zoom; se duplican aquí para no importar app/screens.
-  session.zoomExterior = clamp(d.zoomExterior, 0.55, 1.0);
-  session.zoomInterior = clamp(d.zoomInterior, 0.40, 2.0);
+  // Zooms del jugador: mismos límites que GameApp e InteriorScreen
+  // (core/ZoomLimits.js, fuente única compartida).
+  session.zoomExterior = clamp(d.zoomExterior, ZOOM_EXTERIOR_MIN, ZOOM_EXTERIOR_MAX);
+  session.zoomInterior = clamp(d.zoomInterior, ZOOM_INTERIOR_MIN, ZOOM_INTERIOR_MAX);
   session.markActive();
   return true;
 }

@@ -10,6 +10,7 @@ import { ACTION } from "../core/Interactable.js";
 import { INTERIOR_KIND, InteriorScene } from "../core/InteriorScene.js";
 import { Avatar } from "../core/Avatar.js";
 import { InteriorInput } from "../core/InteriorInput.js";
+import { ZOOM_INTERIOR_MIN, ZOOM_INTERIOR_MAX } from "../core/ZoomLimits.js";
 import { InteriorRenderer } from "../render/InteriorRenderer.js";
 import { Button } from "../ui/Button.js";
 import { fitU } from "../gdx/fitU.js";
@@ -105,7 +106,7 @@ export class InteriorScreen {
 
   /** Acerca (−) o aleja (+) el encuadre interior, dentro de límites. */
   _zoom(factor) {
-    this.userZoom = MathUtils.clamp(this.userZoom * factor, 0.40, 2.0);
+    this.userZoom = MathUtils.clamp(this.userZoom * factor, ZOOM_INTERIOR_MIN, ZOOM_INTERIOR_MAX);
     // Persistencia del zoom interior en el guardado v3 (UPD-015).
     this.game.session.zoomInterior = this.userZoom;
   }
