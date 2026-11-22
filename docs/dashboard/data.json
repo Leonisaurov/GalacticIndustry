@@ -6,8 +6,8 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-22T15:52:55-06:00",
-      "lastSessionId": "S-161",
+      "lastUpdated": "2026-11-22T15:56:01-06:00",
+      "lastSessionId": "S-162",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
         "result": "OK",
@@ -11623,6 +11623,30 @@
         "outcome": "COMPLETADO",
         "notes": "Sin cambios ajenos. Sin imports rotos, estados sin dispatch ni campos de guardado perdidos. Restan las confirmaciones fisicas del usuario en telefono (brujula, 5 SFX, audio al ocultar app, compra de DEPOSITO con partida activa). Sin publicacion (D-051).",
         "document": "docs/sessions/S-161.md"
+      },
+      {
+        "id": "S-162",
+        "date": "2026-11-22T15:56:01-06:00",
+        "agent": "codebuddy/hy3",
+        "title": "Profundidad 9: auditoria desde cero de integridad real, paridad y calidad de pruebas",
+        "summary": "Revision desde cero: T/Y de debug existian con tests y documentacion pero no estaban cableados en el bucle; cableados en _updatePlaying con regresion en app_smoke. Verificados y descartados: constantes Java-web, persistencia de audio, trafico cosmetico y calidad de pruebas. Suite 31 en verde, humo 16, CONFIG y zoom CDP OK.",
+        "tasks": [],
+        "files": [
+          "web/js/app/GameApp.js",
+          "web/test/app_smoke_test.js",
+          "docs/systems/web.md",
+          "docs/sessions/S-162.md"
+        ],
+        "tests": [
+          "web: node test/app_smoke_test.js -> rojo antes (2 fallos), verde despues (55 aserciones)",
+          "web: node test/run_tests.mjs -> 31 suites ok, 0 fallidas (selftest 607)",
+          "web: node test/smoke.js -> 16 ok, 0 fallos",
+          "web: node test/save_config_cdp.mjs -> TODO OK",
+          "web: node test/zoom_cdp.mjs -> 24 ok, 0 fallos"
+        ],
+        "outcome": "COMPLETADO",
+        "notes": "Sin cambios ajenos. Descartadas falsas alarmas en constantes, persistencia de audio, trafico y aserciones. Restan las confirmaciones fisicas del usuario. Sin publicacion (D-051).",
+        "document": "docs/sessions/S-162.md"
       }
     ],
     "issues": [
@@ -26059,7 +26083,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-22T15:52:55-06:00",
+    "derivadoDe": "2026-11-22T15:56:01-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -26204,7 +26228,7 @@
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-22T15:52:55-06:00",
+      "fecha": "2026-11-22T15:56:01-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",
