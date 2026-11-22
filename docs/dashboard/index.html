@@ -498,7 +498,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-22T15:00:56-06:00",
+    "lastUpdated": "2026-11-22T15:10:53-06:00",
     "lastSessionId": "S-153",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -12008,6 +12008,30 @@
       "outcome": "COMPLETADO",
       "notes": "Sin cambios ajenos. Pendiente de verificacion en telefono: cortar audio al ocultar la app y restituir la musica al volver.",
       "document": "docs/sessions/S-157.md"
+    },
+    {
+      "id": "S-158",
+      "date": "2026-11-22T15:10:13-06:00",
+      "agent": "CodeBuddy/GLM-5.3-Flash",
+      "title": "Integridad web: mejoras de nivel compradas con partida activa no afectaban a la nave viva (applyUpgradeToRun vacio)",
+      "summary": "Auditoria de integridad intencion-vs-comportamiento (5a pasada). Un defecto mayor corregido: GameApp.applyUpgradeToRun(index) llego vacio desde el port y StationScreen._upgrade lo invoca tras cada compra con partida activa — comprar CASCO/DEPOSITO/BODEGA/LASER/TRACTOR no tenia efecto sobre la nave en vuelo hasta la siguiente partida. Fix con paridad MyGame 1256-1278 usando Upgrades.BLINDAJE/etc. y los Ship.sync* ya existentes: casco cura el volumen ganado, deposito llega lleno, bodega/laser/tractor se resincronizan. Contrastes descartados con evidencia: audio Java linea a linea (danger/alarm/edges/setEngine), saveRun y syncInteriorState, saveAvatar, playSfx (catalogo completo), citas 'como MyGame', compra de nave nueva (purchaseShip/applyTo paridad exacta), repairPart, MiningLaser con bodega llena, travel(gate), version bounds del SaveCodec y Gdx.app.exit. Smoke test ampliado (+8 aserciones) y 28/28 suites en verde.",
+      "tasks": [],
+      "files": [
+        "web/js/app/GameApp.js",
+        "web/test/app_smoke_test.js",
+        "docs/systems/web.md",
+        "docs/sessions/S-158.md"
+      ],
+      "tests": [
+        "cd web && node test/app_smoke_test.js → TODOS EN VERDE (+8 aserciones)",
+        "cd web && node test/run_tests.mjs → 28 suites ok, 0 fallidas (selftest 607)",
+        "python3 tools/sync-dashboard.py --check → OK",
+        "python3 tools/check-docs.py → OK",
+        "python3 tools/continuity.py doctor → Arbol git: LIMPIO"
+      ],
+      "outcome": "COMPLETADO",
+      "notes": "Sin cambios ajenos. El defecto existia desde el primer commit del port; el escenario fisico a verificar en telefono es comprar DEPOSITO con partida activa y ver el deposito nuevo lleno.",
+      "document": "docs/sessions/S-158.md"
     }
   ],
   "issues": [
@@ -26455,7 +26479,7 @@
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-22T15:00:56-06:00",
+  "derivadoDe": "2026-11-22T15:10:53-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -26597,7 +26621,7 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-22T15:00:56-06:00",
+    "fecha": "2026-11-22T15:10:53-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"
