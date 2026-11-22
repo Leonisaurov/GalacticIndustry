@@ -10,6 +10,8 @@ import { ShipClassDef } from "../core/ShipClassDef.js";
 import { MODULE_DEF } from "../core/ModuleDef.js";
 import { Upgrades } from "../core/Upgrades.js";
 import { Ship } from "../core/Ship.js";
+import { Mission, MISSION_STATUS } from "../core/Mission.js";
+import { OFFERS as CONTRACT_OFFERS } from "../core/MissionService.js";
 import { PART, PART_COUNT, PART_MAX, PART_NAMES } from "../core/ShipConstants.js";
 import {
   Visuals, ACCENT, BTN_PRIMARY, BTN_SECONDARY, GOLD, GOOD, LED_OFF, PANEL_EDGE,
@@ -60,13 +62,17 @@ export class StationScreen {
     this.tabButtons = [];
     const tabH = 40 * u;
     const tabY = h - 96 * u;
-    const tabW = (this.pw - 70 * u) / 4;
+    const tabW = (this.pw - 80 * u) / 5;
     this.tabButtons.push(new Button("SERVICIOS", this.px + 20 * u, tabY, tabW, tabH));
     this.tabButtons.push(new Button("MEJORAS", this.px + 30 * u + tabW, tabY, tabW, tabH));
     this.tabButtons.push(new Button("MODULOS", this.px + 40 * u + 2 * tabW, tabY, tabW, tabH));
-    this.tabButtons.push(new Button("MERCADO", this.px + 50 * u + 3 * tabW, tabY, tabW, tabH));
+    this.tabButtons.push(new Button("CONTRATOS", this.px + 50 * u + 3 * tabW, tabY, tabW, tabH));
+    this.tabButtons.push(new Button("MERCADO", this.px + 60 * u + 4 * tabW, tabY, tabW, tabH));
 
-    this.rows = this.tab === 0 ? 5 : this.tab === 1 ? Upgrades.COUNT : MODULE_VALUES.length;
+    this.rows = this.tab === 0 ? 5
+      : this.tab === 1 ? Upgrades.COUNT
+      : this.tab === 2 ? MODULE_VALUES.length
+      : CONTRACT_OFFERS;
     this.listTop = h - 160 * u;
     const bottom = this.py + 100 * u;
     this.rowGap = 8 * u;
@@ -98,7 +104,7 @@ export class StationScreen {
 
   handle() {
     if (this.btnUndock == null) this.layout();
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 4; i++) {
       if (this.game.tapped(this.tabButtons[i])) {
         if (this.tab !== i) {
           this.tab = i;
@@ -108,7 +114,7 @@ export class StationScreen {
         return true;
       }
     }
-    if (this.game.tapped(this.tabButtons[3])) {
+    if (this.game.tapped(this.tabButtons[4])) {
       this.message = "";
       this.game.openMarket();
       return true;
@@ -133,7 +139,8 @@ export class StationScreen {
       }
       if (this.tab === 0) this._service(i);
       else if (this.tab === 1) this._upgrade(i);
-      else this._toggleModule(i);
+      else if (this.tab === 2) this._toggleModule(i);
+      else this._contract(i);
       return true;
     }
     return false;
@@ -163,6 +170,7 @@ export class StationScreen {
       const cost = this._fuelCost();
       if (cost > 0 && up.spendCoins(cost)) {
         ship.refuel(ship.maxFuel);
+        up.recordRefill();
         this.message = "COMBUSTIBLE COMPLETO";
         this.game.saveRun();
         this.game.logEvent("{\"event\":\"station_fuel\",\"cost\":" + cost + "}");
@@ -223,7 +231,54 @@ export class StationScreen {
     }
   }
 
+  /** Contrato de la fila `index`, o null si no hay oferta en esa posición. */
+  _missionAt(index) {
+    const missions = this.game.world.station.missions.missions();
+    return index >= 0 && index < missions.length ? missions[index] : null;
+  }
+
+  /**
+   * Acepta la oferta de la fila o entrega el contrato activo (pestaña
+   * CONTRATOS). Es la única vía de alcanzar MissionService.accept/complete
+   * desde la interfaz; antes solo las llamaba SelfTest (S-163).
+   */
+  _contract(index) {
+    const m = this._missionAt(index);
+    if (m == null) return;
+    if (m.status === MISSION_STATUS.OFFERED) {
+      if (this.game.acceptMission(m.id)) {
+        this.message = "CONTRATO ACEPTADO: " + m.amount + " "
+          + m.commodity.displayName;
+      } else {
+        this.message = "NO SE PUDO ACEPTAR";
+      }
+      return;
+    }
+    if (m.status === MISSION_STATUS.ACTIVE) {
+      const paid = this.game.completeMission(m.id);
+      this.message = paid > 0
+        ? "CONTRATO ENTREGADO: +" + paid + " CR"
+        : "CARGA INSUFICIENTE";
+    }
+  }
+
+  /** mm:ss del plazo restante de un contrato activo. */
+  _missionClock(seconds) {
+    const total = Math.max(0, Math.ceil(seconds));
+    const mm = Math.floor(total / 60);
+    const ss = String(total % 60).padStart(2, "0");
+    return mm + ":" + ss;
+  }
+
   _rowLockReason(index) {
+    if (this.tab === 3) {
+      const m = this._missionAt(index);
+      if (m == null) return "SIN OFERTA";
+      if (m.status === MISSION_STATUS.ACTIVE) return "CARGA INSUFICIENTE";
+      if (m.status === MISSION_STATUS.COMPLETED) return "ENTREGADO";
+      if (m.status === MISSION_STATUS.FAILED) return "PLAZO VENCIDO";
+      return "NO DISPONIBLE";
+    }
     if (this.tab === 1) {
       if (this.game.upgrades.level(index) >= Upgrades.MAX_LEVEL) {
         return "NIVEL MAXIMO";
@@ -270,6 +325,15 @@ export class StationScreen {
   }
 
   _rowEnabled(index) {
+    if (this.tab === 3) {
+      const m = this._missionAt(index);
+      if (m == null) return false;
+      if (m.status === MISSION_STATUS.OFFERED) return true;
+      if (m.status === MISSION_STATUS.ACTIVE) {
+        return this.game.world.ship.cargo.amount(m.commodity) >= m.amount;
+      }
+      return false;
+    }
     if (this.tab === 1) {
       return this.game.upgrades.canBuy(index);
     }
@@ -376,6 +440,10 @@ export class StationScreen {
           + "   -   RETIRAR NO REEMBOLSA",
         w * 0.5, h - 112 * u, 0.66 * u, this.pw - 40 * u,
         TEXT_DIM);
+    } else if (this.tab === 3) {
+      ui.textCenteredFit("ACEPTA UN CONTRATO Y ENTREGA LA CARGA ESTANDO ACOPLADO",
+        w * 0.5, h - 112 * u, 0.66 * u, this.pw - 40 * u,
+        TEXT_DIM);
     }
     this._drawRows();
     ui.drawButtonText(this.btnUndock, true);
@@ -393,6 +461,10 @@ export class StationScreen {
     }
     if (this.tab === 2) {
       this._drawModuleRowIcon(MODULE_VALUES[index], cx, cy, r, c);
+      return;
+    }
+    if (this.tab === 3) {
+      ui.drawStationIcon(cx, cy, r, c);
       return;
     }
     switch (index) {
@@ -466,8 +538,49 @@ export class StationScreen {
           mid + 8 * u, 0.82 * u,
           this._rowEnabled(i) ? GOLD : TEXT_OFF);
       }
+    } else if (this.tab === 3) {
+      this._drawContractRows();
     } else {
       this._drawModuleRows();
+    }
+  }
+
+  /** Filas de la pestaña CONTRATOS: mineral, plazo y acción disponible. */
+  _drawContractRows() {
+    const u = this.game.u;
+    const ui = this.ui;
+    for (let i = 0; i < this.rowButtons.length; i++) {
+      const m = this._missionAt(i);
+      const b = this.rowButtons[i];
+      const x = b.bounds.x + 76 * u;
+      const mid = b.bounds.y + b.bounds.height * 0.5;
+      if (m == null) {
+        ui.textLeftFit("SIN OFERTAS", x, mid, 0.85 * u,
+          b.bounds.width - 250 * u, TEXT_DIM);
+        continue;
+      }
+      const can = this._rowEnabled(i);
+      ui.textLeftFit(m.amount + " " + m.commodity.displayName, x, mid + 18 * u,
+        0.95 * u, b.bounds.width - 250 * u, can ? TEXT : TEXT_OFF);
+      ui.textLeftFit(m.commodity.use, x, mid - 8 * u, 0.68 * u,
+        b.bounds.width - 250 * u, TEXT_DIM);
+      let status;
+      let color;
+      if (m.status === MISSION_STATUS.OFFERED) {
+        status = "ACEPTAR  +" + m.reward + " CR";
+        color = GOLD;
+      } else if (m.status === MISSION_STATUS.ACTIVE) {
+        status = "ENTREGAR  " + this._missionClock(m.remaining);
+        color = can ? GOLD : TEXT_OFF;
+      } else if (m.status === MISSION_STATUS.COMPLETED) {
+        status = "ENTREGADO";
+        color = GOOD;
+      } else {
+        status = "PLAZO VENCIDO";
+        color = WARN;
+      }
+      ui.textRight(status, b.bounds.x + b.bounds.width - 26 * u, mid + 8 * u,
+        0.82 * u, color);
     }
   }
 

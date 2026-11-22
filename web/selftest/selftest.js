@@ -1493,6 +1493,11 @@ check("repostar 160 cuesta 160", balanceUp.refillCost(160) === 160);
 check("repostar 40 cuesta 40", balanceUp.refillCost(40) === 40);
 check("repostar tiene coste minimo",
   balanceUp.refillCost(1) === Upgrades.FUEL_REFILL_MIN);
+// recordRefill: contador dormido desde T-304, recableado en S-163.
+const refillsBefore = balanceUp.refillCount();
+balanceUp.recordRefill();
+check("recordRefill incrementa refills",
+  balanceUp.refillCount() === refillsBefore + 1);
 const roundTrip = new GameWorld(new Upgrades(true));
 roundTrip.start();
 roundTrip.immortal = true;

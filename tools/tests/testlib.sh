@@ -32,6 +32,7 @@ UNDOCK_Y=0
 ST_TAB_SERV_X=0
 ST_TAB_UPG_X=0
 ST_TAB_MOD_X=0
+ST_TAB_CON_X=0
 ST_TAB_MKT_X=0
 ST_TAB_Y=0
 ST_ROW1_Y=0
@@ -40,6 +41,7 @@ ST_ROW3_Y=0
 ST_ROW4_Y=0
 ST_ROW5_Y=0
 ST_UPG1_Y=0
+ST_CON1_Y=0
 ST_UNDOCK_Y=0
 RESCUE_X=0
 RESCUE_Y=0
@@ -114,13 +116,15 @@ device_geometry() {
     UNDOCK_X=$((W / 2))
     UNDOCK_Y=$((H - 68 * U100 / 100))
     # Pantalla de estación: pestañas y filas (5 servicios / 8 mejoras).
+    # S-163: 5 pestañas (SERVICIOS/MEJORAS/MODULOS/CONTRATOS/MERCADO), tabW=(pw-80u)/5.
     local st_px=$((8 * U100 / 100))
     local st_pw=$((W - 16 * U100 / 100))
-    local st_tab_w=$(( (st_pw - 70 * U100 / 100) / 4 ))
+    local st_tab_w=$(( (st_pw - 80 * U100 / 100) / 5 ))
     ST_TAB_SERV_X=$(( st_px + 20 * U100 / 100 + st_tab_w / 2 ))
     ST_TAB_UPG_X=$(( st_px + 30 * U100 / 100 + st_tab_w + st_tab_w / 2 ))
     ST_TAB_MOD_X=$(( st_px + 40 * U100 / 100 + 2 * st_tab_w + st_tab_w / 2 ))
-    ST_TAB_MKT_X=$(( st_px + 50 * U100 / 100 + 3 * st_tab_w + st_tab_w / 2 ))
+    ST_TAB_CON_X=$(( st_px + 50 * U100 / 100 + 3 * st_tab_w + st_tab_w / 2 ))
+    ST_TAB_MKT_X=$(( st_px + 60 * U100 / 100 + 4 * st_tab_w + st_tab_w / 2 ))
     ST_TAB_Y=$((76 * U100 / 100))
     local st_list_top=$((H - 160 * U100 / 100))
     local st_bottom=$((8 * U100 / 100 + 100 * U100 / 100))
@@ -136,6 +140,10 @@ device_geometry() {
     local st_row_h8=$(( (st_avail - 7 * st_gap) / 8 ))
     [ "$st_row_h8" -gt $((200 * U100 / 100)) ] && st_row_h8=$((200 * U100 / 100))
     ST_UPG1_Y=$((H - (st_list_top - st_row_h8 / 2)))
+    # CONTRATOS: 2 filas (ofertas deterministas de la nodriza).
+    local st_row_h2=$(( (st_avail - st_gap) / 2 ))
+    [ "$st_row_h2" -gt $((200 * U100 / 100)) ] && st_row_h2=$((200 * U100 / 100))
+    ST_CON1_Y=$((H - (st_list_top - st_row_h2 / 2)))
     # UPD-006: el catalogo de modulos tiene 7 filas.
     local st_row_h7=$(( (st_avail - 6 * st_gap) / 7 ))
     [ "$st_row_h7" -gt $((200 * U100 / 100)) ] && st_row_h7=$((200 * U100 / 100))

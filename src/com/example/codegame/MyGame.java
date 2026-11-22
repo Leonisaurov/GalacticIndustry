@@ -1487,6 +1487,23 @@ public class MyGame implements ApplicationListener {
         }
     }
 
+    /** Telemetría del contrato activo: NONE si no lo hay. */
+    private static String missionStatusName(Mission m) {
+        return m == null ? "NONE" : m.status.name();
+    }
+
+    private static int activeMissionAmount(Mission m) {
+        return m == null ? 0 : m.amount;
+    }
+
+    private static int activeMissionRemaining(Mission m) {
+        return m == null ? 0 : (int) Math.ceil(Math.max(0f, m.remaining));
+    }
+
+    private static int activeMissionReward(Mission m) {
+        return m == null ? 0 : m.reward;
+    }
+
     /** Emite una línea JSON con el estado del juego; solo en modo de pruebas. */
     private void telemetry(float dt) {
         if (!debugMode) {
@@ -1558,6 +1575,8 @@ public class MyGame implements ApplicationListener {
                         + "\"canRescue\":%s,"
                         + "\"marketIronStock\":%d,\"marketIronTarget\":%d,"
                         + "\"marketIronBuy\":%.2f,\"marketIronSell\":%.2f,"
+                        + "\"missionStatus\":\"%s\",\"missionAmount\":%d,"
+                        + "\"missionRemaining\":%d,\"missionReward\":%d,"
                         + "\"marketOroStock\":%d,\"marketOroTarget\":%d,"
                         + "\"marketQty\":%d,\"marketPending\":%s,"
                         + "\"agents\":%d,\"agentsMax\":%d,\"agentsDocked\":%d,"
@@ -1672,6 +1691,10 @@ public class MyGame implements ApplicationListener {
                 world.station.market.target(Commodity.HIERRO),
                 world.station.market.buyPrice(Commodity.HIERRO),
                 world.station.market.sellPrice(Commodity.HIERRO),
+                missionStatusName(world.station.missions.activeMission()),
+                activeMissionAmount(world.station.missions.activeMission()),
+                activeMissionRemaining(world.station.missions.activeMission()),
+                activeMissionReward(world.station.missions.activeMission()),
                 world.station.market.stock(Commodity.ORO),
                 world.station.market.target(Commodity.ORO),
                 marketScreen.quantity(),

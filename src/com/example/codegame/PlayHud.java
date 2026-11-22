@@ -164,6 +164,15 @@ final class PlayHud {
             ui.textCenteredFit(statusText, (left + right) * 0.5f, h - 60f * u,
                     0.78f * u, Math.max(40f * u, right - left), Visuals.TEXT);
         }
+        // Seguimiento del contrato activo (contracts.md): mineral y plazo.
+        String contractLabel = missionLabel();
+        if (!contractLabel.isEmpty()) {
+            float left = narrow ? pad + 8f * u : pad + 56f * u;
+            float right = hullChipX(w) - 12f * u;
+            ui.textCenteredFit(contractLabel, (left + right) * 0.5f,
+                    narrow ? h - 96f * u : h - 82f * u,
+                    0.66f * u, Math.max(40f * u, right - left), Visuals.ACCENT);
+        }
         float hullFrac = world.ship.part[Ship.HULL] / world.ship.maxHull;
         float hx = hullChipX(w);
         float hy = hullChipY(h);
@@ -681,6 +690,22 @@ final class PlayHud {
 
     /** Datos de la brújula para telemetría y pruebas de aceptación. */
     String compassLabel() { return compassLabel; }
+
+    /**
+     * Seguimiento del contrato activo en el HUD (docs/systems/contracts.md).
+     * Vacío si no hay contrato en curso; si lo hay, cantidad + mineral + plazo.
+     */
+    String missionLabel() {
+        Mission m = world == null || world.station == null ? null
+                : world.station.missions.activeMission();
+        if (m == null) {
+            return "";
+        }
+        int total = Math.max(0, (int) Math.ceil(m.remaining));
+        return "CONTRATO " + m.amount + " " + m.commodity.displayName
+                + "  " + (total / 60) + ":" + String.format(java.util.Locale.US, "%02d", total % 60);
+    }
+
     float compassAngle() { return compassRel; }
     float compassDistance() { return compassDist; }
     boolean compassBehind() { return compassBehind; }

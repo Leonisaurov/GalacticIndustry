@@ -72,6 +72,19 @@ sleep 0.4
 status=$(latest_status)
 assert_eq "casco reparado" 100.0 "$(printf '%s' "$status" | json_get hull)"
 
+# S-163: sumed port: pestaña CONTRATOS — aceptar un contrato y seguirlo en telemetría.
+tap "$ST_TAB_CON_X" "$ST_TAB_Y" 0.3
+sleep 0.4
+status=$(latest_status)
+assert_eq "sin contratos el estado es NONE" NONE "$(printf '%s' "$status" | json_get missionStatus)"
+tap "$((W / 2))" "$ST_CON1_Y" 0.3
+sleep 0.4
+status=$(latest_status)
+assert_eq "contrato aceptado por la pestaña CONTRATOS" ACTIVE "$(printf '%s' "$status" | json_get missionStatus)"
+assert_eq "oferta determinista de la nodriza" 24 "$(printf '%s' "$status" | json_get missionAmount)"
+assert_ge "el plazo del contrato cuenta atrás" 1 "$(printf '%s' "$status" | json_get missionRemaining)"
+assert_ge "el contrato ofrece recompensa" 1 "$(printf '%s' "$status" | json_get missionReward)"
+
 tap "$ST_TAB_UPG_X" "$ST_TAB_Y" 0.3
 sleep 0.4
 tap "$((W / 2))" "$ST_UPG1_Y" 0.3

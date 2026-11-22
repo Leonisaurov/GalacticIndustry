@@ -134,6 +134,15 @@ export class PlayHud {
       ui.textCenteredFit(statusText, (left + right) * 0.5, h - 60 * u,
         0.78 * u, Math.max(40 * u, right - left), WHITE);
     }
+    // Seguimiento del contrato activo (contracts.md): mineral + plazo.
+    const contractLabel = this.missionLabel();
+    if (contractLabel.length > 0) {
+      const left = narrow ? pad + 8 * u : pad + 56 * u;
+      const right = this._hullChipX(w) - 12 * u;
+      ui.textCenteredFit(contractLabel, (left + right) * 0.5,
+        narrow ? h - 96 * u : h - 82 * u,
+        0.66 * u, Math.max(40 * u, right - left), ACCENT);
+    }
     const hullFrac = this.world.ship.part[PART.HULL] / this.world.ship.maxHull;
     const hx = this._hullChipX(w);
     const hy = this._hullChipY(h);
@@ -642,6 +651,22 @@ export class PlayHud {
 
   /** Datos de la brújula para telemetría y pruebas de aceptación. */
   compassLabel() { return this._compassLabel; }
+
+  /**
+   * Seguimiento del contrato activo en el HUD (docs/systems/contracts.md).
+   * Vacío si no hay contrato en curso; si lo hay, cantidad + mineral + plazo.
+   */
+  missionLabel() {
+    const station = this.world != null ? this.world.station : null;
+    const m = station != null && station.missions != null
+      ? station.missions.activeMission() : null;
+    if (m == null) return "";
+    const total = Math.max(0, Math.ceil(m.remaining));
+    const mm = Math.floor(total / 60);
+    const ss = String(total % 60).padStart(2, "0");
+    return "CONTRATO " + m.amount + " " + m.commodity.displayName
+      + "  " + mm + ":" + ss;
+  }
   compassAngle() { return this.compassRel; }
   compassDistance() { return this.compassDist; }
   compassBehind() { return this.compassBehind; }

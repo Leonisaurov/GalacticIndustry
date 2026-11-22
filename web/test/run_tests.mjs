@@ -39,6 +39,7 @@ const SUITES = [
   "dom_save_bridge_test.js",
   "random_test.js",
   "autopilot_test.js",
+  "contracts_ui_test.js",
 ];
 
 let pass = 0, fail = 0;
@@ -63,15 +64,16 @@ for (const suite of SUITES) {
   }
 }
 
-// SelfTest completo (607 aserciones del APK portado)
+// SelfTest completo (aserciones del APK portado)
 {
   const file = join(root, "selftest", "selftest.js");
   const r = spawnSync(process.execPath, [file], { cwd: join(root, ".."), encoding: "utf8", timeout: 60000 });
   const out = (r.stdout || "") + (r.stderr || "");
   const ok = r.status === 0 && out.includes("TODO OK");
+  const asserts = (out.match(/^PASS /gm) || []).length;
   if (ok) {
     pass++;
-    console.log("  ok  selftest.js  (607 aserciones, TODO OK)");
+    console.log(`  ok  selftest.js  (${asserts} aserciones, TODO OK)`);
   } else {
     fail++;
     console.error("FALLO selftest.js");

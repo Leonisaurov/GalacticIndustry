@@ -1152,6 +1152,11 @@ public class SelfTest {
         check("repostar 40 cuesta 40", balanceUp.refillCost(40f) == 40);
         check("repostar tiene coste minimo",
                 balanceUp.refillCost(1f) == Upgrades.FUEL_REFILL_MIN);
+        // recordRefill: contador dormido desde T-304, recableado en S-163.
+        int refillsBefore = balanceUp.refillCount();
+        balanceUp.recordRefill();
+        check("recordRefill incrementa refills",
+                balanceUp.refillCount() == refillsBefore + 1);
         GameWorld roundTrip = new GameWorld(new Upgrades(true));
         roundTrip.start();
         roundTrip.immortal = true;

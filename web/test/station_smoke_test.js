@@ -130,8 +130,8 @@ st.handle();
 tapQueue.push(st.rowButtons[0]);
 st.handle();
 ok("instalar módulo respondió", typeof st.message === "string" && st.message.length > 0);
-// 5) tab MERCADO
-tapQueue.push(st.tabButtons[3]);
+// 5) tab MERCADO (tras añadir CONTRATOS en [3], MERCADO pasó a [4])
+tapQueue.push(st.tabButtons[4]);
 st.handle();
 ok("MERCADO abre el mercado", game.events.includes("openMarket"));
 // 6) DESPEGAR

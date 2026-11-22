@@ -6,6 +6,8 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Array;
+import java.util.List;
+import java.util.Locale;
 
 /**
  * Pantalla de la estación acoplada: descarga y venta de mineral, combustible,
@@ -69,13 +71,17 @@ final class StationScreen {
         tabButtons.clear();
         float tabH = 40f * u;
         float tabY = h - 96f * u;
-        float tabW = (pw - 70f * u) / 4f;
+        float tabW = (pw - 80f * u) / 5f;
         tabButtons.add(new Button("SERVICIOS", px + 20f * u, tabY, tabW, tabH));
         tabButtons.add(new Button("MEJORAS", px + 30f * u + tabW, tabY, tabW, tabH));
         tabButtons.add(new Button("MODULOS", px + 40f * u + 2f * tabW, tabY, tabW, tabH));
-        tabButtons.add(new Button("MERCADO", px + 50f * u + 3f * tabW, tabY, tabW, tabH));
+        tabButtons.add(new Button("CONTRATOS", px + 50f * u + 3f * tabW, tabY, tabW, tabH));
+        tabButtons.add(new Button("MERCADO", px + 60f * u + 4f * tabW, tabY, tabW, tabH));
 
-        rows = tab == 0 ? 5 : tab == 1 ? Upgrades.COUNT : MODULE_VALUES.length;
+        rows = tab == 0 ? 5
+                : tab == 1 ? Upgrades.COUNT
+                : tab == 2 ? MODULE_VALUES.length
+                : MissionService.OFFERS;
         listTop = h - 160f * u;
         float bottom = py + 100f * u;
         rowGap = 8f * u;
@@ -109,7 +115,7 @@ final class StationScreen {
         if (btnUndock == null) {
             layout();
         }
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             if (!game.tapped(tabButtons.get(i))) {
                 continue;
             }
@@ -120,7 +126,7 @@ final class StationScreen {
             }
             return true;
         }
-        if (game.tapped(tabButtons.get(3))) {
+        if (game.tapped(tabButtons.get(4))) {
             message = "";
             game.openMarket();
             return true;
@@ -149,8 +155,10 @@ final class StationScreen {
                 service(i);
             } else if (tab == 1) {
                 upgrade(i);
-            } else {
+            } else if (tab == 2) {
                 toggleModule(i);
+            } else {
+                contract(i);
             }
             return true;
         }
@@ -181,6 +189,7 @@ final class StationScreen {
             int cost = fuelCost();
             if (cost > 0 && up.spendCoins(cost)) {
                 ship.refuel(ship.maxFuel);
+                up.recordRefill();
                 message = "COMBUSTIBLE COMPLETO";
                 game.saveRun();
                 game.logEvent("{\"event\":\"station_fuel\",\"cost\":" + cost + "}");
@@ -241,7 +250,61 @@ final class StationScreen {
         }
     }
 
+    /** Contrato de la fila `index`, o null si no hay oferta en esa posición. */
+    private Mission missionAt(int index) {
+        List<Mission> list = game.world.station.missions.missions();
+        return index >= 0 && index < list.size() ? list.get(index) : null;
+    }
+
+    /**
+     * Acepta la oferta de la fila o entrega el contrato activo (pestaña
+     * CONTRATOS). Única vía de alcanzar MyGame.acceptMission/completeMission
+     * desde la interfaz; antes solo los llamaba SelfTest (S-163).
+     */
+    private void contract(int index) {
+        Mission m = missionAt(index);
+        if (m == null) {
+            return;
+        }
+        if (m.status == Mission.Status.OFFERED) {
+            if (game.acceptMission(m.id)) {
+                message = "CONTRATO ACEPTADO: " + m.amount + " "
+                        + m.commodity.displayName;
+            } else {
+                message = "NO SE PUDO ACEPTAR";
+            }
+            return;
+        }
+        if (m.status == Mission.Status.ACTIVE) {
+            int paid = game.completeMission(m.id);
+            message = paid > 0 ? "CONTRATO ENTREGADO: +" + paid + " CR"
+                    : "CARGA INSUFICIENTE";
+        }
+    }
+
+    /** mm:ss del plazo restante de un contrato activo. */
+    private String missionClock(float seconds) {
+        int total = Math.max(0, (int) Math.ceil(seconds));
+        return (total / 60) + ":" + String.format(Locale.US, "%02d", total % 60);
+    }
+
     private String rowLockReason(int index) {
+        if (tab == 3) {
+            Mission m = missionAt(index);
+            if (m == null) {
+                return "SIN OFERTA";
+            }
+            if (m.status == Mission.Status.ACTIVE) {
+                return "CARGA INSUFICIENTE";
+            }
+            if (m.status == Mission.Status.COMPLETED) {
+                return "ENTREGADO";
+            }
+            if (m.status == Mission.Status.FAILED) {
+                return "PLAZO VENCIDO";
+            }
+            return "NO DISPONIBLE";
+        }
         if (tab == 1) {
             if (game.upgrades.level(index) >= Upgrades.MAX_LEVEL) {
                 return "NIVEL MAXIMO";
@@ -361,6 +424,10 @@ final class StationScreen {
                             + "   -   RETIRAR NO REEMBOLSA",
                     w * 0.5f, h - 112f * u, 0.66f * u, pw - 40f * u,
                     Visuals.TEXT_DIM);
+        } else if (tab == 3) {
+            ui.textCenteredFit("ACEPTA UN CONTRATO Y ENTREGA LA CARGA ESTANDO ACOPLADO",
+                    w * 0.5f, h - 112f * u, 0.66f * u, pw - 40f * u,
+                    Visuals.TEXT_DIM);
         }
         drawRows();
         ui.drawButtonText(btnUndock, true);
@@ -376,6 +443,10 @@ final class StationScreen {
         }
         if (tab == 2) {
             drawModuleRowIcon(MODULE_VALUES[index], cx, cy, r, c);
+            return;
+        }
+        if (tab == 3) {
+            ui.drawStationIcon(cx, cy, r, c);
             return;
         }
         switch (index) {
@@ -445,8 +516,49 @@ final class StationScreen {
                         mid + 8f * u, 0.82f * u,
                         rowEnabled(i) ? Visuals.GOLD : Visuals.TEXT_OFF);
             }
-        } else {
+        } else if (tab == 2) {
             drawModuleRows();
+        } else {
+            drawContractRows();
+        }
+    }
+
+    /** Filas de la pestaña CONTRATOS: mineral, plazo y acción disponible. */
+    private void drawContractRows() {
+        float u = game.u;
+        for (int i = 0; i < rowButtons.size; i++) {
+            Mission m = missionAt(i);
+            Button b = rowButtons.get(i);
+            float x = b.bounds.x + 76f * u;
+            float mid = b.bounds.y + b.bounds.height * 0.5f;
+            if (m == null) {
+                ui.textLeftFit("SIN OFERTAS", x, mid, 0.85f * u,
+                        b.bounds.width - 250f * u, Visuals.TEXT_DIM);
+                continue;
+            }
+            boolean can = rowEnabled(i);
+            ui.textLeftFit(m.amount + " " + m.commodity.displayName, x, mid + 18f * u,
+                    0.95f * u, b.bounds.width - 250f * u,
+                    can ? Visuals.TEXT : Visuals.TEXT_OFF);
+            ui.textLeftFit(m.commodity.use, x, mid - 8f * u, 0.68f * u,
+                    b.bounds.width - 250f * u, Visuals.TEXT_DIM);
+            String status;
+            Color color;
+            if (m.status == Mission.Status.OFFERED) {
+                status = "ACEPTAR  +" + m.reward + " CR";
+                color = Visuals.GOLD;
+            } else if (m.status == Mission.Status.ACTIVE) {
+                status = "ENTREGAR  " + missionClock(m.remaining);
+                color = can ? Visuals.GOLD : Visuals.TEXT_OFF;
+            } else if (m.status == Mission.Status.COMPLETED) {
+                status = "ENTREGADO";
+                color = Visuals.GOOD;
+            } else {
+                status = "PLAZO VENCIDO";
+                color = Visuals.WARN;
+            }
+            ui.textRight(status, b.bounds.x + b.bounds.width - 26f * u,
+                    mid + 8f * u, 0.82f * u, color);
         }
     }
 
@@ -509,6 +621,19 @@ final class StationScreen {
     }
 
     private boolean rowEnabled(int index) {
+        if (tab == 3) {
+            Mission m = missionAt(index);
+            if (m == null) {
+                return false;
+            }
+            if (m.status == Mission.Status.OFFERED) {
+                return true;
+            }
+            if (m.status == Mission.Status.ACTIVE) {
+                return game.world.ship.cargo().amount(m.commodity) >= m.amount;
+            }
+            return false;
+        }
         if (tab == 1) {
             return game.upgrades.canBuy(index);
         }
