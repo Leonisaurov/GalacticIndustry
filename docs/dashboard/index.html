@@ -498,8 +498,8 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-22T15:56:01-06:00",
-    "lastSessionId": "S-162",
+    "lastUpdated": "2026-11-22T17:37:00-06:00",
+    "lastSessionId": "S-163",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
       "result": "OK",
@@ -12139,6 +12139,43 @@
       "outcome": "COMPLETADO",
       "notes": "Sin cambios ajenos. Descartadas falsas alarmas en constantes, persistencia de audio, trafico y aserciones. Restan las confirmaciones fisicas del usuario. Sin publicacion (D-051).",
       "document": "docs/sessions/S-162.md"
+    },
+    {
+      "id": "S-163",
+      "date": "2026-11-22T16:11:36-06:00",
+      "agent": "codebuddy/hy3",
+      "title": "Profundidad 10: auditoria desde cero del codigo Java, paridad y calidad",
+      "summary": "Auditoria desde cero: fallo real confirmado y arreglado - los contratos eran inalcanzables en ambas plataformas (acceptMission/completeMission sin llamador de UI). Cableada la pestaña CONTRATOS (5ª pestaña de StationScreen) y el seguimiento de contrato en el HUD (PlayHud.missionLabel) en Java y web, con telemetria de mision (missionStatus/Amount/Remaining/Reward), recordRefill recableado tras T-304 y regresiones. Descartados 17 metodos muertos, btnPauseShop, zonas warp de debug y las claves de SaveCodec.",
+      "tasks": [],
+      "files": [
+        "src/com/example/codegame/MyGame.java",
+        "src/com/example/codegame/PlayHud.java",
+        "src/com/example/codegame/StationScreen.java",
+        "src/com/example/codegame/SelfTest.java",
+        "web/js/screens/StationScreen.js",
+        "web/js/ui/PlayHud.js",
+        "web/selftest/selftest.js",
+        "web/test/contracts_ui_test.js",
+        "web/test/run_tests.mjs",
+        "web/test/station_smoke_test.js",
+        "tools/tests/13_station.sh",
+        "tools/tests/testlib.sh",
+        "docs/systems/contracts.md",
+        "docs/systems/web.md",
+        "docs/sessions/S-163.md"
+      ],
+      "tests": [
+        "java: SelfTest + arreglos -> 608 PASS, 0 FAIL, TODO OK",
+        "web: node test/run_tests.mjs -> 32 suites ok, 0 fallidas (selftest 608, contracts_ui_test 25)",
+        "web: node test/smoke.js -> 16 ok, 0 fallos",
+        "python3 tools/tests/continuity_test.py -> OK; python3 tools/check-docs.py -> OK",
+        "dispositivo 10.177.0.2:5555: tools/tests/13_station.sh -> OK (incluye bloque CONTRATOS)",
+        "dispositivo: tools/tests/23_ship_modules.sh -> OK",
+        "dispositivo: telemetria missionStatus=ACTIVE, amount=24, reward=67 al aceptar por UI; captura build/screens/29_contratos_device.png"
+      ],
+      "outcome": "COMPLETADO",
+      "notes": "Fallo de calidad real de T-1102 corregido y verificado en Java, web y emulador. recordRefill dormido desde T-304 recableado con pruebas. Nota de estabilidad: no ejecutar dos SelfTest en paralelo (fallo aislado observado una vez). Restan confirmas optativas del usuario en telefono (etiqueta de contrato en vuelo, SFX). Sin publicacion ni push (D-051).",
+      "document": "docs/sessions/S-163.md"
     }
   ],
   "issues": [
@@ -26586,7 +26623,7 @@
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-22T15:56:01-06:00",
+  "derivadoDe": "2026-11-22T17:37:00-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -26728,7 +26765,7 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-22T15:56:01-06:00",
+    "fecha": "2026-11-22T17:37:00-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"

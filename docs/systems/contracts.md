@@ -5,7 +5,7 @@
 | Campo | Valor |
 |---|---|
 | Estado | **Implementado (básico)** |
-| Código | `Mission.java`, `MissionService.java`, `Station.java`, `MyGame.java` |
+| Código | `Mission.java`, `MissionService.java`, `Station.java`, `MyGame.java`, `StationScreen.java` (pestaña CONTRATOS), `PlayHud.java` (seguimiento) |
 | Documentación | `MASTER_PLAN.md` §8.3; `reference/arquitectura.md` §Contratos de estación (T-1102) |
 | Decisiones | Ninguna específica; D-012 aplaza facciones y narrativa. |
 | Tareas | T-1102 |
@@ -23,8 +23,8 @@ reputación ni cadenas narrativas.
 |---|---|---|
 | Contrato | Implementado | `Mission` con mineral, cantidad, plazo, recompensa y estado. |
 | Ofertas | Implementado | `MissionService` determinista por estación. |
-| Aceptación | Implementado | `MyGame` y `StationScreen`. |
-| Seguimiento | Implementado | HUD y estado de la misión. |
+| Aceptación | Implementado | `MyGame.acceptMission/completeMission` desde la pestaña CONTRATOS de `StationScreen` (Java y web; S-163). |
+| Seguimiento | Implementado | Etiqueta de contrato activo en el HUD (`PlayHud.missionLabel` y port web) y campos de telemetría (`missionStatus`, `missionAmount`, `missionRemaining`, `missionReward`). |
 | Entrega | Implementado | Valida mineral y plazo. |
 | Facciones/reputación | Aplazado | D-012; no implementado. |
 | Cadenas narrativas | No implementado | Fuera del alcance actual. |
@@ -56,8 +56,10 @@ T-1102 (contratos de estación). T-1103 (facciones/combate) está pospuesta.
 
 ## 7. Pruebas existentes
 
-`01_logic` (generación y entrega), `13_station` (servicio), `14_market`
-(interacción económica).
+- `01_logic` (generación y entrega).
+- `tools/tests/13_station.sh` (servicios de estación y pestaña CONTRATOS con telemetría de misión).
+- `web/test/contracts_ui_test.js` (25 aserciones: pestaña CONTRATOS, aceptación y entrega desde la UI, `recordRefill` y etiqueta del HUD).
+- `14_market` (interacción económica).
 
 ## 8. Problemas conocidos
 
