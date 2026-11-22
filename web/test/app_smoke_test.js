@@ -50,6 +50,7 @@ import { MemoryStorage } from "../js/save/Storage.js";
 import { GameApp, MENU, INTRO, INTERIOR, DEALER, PLAYING, DOCKED, MARKET, MAP, PAUSED, OVER, DYING, PULL_OUT }
   from "../js/app/GameApp.js";
 import { PART } from "../js/core/ShipConstants.js";
+import { Upgrades } from "../js/core/Upgrades.js";
 import { ShipModuleDef } from "../js/core/ShipModuleDef.js";
 import { MathUtils } from "../js/gdx/MathUtils.js";
 import { NavTarget } from "../js/core/NavTarget.js";
@@ -351,6 +352,37 @@ console.log("== SFX por detección de borde, paridad MyGame (S-156) ==");
   const traveled = appS.travelTo("OTRO", "WARP");
   TravelService.travelMode = realTravel;
   ok("travelTo dispara WARP", traveled === true && calls.includes("warp"));
+}
+
+console.log("== mejoras compradas con partida activa afectan a la nave viva ==");
+{
+  const appU = new GameApp({ storage: new MemoryStorage(), font, debug: true });
+  appU.resize(540, 960);
+  appU.state = PLAYING;
+  appU.runActive = true;
+  const up = appU.upgrades;
+  up.addCoins(100000);
+  const ship = appU.world.ship;
+  // DEPOSITO: maxFuel crece y el nuevo volumen llega lleno (MyGame 1264-1271).
+  const fuelCap0 = ship.maxFuel, fuelCur0 = ship.fuel;
+  ok("compra DEPOSITO con monedas", up.buy(Upgrades.DEPOSITO) === true);
+  appU.applyUpgradeToRun(Upgrades.DEPOSITO);
+  ok("maxFuel crece con la partida activa", ship.maxFuel > fuelCap0);
+  ok("el depósito nuevo llega lleno",
+    ship.fuel === Math.min(ship.maxFuel, fuelCur0 + (ship.maxFuel - fuelCap0)));
+  // BLINDAJE: maxHull crece y el casco cura lo ganado (MyGame 1258-1263).
+  const hullCap0 = ship.maxHull, hullPart0 = ship.part[PART.HULL];
+  ok("compra BLINDAJE", up.buy(Upgrades.BLINDAJE) === true);
+  appU.applyUpgradeToRun(Upgrades.BLINDAJE);
+  ok("maxHull crece con la partida activa", ship.maxHull > hullCap0);
+  ok("el casco cura el volumen ganado",
+    ship.part[PART.HULL] === Math.min(ship.maxHull,
+      hullPart0 + (ship.maxHull - hullCap0)));
+  // BODEGA: capacidad de carga crece (MyGame 1272-1273).
+  const cap0 = ship.cargo.capacity();
+  ok("compra BODEGA", up.buy(Upgrades.BODEGA) === true);
+  appU.applyUpgradeToRun(Upgrades.BODEGA);
+  ok("la bodega crece con la partida activa", ship.cargo.capacity() > cap0);
 }
 
 console.log("== telemetría acumulada ==");

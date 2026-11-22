@@ -22,6 +22,7 @@ import { Ship } from "../core/Ship.js";
 import { PART, PART_COUNT, PART_NAMES } from "../core/ShipConstants.js";
 import { DockingSystem } from "../core/DockingSystem.js";
 import { RescueService } from "../core/RescueService.js";
+import { Upgrades } from "../core/Upgrades.js";
 import { ShipModuleDef } from "../core/ShipModuleDef.js";
 import { ZOOM_EXTERIOR_MIN, ZOOM_EXTERIOR_MAX } from "../core/ZoomLimits.js";
 import { ConstructionService } from "../core/ConstructionService.js";
@@ -1172,8 +1173,37 @@ export class GameApp {
     }
   }
 
+  /**
+   * Aplica una mejora recién comprada a la nave viva (paridad MyGame
+   * 1256-1278): casco cura lo ganado, depósito regala el nuevo volumen,
+   * bodega/láser/tráctor se resincronizan. Sin esto, comprar con la partida
+   * activa no tendría efecto hasta la siguiente partida.
+   */
   applyUpgradeToRun(index) {
-    // El HUD de partida lee el mundo en cada frame; nada que refrescar aquí.
+    if (!this.runActive) return;
+    const ship = this.world.ship;
+    if (index === Upgrades.BLINDAJE) {
+      const oldMax = ship.maxHull;
+      ship.maxHull = this.upgrades.hull();
+      const gained = ship.maxHull - oldMax;
+      if (gained > 0) {
+        ship.part[PART.HULL] = Math.min(ship.maxHull, ship.part[PART.HULL] + gained);
+      }
+    } else if (index === Upgrades.DEPOSITO) {
+      const oldMax = ship.maxFuel;
+      ship.syncFuel(this.upgrades);
+      const gained = ship.maxFuel - oldMax;
+      if (gained > 0) {
+        ship.refuel(gained);
+      }
+    } else if (index === Upgrades.BODEGA) {
+      ship.syncCargo(this.upgrades);
+    } else if (index === Upgrades.LASER) {
+      ship.syncLaser(this.upgrades);
+    } else if (index === Upgrades.TRACTOR) {
+      ship.syncTractor(this.upgrades);
+    }
+    this.saveRun();
   }
 
   /** SFX por nombre (Sfx del AudioService). */
