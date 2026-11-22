@@ -349,7 +349,7 @@ El port web vive en `web/`:
 
 ```sh
 node web/selftest/selftest.js     # mismo SelfTest que en Android, 607 aserciones
-npm test                          # 27 suites (lógicas + de navegador) — no requiere instalar nada
+npm test                          # 31 suites (lógicas + de navegador) — no requiere instalar nada
 node web/test/smoke.js            # humo E2E en Chromium (requiere :8317 o SMOKE_URL)
 ```
 

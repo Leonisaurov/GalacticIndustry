@@ -4,7 +4,7 @@ Versión web de **ASTEROIDES / GalacticIndustry**, portada 1:1 desde el código
 Android (libGDX) a **HTML + JavaScript + CSS**, con Canvas 2D puro, **sin
 dependencias ni paso de compilación** (`UPD-015`).
 
-> Estado: port completo en progreso · `UPD-015` · v0.16 · ver
+> Estado: port completo · `UPD-015` **COMPLETADA** · v0.16 · ver
 > `docs/updates/UPD-015.md`, `docs/IMPLEMENTATION_TRACKER.json` y
 > `docs/reports/UPD-015-T35-paridad-visual.md` (paridad visual 1:1 verificada
 > con capturas del APK y dispositivo real).
@@ -22,12 +22,12 @@ python3 -m http.server 8000
 Notas:
 
 - El juego es **portrait-only** (igual que el nativo). En apaisado estrecho se
-  pide girar el dispositivo; la única opción extra es **pantalla completa**
-  (⛶, esquina inferior derecha).
+  pide girar el dispositivo; la única opción extra es **pantalla completa**,
+  que se activa en **CONFIGURACIONES** (el botón ⛶ del DOM está oculto).
 - Los módulos ES requieren http(s); no se abre por doble clic desde `file://`.
 - Guardado v2: `localStorage` (`galacticindustry.slot1.json[.bak]`) con
-  esquema compatible con el APK; exportar/importar el save desde el juego
-  (botón de la pausa).
+  esquema compatible con el APK; exportar/importar el save desde
+  **CONFIGURACIONES** (menú al que se llega desde PAUSA).
 
 ## Controles
 
@@ -43,9 +43,9 @@ Notas:
 
 ```
 web/
-  index.html            # página + canvas + botón de pantalla completa
+  index.html            # página + canvas (el botón ⛶ del DOM está oculto)
   css/game.css          # página aislada, sin dependencias (D-015)
-  package.json          # scripts: start / test / selftest / smoke
+  package.json          # scripts: start / test / selftest / smoke / zoom / pwa / config
   js/
     main.js             # entrada: carga la fuente y arranca GameApp (F6/F7)
     shell/              # plataforma: tamaño con DPR≤2, letterbox, fullscreen
@@ -67,8 +67,6 @@ web/
       smoke.js          # humo E2E en navegador (Chromium), fluye completo
 ```
 
-## Pruebas
-
 ## Modos de depuración
 
 Parámetros de URL (solo desarrollo; no son parte del juego):
@@ -76,16 +74,19 @@ Parámetros de URL (solo desarrollo; no son parte del juego):
 | Parámetro | Efecto |
 |---|---|
 | `?debug=1` | Activa telemetría y atajos T/Y (salto de sector). |
-| `?smoke=1` | Ejecuta el humo en navegador y vuelca el informe en el DOM. |
+| `?smoke=1` | Ejecuta el humo en navegador y vuelca el informe en el DOM (detiene el bucle al terminar; no sirve para E2E interactivo). |
 | `?richman=1` | «Rico pero mortal»: partida de cero (nodriza → intro → concesionario) con dinero (casi) infinito para revisar compra/venta. Al comprar la primera nave la bodega se carga y el depósito se rellena (en memoria, `MemoryStorage` — no toca tu guardado real). El casco y el O2 no se tocan: **el juego sigue siendo letal**. |
 | `?shot=<nombre>` | Escenarios deterministas de captura para la paridad visual (T35). |
 
+## Pruebas
+
 ```sh
-npm test           # toda la lógica (27 suites + SelfTest), sin red
+npm test           # toda la lógica (31 suites + SelfTest), sin red
 npm run selftest   # solo SelfTest (607 aserciones, TODO OK)
 npm run smoke      # humo E2E en navegador (autocontenido; autoservidor en :8331)
 npm run zoom       # E2E del zoom del HUD (autocontenido; autoservidor en :8332)
 npm run pwa        # kill-switch PWA (autocontenido; autoservidor en :8333)
+npm run config     # E2E de CONFIG y export/import (autoservidor en :8335)
 npm run test:clean # barras de residuos de pruebas (web/test/kill_test_env.sh)
 npm start          # http://localhost:8000 (servidor de desarrollo del teléfono)
 ```
@@ -94,12 +95,12 @@ Las herramientas E2E son **autocontenidas y autolimpiantes** (UPD-019):
 cada una arranca su propio `python -m http.server` en su puerto de prueba
 y mata Chromium y el servidor al terminar, pase lo que pase (finally,
 watchdog de 90 s, limpieza en `exit`/`SIGINT`/`SIGTERM`). Si se quiere un
-servidor externo, se fija `SMOKE_URL`/`ZOOM_URL`/`PWA_URL`.
+servidor externo, se fija `SMOKE_URL`/`ZOOM_URL`/`PWA_URL`/`CONFIG_URL`.
 
 Si aun así se quedan procesos, `npm run test:clean` los barre (sólo las
 huellas de los harness; no toca `:8000` ni el Chromium interactivo). Los
-harness viven en `web/test/smoke.js`, `web/test/zoom_cdp.mjs` y
-`web/test/pwa_offline_cdp.mjs`.
+harness viven en `web/test/smoke.js`, `web/test/zoom_cdp.mjs`,
+`web/test/pwa_offline_cdp.mjs` y `web/test/save_config_cdp.mjs`.
 
 ## Distribución (surge.sh)
 
@@ -142,7 +143,7 @@ No se publican fuentes de Android, SDKs ni secretos.
 
 ### Checklist de publicación
 
-- [ ] `npm test` en verde (27 suites + SelfTest 607/607).
+- [ ] `npm test` en verde (31 suites + SelfTest 607/607).
 - [ ] Humo en navegador verde (`node web/test/smoke.js`, Chromium).
 - [ ] `node web/test/smoke.js` repetido tras cualquier cambio de `js/`.
 - [ ] `web/README.md` actualizado (qué cambió y por qué).
@@ -164,7 +165,7 @@ No se publican fuentes de Android, SDKs ni secretos.
 - `localStorage` con `galacticindustry.slot1.json[.bak]` (rotación .bak).
 - Un save del APK (copiado a `localStorage` o importado por el botón del
   juego) carga en web; y viceversa.
-- Exportar/importar save desde la pausa (botones de exportar/importar).
+- Exportar/importar save desde **CONFIGURACIONES** (botones de exportar/importar).
 
 ## Probar en un teléfono real — WebHarness
 

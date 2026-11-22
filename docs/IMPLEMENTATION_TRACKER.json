@@ -4,8 +4,8 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-22T15:39:41-06:00",
-    "lastSessionId": "S-160",
+    "lastUpdated": "2026-11-22T15:52:55-06:00",
+    "lastSessionId": "S-161",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
       "result": "OK",
@@ -11593,6 +11593,34 @@
       "outcome": "COMPLETADO",
       "notes": "Sin cambios ajenos. Pendientes las confirmaciones fisicas del usuario en telefono (brujula, 5 SFX, audio al ocultar app, compra de DEPOSITO con partida activa). Sin publicacion (D-051).",
       "document": "docs/sessions/S-160.md"
+    },
+    {
+      "id": "S-161",
+      "date": "2026-11-22T15:42:06-06:00",
+      "agent": "codebuddy/hy3",
+      "title": "Profundidad 8: revision desde cero del port web, integridad y comportamiento real",
+      "summary": "Revision desde cero del port web: eliminados 2 botones muertos de GameApp, corregido README y referencia de pruebas obsoletos, actualizado el E2E de zoom a la ruta PAUSA-CONFIG-ZOOM (D-058) y anadido E2E real de CONFIG/export-import con su script npm. Panel resincronizado.",
+      "tasks": [],
+      "files": [
+        "web/js/app/GameApp.js",
+        "web/package.json",
+        "web/test/save_config_cdp.mjs",
+        "web/test/zoom_cdp.mjs",
+        "web/README.md",
+        "docs/reference/pruebas.md",
+        "docs/sessions/S-161.md"
+      ],
+      "tests": [
+        "web: node test/run_tests.mjs → 31 suites ok, 0 fallidas (selftest 607)",
+        "web: node test/smoke.js → 16 ok, 0 fallos",
+        "web: node test/save_config_cdp.mjs → TODO OK",
+        "web: node test/zoom_cdp.mjs → 24 ok, 0 fallos",
+        "node --check en 3 modulos JS + json.load(package.json) → OK",
+        "python3 tools/sync-dashboard.py --check → OK"
+      ],
+      "outcome": "COMPLETADO",
+      "notes": "Sin cambios ajenos. Sin imports rotos, estados sin dispatch ni campos de guardado perdidos. Restan las confirmaciones fisicas del usuario en telefono (brujula, 5 SFX, audio al ocultar app, compra de DEPOSITO con partida activa). Sin publicacion (D-051).",
+      "document": "docs/sessions/S-161.md"
     }
   ],
   "issues": [
