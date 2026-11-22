@@ -28,7 +28,7 @@ juego.
 | Parte | Estado | Detalle |
 |---|---|---|
 | Núcleo del mundo | Implementado | `GameWorld`, nave, masa, supervivencia, minería, autopilot, agentes, estaciones. |
-| Persistencia v2/v3 | Implementado | `SaveCodec`/`SaveService` idénticos al APK; `localStorage` + `.bak`. Bloque `zoom {exterior, interior}` aditivo en v3 (sin bump; clamps `[0.55,1.0]`/`[0.40,2.0]`), S-153. |
+| Persistencia v2/v3 | Implementado | `SaveCodec`/`SaveService` idénticos al APK; `localStorage` + `.bak`. Bloque `zoom {exterior, interior}` aditivo en v3 (sin bump; clamps `[0.55,1.0]`/`[0.40,2.0]` en `web/js/core/ZoomLimits.js`, fuente única compartida con `GameApp` e `InteriorScreen`), S-153/S-154. |
 | Universo y estaciones | Implementado | Mapa, local map, radar, concesionario, equipamiento, estación personal. |
 | HUD y pantallas | Implementado | Menú, pausa, intro, muerte, interiores, mercado, mapa, estación, HUD contextual. |
 | Interiores | Implementado | `InteriorScene` + `Avatar` + `InteriorRenderer`; entrada por joystick o flechas; ABRIR/SALIR A LA NAVE; gestión desde interior. |

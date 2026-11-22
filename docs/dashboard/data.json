@@ -6,7 +6,7 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-19T00:40:00-06:00",
+      "lastUpdated": "2026-11-22T13:40:30-06:00",
       "lastSessionId": "S-153",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
@@ -11403,6 +11403,38 @@
         "outcome": "COMPLETADO",
         "notes": "T42 y T43 COMPLETADAS. UPD-015 sigue EN_PROGRESO: faltan las validaciones del usuario UPD-016-T09 y UPD-017-T05 (§14.2/§14.3). Commit pendiente, no solicitado.",
         "document": "docs/sessions/S-153.md"
+      },
+      {
+        "id": "S-154",
+        "date": "2026-11-22T13:38:45-06:00",
+        "agent": "CodeBuddy/GLM-5.3-Flash",
+        "title": "Diagnostico y mejoras de continuidad: commit del arbol, senal git en doctor, politica de cierre y ZoomLimits",
+        "summary": "Diagnostico acordado con el usuario: el trabajo de S-153 estaba bien, pero el arbol llevaba 16 archivos sin commit desde 2026-11-18 y doctor era ciego a git. Se commiteo el arbol heredado en 3 commits, se anadio la senal Arbol git (LIMPIO/SUCIO/N-D) a doctor con aviso, muestra y clave gitArbol en --json (test incluido, 31 pruebas), se exigio en la politica de cierre commit o bloqueante explicito, y los limites de zoom triplicados se centralizaron en web/js/core/ZoomLimits.js. Suite web 28/28, zoom CDP 22/22, continuity_test 31/31, doctor/sync --check/check-docs en verde.",
+        "tasks": [],
+        "files": [
+          "web/js/core/ZoomLimits.js",
+          "web/js/app/GameApp.js",
+          "web/js/screens/InteriorScreen.js",
+          "web/js/save/SaveCodec.js",
+          "tools/continuity.py",
+          "tools/tests/continuity_test.py",
+          "docs/policies/continuity.md",
+          "docs/systems/continuity.md",
+          "docs/systems/web.md",
+          "docs/INDEX.md",
+          "docs/sessions/S-154.md"
+        ],
+        "tests": [
+          "cd web && node test/run_tests.mjs → 28 suites ok, 0 fallidas",
+          "cd web && node test/zoom_cdp.mjs → 22 ok, 0 fallos",
+          "python3 tools/tests/continuity_test.py → 31 tests OK",
+          "python3 tools/continuity.py doctor → Arbol git: LIMPIO, sin avisos",
+          "python3 tools/sync-dashboard.py --check → OK",
+          "python3 tools/check-docs.py → OK"
+        ],
+        "outcome": "COMPLETADO",
+        "notes": "Commits: 71896b1 (arbol S-153), e7beda7 (docs S-142/S-144), 7087d61 (test continuidad heredado), a0b61a5 (ZoomLimits), 0f082d7 (senal git en doctor), e1f744d (politica de cierre). Sin cambios ajenos.",
+        "document": "docs/sessions/S-154.md"
       }
     ],
     "issues": [
@@ -25839,7 +25871,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-19T00:40:00-06:00",
+    "derivadoDe": "2026-11-22T13:40:30-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -25984,7 +26016,7 @@
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-19T00:40:00-06:00",
+      "fecha": "2026-11-22T13:40:30-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",

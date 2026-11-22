@@ -9,7 +9,7 @@
 | Documentación | `docs/dashboard/README.md`, `docs/updates/README.md`, `docs/CONCURRENCY.md`, `docs/sessions/README.md`, `docs/MASTER_PLAN.md` §18 |
 | Decisiones | D-013 (actualizaciones y revisiones), D-014 (coordinación concurrente), D-016 (versiones de presentación y dashboard dinámico), D-017 (contraste obligatorio), D-031…D-039 (dashboard), D-040 (commit por tarea o plan aprobado), D-041 (aprobación final explícita) |
 | Tareas | T-003, T-006, T-007, UPD-001-T01…T06, UPD-002-T01…T06, UPD-005-T01, UPD-006, UPD-008…UPD-014 |
-| Pruebas | `python3 tools/sync-dashboard.py --check`, `python3 tools/check-docs.py`, `python3 tools/tests/continuity_test.py` (30), `node tools/tests/dashboard_versions_test.js`, `python3 tools/tests/dashboard_versions_test.py`, `python3 tools/tests/check_docs_test.py`, `python3 tools/tests/panel_serve_test.py`, apertura del panel con `file://` |
+| Pruebas | `python3 tools/sync-dashboard.py --check`, `python3 tools/check-docs.py`, `python3 tools/tests/continuity_test.py` (31), `node tools/tests/dashboard_versions_test.js`, `python3 tools/tests/dashboard_versions_test.py`, `python3 tools/tests/check_docs_test.py`, `python3 tools/tests/panel_serve_test.py`, apertura del panel con `file://` |
 
 ## 1. Descripción
 
@@ -113,7 +113,10 @@ cifras completas y sesiones abiertas).
   trabajo ajeno, dependencias entre tareas de actualización, sesiones activas,
   cierre de sesión, versiones/grupos, mutaciones de derivados, próxima acción
   compartida, aprobación explícita/legado, gate de `claim`, refinamientos,
-  `data.json` y rechazo de resultados de sesión no canónicos (30 pruebas).
+  `data.json` y rechazo de resultados de sesión no canónicos (31 pruebas).
+- `continuity_test.py` incluye la señal de árbol git de doctor (S-154): LIMPIO
+  tras commit, SUCIO con archivos sin commit (aviso y muestra) y N/D en
+  sandboxes sin repositorio.
 - `dashboard_versions_test.js` / `.py`: renderizado en DOM mínimo de Node;
   selector, línea de tiempo, modos, contenido por versión, progreso aislado,
   ausencia de etapas inventadas, pendientes globales, propuesta pendiente y
@@ -179,9 +182,11 @@ El panel conserva su cálculo local solo como respaldo cuando el HTML no tiene
 
 ## 12. Diagnóstico y documentación (UPD-013)
 
-- `continuity.py doctor [--json]` valida el tracker, ejecuta `--check`, lista
-  sesiones abiertas (con `sinTarea`), propuestas pendientes y la próxima
-  acción. Sale con 1 solo ante errores; un aviso no bloquea.
+- `continuity.py doctor [--json]` valida el tracker, ejecuta `--check`, informa
+  del árbol git («Arbol git: LIMPIO / SUCIO (N archivo(s) sin commit) / N/D»,
+  con aviso y muestra de hasta 5 archivos; S-154), lista sesiones abiertas
+  (con `sinTarea`), propuestas pendientes y la próxima acción. Sale con 1 solo
+  ante errores; un aviso no bloquea.
 - `tools/check-docs.py` valida enlaces locales de `AGENTS.md` y `docs/**/*.md`
   y exige que cada ficha de `docs/systems/` esté referenciada en
   `docs/INDEX.md`.
