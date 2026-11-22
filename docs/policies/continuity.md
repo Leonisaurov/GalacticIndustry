@@ -63,4 +63,10 @@ preparación no cuentan para el progreso de implementación.
 3. Escribe la sesión.
 4. Actualiza ficha, `INDEX.md` y decisiones si cambió algo.
 5. Ejecuta `python3 tools/sync-dashboard.py` y revisa `doctor`.
-6. No empieces la siguiente tarea sin autorización.
+6. **Cierra el ciclo con git:** commitea el trabajo de la sesión (paths
+   explícitos, sin `git add .`) o registra el commit pendiente como bloqueante
+   explícito en la sesión y en el pendiente vivo del plan. `doctor` avisa con
+   «Arbol git: SUCIO» mientras haya archivos sin commit (S-154); una sesión no
+   se da por cerrada dejando el commit indefinido: el trabajo sin commit se
+   acumula como «cambios ajenos» en las sesiones siguientes.
+7. No empieces la siguiente tarea sin autorización.
