@@ -56,6 +56,55 @@ console.log("== Round-trip completo ==");
   ok("sesión activa", s2.runActive());
 }
 
+console.log("== Zoom exterior/interior (UPD-015) ==");
+{
+  const s = new GameSession(new Upgrades(true));
+  s.startRun();
+  const parsed = JSON.parse(encode(s));
+  ok("zoom por defecto exterior 1", parsed.zoom?.exterior === 1);
+  ok("zoom por defecto interior 1", parsed.zoom?.interior === 1);
+
+  s.zoomExterior = 0.62;
+  s.zoomInterior = 1.8;
+  const s2 = new GameSession(new Upgrades(true));
+  ok("decode ok (zoom)", decode(encode(s), s2));
+  ok("zoom exterior restaurado", s2.zoomExterior === 0.62);
+  ok("zoom interior restaurado", s2.zoomInterior === 1.8);
+
+  const rawClamp = JSON.parse(encode(new GameSession(new Upgrades(true))));
+  rawClamp.zoom = { exterior: 9, interior: 0.01 };
+  const s3 = new GameSession(new Upgrades(true));
+  ok("decode ok (clamp)", decode(JSON.stringify(rawClamp), s3));
+  ok("zoom exterior acotado a 1.0", s3.zoomExterior === 1.0);
+  ok("zoom interior acotado a 0.40", s3.zoomInterior === 0.40);
+
+  const rawOld = JSON.parse(encode(new GameSession(new Upgrades(true))));
+  delete rawOld.zoom;
+  const s4 = new GameSession(new Upgrades(true));
+  ok("decode ok (sin zoom)", decode(JSON.stringify(rawOld), s4));
+  ok("zoom ausente → exterior 1", s4.zoomExterior === 1);
+  ok("zoom ausente → interior 1", s4.zoomInterior === 1);
+
+  // Auditoría: valores de zoom basura no deben romper la carga ni escapar
+  // del clamp; cualquier no-número cae a 1/1 sin lanzar.
+  for (const [nombre, valor] of [
+    ["texto", "x"], ["null", null], ["objeto vacío", {}],
+  ]) {
+    const rawBasura = JSON.parse(encode(new GameSession(new Upgrades(true))));
+    rawBasura.zoom = valor;
+    const s5 = new GameSession(new Upgrades(true));
+    let okBasura = false;
+    try {
+      okBasura = decode(JSON.stringify(rawBasura), s5);
+    } catch (e) {
+      okBasura = false;
+    }
+    ok(`decode ok (zoom basura: ${nombre})`, okBasura);
+    ok(`zoom basura → exterior 1 (${nombre})`, s5.zoomExterior === 1);
+    ok(`zoom basura → interior 1 (${nombre})`, s5.zoomInterior === 1);
+  }
+}
+
 console.log("== Estación personal y módulos ==");
 {
   const up = new Upgrades(true);

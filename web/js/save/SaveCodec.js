@@ -94,6 +94,11 @@ export function encode(session) {
       leak: session.lifeSupport.leak,
       breach: session.lifeSupport.breach,
     },
+    // Zoom del jugador por contexto (v3 aditivo: el APK ignora esta llave).
+    zoom: {
+      exterior: session.zoomExterior,
+      interior: session.zoomInterior,
+    },
     ship: {
       x: ship.pos.x,
       y: ship.pos.y,
@@ -281,6 +286,13 @@ function parse(text) {
   d.hasShip = profile.hasShip !== false; // missing → true (v2)
   d.starterBudgetGranted = profile.starterBudgetGranted !== false;
   d.starterBudget = Math.trunc(Number(profile.starterBudget ?? 0)) || 0;
+
+  // Zoom del jugador por contexto (v3): defaults 1/1 si falta el bloque.
+  const zoom = root.zoom;
+  d.zoomExterior = Number(zoom?.exterior ?? 1);
+  d.zoomInterior = Number(zoom?.interior ?? 1);
+  if (!Number.isFinite(d.zoomExterior)) d.zoomExterior = 1;
+  if (!Number.isFinite(d.zoomInterior)) d.zoomInterior = 1;
 
   // ownedShip
   const owned = profile.ownedShip;
@@ -798,6 +810,10 @@ function apply(d, session) {
   }
   session.universe.clearSnapshots();
   for (const s of d.snapshots) session.universe.putSnapshot(s);
+  // Zooms del jugador: mismos límites que GameApp (ZOOM_MIN/ZOOM_MAX) e
+  // InteriorScreen._zoom; se duplican aquí para no importar app/screens.
+  session.zoomExterior = clamp(d.zoomExterior, 0.55, 1.0);
+  session.zoomInterior = clamp(d.zoomInterior, 0.40, 2.0);
   session.markActive();
   return true;
 }

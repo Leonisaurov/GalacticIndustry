@@ -8,7 +8,7 @@
 | Código | `web/js/gdx/` (gdx-mini), `web/js/core/`, `web/js/render/`, `web/js/ui/`, `web/js/screens/`, `web/js/app/`, `web/js/input/`, `web/js/audio/`, `web/js/save/`, `web/js/shell/`; tablero T40: `docs/dashboard/` (sección «Tablero de propuestas y referencias» + `resources.js`) |
 | Documentación | `docs/updates/UPD-015.md` (**plan único del port web**, consolidación S-150), `docs/reports/UPD-015-T35-paridad-visual.md`, `web/README.md`, `docs/sessions/S-121.md` (tablero T40) |
 | Decisiones | D-049 (web prioritaria, back-port fuera de alcance), D-050 (exportar/importar), D-051 (surge.sh, solo con autorización), D-052 (PWA/offline al final), D-055 (PWA retirada en estabilización), D-056 (ATRAQUE AUTO por defecto), D-057 (desviaciones del 1:1: atraque estable y zoom acotado), D-058 («Configuraciones» propia: APLAZADA), D-054 (portrait-only), D-015 (identidad visual industrial) |
-| Tareas | Plan único del port web (`UPD-015`, S-150): port COMPLETO (T01…T41; T40 cerrado en S-121); lotes del port integrados en el plan único (UPD-016…020 retirados del tracker en S-151, a petición del usuario). Abiertas: UPD-016-T09, UPD-017-T05 (validación del usuario), UPD-020-T01/T02 (persistir zooms, LISTO) |
+| Tareas | Plan único del port web (`UPD-015`, S-150): **COMPLETADA** (S-153, 2026-11-19); port T01…T41 y lotes del port integrados (UPD-016…020 retirados del tracker en S-151, a petición del usuario); validación del usuario cerrada (antiguas UPD-016-T09/UPD-017-T05). Zooms persistidos en v3: UPD-015-T42/T43 (S-153) |
 | Pruebas | `web/selftest/selftest.js` (607), `web/test/smoke.js`, `npm test` (28 suites), `web/test/autopilot_test.js`, `web/test/reference/` (37 refs), paridad visual `web/test/shots/`, dispositivo Android SM-G781U |
 
 ## 1. Descripción
@@ -28,7 +28,7 @@ juego.
 | Parte | Estado | Detalle |
 |---|---|---|
 | Núcleo del mundo | Implementado | `GameWorld`, nave, masa, supervivencia, minería, autopilot, agentes, estaciones. |
-| Persistencia v2/v3 | Implementado | `SaveCodec`/`SaveService` idénticos al APK; `localStorage` + `.bak`. |
+| Persistencia v2/v3 | Implementado | `SaveCodec`/`SaveService` idénticos al APK; `localStorage` + `.bak`. Bloque `zoom {exterior, interior}` aditivo en v3 (sin bump; clamps `[0.55,1.0]`/`[0.40,2.0]`), S-153. |
 | Universo y estaciones | Implementado | Mapa, local map, radar, concesionario, equipamiento, estación personal. |
 | HUD y pantallas | Implementado | Menú, pausa, intro, muerte, interiores, mercado, mapa, estación, HUD contextual. |
 | Interiores | Implementado | `InteriorScene` + `Avatar` + `InteriorRenderer`; entrada por joystick o flechas; ABRIR/SALIR A LA NAVE; gestión desde interior. |
@@ -77,7 +77,7 @@ juego.
 
 ## 6. Tareas relacionadas
 
-**Plan único del port web** (`docs/updates/UPD-015.md`, consolidación S-150): port COMPLETO (T01…T41, aborda también la revisión final T41 y el cierre documental T37). Los lotes del port (estabilización, lote del usuario, atraque/zoom, pruebas web, dos zooms) están integrados en ese plan; sus entradas y tareas se borraron del tracker en S-151 a petición del usuario (historial en git). **Abiertas** (seguimiento en el §14 del plan único, ya no en el tracker): UPD-016-T09 y UPD-017-T05 (validación del usuario), UPD-020-T01/T02 (persistir los zooms en el v3; LISTO). **UPD-015-T40** (tablero de referencias y propuestas) **COMPLETADA** en S-121.
+**Plan único del port web** (`docs/updates/UPD-015.md`, consolidación S-150): **COMPLETADA** (S-153, 2026-11-19). Port T01…T41 (incluye la revisión final T41 y el cierre documental T37). Los lotes del port (estabilización, lote del usuario, atraque/zoom, pruebas web, dos zooms) están integrados en ese plan; sus entradas y tareas se borraron del tracker en S-151 a petición del usuario (historial en git). **Validaciones del usuario cerradas** (2026-11-19, §14/§15.14 del plan único): antiguas UPD-016-T09 y UPD-017-T05. **UPD-015-T40** (tablero de referencias y propuestas) **COMPLETADA** en S-121; **UPD-015-T42/T43** (persistir y verificar los dos zooms en el v3) **COMPLETADAS** en S-153.
 
 ## 7. Pruebas existentes
 

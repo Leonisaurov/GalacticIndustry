@@ -411,6 +411,10 @@ export class GameApp {
         this.logEvent("{\"event\":\"save_recovered\",\"source\":\""
           + String(status).toLowerCase() + "\"}");
       }
+      // Zoom exterior persistido (UPD-015-T42): el guardado manda al cargar.
+      // Solo en el camino de éxito; con INVALID/NOT_FOUND manda el valor vivo
+      // de la sesión (partida nueva) y no se pisa con el zoom de un load fallido.
+      this.userZoom = this.session.zoomExterior;
     } else if (status === LoadStatus.INVALID) {
       this.logEvent("{\"event\":\"save_invalid\"}");
     }
@@ -1173,6 +1177,7 @@ export class GameApp {
   /** Aplica el factor de zoom del jugador (acercamiento/alejamiento acotado). */
   _zoom(factor) {
     this.userZoom = MathUtils.clamp(this.userZoom * factor, ZOOM_MIN, ZOOM_MAX);
+    this.session.zoomExterior = this.userZoom;
   }
 
   _worldPoint(i) {

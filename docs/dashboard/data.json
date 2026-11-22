@@ -6,8 +6,8 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-13T19:07:33-06:00",
-      "lastSessionId": "S-152",
+      "lastUpdated": "2026-11-19T00:40:00-06:00",
+      "lastSessionId": "S-153",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
         "result": "OK",
@@ -10336,7 +10336,7 @@
         "date": "2026-11-08T17:33:29-06:00",
         "agent": "Qoder / Claude",
         "title": "Propuesta UPD-007: renovacion grafica del mundo",
-        "summary": "Propuesta UPD-007 creada, auditada contra el codigo real y perfeccionada con las respuestas del usuario (sin bloom, sin contenido nuevo, personalizacion visible, sectores apagados, interiores incluidos). Estado PENDIENTE_APROBACION; sin cambios de codigo.",
+        "summary": "Cierre administrativo (2026-11-18): propuesta UPD-007 creada, auditada contra el código real y perfeccionada con las respuestas del usuario; UPD-007 fue aprobada y ejecutada, y figura COMPLETADA en el tracker (cerrada en S-119). Sin cambios de código en esta sesión.",
         "tasks": [],
         "files": [
           "docs/updates/UPD-007.md",
@@ -10347,8 +10347,8 @@
           "docs/sessions/S-101.md"
         ],
         "tests": [],
-        "outcome": "EN_PROGRESO",
-        "notes": "Actualizacion prevista: UPD-007. Propiedad de S-101; no interferir con UPD-006 (S-100).",
+        "outcome": "COMPLETADO",
+        "notes": "Actualización prevista: UPD-007 (COMPLETADA, ejecutada en S-119). Sesión de propuesta sin trabajo propio pendiente; no interferir con UPD-006 (S-100).",
         "document": "docs/sessions/S-101.md"
       },
       {
@@ -10799,12 +10799,16 @@
         "date": "2026-11-10T20:15:10-06:00",
         "agent": "OpenCode / inkling-2-small-free",
         "title": "UPD-007: refinamiento del plan v0.8 con auditoría y decisión del usuario",
-        "summary": "Sesión abierta; pendiente de cierre.",
+        "summary": "Ejecución de UPD-007: cerrada como COMPLETADA el 2026-11-11 con T10 y el resto de tareas de la actualización en COMPLETADO y evidencia de suite completa verde y galería aprobada (ver docs/sessions/S-119.md:209-216). El tracker marca UPD-007=COMPLETADA y sus 22 tareas COMPLETADO.",
         "tasks": [],
-        "files": [],
-        "tests": [],
-        "outcome": "EN_PROGRESO",
-        "notes": "Actualización prevista: ninguna.",
+        "files": [
+          "docs/sessions/S-119.md"
+        ],
+        "tests": [
+          "Suite completa verde y galería aprobada, según registro de cierre en docs/sessions/S-119.md:209-216"
+        ],
+        "outcome": "COMPLETADO",
+        "notes": "Actualización prevista: UPD-007 (COMPLETADA). Cierre formal de la sesión el 2026-11-18 a partir de la evidencia ya registrada en su documento.",
         "document": "docs/sessions/S-119.md"
       },
       {
@@ -11147,12 +11151,15 @@
         "date": "2026-11-13T14:59:28-06:00",
         "agent": "OpenCode / inkling-2-small-free",
         "title": "UPD-020: 2 zooms independientes y persistidos (analisis, sin codigo)",
-        "summary": "Sesión abierta; pendiente de cierre.",
-        "tasks": [],
+        "summary": "Análisis de los dos zooms y plan de persistencia: completado; la implementación y verificación se hicieron en S-153 (UPD-015-T42/T43).",
+        "tasks": [
+          "UPD-015-T42",
+          "UPD-015-T43"
+        ],
         "files": [],
         "tests": [],
-        "outcome": "EN_PROGRESO",
-        "notes": "Análisis completo de los 2 zooms: existen como campos separados (GameApp.userZoom exterior [0.55,2.4] / InteriorScreen.userZoom interior [0.40,2.0]) pero ninguno persiste en el guardado v3. Plan UPD-020 en el tracker (T01 persistencia, T02 verificación). Sin código aún. Harness relanzado en SM-G781U tras reconexión (adb reverse re-añadido): EVAL state=14.",
+        "outcome": "COMPLETADO",
+        "notes": "Análisis completo de los 2 zooms: existen como campos separados (GameApp.userZoom exterior / InteriorScreen.userZoom interior) y no persistían en el guardado. Plan de persistencia implementado en S-153 (UPD-015-T42/T43): bloque zoom {exterior, interior} aditivo en v3, clamps [0.55,1.0]/[0.40,2.0], roundtrip y zoom_cdp.mjs en verde.",
         "document": "docs/sessions/S-142.md"
       },
       {
@@ -11173,12 +11180,22 @@
         "date": "2026-11-13T15:19:46-06:00",
         "agent": "OpenCode / inkling-2-small-free",
         "title": "Harness: pull/tap/key, 200 lineas de buffer; end-to-end OK",
-        "summary": "Sesión abierta; pendiente de cierre.",
+        "summary": "Harness retocado y verificado end-to-end: pull/tap/key en tools/harness.sh y buffer de consola a 200 líneas (MAX_LINES=200 en harness/src/com/example/harness/MainActivity.java:64). Verificado en SM-G781U.",
         "tasks": [],
-        "files": [],
-        "tests": [],
-        "outcome": "EN_PROGRESO",
-        "notes": "Actualización prevista: ninguna.",
+        "files": [
+          "tools/harness.sh",
+          "harness/src/com/example/harness/MainActivity.java",
+          "harness/README.md",
+          "docs/sessions/S-144.md"
+        ],
+        "tests": [
+          "adb install -r harness/build/app.apk -> Success",
+          "tools/harness.sh shot -> captura en /sdcard/Pictures/harness-*.jpg",
+          "tools/harness.sh pull -> captura traída al PC",
+          "tools/harness.sh eval 'window.__APP.state' -> 14"
+        ],
+        "outcome": "COMPLETADO",
+        "notes": "Actualización prevista: ninguna. Documento limpiado: se eliminó el bloque de plantilla duplicado (encabezado EN_PROGRESO con secciones 'Pendiente') que quedó encima del bloque real.",
         "document": "docs/sessions/S-144.md"
       },
       {
@@ -11186,12 +11203,12 @@
         "date": "2026-11-13T15:20:02-06:00",
         "agent": "OpenCode / inkling-2-small-free",
         "title": "Harness pull/tap/key - harness completo",
-        "summary": "Sesión abierta; pendiente de cierre.",
+        "summary": "ARCHIVADA: sesión duplicada creada por doble llamada a new-session; su contenido quedó consolidado en S-144 (documento S-145.md:3 declara ARCHIVADA). Sin trabajo propio.",
         "tasks": [],
         "files": [],
         "tests": [],
-        "outcome": "EN_PROGRESO",
-        "notes": "Actualización prevista: ninguna.",
+        "outcome": "COMPLETADO",
+        "notes": "Archivada el 2026-11-18 citando S-144 (harness pull/tap/key, COMPLETADO). outcome=COMPLETADO porque continuity_model.py solo admite EN_PROGRESO/COMPLETADO.",
         "document": "docs/sessions/S-145.md"
       },
       {
@@ -11212,12 +11229,12 @@
         "date": "2026-11-13T15:51:28-06:00",
         "agent": "OpenCode / inkling-2-small-free",
         "title": "Harness jump - salto directo a pantalla",
-        "summary": "Sesión abierta; pendiente de cierre.",
+        "summary": "ARCHIVADA: sesión duplicada creada por error; su contenido quedó consolidado en S-146 (COMPLETADO, harness jump). Ver docs/sessions/S-147.md.",
         "tasks": [],
         "files": [],
         "tests": [],
-        "outcome": "EN_PROGRESO",
-        "notes": "Actualización prevista: ninguna.",
+        "outcome": "COMPLETADO",
+        "notes": "Archivada el 2026-11-18 citando S-146. outcome=COMPLETADO porque continuity_model.py solo admite EN_PROGRESO/COMPLETADO.",
         "document": "docs/sessions/S-147.md"
       },
       {
@@ -11355,6 +11372,37 @@
         "outcome": "COMPLETADO",
         "notes": "Actualización prevista: ninguna.",
         "document": "docs/sessions/S-152.md"
+      },
+      {
+        "id": "S-153",
+        "date": "2026-11-18T23:55:14-06:00",
+        "agent": "OpenCode / inkling-2-small-free",
+        "title": "Persistir los dos zooms (UPD-015-T42/T43)",
+        "summary": "Persistencia de los dos zooms en el guardado v3 (UPD-015-T42/T43): GameSession.zoomExterior/zoomInterior, bloque zoom {exterior, interior} aditivo en SaveCodec con clamps y defaults, resincronización en GameApp/InteriorScreen, roundtrip en save_roundtrip_test.js y E2E de guardado+loadRun en zoom_cdp.mjs. npm test 28/28 y zoom CDP 22/22 en verde. VERSION sigue en 3; sin tocar Android.",
+        "tasks": [
+          "UPD-015-T42",
+          "UPD-015-T43"
+        ],
+        "files": [
+          "web/js/core/GameSession.js",
+          "web/js/save/SaveCodec.js",
+          "web/js/app/GameApp.js",
+          "web/js/screens/InteriorScreen.js",
+          "web/test/save_roundtrip_test.js",
+          "web/test/zoom_cdp.mjs",
+          "docs/updates/UPD-015.md",
+          "docs/systems/web.md",
+          "docs/INDEX.md",
+          "docs/sessions/S-153.md"
+        ],
+        "tests": [
+          "cd web && node test/save_roundtrip_test.js → TODOS LOS TESTS EN VERDE (38 aserciones)",
+          "cd web && tcr -c 3 -m 2G node test/run_tests.mjs → 28 suites ok, 0 fallidas",
+          "cd web && tcr -c 3 -m 2G node test/zoom_cdp.mjs → 22 ok, 0 fallos"
+        ],
+        "outcome": "COMPLETADO",
+        "notes": "T42 y T43 COMPLETADAS. UPD-015 sigue EN_PROGRESO: faltan las validaciones del usuario UPD-016-T09 y UPD-017-T05 (§14.2/§14.3). Commit pendiente, no solicitado.",
+        "document": "docs/sessions/S-153.md"
       }
     ],
     "issues": [
@@ -21558,7 +21606,7 @@
         "changeType": "CARACTERISTICA",
         "priority": "P1",
         "createdAt": "2026-11-11T19:37:45-06:00",
-        "updatedAt": "2026-11-13T18:47:05-06:00",
+        "updatedAt": "2026-11-19T00:39:03-06:00",
         "description": "Port fiel 1:1 del juego a HTML/JS/CSS con Canvas 2D y ES modules sobre hosting estatico (surge.sh, D-051); portrait-only con opcion de pantalla completa (D-054); SelfTest portado a node y paridad visual sistematica (D-048); el web es la plataforma de refinamiento prioritaria y Android queda para despues del cierre (D-049); PWA/offline como mejora final (D-052, G12); icono propio en lugar de android.jpg (D-053, T38). Nace pendiente: no se implementa hasta que el usuario confirme el plan final.",
         "motivation": "La version Android es completa pero ata el juego al telefono. Una version web lo abre a cualquier navegador y permite probarlo con un enlace.",
         "affectedSystems": [
@@ -21617,7 +21665,14 @@
           "basis": "Respuesta explicita del usuario a la pregunta directa \"¿Confirmas el plan final y empiezo por F0 (capturas de referencia del APK y esqueleto web/)?\".",
           "explicit": true,
           "evidence": "Adelante",
-          "legacy": false
+          "legacy": false,
+          "validation": {
+            "date": "2026-11-19",
+            "sessionId": "S-153",
+            "explicit": true,
+            "quote": "Cierra todo como completado",
+            "scope": "El usuario jugo el port servido en local y en LAN (http://192.168.1.47:8000/) y ordeno cerrar todo como completado. Cumple el criterio 14 de UPD-015.md (validacion del usuario; antiguas UPD-016-T09 y UPD-017-T05)."
+          }
         },
         "acceptanceCriteria": [
           "web/ existe, se sirve estaticamente y el juego es jugable de principio a fin.",
@@ -24921,6 +24976,154 @@
             "updatedAt": "2026-11-12T05:21:39-06:00",
             "assignedSessionId": "S-120",
             "assignedAt": "2026-11-12T00:18:57-06:00"
+          },
+          {
+            "id": "UPD-015-T42",
+            "updateId": "UPD-015",
+            "title": "Persistir los dos zooms (exterior/interior) en el guardado v3",
+            "description": "Implementar la persistencia de los dos zooms independientes pedida por el usuario (tramo §11 de UPD-015, antes citado como UPD-020-T01): anadir zoomExterior/zoomInterior a GameSession, serializarlos en SaveCodec (bloque zoom {exterior, interior}, VERSION 3 sin bump, defaults 1/1 y clamps), resincronizar GameApp.userZoom e InteriorScreen.userZoom tras loadRun() y tras cada cambio de zoom, y cubrirlo con roundtrip en web/test/save_roundtrip_test.js.",
+            "category": "implementation",
+            "priority": "P1",
+            "status": "COMPLETADO",
+            "countsForProgress": true,
+            "dependencies": [],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [
+              "web/js/core/GameSession.js",
+              "web/js/save/SaveCodec.js",
+              "web/js/app/GameApp.js",
+              "web/js/screens/InteriorScreen.js",
+              "web/test/save_roundtrip_test.js"
+            ],
+            "contextFiles": [
+              "web/js/core/GameSession.js",
+              "web/js/save/SaveCodec.js",
+              "web/js/app/GameApp.js",
+              "web/js/screens/InteriorScreen.js",
+              "web/test/save_roundtrip_test.js"
+            ],
+            "contextDocs": [
+              "docs/systems/web.md",
+              "docs/updates/UPD-015.md"
+            ],
+            "artifacts": [],
+            "acceptanceCriteria": [
+              "GameSession expone zoomExterior y zoomInterior con default 1 y comentario de persistencia v3.",
+              "SaveCodec encode escribe zoom: { exterior, interior } con VERSION 3 (sin bump) y parse/apply los restaura con defaults 1/1.",
+              "Los clamps se aplican al cargar: exterior en [0.55, 1.0], interior en [0.40, 2.0]; NaN o ausencia del bloque dan 1/1.",
+              "GameApp.userZoom toma session.zoomExterior tras loadRun y lo refleja al cambiar; InteriorScreen.userZoom toma session.zoomInterior al entrar y lo refleja al cambiar.",
+              "web/test/save_roundtrip_test.js cubre defaults, round-trip 0.62/1.8, clamps 9->1.0 y 0.01->0.40, y guardado sin zoom.",
+              "node test/save_roundtrip_test.js y npm test en verde."
+            ],
+            "tests": [
+              "cd web && node test/save_roundtrip_test.js",
+              "cd web && npm test"
+            ],
+            "technicalNotes": "El guardado sigue en VERSION 3: el bloque zoom es aditivo y el APK ignora llaves raiz desconocidas. No tocar src/, assets/, res/ ni lib/. Las constantes de clamp se duplican con comentario en SaveCodec para no importar app/screens (evita ciclo app->save).",
+            "executionLog": [
+              {
+                "sessionId": "S-153",
+                "date": "2026-11-18T23:56:50-06:00",
+                "agent": "OpenCode / inkling-2-small-free",
+                "status": "EN_PROGRESO",
+                "summary": "Tarea reclamada por S-153."
+              },
+              {
+                "sessionId": "S-153",
+                "date": "2026-11-18T23:59:30-06:00",
+                "agent": "OpenCode / deepseek-v4.1-flash",
+                "status": "COMPLETADO",
+                "summary": "Persistencia de los dos zooms en el guardado v3: GameSession.zoomExterior/zoomInterior (default 1), bloque zoom {exterior, interior} en SaveCodec encode/parse/apply con clamps [0.55,1.0] y [0.40,2.0] y defaults 1/1, resincronización en GameApp.loadRun/_zoom e InteriorScreen.enterPlayerStation/enterMothership/_zoom. Roundtrip cubierto en web/test/save_roundtrip_test.js (defaults, 0.62/1.8, clamps 9→1.0 y 0.01→0.40, ausencia de llave). VERSION sigue en 3."
+              }
+            ],
+            "evidence": [
+              "cd web && node test/save_roundtrip_test.js → TODOS LOS TESTS EN VERDE; bloque «Zoom exterior/interior (UPD-015)» con 11 ok: defaults encode 1/1, round-trip 0.62/1.8, clamps exterior 9→1.0 e interior 0.01→0.40, y guardado sin llave zoom → 1/1",
+              "cd web && tcr -c 3 -m 2G node test/run_tests.mjs → 28 suite(s) ok, 0 fallida(s); save_roundtrip_test.js 38 aserciones",
+              "web/js/core/GameSession.js:48-49 zoomExterior/zoomInterior default 1",
+              "web/js/save/SaveCodec.js:98-101 encode zoom {exterior, interior} sin bump de VERSION; :292-295 parse con Number/Number.isFinite→1; :815-816 apply con clamps [0.55,1.0] y [0.40,2.0]",
+              "web/js/app/GameApp.js:418 loadRun restaura userZoom desde session.zoomExterior; :1178 _zoom refleja session.zoomExterior",
+              "web/js/screens/InteriorScreen.js:107-111 _zoom persiste session.zoomInterior; :119 enterPlayerStation y :137 enterMothership restauran userZoom desde session.zoomInterior"
+            ],
+            "createdAt": "2026-11-18T00:00:00-06:00",
+            "updatedAt": "2026-11-18T23:59:13-06:00",
+            "assignedSessionId": "S-153",
+            "assignedAt": "2026-11-18T23:56:50-06:00"
+          },
+          {
+            "id": "UPD-015-T43",
+            "updateId": "UPD-015",
+            "title": "Verificacion y documentacion de la persistencia de zooms",
+            "description": "Cerrar el tramo §11 de UPD-015 (antes citado como UPD-020-T02): anadir a web/test/zoom_cdp.mjs la comprobacion de que los zooms exterior/interior sobreviven a guardado + recarga, ejecutar npm run zoom, y registrar el resultado en la sesion S-153, §14/§15 de UPD-015.md, la ficha docs/systems/web.md y docs/INDEX.md si cambia el formato de guardado.",
+            "category": "implementation",
+            "priority": "P1",
+            "status": "COMPLETADO",
+            "countsForProgress": true,
+            "dependencies": [
+              "UPD-015-T42"
+            ],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [
+              "web/test/zoom_cdp.mjs",
+              "docs/sessions/S-153.md",
+              "docs/updates/UPD-015.md",
+              "docs/systems/web.md",
+              "docs/INDEX.md"
+            ],
+            "contextFiles": [
+              "web/test/zoom_cdp.mjs",
+              "docs/updates/UPD-015.md",
+              "docs/systems/web.md",
+              "docs/INDEX.md"
+            ],
+            "contextDocs": [
+              "docs/updates/UPD-015.md",
+              "docs/systems/web.md",
+              "docs/policies/testing.md"
+            ],
+            "artifacts": [],
+            "acceptanceCriteria": [
+              "web/test/zoom_cdp.mjs verifica que zoom exterior e interior se conservan tras guardar y recargar, o documenta la verificacion manual si el harness no expone recarga.",
+              "cd web && npm run zoom se ejecuta y su resultado queda en la sesion S-153.",
+              "UPD-015.md §14 items 4/5 quedan marcados como implementados y §15 criterio 13 actualizado.",
+              "docs/systems/web.md y docs/INDEX.md reflejan el bloque zoom del guardado v3 si aplica.",
+              "python3 tools/check-docs.py y python3 tools/sync-dashboard.py --check en verde."
+            ],
+            "tests": [
+              "cd web && npm run zoom",
+              "python3 tools/check-docs.py",
+              "python3 tools/sync-dashboard.py --check"
+            ],
+            "technicalNotes": "Los asserts nuevos se anaden detras de los bloques existentes de zoom_cdp.mjs (~:152-223) reutilizando el harness CDP; no inventar APIs de recarga si no existen.",
+            "executionLog": [
+              {
+                "sessionId": "S-153",
+                "date": "2026-11-18T23:59:14-06:00",
+                "agent": "OpenCode / deepseek-v4.1-flash",
+                "status": "EN_PROGRESO",
+                "summary": "Tarea reclamada por S-153."
+              },
+              {
+                "sessionId": "S-153",
+                "date": "2026-11-19T00:12:00-06:00",
+                "agent": "OpenCode / deepseek-v4.1-flash",
+                "status": "COMPLETADO",
+                "summary": "Verificación E2E de la persistencia de zooms: se añaden asserts a zoom_cdp.mjs que fijan exterior 0.62 e interior 1.8, guardan, simulan rearranque (limpiar memoria + loadRun) y comprueban la restauración en GameApp.userZoom y InteriorScreen.userZoom. 22 ok / 0 fallos. UPD-015 §11, §14.4/§14.5, §15.13, §17 y ficha web/INDEX actualizados."
+              }
+            ],
+            "evidence": [
+              "cd web && tcr -c 3 -m 2G node test/zoom_cdp.mjs → resultado zoom CDP: 22 ok, 0 fallo(s); bloque «persistencia de zooms»: guardado v3 serializa exterior 0.62 e interior 1.8, loadRun restaura userZoom 0.62 y InteriorScreen.userZoom 1.8",
+              "cd web && tcr -c 3 -m 2G node test/run_tests.mjs → 28 suite(s) ok, 0 fallida(s)",
+              "cd web && node test/save_roundtrip_test.js → TODOS LOS TESTS EN VERDE (38 aserciones)",
+              "web/test/zoom_cdp.mjs:229-283 asserts de persistencia; el harness usa ?richman=1 (MemoryStorage) y simula el rearranque con saveRun() + loadRun(), documentado en docs/sessions/S-153.md",
+              "docs/updates/UPD-015.md §11 (T01/T02 COMPLETADAS), §14.4/§14.5 cerrados, §15 criterio 13 ✅, §17 riesgo actualizado",
+              "docs/systems/web.md y docs/INDEX.md reflejan el bloque zoom del guardado v3 y T01…T43"
+            ],
+            "createdAt": "2026-11-18T00:00:00-06:00",
+            "updatedAt": "2026-11-19T00:02:03-06:00",
+            "assignedSessionId": "S-153",
+            "assignedAt": "2026-11-18T23:59:14-06:00"
           }
         ],
         "observations": [
@@ -24934,7 +25137,8 @@
           "2026-11-11 S-120: el port se mantiene fiel; ninguna mejora de codigo de camino (los sistemas con huecos se refinan despues, en web).",
           "2026-11-11 S-121: el usuario pidio un paso final de revision de port correcto (T41); se añade al final de G12 y T37 depende de ella.",
           "2026-11-11 S-120: orden de trabajo reordenado (T09→G4 F3→T10→T11): GameSession compone Pilot/LifeSupport/GameWorld/PlayerStation, así que Datos y persistencia no puede cerrarse sin la simulación; T10/T11 quedan como cierre de G3 tras F3.",
-          "2026-11-13 S-150: reescrito como PLAN ÚNICO del port web. Reunifica las seis actualizaciones del port (0.16 port · 0.17 estabilización · 0.18 lote del usuario · 0.19 atraque/zoom · 0.20 pruebas web · 0.21 dos zooms); los cinco documentos sobrantes se retiraron a petición del usuario. UPD-016…020 conservados en el tracker como ARCHIVADA con sus IDs de tarea intactos. Abiertas: UPD-015-T40 (EN_PROGRESO, S-121), UPD-016-T09 y UPD-017-T05 (validación del usuario), UPD-020-T01/T02 (LISTO)."
+          "2026-11-13 S-150: reescrito como PLAN ÚNICO del port web. Reunifica las seis actualizaciones del port (0.16 port · 0.17 estabilización · 0.18 lote del usuario · 0.19 atraque/zoom · 0.20 pruebas web · 0.21 dos zooms); los cinco documentos sobrantes se retiraron a petición del usuario. UPD-016…020 conservados en el tracker como ARCHIVADA con sus IDs de tarea intactos. Abiertas: UPD-015-T40 (EN_PROGRESO, S-121), UPD-016-T09 y UPD-017-T05 (validación del usuario), UPD-020-T01/T02 (LISTO).",
+          "2026-11-19 S-153: validacion del usuario registrada: «Cierra todo como completado», tras jugar el port en local y en LAN (http://192.168.1.47:8000/). Cumple §15.14 (antiguas UPD-016-T09 y UPD-017-T05). UPD-015 pasa a COMPLETADA; la aprobacion original de S-120 se conserva intacta y la cita de cierre se anade en approval.validation y en este registro."
         ],
         "implementationLog": [
           {
@@ -24951,6 +25155,11 @@
             "date": "2026-11-11",
             "sessionId": "S-120",
             "summary": "Aprobacion explicita del usuario: \"Adelante\" en respuesta a \"¿Confirmas el plan final y empiezo por F0 (capturas de referencia del APK y esqueleto web/)?\". Se registra approval.explicit=true con la cita. Comienza F0."
+          },
+          {
+            "date": "2026-11-19",
+            "sessionId": "S-153",
+            "summary": "Cierre del plan unico: criterio 14 (validacion del usuario) cumplido con la orden literal «Cierra todo como completado»; UPD-015 COMPLETADA. Sin commits ni cambios en Android."
           }
         ],
         "refinements": [
@@ -24983,6 +25192,13 @@
             "agent": "OpenCode / inkling-2-small-free",
             "status": "COMPLETADO",
             "summary": "T40 cerrada: tablero de referencias y propuestas (29 propuestas SVG votables + paleta D-015 + tipografia); el panel muestra «Recursos visuales» bajo cada subtarea enlazando capturas, comparativos, icono y propuestas."
+          },
+          {
+            "sessionId": "S-153",
+            "date": "2026-11-19",
+            "agent": "OpenCode / deepseek-v4.1-flash",
+            "status": "COMPLETADA",
+            "summary": "Cierre documental y de tracker de UPD-015 a peticion del usuario: §15.14 validado (port jugado en local y LAN), §14.2/§14.3 cerrados, derivados regenerados (sync-dashboard/check-docs) y pruebas de continuidad en verde. Sin commit ni push; Android intacto."
           }
         ]
       }
@@ -25623,7 +25839,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-13T19:07:33-06:00",
+    "derivadoDe": "2026-11-19T00:40:00-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -25724,8 +25940,8 @@
         "estado": "COMPLETADA"
       },
       "UPD-015": {
-        "hechas": 39,
-        "total": 39,
+        "hechas": 41,
+        "total": 41,
         "porcentaje": 100,
         "estado": "COMPLETADA"
       }
@@ -25740,62 +25956,7 @@
       "sessions": [],
       "detalle": "No hay trabajo pendiente ni propuestas registradas."
     },
-    "sesionesAbiertas": [
-      {
-        "id": "S-101",
-        "titulo": "Propuesta UPD-007: renovacion grafica del mundo",
-        "agente": "Qoder / Claude",
-        "fecha": "2026-11-08T17:33:29-06:00",
-        "documento": "docs/sessions/S-101.md",
-        "sinTarea": true,
-        "sinDocumento": false
-      },
-      {
-        "id": "S-119",
-        "titulo": "UPD-007: refinamiento del plan v0.8 con auditoría y decisión del usuario",
-        "agente": "OpenCode / inkling-2-small-free",
-        "fecha": "2026-11-10T20:15:10-06:00",
-        "documento": "docs/sessions/S-119.md",
-        "sinTarea": true,
-        "sinDocumento": false
-      },
-      {
-        "id": "S-142",
-        "titulo": "UPD-020: 2 zooms independientes y persistidos (analisis, sin codigo)",
-        "agente": "OpenCode / inkling-2-small-free",
-        "fecha": "2026-11-13T14:59:28-06:00",
-        "documento": "docs/sessions/S-142.md",
-        "sinTarea": true,
-        "sinDocumento": false
-      },
-      {
-        "id": "S-144",
-        "titulo": "Harness: pull/tap/key, 200 lineas de buffer; end-to-end OK",
-        "agente": "OpenCode / inkling-2-small-free",
-        "fecha": "2026-11-13T15:19:46-06:00",
-        "documento": "docs/sessions/S-144.md",
-        "sinTarea": true,
-        "sinDocumento": false
-      },
-      {
-        "id": "S-145",
-        "titulo": "Harness pull/tap/key - harness completo",
-        "agente": "OpenCode / inkling-2-small-free",
-        "fecha": "2026-11-13T15:20:02-06:00",
-        "documento": "docs/sessions/S-145.md",
-        "sinTarea": true,
-        "sinDocumento": false
-      },
-      {
-        "id": "S-147",
-        "titulo": "Harness jump - salto directo a pantalla",
-        "agente": "OpenCode / inkling-2-small-free",
-        "fecha": "2026-11-13T15:51:28-06:00",
-        "documento": "docs/sessions/S-147.md",
-        "sinTarea": true,
-        "sinDocumento": false
-      }
-    ],
+    "sesionesAbiertas": [],
     "versionPorDefecto": "UPD-015",
     "aprobacionesPendientes": 0,
     "actualizacionesAprobadas": 15,
@@ -25823,7 +25984,7 @@
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-13T19:07:33-06:00",
+      "fecha": "2026-11-19T00:40:00-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",

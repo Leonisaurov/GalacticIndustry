@@ -6,8 +6,8 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-13T19:07:33-06:00 |
-| Última sesión registrada | S-152 |
+| Última actualización | 2026-11-19T00:40:00-06:00 |
+| Última sesión registrada | S-153 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
 | Próxima tarea disponible | Ninguna |
@@ -20,21 +20,16 @@
 | Tareas base bloqueadas | 0 |
 | Tareas base pospuestas | 2 |
 | Tareas base que requieren decisión | 0 |
-| Tareas de actualización completadas | 153/153 |
+| Tareas de actualización completadas | 155/155 |
 | Tareas de actualización pendientes | 0 |
 | Actualizaciones pendientes de aprobación | 0 (ninguna) |
 | Decisiones pendientes | 0 (ninguna) |
 | Versión inicial | v0.1 — Implementación inicial |
-| Actualización actual | `UPD-015` — Port del juego a HTML, JS y CSS (web/) — plan único (COMPLETADA, 39/39) |
+| Actualización actual | `UPD-015` — Port del juego a HTML, JS y CSS (web/) — plan único (COMPLETADA, 41/41) |
 
 ## Sesiones activas
 
-- `S-101` · Propuesta UPD-007: renovacion grafica del mundo · Qoder / Claude · sin tarea activa
-- `S-119` · UPD-007: refinamiento del plan v0.8 con auditoría y decisión del usuario · OpenCode / inkling-2-small-free · sin tarea activa
-- `S-142` · UPD-020: 2 zooms independientes y persistidos (analisis, sin codigo) · OpenCode / inkling-2-small-free · sin tarea activa
-- `S-144` · Harness: pull/tap/key, 200 lineas de buffer; end-to-end OK · OpenCode / inkling-2-small-free · sin tarea activa
-- `S-145` · Harness pull/tap/key - harness completo · OpenCode / inkling-2-small-free · sin tarea activa
-- `S-147` · Harness jump - salto directo a pantalla · OpenCode / inkling-2-small-free · sin tarea activa
+- Ninguna.
 
 ## Actualizaciones registradas
 
@@ -52,13 +47,13 @@
 - `UPD-012` · v0.13 · Homogeneizacion del harness y estado operativo unico · COMPLETADA · 1/1 (100 %)
 - `UPD-013` · v0.14 · Salud, trazabilidad y acabado del harness · COMPLETADA · 6/6 (100 %)
 - `UPD-014` · v0.15 · Aprobacion final y politicas especializadas · COMPLETADA · 11/11 (100 %)
-- `UPD-015` · v0.16 · Port del juego a HTML, JS y CSS (web/) — plan único · COMPLETADA · 39/39 (100 %)
+- `UPD-015` · v0.16 · Port del juego a HTML, JS y CSS (web/) — plan único · COMPLETADA · 41/41 (100 %)
 
 ## Últimas sesiones
 
+- `S-153` · 2026-11-18T23:55:14-06:00 · Persistir los dos zooms (UPD-015-T42/T43) · [registro](sessions/S-153.md)
 - `S-152` · 2026-11-13T18:56:52-06:00 · Optimizar la documentacion: lectura con presupuesto de tokens · [registro](sessions/S-152.md)
 - `S-151` · 2026-11-13T16:58:26-06:00 · Borrar del tracker las actualizaciones ARCHIVADA del port web (a peticion del usuario) · [registro](sessions/S-151.md)
-- `S-150` · 2026-11-13T16:42:09-06:00 · Consolidar los planes del port web (UPD-015…020) en un solo plan · [registro](sessions/S-150.md)
 
 ## Referencias
 

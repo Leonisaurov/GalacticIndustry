@@ -24,7 +24,7 @@ const chromium = spawn("chromium", [
 ], { stdio: ["ignore", "ignore", "pipe"] });
 chromium.stderr.on("data", () => {});
 const server = ownServer
-  ? spawn("python3", ["-m", "http.server", String(PORT),
+  ? spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1",
       "--directory", WEB_DIR], { stdio: "ignore" })
   : null;
 
@@ -225,6 +225,54 @@ async function main() {
   await tapBounds("window.__APP.btnZoomAccept.bounds");
   await sleep(150);
   ok("ACEPTAR vuelve al interior (state=9)", (await evalJs("window.__APP.state")) === 9);
+
+  console.log("== persistencia de zooms (guardado v3, UPD-015) ==");
+  // El harness corre con ?richman=1 → MemoryStorage, así que una recarga de
+  // página perdería la partida. Se simula el reinicio: fijar zooms, guardar,
+  // borrar el estado en memoria y volver a pasar por loadRun().
+  const setZooms = await evalJs(`(() => {
+    const app = window.__APP;
+    app.userZoom = 1;
+    app._zoom(0.62);
+    app.interiorScreen.userZoom = 1;
+    app.interiorScreen._zoom(1.8);
+    return { ext: app.session.zoomExterior, int: app.session.zoomInterior };
+  })()`);
+  ok("zoom exterior persiste en sesión al ajustar",
+    Math.abs(setZooms.ext - 0.62) < 1e-6);
+  ok("zoom interior persiste en sesión al ajustar",
+    Math.abs(setZooms.int - 1.8) < 1e-6);
+
+  const savedZoom = await evalJs(`(() => {
+    const app = window.__APP;
+    app.saveRun();
+    const s = app.saves;
+    const t = s.storage.read(s.saveName());
+    return t ? JSON.parse(t).zoom : null;
+  })()`);
+  ok("guardado v3 serializa zoom exterior 0.62",
+    savedZoom != null && Math.abs(savedZoom.exterior - 0.62) < 1e-6);
+  ok("guardado v3 serializa zoom interior 1.8",
+    savedZoom != null && Math.abs(savedZoom.interior - 1.8) < 1e-6);
+
+  const afterLoad = await evalJs(`(() => {
+    const app = window.__APP;
+    app.userZoom = 1;
+    app.session.zoomExterior = 1;
+    app.session.zoomInterior = 1;
+    app.interiorScreen.userZoom = 1;
+    app.loadRun();
+    return { userZoom: app.userZoom, sessionExt: app.session.zoomExterior };
+  })()`);
+  ok("loadRun restaura userZoom exterior 0.62",
+    Math.abs(afterLoad.userZoom - 0.62) < 1e-6);
+  ok("loadRun restaura session.zoomExterior 0.62",
+    Math.abs(afterLoad.sessionExt - 0.62) < 1e-6);
+
+  await evalJs("window.__APP.enterMothershipInterior()");
+  await sleep(300);
+  ok("InteriorScreen.userZoom restaura 1.8 al entrar",
+    Math.abs((await evalJs("window.__APP.interiorScreen.userZoom")) - 1.8) < 1e-6);
 
   const failed = results.filter(([, v]) => !v).length;
   console.log(`\nresultado zoom CDP: ${results.length - failed} ok, ${failed} fallo(s)`);

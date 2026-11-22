@@ -41,6 +41,13 @@ export class GameSession {
     this.interiorY = 0;
     this.interiorActive = false;
 
+    /**
+     * Zoom del jugador por contexto (persistido en el guardado v3, bloque
+     * `zoom`). Exterior: [0.55, 1.0]; interior: [0.40, 2.0].
+     */
+    this.zoomExterior = 1;
+    this.zoomInterior = 1;
+
     /** Propiedad de nave (UPD-006-T27). Los guardados antiguos migran a true. */
     this.hasShip = true;
     /** Fondo de arranque concedido una sola vez por cuenta. */

@@ -106,6 +106,8 @@ export class InteriorScreen {
   /** Acerca (−) o aleja (+) el encuadre interior, dentro de límites. */
   _zoom(factor) {
     this.userZoom = MathUtils.clamp(this.userZoom * factor, 0.40, 2.0);
+    // Persistencia del zoom interior en el guardado v3 (UPD-015).
+    this.game.session.zoomInterior = this.userZoom;
   }
 
   /** Entrar al interior del jugador: escena derivada de sus módulos. */
@@ -113,6 +115,8 @@ export class InteriorScreen {
     this.scene = this.game.session.playerStation.buildInterior();
     this.avatar = new Avatar(this.scene);
     this.game.session.restoreAvatar(this.avatar);
+    // Zoom interior restaurado del guardado (UPD-015).
+    this.userZoom = this.game.session.zoomInterior;
     this.input.reset();
     this.near = null;
     this.fromInteriorManagement = false;
@@ -129,6 +133,8 @@ export class InteriorScreen {
     this.avatar.roomId = fresh ? "dealer" : "hangar";
     this.avatar.x = fresh ? 480 : 0;
     this.avatar.y = fresh ? 190 : 380;
+    // Zoom interior restaurado del guardado (UPD-015).
+    this.userZoom = this.game.session.zoomInterior;
     this.input.reset();
     this.near = null;
     this.fromInteriorManagement = false;
