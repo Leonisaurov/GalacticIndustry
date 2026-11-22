@@ -935,7 +935,27 @@ class ContinuityTest(unittest.TestCase):
         self.assertIn("tracker", data)
         self.assertIn("sesionesAbiertas", data)
         self.assertIn("siguienteAccion", data)
-        self.assertTrue(any(s["id"] == "S-101" and s["sinTarea"] for s in data["sesionesAbiertas"]))
+        # El modelo se reutiliza: doctor lista exactamente las sesiones con
+        # outcome EN_PROGRESO e informa `sinTarea` en cada una. No se fija un
+        # ID concreto para que el test no dependa del estado vivo del tracker.
+        # La normalización es la canónica del modelo (acepta «En progreso»,
+        # «en_progreso»…), no una comparación literal: la invariante es que
+        # doctor y el modelo coinciden para cualquier grafía válida.
+        sys.path.insert(0, str(PROJECT / "tools"))
+        import continuity_model as cm
+        tracker = self.tracker()
+        abiertas = {
+            s["id"]
+            for s in tracker["sessions"]
+            if cm.normalizar_outcome(s.get("outcome")) == cm.SESSION_EN_PROGRESO
+        }
+        self.assertEqual({s["id"] for s in data["sesionesAbiertas"]}, abiertas)
+        self.assertEqual(
+            {s["id"] for s in data["sesionesAbiertas"]},
+            {s["id"] for s in cm.sesiones_abiertas(tracker)},
+        )
+        for sesion in data["sesionesAbiertas"]:
+            self.assertIsInstance(sesion["sinTarea"], bool)
         text = self.run_continuity("doctor")
         self.assertEqual(text.returncode, 0, text.stderr)
         self.assertIn("Harness:", text.stdout)
