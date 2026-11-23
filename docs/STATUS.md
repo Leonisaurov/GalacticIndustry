@@ -6,8 +6,8 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-22T19:56:00-06:00 |
-| Última sesión registrada | S-164 |
+| Última actualización | 2026-11-22T20:18:00-06:00 |
+| Última sesión registrada | S-165 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
 | Próxima tarea disponible | Ninguna |
@@ -51,9 +51,9 @@
 
 ## Últimas sesiones
 
+- `S-165` · 2026-11-22T20:08:16-06:00 · Profundidad 12: cobertura real de criterios COMPLETADO y paridad de reglas Java/web · [registro](sessions/S-165.md)
 - `S-164` · 2026-11-22T19:34:30-06:00 · Profundidad 11: auditoria de persistencia dormida y contraste de fichas · [registro](sessions/S-164.md)
 - `S-163` · 2026-11-22T16:11:36-06:00 · Profundidad 10: auditoria desde cero del codigo Java, paridad y calidad · [registro](sessions/S-163.md)
-- `S-162` · 2026-11-22T15:56:01-06:00 · Profundidad 9: auditoria desde cero de integridad real, paridad y calidad de pruebas · [registro](sessions/S-162.md)
 
 ## Referencias
 

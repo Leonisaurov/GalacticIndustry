@@ -70,7 +70,10 @@ T-404 (piloto automático), T-502 (aproximación a estación), T-1109 (módulos)
 ## 8. Pruebas existentes
 
 `04_autopilot` (captura de bidón, asteroide, frenada y cancelación),
-`12_mining` (modo `MINE`), `13_station` (aproximación y acople).
+`12_mining` (modo `MINE`), `13_station` (aproximación y acople), y en la web
+`pick_mine_test.js` (paridad de `pickTarget`: toque→`MINE`, prioridad
+asteroide/bidón con empate hacia la roca y tolerancia `-FuelPickup.RADIUS`
+del bidón).
 
 ## 9. Problemas conocidos
 
@@ -78,6 +81,12 @@ T-404 (piloto automático), T-502 (aproximación a estación), T-1109 (módulos)
   o bidón: `AUTOPILOT` **o** `DOCKING_AUTOPILOT` (`MyGame.java:2250-2253`);
   sin ninguno, el toque en espacio libre dispara. Se compran en la pestaña
   `MODULOS` de la estación (`23_ship_modules`).
+- **S-165:** el port web tenía `_pickTarget` divergente (nunca activaba el
+  modo `MINE`, prefería la roca sin comparar distancias y media el bidón sin
+  restar `FuelPickup.RADIUS=12`); hoy es espejo 1:1 de la lógica de Java
+  (`web/js/app/GameApp.js`, `MyGame.java:2249-2295`). Desviación histórica
+  aprobada aparte: el guiado de atraque web (perfil v²/2a) difiere del
+  bang-bang de Java por D-057.
 - El piloto debe frenar (`STOP`) al perder el objetivo y limpiar el acelerador;
   si se cambia, revisar `04_autopilot`.
 - Los comentarios de `Pilot` sobre "frenada" son históricos; el piloto

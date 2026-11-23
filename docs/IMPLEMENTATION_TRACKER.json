@@ -4,8 +4,8 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-22T19:56:00-06:00",
-    "lastSessionId": "S-164",
+    "lastUpdated": "2026-11-22T20:18:00-06:00",
+    "lastSessionId": "S-165",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
       "result": "OK",
@@ -11707,6 +11707,33 @@
       "outcome": "COMPLETADO",
       "notes": "Auditoria documental: sin cambios de codigo ni pruebas de dispositivo. refills queda como contador vestigial documentado (decision T-304 de coste lineal). Los 32 campos de telemetria observacionales quedan catalogados en docs/sessions/S-164.md para decidir una futura telemetria minima. Pendiente del acuerdo de emulador (ebe8440): logout/login de GNOME del usuario para activar auto-move-windows y que Droidloom nazca en el escritorio 3. Sin publicacion ni push (D-051).",
       "document": "docs/sessions/S-164.md"
+    },
+    {
+      "id": "S-165",
+      "date": "2026-11-22T20:08:16-06:00",
+      "agent": "mistral-vibe",
+      "title": "Profundidad 12: cobertura real de criterios COMPLETADO y paridad de reglas Java/web",
+      "summary": "Auditoria Profundidad 12, dos frentes. (1) Cobertura: de 1004 criterios COMPLETADO, 907 cubiertos con prueba real, 74 cubiertos-debiles (visuales/rendimiento) y 23 sin cubrir (generador de propuestas del panel, acuerdos con humano). Falso verde confirmado: UPD-015-T39 (PWA) sigue COMPLETADO mientras D-055 retiro la PWA y viewport_test.js aserctia su ausencia; referencia muerta 19_melt en el tracker; drift UPD-014 (30/30 vs 31 tests). (2) Paridad gameplay Java/web: constantes byte-exactas en 16/19 sistemas; unico bug real CONFIRMADO y ARREGLADO en web: GameApp._pickTarget nunca activaba el modo MINE (Autopilot.mine huerfana) y preferia la roca sin comparar distancias ni restar FuelPickup.RADIUS=12; ahora espejo 1:1 de MyGame.pickTarget (MyGame.java:2249-2295) con test nuevo pick_mine_test.js (33 suites en verde). Desviaciones aprobadas D-057/D-059 sin accion. Pendiente de aprobacion: cerrar UPD-015-T39 por D-055 y purgar 19_melt del tracker.",
+      "tasks": [],
+      "files": [
+        "web/js/app/GameApp.js",
+        "web/test/pick_mine_test.js",
+        "web/test/run_tests.mjs",
+        "web/README.md",
+        "docs/systems/autopilot.md",
+        "docs/systems/web.md",
+        "docs/reference/pruebas.md",
+        "docs/sessions/S-165.md"
+      ],
+      "tests": [
+        "node test/pick_mine_test.js (web/) -> 10 aserciones, TODO OK",
+        "cd web && tcr node test/run_tests.mjs -> 33 suites ok, 0 fallidas (selftest 608, TODO OK)",
+        "python3 tools/check-docs.py -> OK (229 enlaces)",
+        "grep -rn '\\.mine(' web/js/ -> solo definicion Autopilot.js:88 antes; tras el parche GameApp.js:1451 llama pilot.mine(rock)"
+      ],
+      "outcome": "COMPLETADO",
+      "notes": "Bug solo del port web (Android ya minaba via MyGame.pickTarget:2292). Cambio de codigo web necesario y verificado con 10 aserciones de paridad; el flow del test compra nave, aborda e instala AUTOPILOTO en ranura libre (la de serie trae docking/tools). Propuestas abiertas al usuario via S-165: cerrar UPD-015-T39 (PWA vs D-055), purgar 19_melt, aserciones del generador del panel. Sin cambios Java, sin build Android, sin dispositivo. Sin publicacion ni push (D-051).",
+      "document": "docs/sessions/S-165.md"
     }
   ],
   "issues": [

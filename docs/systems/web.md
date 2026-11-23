@@ -9,7 +9,7 @@
 | Documentación | `docs/updates/UPD-015.md` (**plan único del port web**, consolidación S-150), `docs/reports/UPD-015-T35-paridad-visual.md`, `web/README.md`, `docs/sessions/S-121.md` (tablero T40) |
 | Decisiones | D-049 (web prioritaria, back-port fuera de alcance), D-050 (exportar/importar), D-051 (surge.sh, solo con autorización), D-052 (PWA/offline al final), D-055 (PWA retirada en estabilización), D-056 (ATRAQUE AUTO por defecto), D-057 (desviaciones del 1:1: atraque estable y zoom acotado), D-058 («Configuraciones» propia: APLICADA en S-160), D-059 (autosave periódico en el port), D-054 (portrait-only), D-015 (identidad visual industrial) |
 | Tareas | Plan único del port web (`UPD-015`, S-150): **COMPLETADA** (S-153, 2026-11-19); port T01…T41 y lotes del port integrados (UPD-016…020 retirados del tracker en S-151, a petición del usuario); validación del usuario cerrada (antiguas UPD-016-T09/UPD-017-T05). Zooms persistidos en v3: UPD-015-T42/T43 (S-153) |
-| Pruebas | `web/selftest/selftest.js` (607), `web/test/smoke.js`, `npm test` (31 suites), `web/test/autopilot_test.js`, `web/test/reference/` (37 refs), paridad visual `web/test/shots/`, dispositivo Android SM-G781U |
+| Pruebas | `web/selftest/selftest.js` (608), `web/test/smoke.js`, `npm test` (33 suites), `web/test/autopilot_test.js`, `web/test/reference/` (37 refs), paridad visual `web/test/shots/`, dispositivo Android SM-G781U |
 
 ## 1. Descripción
 
@@ -82,7 +82,7 @@ juego.
 ## 7. Pruebas existentes
 
 - `node web/selftest/selftest.js` — 608 aserciones, TODO OK (Random bit-exact vs JVM verificado).
-- `node web/test/run_tests.mjs` (`npm test`) — 32 suites sin red ni navegador. Añadidas en S-160: `accessibility_sync_test.js` (banderas de accesibilidad), `save_export_import_test.js` (D-050 sobre el slot real) y `dom_save_bridge_test.js` (puente DOM con stubs); en S-163: `contracts_ui_test.js` (pestaña CONTRATOS, aceptación/entrega y seguimiento en HUD).
+- `node web/test/run_tests.mjs` (`npm test`) — 33 suites sin red ni navegador. Añadidas en S-160: `accessibility_sync_test.js` (banderas de accesibilidad), `save_export_import_test.js` (D-050 sobre el slot real) y `dom_save_bridge_test.js` (puente DOM con stubs); en S-163: `contracts_ui_test.js` (pestaña CONTRATOS, aceptación/entrega y seguimiento en HUD); en S-165: `pick_mine_test.js` (paridad de `_pickTarget` con Java: toque→`MINE`, prioridad de blancos y tolerancia del bidón).
 - `node web/test/smoke.js` — humo E2E en navegador (Chromium headless): menú → intro → interior → compra → vuelo → muerte.
 - `node web/test/random_test.js` — identidad bit a bit con `java.util.Random`.
 - `node web/test/pwa_offline_cdp.mjs` — verifica el kill-switch: sin registro SW ni cachés tras la primera visita (D-055).
