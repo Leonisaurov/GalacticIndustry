@@ -11,8 +11,7 @@ import java.util.Locale;
 
 /**
  * Pantalla de la estación acoplada: descarga y venta de mineral, combustible,
- * O2, reparaciones y mejoras. La economía de pausa desaparece en T-504; esta
- * pantalla es la vía principal desde la Etapa 5.
+ * O2, reparaciones y mejoras. Es la vía principal de servicios desde la estación.
  */
 final class StationScreen {
 

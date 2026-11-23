@@ -82,11 +82,11 @@ final class GameData {
             "RELEVO MINERO", 120f, 160f, 320f, false, true, false, false, true, true);
     static final StationDef FORGE = new StationDef(
             "FORJA", 150f, 190f, 380f, true, true, false, true, true, true);
-    /** Plataforma personal vacía: sin servicios de serie (T-901). */
+    /** Plataforma personal vacía: sin servicios de serie; se construyen módulos progresivamente. */
     static final StationDef PLAYER_PLATFORM = new StationDef(
             "PLATAFORMA", 60f, 110f, 150f,
             false, false, false, false, false, false);
-    /** Naves nodriza propias de cada galaxia (T-806). */
+    /** Naves nodriza propias de cada galaxia. */
     static final StationDef ANDROMEDA_MOTHERSHIP = new StationDef(
             "NODRIZA ANDROMEDA", 345f, 432f, 800f, true, true, true, true, true, true);
     static final StationDef DRACO_MOTHERSHIP = new StationDef(

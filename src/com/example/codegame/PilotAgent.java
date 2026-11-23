@@ -2,8 +2,7 @@ package com.example.codegame;
 
 /**
  * Piloto autónomo resumido: identidad, rol, nave abstracta, carga, combustible,
- * estado y objetivo. No tiene posición 2D ni se renderiza todavía; el cerebro y
- * el ciclo minero llegan en T-702.
+ * estado y objetivo. No tiene posición 2D ni se renderiza.
  */
 final class PilotAgent {
 
@@ -12,7 +11,7 @@ final class PilotAgent {
         HAULER
     }
 
-    /** Estados del ciclo autónomo (T-702 los usará). */
+    /** Estados del ciclo autónomo: DOCKED, TRAVEL, MINE, RETURN, SELL, REFUEL, IDLE. */
     enum State {
         DOCKED,
         TRAVEL,

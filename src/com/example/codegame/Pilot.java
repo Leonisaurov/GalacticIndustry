@@ -105,7 +105,7 @@ class Pilot {
         }
     }
 
-    /** Estado de incapacidad sin muerte permanente (la política llega en T-208). */
+    /** Estado de incapacidad sin muerte permanente. */
     boolean incapacitated() {
         return status == Status.INCAPACITATED;
     }

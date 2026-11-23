@@ -40,7 +40,7 @@ final class PlayerStation {
     PlayerStation() {
     }
 
-    /** Plataforma ya colocada en el mundo (para pruebas y T-902). */
+    /** Plataforma ya colocada en el mundo (para pruebas y construcción de módulos). */
     PlayerStation(float x, float y) {
         place(x, y, GameData.START_SECTOR_ID);
     }

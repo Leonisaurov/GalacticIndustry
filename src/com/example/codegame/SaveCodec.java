@@ -54,7 +54,7 @@ final class SaveCodec {
             w.name("profile").object();
             w.set("playerId", profile.playerId);
             w.set("characterId", profile.id);
-            // Se conserva "id" para leer guardados v2 creados antes de T-107.
+            // Se conserva "id" para compatibilidad con guardados v2 antiguos.
             w.set("id", profile.id);
             w.set("name", profile.name);
             w.set("coins", profile.upgrades.coins());
@@ -458,8 +458,7 @@ final class SaveCodec {
                         owned.getString("description", ""));
             }
             JsonValue levels = profile.get("levels");
-            // Los guardados anteriores a T-305 tienen 5 niveles; BODEGA se
-            // rellena a 0.
+            // Los guardados antiguos tienen 5 niveles; BODEGA se rellena a 0.
             if (levels == null || !levels.isArray()
                     || levels.size < 5 || levels.size > ShipLoadout.COUNT) {
                 return null;
@@ -507,7 +506,7 @@ final class SaveCodec {
             d.specFuelFactor = ship.getFloat("specFuelFactor", 1f);
             d.specMassFactor = ship.getFloat("specMassFactor", 1f);
             JsonValue parts = ship.get("parts");
-            // Los guardados anteriores a T-201 tienen 7 partes; LIFE_SUPPORT se
+            // Los guardados antiguos tienen 7 partes; LIFE_SUPPORT se
             // rellena con integridad completa.
             if (parts == null || !parts.isArray() || parts.size < 7) {
                 return null;

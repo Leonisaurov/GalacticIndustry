@@ -6,8 +6,8 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-23T02:35:00-06:00",
-      "lastSessionId": "S-173",
+      "lastUpdated": "2026-11-23T02:50:00-06:00",
+      "lastSessionId": "S-174",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
         "result": "OK",
@@ -42,7 +42,7 @@
         "Actualizar tracker, sesión, decisiones, ficha y sincronizar el panel al terminar.",
         "El estado operativo y los resultados de sesión se calculan solo en tools/continuity_model.py."
       ],
-      "currentUpdateId": "UPD-015",
+      "currentUpdateId": "UPD-017",
       "nextUpdateId": null,
       "updatesSchemaVersion": 1,
       "updateProgressDefinition": "El progreso del plan base solo cuenta tracker.tasks con category=implementation y countsForProgress=true. Cada actualización calcula su propio progreso con updates[].tasks y no altera el progreso base.",
@@ -11967,6 +11967,19 @@
         "outcome": "COMPLETADO",
         "notes": "Actualización prevista: ninguna.",
         "document": "docs/sessions/S-173.md"
+      },
+      {
+        "id": "S-174",
+        "date": "2026-11-23T02:23:29-06:00",
+        "agent": "No documentado",
+        "title": "Limpieza de comentarios T-XXX huérfanos y eliminación de FILTER_LEVEL_BONUS muerto",
+        "summary": "Sesión abierta; pendiente de cierre.",
+        "tasks": [],
+        "files": [],
+        "tests": [],
+        "outcome": "EN_PROGRESO",
+        "notes": "Actualización prevista: UPD-017.",
+        "document": "docs/sessions/S-174.md"
       }
     ],
     "issues": [
@@ -26108,6 +26121,233 @@
           "sync-dashboard.py --check sin errores",
           "continuity.py doctor sin errores"
         ]
+      },
+      {
+        "id": "UPD-017",
+        "displayVersion": "0.23",
+        "name": "Limpieza de comentarios T-XXX y dead code",
+        "objective": "Eliminar referencias T-XXX huérfanas en código de producción y quitar FILTER_LEVEL_BONUS muerto.",
+        "status": "COMPLETADA",
+        "changeType": "MEJORA",
+        "priority": "P2",
+        "createdAt": "2026-11-23T02:40:00-06:00",
+        "updatedAt": "2026-11-23T02:50:00-06:00",
+        "description": "El segundo diagnóstico post-UPD-016 encontró ~15 referencias T-XXX huérfanas en Java, ~5 en Web, y FILTER_LEVEL_BONUS como dead code.",
+        "motivation": "Los IDs T-XXX del MASTER_PLAN histórico ya no existen en el tracker actual. Confunden a agentes y desarrolladores.",
+        "affectedSystems": [
+          "SYS-SUPERVIVENCIA"
+        ],
+        "affectedFeatures": [
+          "F-SUPERVIVENCIA"
+        ],
+        "relatedStages": [
+          "S11"
+        ],
+        "relatedTasks": [],
+        "relatedUpdates": [
+          "UPD-016"
+        ],
+        "dependencies": [],
+        "document": "docs/updates/UPD-017.md",
+        "observations": [],
+        "acceptanceCriteria": [
+          "Java compila y 610/610 SelfTest pasan",
+          "Web selftest 610/610 pasan",
+          "No quedan referencias T-XXX en archivos de producción (excluyendo SelfTest)",
+          "FILTER_LEVEL_BONUS eliminado de LifeSupport"
+        ],
+        "implementationLog": [],
+        "reviewExports": [],
+        "approval": {
+          "required": true,
+          "status": "APROBADA",
+          "approvedBy": "Usuario",
+          "approvedAt": "2026-11-23T02:40:00-06:00",
+          "basis": "El usuario dio permiso explícito para abordar todo del diagnóstico.",
+          "explicit": true,
+          "evidence": "Adelante con todo de la mejor manera",
+          "legacy": false
+        },
+        "tasks": [
+          {
+            "id": "UPD-017-T01",
+            "updateId": "UPD-017",
+            "title": "Limpiar referencias T-XXX obsoletas en Java",
+            "description": "Reemplazar IDs de tareas completadas por descripciones del estado real en 12 archivos Java.",
+            "category": "implementation",
+            "priority": "P2",
+            "status": "COMPLETADO",
+            "countsForProgress": true,
+            "dependencies": [],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [
+              "src/com/example/codegame/AsteroidType.java",
+              "src/com/example/codegame/GameData.java",
+              "src/com/example/codegame/GameSession.java",
+              "src/com/example/codegame/GameWorld.java",
+              "src/com/example/codegame/Market.java",
+              "src/com/example/codegame/MiningLaser.java",
+              "src/com/example/codegame/MyGame.java",
+              "src/com/example/codegame/Pilot.java",
+              "src/com/example/codegame/PilotAgent.java",
+              "src/com/example/codegame/PlayerStation.java",
+              "src/com/example/codegame/SaveCodec.java",
+              "src/com/example/codegame/StationScreen.java"
+            ],
+            "contextFiles": [],
+            "contextDocs": [],
+            "acceptanceCriteria": [
+              "No quedan T-XXX obsoletas en archivos de producción Java"
+            ],
+            "tests": [
+              "SelfTest Java 610/610"
+            ],
+            "technicalNotes": "",
+            "executionLog": [
+              {
+                "sessionId": "S-174",
+                "date": "2026-11-23T02:24:12-06:00",
+                "agent": "",
+                "status": "EN_PROGRESO",
+                "summary": "Limpieza de comentarios T-XXX y FILTER_LEVEL_BONUS"
+              },
+              {
+                "sessionId": "S-174",
+                "date": "2026-11-23",
+                "action": "COMPLETADO",
+                "notes": "Comentarios limpios, tests verificados."
+              }
+            ],
+            "refinements": [],
+            "evidence": [],
+            "createdAt": "2026-11-23T02:40:00-06:00",
+            "updatedAt": "2026-11-23T02:50:00-06:00",
+            "assignedSessionId": "S-174",
+            "assignedAt": "2026-11-23T02:24:12-06:00"
+          },
+          {
+            "id": "UPD-017-T02",
+            "updateId": "UPD-017",
+            "title": "Limpiar referencias T-XXX futuras en Java",
+            "description": "Reemplazar IDs de tareas futuras (T-901, T-902, T-903, T-806, T-908) por notas descriptivas sin ID.",
+            "category": "implementation",
+            "priority": "P2",
+            "status": "COMPLETADO",
+            "countsForProgress": true,
+            "dependencies": [],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [
+              "src/com/example/codegame/GameData.java",
+              "src/com/example/codegame/GameSession.java",
+              "src/com/example/codegame/PlayerStation.java"
+            ],
+            "contextFiles": [],
+            "contextDocs": [],
+            "acceptanceCriteria": [
+              "No quedan T-XXX futuras en archivos de producción Java"
+            ],
+            "tests": [
+              "SelfTest Java 610/610"
+            ],
+            "technicalNotes": "",
+            "executionLog": [
+              {
+                "sessionId": "S-174",
+                "date": "2026-11-23",
+                "action": "COMPLETADO",
+                "notes": "Comentarios limpios, tests verificados."
+              }
+            ],
+            "refinements": [],
+            "evidence": [],
+            "createdAt": "2026-11-23T02:40:00-06:00",
+            "updatedAt": "2026-11-23T02:50:00-06:00"
+          },
+          {
+            "id": "UPD-017-T03",
+            "updateId": "UPD-017",
+            "title": "Limpiar referencias T-XXX en Web",
+            "description": "Reemplazar referencias T-XXX en GameData.js y PlayerStation.js.",
+            "category": "implementation",
+            "priority": "P2",
+            "status": "COMPLETADO",
+            "countsForProgress": true,
+            "dependencies": [],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [
+              "web/js/core/GameData.js",
+              "web/js/core/PlayerStation.js"
+            ],
+            "contextFiles": [],
+            "contextDocs": [],
+            "acceptanceCriteria": [
+              "No quedan T-XXX en archivos de producción Web"
+            ],
+            "tests": [
+              "selftest.js 610/610"
+            ],
+            "technicalNotes": "",
+            "executionLog": [
+              {
+                "sessionId": "S-174",
+                "date": "2026-11-23",
+                "action": "COMPLETADO",
+                "notes": "Comentarios limpios, tests verificados."
+              }
+            ],
+            "refinements": [],
+            "evidence": [],
+            "createdAt": "2026-11-23T02:40:00-06:00",
+            "updatedAt": "2026-11-23T02:50:00-06:00"
+          },
+          {
+            "id": "UPD-017-T04",
+            "updateId": "UPD-017",
+            "title": "Eliminar FILTER_LEVEL_BONUS dead code",
+            "description": "Quitar la constante FILTER_LEVEL_BONUS de LifeSupport.java y LifeSupport.js ya que siempre se llama con supportLevel=0.",
+            "category": "implementation",
+            "priority": "P2",
+            "status": "COMPLETADO",
+            "countsForProgress": true,
+            "dependencies": [],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [
+              "src/com/example/codegame/LifeSupport.java",
+              "web/js/core/LifeSupport.js"
+            ],
+            "contextFiles": [
+              "src/com/example/codegame/LifeSupport.java"
+            ],
+            "contextDocs": [
+              "docs/systems/survival.md"
+            ],
+            "acceptanceCriteria": [
+              "FILTER_LEVEL_BONUS eliminado, netOxygenPerMinute sin supportLevel"
+            ],
+            "tests": [
+              "SelfTest Java 610/610",
+              "selftest.js 610/610"
+            ],
+            "technicalNotes": "La constante se usa en netOxygenPerMinute(ship, 0) — siempre 0. Se simplifica la firma del método.",
+            "executionLog": [
+              {
+                "sessionId": "S-174",
+                "date": "2026-11-23",
+                "action": "COMPLETADO",
+                "notes": "Comentarios limpios, tests verificados."
+              }
+            ],
+            "refinements": [],
+            "evidence": [],
+            "createdAt": "2026-11-23T02:40:00-06:00",
+            "updatedAt": "2026-11-23T02:50:00-06:00"
+          }
+        ],
+        "refinements": []
       }
     ],
     "reviewCatalog": {
@@ -26746,7 +26986,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-23T02:35:00-06:00",
+    "derivadoDe": "2026-11-23T02:50:00-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -26857,9 +27097,15 @@
         "total": 3,
         "porcentaje": 100,
         "estado": "COMPLETADA"
+      },
+      "UPD-017": {
+        "hechas": 4,
+        "total": 4,
+        "porcentaje": 100,
+        "estado": "COMPLETADA"
       }
     },
-    "actualizacionActual": "UPD-015",
+    "actualizacionActual": "UPD-017",
     "siguienteAccion": {
       "tipo": "ninguna",
       "id": null,
@@ -26869,10 +27115,20 @@
       "sessions": [],
       "detalle": "No hay trabajo pendiente ni propuestas registradas."
     },
-    "sesionesAbiertas": [],
-    "versionPorDefecto": "UPD-015",
+    "sesionesAbiertas": [
+      {
+        "id": "S-174",
+        "titulo": "Limpieza de comentarios T-XXX huérfanos y eliminación de FILTER_LEVEL_BONUS muerto",
+        "agente": "No documentado",
+        "fecha": "2026-11-23T02:23:29-06:00",
+        "documento": "docs/sessions/S-174.md",
+        "sinTarea": true,
+        "sinDocumento": false
+      }
+    ],
+    "versionPorDefecto": "UPD-017",
     "aprobacionesPendientes": 0,
-    "actualizacionesAprobadas": 16,
+    "actualizacionesAprobadas": 17,
     "mapaVersiones": {
       "UPD-002": "0.3",
       "UPD-001": "0.2",
@@ -26889,16 +27145,17 @@
       "UPD-013": "0.14",
       "UPD-014": "0.15",
       "UPD-015": "0.16",
-      "UPD-016": "0.22"
+      "UPD-016": "0.22",
+      "UPD-017": "0.23"
     },
     "decisionesPendientes": [],
     "siguienteTarea": null,
     "numeroEtapas": 12,
-    "numeroActualizaciones": 16,
+    "numeroActualizaciones": 17,
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-23T02:35:00-06:00",
+      "fecha": "2026-11-23T02:50:00-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",

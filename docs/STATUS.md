@@ -6,8 +6,8 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-23T02:35:00-06:00 |
-| Última sesión registrada | S-173 |
+| Última actualización | 2026-11-23T02:50:00-06:00 |
+| Última sesión registrada | S-174 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
 | Próxima tarea disponible | Ninguna |
@@ -20,16 +20,16 @@
 | Tareas base bloqueadas | 0 |
 | Tareas base pospuestas | 2 |
 | Tareas base que requieren decisión | 0 |
-| Tareas de actualización completadas | 157/157 |
+| Tareas de actualización completadas | 161/161 |
 | Tareas de actualización pendientes | 0 |
 | Actualizaciones pendientes de aprobación | 0 (ninguna) |
 | Decisiones pendientes | 0 (ninguna) |
 | Versión inicial | v0.1 — Implementación inicial |
-| Actualización actual | `UPD-015` — Port del juego a HTML, JS y CSS (web/) — plan único (COMPLETADA, 40/40) |
+| Actualización actual | `UPD-017` — Limpieza de comentarios T-XXX y dead code (COMPLETADA, 4/4) |
 
 ## Sesiones activas
 
-- Ninguna.
+- `S-174` · Limpieza de comentarios T-XXX huérfanos y eliminación de FILTER_LEVEL_BONUS muerto · No documentado · sin tarea activa
 
 ## Actualizaciones registradas
 
@@ -49,12 +49,13 @@
 - `UPD-014` · v0.15 · Aprobacion final y politicas especializadas · COMPLETADA · 11/11 (100 %)
 - `UPD-015` · v0.16 · Port del juego a HTML, JS y CSS (web/) — plan único · COMPLETADA · 40/40 (100 %)
 - `UPD-016` · v0.22 · Correcciones de calidad post-diagnóstico · COMPLETADA · 3/3 (100 %)
+- `UPD-017` · v0.23 · Limpieza de comentarios T-XXX y dead code · COMPLETADA · 4/4 (100 %)
 
 ## Últimas sesiones
 
+- `S-174` · 2026-11-23T02:23:29-06:00 · Limpieza de comentarios T-XXX huérfanos y eliminación de FILTER_LEVEL_BONUS muerto · [registro](sessions/S-174.md)
 - `S-173` · 2026-11-23T02:07:39-06:00 · Correcciones de calidad — repairBreach, oxygen, comentarios, dashboard · [registro](sessions/S-173.md)
 - `S-172` · 2026-11-23T00:01:56-06:00 · Auditoria profunda de calidad y paridad Java-web (descubrimiento) · [registro](sessions/S-172.md)
-- `S-171` · 2026-11-22T22:08:06-06:00 · Auditoria profunda de coherencia S-171: matematica/determinismo, economia, reglas criticas y controles (inventario, sin cambios de codigo) · [registro](sessions/S-171.md)
 
 ## Referencias
 

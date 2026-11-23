@@ -34,7 +34,6 @@ muerte por casco destruido sí provoca la secuencia de explosión.
 | Reparación de brecha en juego | Implementado | `StationScreen` y `StationManagementScreen` llaman a `repairBreach()` tras reparar la nave (UPD-016-T01). |
 | Recarga de O2 en estación | Implementado | `StationScreen` usa `Pilot.refillOxygen()` que repone la gracia y saca de `HYPOXIC` (UPD-016-T02). |
 | Desgaste del filtro | No implementado | El campo `filter` no baja con el uso; la regeneración del filtro es una tasa de O2, no un depósito que se agote. |
-| Bonus por nivel de soporte | No usado | `FILTER_LEVEL_BONUS` existe, pero `LifeSupport.update()` llama a `netOxygenPerMinute(ship, 0)`. |
 
 ## 3. Ruta mínima de lectura
 

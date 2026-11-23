@@ -84,7 +84,7 @@ class GameWorld {
     boolean immortal;
     /** Impactos absorbidos por el modo inmortal (telemetría de pruebas). */
     int ignoredHits;
-    /** Mineral extraído en este frame; T-403 lo moverá a la bodega. */
+    /** Mineral extraído en este frame; va a la bodega de la nave. */
     int minedThisFrame;
     private float deathTimer;
     private int deathStage;
@@ -903,7 +903,7 @@ class GameWorld {
     private void destroyAsteroid(int index) {
         Asteroid a = asteroids.get(index);
         int remaining = Math.max(0, a.reserve);
-        // T-405/T-406: destruir no da monedas; parte del mineral queda disperso.
+        // Destruir no da monedas; parte del mineral queda disperso como fragmentos.
         score += Math.max(10, a.maxReserve * 2);
         addShake(a.size == Asteroid.LARGE ? 12f : a.size == Asteroid.MEDIUM ? 7f : 4f);
         destroyedAsteroids++;

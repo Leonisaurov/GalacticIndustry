@@ -10,10 +10,7 @@ package com.example.codegame;
  */
 class GameSession {
 
-    /**
-     * Clave heredada de la partida en curso. T-104 la sustituye por
-     * {@code SaveService} v2 con migracion desde este mismo formato.
-     */
+    /** Clave de preferencias de la partida en curso. */
     static final String RUN_KEY = "run2";
 
     final PlayerProfile profile;
@@ -27,7 +24,7 @@ class GameSession {
     SectorDef currentSector;
     /** Streaming de sectores: carga cercanos y descarga lejanos. */
     final SectorStreamer streamer;
-    /** Estación personal del jugador; vacía hasta construir módulos (T-902/T-903). */
+    /** Estación personal del jugador; se construyen módulos progresivamente. */
     final PlayerStation playerStation = new PlayerStation();
     /** Última posición conocida del avatar dentro del interior. */
     String interiorRoom;
@@ -313,13 +310,13 @@ class GameSession {
             if (parsedPilot != null) {
                 pilot.copyFrom(parsedPilot);
             } else {
-                // Guardados anteriores a T-102 no tienen linea de piloto.
+                // Guardados antiguos sin línea de piloto.
                 pilot.reset();
             }
             if (parsedLife != null) {
                 lifeSupport.copyFrom(parsedLife);
             } else {
-                // Guardados anteriores a T-201 no tienen linea de soporte.
+                // Guardados antiguos sin línea de soporte vital.
                 lifeSupport.reset();
             }
             runActive = true;

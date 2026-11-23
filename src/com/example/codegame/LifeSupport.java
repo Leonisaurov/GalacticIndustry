@@ -19,8 +19,6 @@ class LifeSupport {
     static final float BREACH_LEAK_BONUS = 0.5f;
     /** Filtro mínimo con LIFE_SUPPORT destruido. */
     static final float FILTER_MIN = 0.20f;
-    /** Bonus de filtro por nivel de soporte (reservado para una mejora futura). */
-    static final float FILTER_LEVEL_BONUS = 0.10f;
 
     /** Eficiencia del filtro, de 0 a 100. */
     float filter;
@@ -54,9 +52,8 @@ class LifeSupport {
     }
 
     /** Pérdida neta de O2 por minuto; negativa si el filtro regenera más de lo consumido. */
-    float netOxygenPerMinute(Ship ship, int supportLevel) {
-        float regen = FILTER_BASE_PER_MIN * filterEffectiveness(ship)
-                * (1f + FILTER_LEVEL_BONUS * Math.max(0, supportLevel));
+    float netOxygenPerMinute(Ship ship) {
+        float regen = FILTER_BASE_PER_MIN * filterEffectiveness(ship);
         return O2_USE_PER_MIN - regen;
     }
 
@@ -99,7 +96,7 @@ class LifeSupport {
             return;
         }
         updateLeak(ship);
-        float netPerSecond = (netOxygenPerMinute(ship, 0) + leak) / 60f;
+        float netPerSecond = (netOxygenPerMinute(ship) + leak) / 60f;
         pilot.oxygen = clamp(pilot.oxygen - netPerSecond * dt, 0f, pilot.o2Max);
         pilot.updateAsphyxia(dt);
     }
@@ -110,7 +107,7 @@ class LifeSupport {
             return 0f;
         }
         updateLeak(ship);
-        float netPerSecond = (netOxygenPerMinute(ship, 0) + leak) / 60f;
+        float netPerSecond = (netOxygenPerMinute(ship) + leak) / 60f;
         if (netPerSecond <= 0.00001f) {
             return Float.POSITIVE_INFINITY;
         }

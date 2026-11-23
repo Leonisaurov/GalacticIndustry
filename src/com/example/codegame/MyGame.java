@@ -87,7 +87,7 @@ public class MyGame implements ApplicationListener {
     /** Origen del mercado abierto: false = nodriza, true = plataforma. */
     private boolean marketFromPlayer;
     private InteriorRenderer interiorRenderer;
-    /** Interior activo y avatar; la entrada/render llegan en T-1003/T-1005. */
+    /** Interior activo y avatar con renderizado y entrada del jugador. */
     private InteriorScene interiorScene;
     private Avatar interiorAvatar;
     private final InteriorInput interiorInput = new InteriorInput();
@@ -2657,7 +2657,7 @@ public class MyGame implements ApplicationListener {
         layoutUi();
     }
 
-    /** Prepara el interior y coloca el avatar (usado por T-1005). */
+    /** Prepara el interior y coloca el avatar. */
     void bindInterior(InteriorScene scene) {
         interiorScene = scene;
         interiorAvatar = new Avatar(scene);

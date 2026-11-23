@@ -6,8 +6,8 @@ import java.util.Random;
  * Tipo de asteroide C/S/M con dureza, reserva y composición mineral.
  *
  * <p>La composición es una tabla de fracciones por unidad de reserva; el
- * asteroide concreto guarda su reserva total y la extracción se resolverá en
- * T-402/T-403. No hay recompensa en monedas en el tipo.</p>
+ * asteroide concreto guarda su reserva total y la extracción va a la bodega.
+ * No hay recompensa en monedas en el tipo.</p>
  */
 enum AsteroidType {
 

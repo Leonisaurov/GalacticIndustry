@@ -7,7 +7,6 @@ const FILTER_BASE_PER_MIN = 1.5;
 const LEAK_BASE_PER_MIN = 6;
 const BREACH_LEAK_BONUS = 0.5;
 const FILTER_MIN = 0.20;
-const FILTER_LEVEL_BONUS = 0.10;
 
 const clamp = (v, min, max) => (v < min ? min : v > max ? max : v);
 
@@ -27,9 +26,8 @@ export class LifeSupport {
   }
 
   /** Pérdida neta de O2 por minuto; negativa si el filtro regenera más de lo consumido. */
-  netOxygenPerMinute(ship, supportLevel) {
-    const regen = FILTER_BASE_PER_MIN * this.filterEffectiveness(ship)
-      * (1 + FILTER_LEVEL_BONUS * Math.max(0, supportLevel));
+  netOxygenPerMinute(ship) {
+    const regen = FILTER_BASE_PER_MIN * this.filterEffectiveness(ship);
     return O2_USE_PER_MIN - regen;
   }
 
@@ -57,7 +55,7 @@ export class LifeSupport {
   update(pilot, ship, dt) {
     if (!pilot || !ship || dt <= 0 || !pilot.alive()) return;
     this.updateLeak(ship);
-    const netPerSecond = (this.netOxygenPerMinute(ship, 0) + this.leak) / 60;
+    const netPerSecond = (this.netOxygenPerMinute(ship) + this.leak) / 60;
     pilot.oxygen = clamp(pilot.oxygen - netPerSecond * dt, 0, pilot.o2Max);
     pilot.updateAsphyxia(dt);
   }
@@ -66,7 +64,7 @@ export class LifeSupport {
   estimatedSeconds(pilot, ship) {
     if (!pilot) return 0;
     this.updateLeak(ship);
-    const netPerSecond = (this.netOxygenPerMinute(ship, 0) + this.leak) / 60;
+    const netPerSecond = (this.netOxygenPerMinute(ship) + this.leak) / 60;
     if (netPerSecond <= 0.00001) return Infinity;
     return pilot.oxygen / netPerSecond;
   }

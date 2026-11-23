@@ -161,14 +161,14 @@ export class PlayerStation {
     return this._stationStorage.depositAll(cargo);
   }
 
-  /** Compra; exige el módulo MERCADO (T-908). */
+  /** Compra; exige el módulo MERCADO. */
   buy(upgrades, cargo, commodity, amount, listener = null) {
     const market = this.tradeMarket();
     if (market == null) return { ok: false, error: "SIN MERCADO", trade: null };
     return TradeService.buy(market, upgrades, cargo, commodity, amount, listener);
   }
 
-  /** Venta; exige el módulo MERCADO (T-908). */
+  /** Venta; exige el módulo MERCADO. */
   sell(upgrades, cargo, commodity, amount, listener = null) {
     const market = this.tradeMarket();
     if (market == null) return { ok: false, error: "SIN MERCADO", trade: null };

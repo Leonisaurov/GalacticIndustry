@@ -73,10 +73,10 @@ export const SEED_DRACO_EYE = 0x445241434F45;
 export const OUTPOST = new StationDef("PUESTO", 130, 170, 340, true, true, false, false, true, true);
 export const MINING_RELAY = new StationDef("RELEVO MINERO", 120, 160, 320, false, true, false, false, true, true);
 export const FORGE = new StationDef("FORJA", 150, 190, 380, true, true, false, true, true, true);
-/** Plataforma personal vacía: sin servicios de serie (T-901). */
+/** Plataforma personal vacía: sin servicios de serie; se construyen módulos progresivamente. */
 export const PLAYER_PLATFORM = new StationDef(
   "PLATAFORMA", 60, 110, 150, false, false, false, false, false, false);
-/** Naves nodriza propias de cada galaxia (T-806). */
+/** Naves nodriza propias de cada galaxia. */
 export const ANDROMEDA_MOTHERSHIP = new StationDef(
   "NODRIZA ANDROMEDA", 345, 432, 800, true, true, true, true, true, true);
 export const DRACO_MOTHERSHIP = new StationDef(
@@ -201,7 +201,7 @@ export function rollAsteroidType(random) {
   return AsteroidType.roll(random);
 }
 
-/** Tipo de asteroide según el perfil del sector (T-802). */
+/** Tipo de asteroide según el perfil del sector. */
 export function rollAsteroidTypeProfile(random, profile) {
   if (profile == null || profile === SECTOR_PROFILE.INICIAL) {
     return AsteroidType.roll(random);
@@ -218,7 +218,7 @@ export function rollAsteroidTypeProfile(random, profile) {
   }
 }
 
-/** Probabilidad de bidón según el perfil del sector (T-802). */
+/** Probabilidad de bidón según el perfil del sector. */
 export function fuelChance(profile) {
   if (profile == null) return 0.75; // GameWorld.FUEL_CHANCE
   switch (profile) {

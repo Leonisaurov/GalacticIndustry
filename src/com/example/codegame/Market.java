@@ -6,7 +6,7 @@ import java.util.Map;
 /**
  * Mercado de una estación: stock y objetivo por mineral, con precios de compra
  * y venta derivados del stock. Los objetivos y el spread son configurables por
- * estación. La producción/consumo y las transacciones llegan en T-602/T-604.
+ * estación. Incluye producción, consumo y transacciones con agentes.
  */
 final class Market {
 

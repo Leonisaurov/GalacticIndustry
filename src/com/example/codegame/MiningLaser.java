@@ -9,7 +9,7 @@ package com.example.codegame;
  * tasa = potencia * integridadLaser * resistencia  [UM/s]</pre>
  *
  * <p>No consume combustible; la energía la gestiona {@link EnergyCapacitor}.
- * T-403 se encarga de llevar el mineral extraído a la bodega.</p>
+ * El mineral extraído va directamente a la bodega de la nave.</p>
  */
 final class MiningLaser {
 
@@ -97,7 +97,7 @@ final class MiningLaser {
     /**
      * Extrae hasta {@code dt} segundos del objetivo y consume energía.
      * Devuelve las UM extraídas; si se pasa una bodega, el mineral entra en
-     * ella respetando masa y capacidad. T-403 usa esta variante.
+     * ella respetando masa y capacidad.
      */
     int tick(float dt, Ship ship, EnergyCapacitor capacitor) {
         return tick(dt, ship, capacitor, null);
