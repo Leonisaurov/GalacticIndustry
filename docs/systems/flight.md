@@ -37,7 +37,7 @@ los bidones lo recuperan. El piloto automático usa el mismo modelo.
 | `Ship` | Estado cinemático, empuje, giro, consumo y límites. |
 | `MassModel` | Masa efectiva y penalización por carga. |
 | `FuelPickup` | Bidón recogible y cantidad. |
-| `Controls` | Entrada de un fotograma (empuje, giro, disparo, etc.). |
+| `Controls` | Entrada de un fotograma (empuje, giro, disparo, etc.). Un solo scratch por frame: `MyGame.inputScratch` con `reset()` (Java y web, S-167 — antes `new Controls()` por fotograma). |
 | `Autopilot` | Rumbo, frenada y modos de vuelo automático. |
 
 ## 4. Flujo

@@ -6,8 +6,8 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-22T20:30:00-06:00 |
-| Última sesión registrada | S-166 |
+| Última actualización | 2026-11-22T21:35:00-06:00 |
+| Última sesión registrada | S-167 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
 | Próxima tarea disponible | Ninguna |
@@ -51,9 +51,9 @@
 
 ## Últimas sesiones
 
+- `S-167` · 2026-11-22T20:24:11-06:00 · Profundidad 13: ciclo de vida Android/libGDX y valores límite · [registro](sessions/S-167.md)
 - `S-166` · 2026-11-22T20:20:25-06:00 · S-166: cierre PWA (T-39 por D-055), 19_melt y aserciones del generador del panel · [registro](sessions/S-166.md)
 - `S-165` · 2026-11-22T20:08:16-06:00 · Profundidad 12: cobertura real de criterios COMPLETADO y paridad de reglas Java/web · [registro](sessions/S-165.md)
-- `S-164` · 2026-11-22T19:34:30-06:00 · Profundidad 11: auditoria de persistencia dormida y contraste de fichas · [registro](sessions/S-164.md)
 
 ## Referencias
 

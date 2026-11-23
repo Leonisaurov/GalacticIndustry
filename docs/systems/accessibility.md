@@ -23,7 +23,7 @@ idiomas queda pendiente.
 |---|---|---|
 | Textos ajustados | Implementado | `UiKit` adapta el texto a los botones. |
 | Botones táctiles | Implementado | Áreas amplias y estados deshabilitados explicados. |
-| Navegación Atrás | Implementado | Pausa/reanuda y vuelve de pantallas. |
+| Navegación Atrás | Implementado | Pausa/reanuda y vuelve de pantallas. En MENU, un Atrás solo muestra el aviso de salida 2,5 s; el segundo Atrás confirma (S-167: antes salía al primer toque sin aviso). |
 | Fuente ASCII | Implementado | Evita glifos inexistentes. |
 | Contraste/temas | Parcial | Panel con temas; UI de juego con paleta fija. |
 | Localización multiidioma | No implementado | Solo español. |

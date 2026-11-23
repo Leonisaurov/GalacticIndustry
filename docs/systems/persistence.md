@@ -25,6 +25,7 @@ usa nube ni red.
 | Escritura atómica | Implementado | Temporal + backup + sustitución. |
 | Backup | Implementado | Conserva la versión anterior. |
 | Migración | Implementado | Desde `run2` y guardados sin piloto/soporte. |
+| Autosave periódico | Implementado | En juego, cada 45 s (`MyGame.updatePlaying`, S-167, paridad con D-059 del port); fuera del hitStop y con telemetría `autosave`. La pausa, el atraque y la muerte ya guardaban. |
 | Piloto y soporte vital | Implementado | Salud, O2, filtro, fuga y brecha. |
 | Snapshots de sector | Implementado | `SectorRuntime`. |
 | Nube | No implementado | Solo almacenamiento local. |
@@ -69,6 +70,11 @@ T-104 (guardado v2), T-505 (almacén), T-605 (mercado), T-803 (sectores), T-905
   una migración equivalente.
 - Los sectores no visitados solo conservan un snapshot resumido.
 - Cambiar el esquema exige actualizar `SaveCodec`, `SelfTest` y la documentación.
+- Las zonas procedurales visitadas se acumulan sin tope en
+  `GameWorld.generated` y se serializan completas (S-167: una sesión normal
+  genera decenas/cientos; una exploración extrema las haría crecer). Limitación
+  conocida: acotarlo tocaría generación, snapshots y 10 aserciones de
+  `SelfTest`; solo si se observa crecimiento real en telemetría.
 
 ## 9. Dependencias
 

@@ -498,8 +498,8 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-22T20:30:00-06:00",
-    "lastSessionId": "S-166",
+    "lastUpdated": "2026-11-22T21:35:00-06:00",
+    "lastSessionId": "S-167",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
       "result": "OK",
@@ -12255,6 +12255,51 @@
       "outcome": "COMPLETADO",
       "notes": "Aprobacion textual del usuario tras S-165: 'Adelante con todas, solo que PWA si abra en el futuro'. La PWA se deja POSPUESTO (no borrado) conservando via de retorno; los recibos historicos de 19_melt se anotan, no se reescriben. Restan solo criterios de verificacion humana no automatizables catalogados en S-165. Sin build Android ni dispositivo. Sin publicacion ni push (D-051).",
       "document": "docs/sessions/S-166.md"
+    },
+    {
+      "id": "S-167",
+      "date": "2026-11-22T20:24:11-06:00",
+      "agent": "mistral-vibe",
+      "title": "Profundidad 13: ciclo de vida Android/libGDX y valores límite",
+      "summary": "Profundidad 13: auditorias de ciclo de vida Android/libGDX (subagente auditor-vida) y de valores limite del perimetro D-050 (subagente auditor-limites), contrastadas y corregidas. Android: autosave periodico 45 s en updatePlaying (paridad D-059, con telemetria autosave), salida en MENU exige doble Atras con aviso 2,5 s (OverlayRenderer), scratch Controls (inputScratch + reset) y buffers OreFragment por instancia (sin new float[6]/new Controls por frame). Web: SaveCodec.parse nunca lanza (paridad Java -> INVALID), chunkKey exige Number.isSafeInteger, rockNumber exige finito (hp 'abc' ya no deja rocas inmatables), clamp [0, 2^31-1] de coins/refills/debt (paridad d2i), cap de import 8 MB (MAX_IMPORT_CHARS), autosave en pagehide/beforeunload, dt clamped 1/30 (paridad MyGame.render). H-2 (GameWorld.generated sin tope) queda como limitacion conocida en persistence.md con via de retorno. Arnés: selftest.js localiza web/js desde import.meta.url (fallo espurio desde web/ corregido), timeout del selftest 120 s, test nuevo web/test/save_limits_test.js (17 aserciones, suite 34).",
+      "tasks": [],
+      "files": [
+        "src/com/example/codegame/MyGame.java",
+        "src/com/example/codegame/Controls.java",
+        "src/com/example/codegame/OreFragment.java",
+        "src/com/example/codegame/OverlayRenderer.java",
+        "web/js/save/SaveCodec.js",
+        "web/js/app/GameApp.js",
+        "web/js/main.js",
+        "web/js/gdx/Gdx.js",
+        "web/js/core/Controls.js",
+        "web/js/core/OreFragment.js",
+        "web/selftest/selftest.js",
+        "web/test/run_tests.mjs",
+        "web/test/save_limits_test.js",
+        "docs/systems/web.md",
+        "docs/systems/persistence.md",
+        "docs/systems/accessibility.md",
+        "docs/systems/flight.md",
+        "docs/systems/mining.md",
+        "docs/reference/pruebas.md",
+        "docs/IMPLEMENTATION_TRACKER.json",
+        "docs/STATUS.md",
+        "docs/dashboard/data.json",
+        "docs/dashboard/index.html",
+        "docs/sessions/S-167.md"
+      ],
+      "tests": [
+        "node web/test/save_limits_test.js -> 17 aserciones, TODOS LOS TESTS EN VERDE",
+        "node web/test/run_tests.mjs -> 34 suite(s) ok, 0 fallida(s) (selftest 608 aserciones, TODO OK)",
+        "tcr -c 3 -m 2G -r 128M apkc build --inc -> BUILD ok (javac 4+54 ficheros, 13,2 s)",
+        "java -cp build/classes:jar/* com.example.codegame.SelfTest -> 608 PASS, TODO OK",
+        "python3 tools/sync-dashboard.py -> OK: tracker valido y sincronizado",
+        "python3 tools/continuity.py doctor -> Tracker OK · Derivados OK"
+      ],
+      "outcome": "COMPLETADO",
+      "notes": "Frente de profundidad con Adelante del usuario; pruebas Android en emulador limitadas al minimo (ninguna en esta sesion, conforme a instruccion). Hallazgos bajos documentados sin corregir (S-167): asimetria de economia offline, marketTarget l2i en Java, stationName muerto (sin XSS real), wave/score negativos. H-2 (chunks sin tope): solo si la telemetria muestra crecimiento real. Pendiente del usuario: logout/login GNOME para auto-move-windows (acuerdo ebe8440). Sin publicacion ni push (D-051).",
+      "document": "docs/sessions/S-167.md"
     }
   ],
   "issues": [
@@ -26708,7 +26753,7 @@
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-22T20:30:00-06:00",
+  "derivadoDe": "2026-11-22T21:35:00-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -26850,7 +26895,7 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-22T20:30:00-06:00",
+    "fecha": "2026-11-22T21:35:00-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"

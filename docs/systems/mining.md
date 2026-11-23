@@ -27,7 +27,7 @@ hasta que se recoge.
 | Energía compartida | Implementado | `EnergyCapacitor` para láser y tractor. |
 | Agotamiento | Implementado | La reserva baja y el asteroide puede desaparecer. |
 | Misiles | Implementado | Proyectil con vida y daño; fragmentación. |
-| Fragmentos | Implementado | `OreFragment` con vida limitada y dispersión. |
+| Fragmentos | Implementado | `OreFragment` con vida limitada y dispersión. Buffers de dibujo por instancia reutilizados (S-167: sin `float[6]` por fotograma; paridad con el port). |
 | Rayo tractor | Implementado | Alcance, velocidad y fragmentos simultáneos; el módulo HERRAMIENTAS suma +30 u de alcance. |
 | Recogida | Implementado | `GameWorld` valida la bodega y recoge. |
 | Mejoras de minería | Implementado | `Upgrades`. |
