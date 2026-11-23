@@ -145,6 +145,25 @@ class SaveService {
         }
     }
 
+    /** Importa un guardado validado y lo escribe como slot principal. */
+    boolean importText(String text) {
+        if (text == null || !SaveCodec.validate(text)) {
+            return false;
+        }
+        try {
+            if (storage.exists(saveName())) {
+                String previous = storage.read(saveName());
+                if (previous != null && SaveCodec.validate(previous)) {
+                    storage.write(backupName(), previous);
+                }
+            }
+            storage.write(saveName(), text);
+            return true;
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
+    }
+
     private LoadStatus tryLoad(GameSession session, String name, LoadStatus success) {
         if (!storage.exists(name)) {
             return LoadStatus.NOT_FOUND;

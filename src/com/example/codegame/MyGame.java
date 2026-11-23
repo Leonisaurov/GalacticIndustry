@@ -201,7 +201,8 @@ public class MyGame implements ApplicationListener {
 
 
     Button btnPlay, btnResume, btnMenu, btnRetry, btnOverMenu, btnMute, btnMusic,
-            btnReduceFlash, btnReduceMotion, btnConfig, btnConfigBack;
+            btnReduceFlash, btnReduceMotion, btnConfig, btnConfigBack,
+            btnExportSave, btnImportSave;
     /** Barra de aceleración: su rectángulo es btnThrust.bounds. */
     private Button btnThrust, btnPause;
     /** Recuperar la nave del personaje anterior cuando se está cerca. */
@@ -1078,23 +1079,25 @@ public class MyGame implements ApplicationListener {
         btnMenu = new Button("MENU", cx, pausePy + 58f * u, bw, 52f * u);
 
         // Configuración: ajustes y accesibilidad (mismo panel centrado).
-        float cfgPh = 440f * u;
+        float cfgPh = 520f * u;
         float cfgPy = (h - cfgPh) * 0.5f;
         boolean muted = audio != null && audio.muted();
         btnMute = new Button(muted ? "SONIDO OFF" : "SONIDO ON",
-                cx, cfgPy + 270f * u, bw, 44f * u);
+                cx, cfgPy + 350f * u, bw, 44f * u);
         boolean musicOff = audio != null && audio.musicMuted();
         btnMusic = new Button(musicOff ? "MUSICA OFF" : "MUSICA ON",
-                cx, cfgPy + 214f * u, bw, 44f * u);
+                cx, cfgPy + 294f * u, bw, 44f * u);
         boolean rf = upgrades.reduceFlash();
         boolean rm = upgrades.reduceMotion();
         float half = bw * 0.36f;
         float pairW = half * 2f + 12f * u;
         float pairX = (w - pairW) * 0.5f;
         btnReduceFlash = new Button(rf ? "MENOS FLASH  ON" : "MENOS FLASH  OFF",
-                pairX, cfgPy + 132f * u, half, 36f * u);
+                pairX, cfgPy + 238f * u, half, 36f * u);
         btnReduceMotion = new Button(rm ? "MENOS MOVIM  ON" : "MENOS MOVIM  OFF",
-                pairX + half + 12f * u, cfgPy + 132f * u, half, 36f * u);
+                pairX + half + 12f * u, cfgPy + 238f * u, half, 36f * u);
+        btnExportSave = new Button("EXPORTAR SAVE", cx, cfgPy + 176f * u, bw, 44f * u);
+        btnImportSave = new Button("IMPORTAR SAVE", cx, cfgPy + 120f * u, bw, 44f * u);
         btnConfigBack = new Button("VOLVER", cx, cfgPy + 58f * u, bw, 52f * u);
 
         // Fin de partida: mismo criterio de panel centrado.
@@ -2441,6 +2444,40 @@ public class MyGame implements ApplicationListener {
             resetControls();
             layoutUi();
             saveRun();
+            return;
+        }
+        if (tapped(btnExportSave)) {
+            syncInteriorState();
+            session.zoomExterior = MathUtils.clamp(userZoomExterior,
+                    SaveCodec.ZOOM_EXTERIOR_MIN, SaveCodec.ZOOM_EXTERIOR_MAX);
+            session.zoomInterior = MathUtils.clamp(userZoomInterior,
+                    SaveCodec.ZOOM_INTERIOR_MIN, SaveCodec.ZOOM_INTERIOR_MAX);
+            String text = SaveCodec.encode(session);
+            if (text != null) {
+                Gdx.app.getClipboard().setContents(text);
+                logEvent("{\"event\":\"save_export\",\"ok\":true}");
+            }
+            resetControls();
+            return;
+        }
+        if (tapped(btnImportSave)) {
+            String text = Gdx.app.getClipboard().getContents();
+            if (text != null && saves.importText(text) && SaveCodec.decode(text, session)) {
+                world = session.sector;
+                upgrades = session.profile.upgrades;
+                runActive = true;
+                userZoomExterior = MathUtils.clamp(session.zoomExterior,
+                        SaveCodec.ZOOM_EXTERIOR_MIN, SaveCodec.ZOOM_EXTERIOR_MAX);
+                userZoomInterior = MathUtils.clamp(session.zoomInterior,
+                        SaveCodec.ZOOM_INTERIOR_MIN, SaveCodec.ZOOM_INTERIOR_MAX);
+                state = PAUSED;
+                resetControls();
+                layoutUi();
+                logEvent("{\"event\":\"save_import\",\"ok\":true}");
+                return;
+            }
+            logEvent("{\"event\":\"save_import\",\"ok\":false}");
+            resetControls();
             return;
         }
         if (tapped(btnConfigBack)) {
