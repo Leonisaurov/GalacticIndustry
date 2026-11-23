@@ -2,6 +2,7 @@
 // resucitar al piloto. Tiempo de espera, cobra créditos y provoca pérdida de
 // carga; deja la nave junto a la estación con combustible de emergencia.
 import { DockingSystem } from "./DockingSystem.js";
+import { MathUtils } from "../gdx/MathUtils.js";
 import { COMMODITIES } from "./Commodity.js";
 
 export const FUEL_THRESHOLD = 0.5;
@@ -88,6 +89,7 @@ export class RescueService {
   }
 
   _apply(world, upgrades) {
+    if (!world || !world.station) return;
     const available = upgrades == null ? 0 : upgrades.coins();
     this._fullPayment = available >= CREDIT_COST;
     this._paid = this._fullPayment ? CREDIT_COST : Math.max(0, available);

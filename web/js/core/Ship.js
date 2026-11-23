@@ -1,7 +1,7 @@
 // Nave del jugador (Ship): gira hacia el joystick o con teclado, acelera con
 // inercia y gasta combustible. Incluye el dibujo completo (silueta facetada,
 // alas con integridad, cabina, mejoras visibles y módulos).
-import { PART } from "./ShipConstants.js";
+import { PART, PART_COUNT } from "./ShipConstants.js";
 import { Vector2 } from "../gdx/Vector2.js";
 import { Color } from "../gdx/Color.js";
 import { MathUtils } from "../gdx/MathUtils.js";
@@ -16,6 +16,7 @@ import { SHIP_SLOTS, ShipSlotDef } from "./ShipSlotDef.js";
 import { SHIP_MODULE } from "./ShipModuleDef.js";
 import { ShipModuleDef } from "./ShipModuleDef.js";
 import { ShipLoadout, MOTOR } from "./ShipLoadout.js";
+import { Upgrades } from "./Upgrades.js";
 import { SHIP_CATEGORY } from "./ShipSpec.js";
 import {
   ACCENT, TRACTOR, INFO, WARN, GOOD, O2, GOLD,
@@ -102,7 +103,7 @@ export class Ship {
     this.capacitor.reset();
     this.laser.stop();
     this.tractor.setLevel(up.tractorLevel());
-    this.tractor.setRangeBonus(up.hasShipModule(SHIP_MODULE.TOOLS) ? Upgrades_TOOLS_BONUS : 0);
+    this.tractor.setRangeBonus(up.hasShipModule(SHIP_MODULE.TOOLS) ? Upgrades.TOOLS_TRACTOR_BONUS : 0);
     this.tractor.stop();
     this.cooldown = 0;
     this.invulnerable = 0;
@@ -220,7 +221,7 @@ export class Ship {
   hullGone() { return this.part[PART.HULL] <= 0; }
 
   damage(index, amount) {
-    if (index < 0 || index >= 9 || amount <= 0) return;
+    if (index < 0 || index >= PART_COUNT || amount <= 0) return;
     const prev = this.part[index];
     this.part[index] = Math.max(0, this.part[index] - amount);
     if (prev > 0 && this.part[index] <= 0) this.systemDownEvent = index;
@@ -252,11 +253,11 @@ export class Ship {
 
   syncTractor(up) {
     this.tractor.setLevel(up.tractorLevel());
-    this.tractor.setRangeBonus(up.hasShipModule(SHIP_MODULE.TOOLS) ? Upgrades_TOOLS_BONUS : 0);
+    this.tractor.setRangeBonus(up.hasShipModule(SHIP_MODULE.TOOLS) ? Upgrades.TOOLS_TRACTOR_BONUS : 0);
   }
 
   canFire() {
-    return this.cooldown <= 0 && this.fuel >= FUEL_PER_SHOT && this.part[PART.CANNON] > 0;
+    return this.cooldown <= 0 && this.fuel >= FUEL_PER_SHOT * 0.6 && this.part[PART.CANNON] > 0;
   }
 
   fire(up) {
@@ -272,7 +273,7 @@ export class Ship {
 
   draw(shapes, time) {
     if (this.wrecked) return;
-    const flicker = this.invulnerable > 0 && (Math.floor(this.invulnerable * 12) % 2 === 0) ? 0.4 : 1;
+    const flicker = this.invulnerable > 0 && (Math.floor(this.invulnerable * 4) % 2 === 0) ? 0.4 : 1;
     const size = RADIUS * 1.28;
     Ship._drawBody(shapes, this.pos.x, this.pos.y, this.heading, size, this.thrusting, flicker, time,
       this.part[PART.WING_LEFT], this.part[PART.WING_RIGHT], this.shipClass, this.shipCategory,
@@ -526,7 +527,6 @@ export class Ship {
   }
 }
 
-const Upgrades_TOOLS_BONUS = 30;
 const FLAME = new Color(1, 0.42, 0.12, 1);
 
 Ship.WING_SHAPES = Object.freeze([

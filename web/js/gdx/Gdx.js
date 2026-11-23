@@ -37,7 +37,7 @@ export class Gdx {
       getDeltaTime() { return this.deltaTime; },
       _advance(t) {
         if (!this._lastT) this._lastT = t - 1000 / 60;
-        // Clamp 1/30 = paridad con MyGame.java:1392 (S-167).
+        // Clamp 1/30 = paridad con MyGame.java:1400 (S-167).
         this.deltaTime = Math.min((t - this._lastT) / 1000, 1 / 30);
         this._lastT = t;
       },
@@ -165,6 +165,7 @@ class InputSystem {
       const i = slotFor(e.pointerId, false);
       if (i < 0) return;
       this._down[i] = false;
+      this._justDown[i] = false;
       this._slots.delete(e.pointerId);
       this._bySlot.delete(i);
       try { canvas.releasePointerCapture?.(e.pointerId); } catch { /* puntero sintético o sin captura */ }
@@ -200,6 +201,12 @@ class InputSystem {
     window.addEventListener("blur", () => {
       this._keyDown.clear();
       this._justKey.clear();
+      for (let i = 0; i < MAX_TOUCHES; i++) {
+        this._down[i] = false;
+        this._justDown[i] = false;
+      }
+      this._slots.clear();
+      this._bySlot.clear();
     });
   }
 

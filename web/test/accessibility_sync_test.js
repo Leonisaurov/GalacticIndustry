@@ -1,5 +1,5 @@
 // Regresión: los toggles de accesibilidad deben sincronizarse con los efectos
-// globales de Visuals, igual que MyGame.updatePlaying (MyGame.java:1940-1941).
+// globales de Visuals, igual que MyGame.updatePlaying (MyGame.java:1978-1979).
 // Sin esto los botones MENOS FLASH/MENOS MOVIM cambian la etiqueta y el
 // guardado, pero el flash de muerte, el temblor y el techo alfa siguen activos.
 // node web/test/accessibility_sync_test.js

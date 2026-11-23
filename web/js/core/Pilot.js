@@ -94,7 +94,8 @@ export class Pilot {
       this.health = clamp(savedHealth, 0, this.maxHealth);
       this.o2Max = savedO2Max;
       this.oxygen = clamp(savedOxygen, 0, this.o2Max);
-      this.status = Object.values(STATUS).includes(savedStatus) ? savedStatus : STATUS.OK;
+      if (!Object.values(STATUS).includes(savedStatus)) return false;
+      this.status = savedStatus;
       this.oxygenGrace = p.length >= 7 ? clamp(parseFloat(p[6]), 0, O2_GRACE_SECONDS) : O2_GRACE_SECONDS;
       this.aboard = true;
       return true;

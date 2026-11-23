@@ -10,7 +10,7 @@ import { ShipLoadout, COUNT, MODULE_SLOTS } from "../core/ShipLoadout.js";
 import { PART } from "../core/ShipConstants.js";
 import { Ship } from "../core/Ship.js";
 import {
-  Visuals, ACCENT, GOOD, TEXT, TEXT_DIM, TEXT_OFF, GOLD,
+  Visuals, ACCENT, GOOD, TEXT, TEXT_DIM, TEXT_OFF, GOLD, WARN, DANGER,
   BTN_PRIMARY, BTN_SECONDARY, BTN_OFF, BTN_WARM, CARD_EDGE, GLASS, PANEL, PANEL_EDGE,
 } from "../render/Visuals.js";
 
@@ -19,8 +19,10 @@ const ENGINE_GLOW = new Color(1, 0.55, 0.18, 1);
 const HINT_TEXT = new Color(0.46, 0.52, 0.58, 1);
 const OVER_EDGE_C = new Color(0.55, 0.24, 0.22, 0.70);
 const ROW_COLOR = new Color(0.055, 0.075, 0.095, 0.80);
-const WARN_TEXT = new Color(1, 0.72, 0.30, 1);
+// WARN_TEXT eliminado: se usa el token Visuals.WARN (0.95,0.70,0.30) para
+// no duplicar la paleta (D-015).
 const STEEL_LIGHT_C = new Color(0.55, 0.66, 0.72, 1);
+const WHITE_C = new Color(1, 1, 1, 1);
 
 export class OverlayRenderer {
   constructor(game, ui, batch, shapes, art) {
@@ -46,10 +48,11 @@ export class OverlayRenderer {
     const planetY = h * 0.92;
     const planetR = w * 0.16;
 
-    const bob = MathUtils.sin(game.time * 1.1) * 5 * u;
+    Visuals.reduceMotion = game.upgrades.reduceMotion();
+    const bob = Visuals.reduceMotion ? 0 : MathUtils.sin(game.time * 1.1) * 5 * u;
     const shipX = w * 0.5;
     const shipY = h * 0.635 + bob;
-    const shipHeading = 22 + MathUtils.sin(game.time * 0.55) * 5;
+    const shipHeading = Visuals.reduceMotion ? 22 : 22 + MathUtils.sin(game.time * 0.55) * 5;
     const shipSize = 52 * u;
     const engX = shipX - MathUtils.cosDeg(shipHeading) * shipSize * 1.05;
     const engY = shipY - MathUtils.sinDeg(shipHeading) * shipSize * 1.05;
@@ -66,7 +69,7 @@ export class OverlayRenderer {
     this.art.glow(this.batch, planetX, planetY, planetR * 2.8, PLANET_GLOW, 0.20);
     this.art.glow(this.batch, w * 0.5, h * 0.835, w * 1.0, ACCENT, 0.055);
     this.art.glow(this.batch, engX, engY, shipSize * 2.6, ENGINE_GLOW, 0.48);
-    this.art.glow(this.batch, engX, engY, shipSize * 1.1, new Color(1, 1, 1, 1), 0.50);
+    this.art.glow(this.batch, engX, engY, shipSize * 1.1, WHITE_C, 0.50);
     this.batch.end();
     Visuals.normal(this.batch);
 
@@ -149,6 +152,10 @@ export class OverlayRenderer {
       0.64 * u, TEXT_DIM);
     this.ui.textCentered("TOCA EL VACIO PARA DISPARAR  -  TOCA UNA ROCA PARA EL PILOTO",
       w * 0.5, 34 * u, 0.58 * u, HINT_TEXT);
+    if (game.exitArmed) {
+      this.ui.textCentered("PULSA ATRAS DE NUEVO PARA SALIR", w * 0.5, 14 * u,
+        0.60 * u, WARN);
+    }
     this.batch.end();
   }
 
@@ -157,10 +164,11 @@ export class OverlayRenderer {
     const u = this.game.u;
     void u;
     const deathTimer = this.game.deathTimer;
+    Visuals.reduceFlash = this.game.upgrades.reduceFlash();
     const flash = MathUtils.clamp(1 - deathTimer / 0.30, 0, 1);
     const dim = MathUtils.clamp((deathTimer - 1.20) / 1.20, 0, 1) * 0.60;
     this._beginShapes();
-    if (flash > 0) {
+    if (flash > 0 && !Visuals.reduceFlash) {
       this.shapes.setColor(1, 0.96, 0.86, flash * 0.62);
       this.shapes.rect(0, 0, w, h);
     }
@@ -172,7 +180,7 @@ export class OverlayRenderer {
 
     this.batch.begin();
     Visuals.normal(this.batch);
-    if (deathTimer < 0.75) {
+    if (deathTimer < 0.75 && !Visuals.reduceFlash) {
       const p = 1 - deathTimer / 0.75;
       this.art.vignetteTint(this.batch, w, h, 1, 0.20, 0.16, 0.30 * p * p);
     }
@@ -196,7 +204,7 @@ export class OverlayRenderer {
     this.ui.drawButton(game.btnResume, BTN_PRIMARY, true);
     this.ui.drawButton(game.btnMenu, BTN_SECONDARY, true);
     this.ui.drawButton(game.btnConfig, BTN_SECONDARY, true);
-    this.ui.led(px + 34 * u, py + ph - 34 * u, 3 * u, WARN_TEXT);
+    this.ui.led(px + 34 * u, py + ph - 34 * u, 3 * u, WARN);
     const iconX = game.btnResume.bounds.x + 24 * u;
     this.ui.drawWarpIcon(iconX, game.btnResume.bounds.y + 28 * u, 8 * u, ACCENT);
     this._drawMenuGlyph(iconX, game.btnMenu.bounds.y + 26 * u, 8 * u, STEEL_LIGHT_C);
@@ -206,7 +214,7 @@ export class OverlayRenderer {
     this.ui.textLeft("SISTEMA / PAUSA", px + 54 * u, py + ph - 22 * u,
       0.66 * u, TEXT_DIM);
     this.ui.textCenteredMiddle("PAUSA", w * 0.5, py + ph - 58 * u,
-      1.70 * u, new Color(1, 1, 1, 1));
+      1.70 * u, WHITE_C);
     this.ui.textCenteredMiddle("OLEADA " + game.world.wave + "   -   PUNTOS " + game.world.score,
       w * 0.5, py + ph - 98 * u, 0.82 * u, ACCENT);
     this.ui.drawButtonText(game.btnResume, true);
@@ -246,7 +254,7 @@ export class OverlayRenderer {
     this.ui.drawButton(game.btnExport, BTN_SECONDARY, true);
     this.ui.drawButton(game.btnImport, BTN_SECONDARY, true);
     this.ui.drawButton(game.btnConfigBack, BTN_PRIMARY, true);
-    this.ui.led(px + 34 * u, py + ph - 34 * u, 3 * u, WARN_TEXT);
+    this.ui.led(px + 34 * u, py + ph - 34 * u, 3 * u, WARN);
     const iconX = game.btnMute.bounds.x + 24 * u;
     this._drawSpeakerGlyph(iconX, game.btnMute.bounds.y + 24 * u, 8 * u,
       soundOn ? GOOD : TEXT_OFF);
@@ -258,7 +266,7 @@ export class OverlayRenderer {
     this.ui.textLeft("SISTEMA / CONFIGURACIONES", px + 54 * u, py + ph - 22 * u,
       0.66 * u, TEXT_DIM);
     this.ui.textCenteredMiddle("CONFIGURACIONES", w * 0.5, py + ph - 58 * u,
-      1.25 * u, new Color(1, 1, 1, 1));
+      1.25 * u, WHITE_C);
     this.ui.drawButtonText(game.btnMute, true);
     this.ui.drawButtonText(game.btnMusic, true);
     this.ui.drawButtonText(game.btnReduceFlash, true);
@@ -306,9 +314,9 @@ export class OverlayRenderer {
     this.ui.textCenteredMiddle("SOLO + / - Y ACEPTAR RESPONDEN", w * 0.5, 128 * u,
       0.60 * u, HINT_TEXT);
     this.ui.textCenteredMiddle("+", btZoomIn.bounds.x + btZoomIn.bounds.width * 0.5,
-      btZoomIn.bounds.y + btZoomIn.bounds.height * 0.5, 1.9 * u, new Color(1, 1, 1, 1));
+      btZoomIn.bounds.y + btZoomIn.bounds.height * 0.5, 1.9 * u, WHITE_C);
     this.ui.textCenteredMiddle("-", btZoomOut.bounds.x + btZoomOut.bounds.width * 0.5,
-      btZoomOut.bounds.y + btZoomOut.bounds.height * 0.5, 2.4 * u, new Color(1, 1, 1, 1));
+      btZoomOut.bounds.y + btZoomOut.bounds.height * 0.5, 2.4 * u, WHITE_C);
     this.ui.drawButtonText(game.btnZoomAccept, true);
     this.batch.end();
   }
@@ -339,21 +347,21 @@ export class OverlayRenderer {
     this._beginShapes();
     this.shapes.setColor(0, 0, 0, 0.66);
     this.shapes.rect(0, 0, w, h);
-    this.ui.frame(px, py, pw, ph, 18 * u, PANEL, OVER_EDGE_C, new Color(0.88, 0.36, 0.34, 1));
+    this.ui.frame(px, py, pw, ph, 18 * u, PANEL, OVER_EDGE_C, DANGER);
     this.ui.divider(px + 30 * u, py + 212 * u, pw - 60 * u,
-      PANEL_EDGE, new Color(0.88, 0.36, 0.34, 1));
+      PANEL_EDGE, DANGER);
     this.ui.drawButton(game.btnRetry, BTN_PRIMARY, true);
     this.ui.drawButton(game.btnOverMenu, BTN_SECONDARY, true);
-    this.ui.led(px + 34 * u, py + ph - 34 * u, 3 * u, new Color(0.88, 0.36, 0.34, 1));
+    this.ui.led(px + 34 * u, py + ph - 34 * u, 3 * u, DANGER);
     this._drawMenuGlyph(game.btnOverMenu.bounds.x + 24 * u,
       game.btnOverMenu.bounds.y + 26 * u, 8 * u, STEEL_LIGHT_C);
     this.shapes.end();
 
     this.batch.begin();
     this.ui.textLeft("SISTEMA / FIN DE OPERACION", px + 54 * u, py + ph - 22 * u,
-      0.72 * u, new Color(0.88, 0.36, 0.34, 1));
+      0.72 * u, DANGER);
     this.ui.textCenteredMiddle("PERSONAJE PERDIDO", w * 0.5, py + ph - 58 * u,
-      1.55 * u, new Color(1, 1, 1, 1));
+      1.55 * u, WHITE_C);
     // Panel de resultados.
     const rowX = px + 36 * u;
     const rowW = pw - 72 * u;

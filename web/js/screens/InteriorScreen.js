@@ -192,6 +192,11 @@ export class InteriorScreen {
       if (hud != null && this._pointerInCircle(hud.joyCx, hud.joyCy, hud.joyR * 1.45, i)) {
         continue;
       }
+      // Paridad con MyGame.freeInteriorTap(): excluir la zona del acelerador.
+      if (this.game.gameInput != null && this.game.gameInput.pointerIn != null
+          && this.game.gameInput.pointerIn(this.game.gameInput.sliderZone, i)) {
+        continue;
+      }
       if (this._pointerIn(this.btnAction.bounds, i)) {
         continue;
       }

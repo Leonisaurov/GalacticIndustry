@@ -5,7 +5,7 @@ import { COMMODITIES } from "./Commodity.js";
 
 export const MARKET_TICK_SECONDS = 10;
 /** Tick de agentes cerca del jugador. */
-export const AGENT_TICK_SECONDS = 2;
+export const AGENT_TICK_SECONDS = SimClock.NEAR_SECONDS;
 /** Fracción del hueco con el objetivo que se corrige por tick. */
 export const REVERSION = 0.02;
 /** Tope de stock: nunca supera 3 veces el objetivo. */
@@ -32,11 +32,11 @@ export class EconomySim {
   update(dt, world) {
     if (!world || dt <= 0) return;
     const agentTicks = this.clock.advanceNear(dt);
-    for (let i = 0; i < agentTicks && i < 1000; i++) {
+    for (let i = 0; i < agentTicks && i < 20000; i++) {
       EconomySim.tickAgents(world, AGENT_TICK_SECONDS);
     }
     this.marketAccumulator += dt;
-    let marketTicks = Math.min(Math.floor(this.marketAccumulator / MARKET_TICK_SECONDS), 1000);
+    let marketTicks = Math.min(Math.floor(this.marketAccumulator / MARKET_TICK_SECONDS), 20000);
     if (marketTicks > 0) {
       this.marketAccumulator -= marketTicks * MARKET_TICK_SECONDS;
       for (let i = 0; i < marketTicks; i++) {

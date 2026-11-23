@@ -7,7 +7,7 @@ import { HudView } from "./HudView.js";
 import { GAME_STATE } from "./GameState.js";
 import {
   ACCENT, BTN_PRIMARY, BTN_SECONDARY, BTN_WARM, GOLD, GOOD, INFO, O2, HEALTH,
-  PANEL_EDGE, STEEL, STEEL_LIGHT, WARN, DANGER, TEXT_DIM, roundRect,
+  PANEL_EDGE, STEEL, STEEL_LIGHT, WARN, DANGER, TEXT_DIM, roundRect, Visuals,
 } from "../render/Visuals.js";
 import { Ship, wrapDeg } from "../core/Ship.js";
 import { PART, PART_COUNT, PART_MAX, PART_NAMES } from "../core/ShipConstants.js";
@@ -120,7 +120,7 @@ export class PlayHud {
 
     batch.begin();
     ui.textLeftMiddle(String(this.upgrades.coins() + this.world.coinsEarned),
-      pad + 38 * u, h - 54 * u, 1.15 * u, new Color(GOLD));
+      pad + 38 * u, h - 54 * u, 1.15 * u, GOLD);
     const narrow = w < 600 * u;
     const statusText = "OLEADA " + this.world.wave + "   PUNTOS " + this.world.score;
     if (narrow) {
@@ -262,7 +262,7 @@ export class PlayHud {
       } else if (frac > 0.25) {
         fill = tint.set(1, 0.70, 0.22, 1);
       } else {
-        const pulse = 0.75 + 0.25 * MathUtils.sin(hud.time * 9);
+        const pulse = Visuals.reduceFlash ? 1 : 0.75 + 0.25 * MathUtils.sin(hud.time * 9);
         fill = tint.set(1, 0.30, 0.34, 1);
       }
       const inset = 4 * u;
@@ -630,7 +630,7 @@ export class PlayHud {
     // Marcas de nivel.
     for (let i = 1; i < 5; i++) {
       const ly = y + bh * i / 5;
-      shapes.setColor(1, 1, 1, i === 5 ? 0.10 : 0.16);
+      shapes.setColor(1, 1, 1, 0.16);
       shapes.rect(x + bw * 0.18, ly, bw * 0.64, 1.5 * u);
     }
     // Marca blanca de velocidad actual.
@@ -912,13 +912,13 @@ export class PlayHud {
     const barY = h - 120 * u;
     const frac = this.world.ship.maxFuel > 0 ? this.world.ship.fuel / this.world.ship.maxFuel : 0;
     if (frac < 0.25) {
-      const pulse = 0.5 + 0.5 * MathUtils.sin(hud.time * 9);
+      const pulse = Visuals.reduceFlash ? 0.5 : 0.5 + 0.5 * MathUtils.sin(hud.time * 9);
       this.art.glow(batch, barX + this.fuelBarW(w) * 0.5, barY + 10 * u, 140 * u,
         DANGER, 0.10 * pulse);
     }
     const hullFrac = this.world.ship.part[PART.HULL] / this.world.ship.maxHull;
     if (hullFrac < 0.35) {
-      const pulse = 0.5 + 0.5 * MathUtils.sin(hud.time * 9);
+      const pulse = Visuals.reduceFlash ? 0.5 : 0.5 + 0.5 * MathUtils.sin(hud.time * 9);
       this.art.glow(batch, this._hullChipX(w) + this._hullChipW() * 0.5,
         this._hullChipY(h) + this._hullChipH() * 0.5,
         this._hullChipW() * 1.3, DANGER, 0.12 * pulse);

@@ -11,6 +11,7 @@ export class PlayerProfile {
   static DEFAULT_NAME = DEFAULT_NAME;
 
   constructor(playerId = DEFAULT_PLAYER_ID, id = DEFAULT_ID, name = DEFAULT_NAME, upgrades) {
+    if (upgrades == null) throw new Error("upgrades nulo");
     this.upgrades = upgrades;
     this.playerId = playerId == null || playerId === "" ? DEFAULT_PLAYER_ID : playerId;
     this.id = id == null || id === "" ? DEFAULT_ID : id;

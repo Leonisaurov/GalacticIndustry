@@ -1,6 +1,8 @@
 // Tests de SaveStore/Storage — node web/test/save_test.js
 import { BrowserStorage, MemoryStorage } from "../js/save/Storage.js";
 import { SaveStore, DEFAULT_SLOT, LEGACY_SLOT } from "../js/save/SaveStore.js";
+import { encode } from "../js/save/SaveCodec.js";
+import { GameSession } from "../js/core/GameSession.js";
 
 let fail = 0;
 const ok = (name, cond) => {
@@ -62,11 +64,16 @@ console.log("== Limitación de slot mal formado ==");
 console.log("== exportar/importar (D-050) ==");
 {
   const store = SaveStore.memory();
-  store.save(JSON.stringify({ version: 2, hello: "world" }), "slot1");
+  const session = new GameSession();
+  session.profile.upgrades.addCoins(123);
+  const v1 = encode(session);
+  session.profile.upgrades.addCoins(333); // 123+333=456
+  const v2 = encode(session);
+  store.save(v1, "slot1");
   // importar JSON válido: sobrescribe y conserva .bak del anterior
-  const r = store.importSlot(JSON.stringify({ version: 2, hello: "again" }), "slot1");
+  const r = store.importSlot(v2, "slot1");
   ok("importar ok", r.ok && r.status === "IMPORTED");
-  ok("contenido importado", store.loadRaw("slot1").raw.includes("again"));
+  ok("contenido importado", store.loadRaw("slot1").raw.includes("\"coins\":456"));
   ok("importar json vacío falla", !store.importSlot("no-json", "slot1").ok);
   ok("importar array falla", !store.importSlot("[1,2]", "slot1").ok);
 }

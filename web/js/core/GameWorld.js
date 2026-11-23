@@ -1,6 +1,6 @@
 // Mundo infinito (GameWorld). Chunks con semilla derivada de coordenadas; al
 // morir persisten los restos del personaje anterior.
-import { PART } from "./ShipConstants.js";
+import { PART, PART_COUNT } from "./ShipConstants.js";
 import { Vector2 } from "../gdx/Vector2.js";
 import { MathUtils } from "../gdx/MathUtils.js";
 import { GdxArray } from "../gdx/GdxArray.js";
@@ -664,7 +664,7 @@ export class GameWorld {
     const base = a.size === SMALL ? 14 : a.size === MEDIUM ? 24 : 36;
     this.ship.damage(PART.HULL, base * MathUtils.random(0.85, 1.20));
     if (this.lifeSupport != null) this.lifeSupport.onHullDamage(this.ship, base);
-    const system = PART.ENGINE + MathUtils.randomInt(0, 9 - 2);
+    const system = PART.ENGINE + MathUtils.random(0, PART_COUNT - 2);
     const wasOk = this.ship.part[system] > 0;
     this.ship.damage(system, base * MathUtils.random(0.70, 1.30));
     if (wasOk && this.ship.part[system] <= 0) {
@@ -716,7 +716,7 @@ export class GameWorld {
   _collideShipFuel() {
     for (let i = this.fuel.size - 1; i >= 0; i--) {
       const f = this.fuel.get(i);
-      if (f.pos.dst(this.ship.pos) < FuelPickup.RADIUS + SHIP_RADIUS + FuelPickup.CAPTURE_PAD) {
+      if (f.pos.dst(this.ship.pos) <= FuelPickup.RADIUS + SHIP_RADIUS + FuelPickup.CAPTURE_PAD) {
         this.ship.refuel(FuelPickup.AMOUNT);
         this.fx.burst(f.pos.x, f.pos.y, SPARK_GREEN, 14, 170, EFFECT_CATEGORY.IMPACT);
         this.fx.burst(f.pos.x, f.pos.y, SPARK_WHITE, 6, 110, EFFECT_CATEGORY.IMPACT);

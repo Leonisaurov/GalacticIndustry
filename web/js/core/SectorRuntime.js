@@ -12,6 +12,10 @@ export class Snapshot {
     this.asteroids = [];
     /** Bidones con su vida restante. */
     this.fuel = [];
+    /** Misiones aceptadas del sector. */
+    this.missions = [];
+    /** Agentes autónomos del sector. */
+    this.agents = [];
   }
 }
 
@@ -69,6 +73,12 @@ export const SectorRuntime = {
       fuel.life = f.lifeRemaining ? f.lifeRemaining() : f.life;
       snapshot.fuel.push(fuel);
     }
+    if (world.station && world.station.missions) {
+      snapshot.missions = world.station.missions.missions();
+    }
+    if (world.agents && Array.isArray(world.agents.agents)) {
+      snapshot.agents = [...world.agents.agents];
+    }
     return snapshot;
   },
 
@@ -91,6 +101,15 @@ export const SectorRuntime = {
     }
     world.generatedChunks().clear();
     for (const k of snapshot.chunks) world.generatedChunks().add(k);
+    if (snapshot.missions && snapshot.missions.length && world.station && world.station.missions) {
+      world.station.missions.replace(snapshot.missions);
+    }
+    if (snapshot.agents && world.agents && Array.isArray(world.agents.agents)) {
+      world.agents.agents.length = 0;
+      if (Array.isArray(snapshot.agents)) {
+        for (const a of snapshot.agents) world.agents.agents.push(a);
+      }
+    }
   },
 
   /** Suma de reserva guardada; se usa para comprobar que no se duplica. */

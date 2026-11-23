@@ -60,10 +60,14 @@ export class NavTarget {
     if (this.ref == null) return true;
     const r = this.ref;
     if (r === world.station || r === world.playerStation) return true;
-    if (world.asteroids && typeof world.asteroids.contains === "function"
-        && world.asteroids.contains(r, true)) return true;
-    if (world.fuel && typeof world.fuel.contains === "function"
-        && world.fuel.contains(r, true)) return true;
-    return false;
+    if (this.type === NAV_TYPE.ASTEROID) {
+      return world.asteroids && typeof world.asteroids.contains === "function"
+        && world.asteroids.contains(r, true);
+    }
+    if (this.type === NAV_TYPE.FUEL) {
+      return world.fuel && typeof world.fuel.contains === "function"
+        && world.fuel.contains(r, true);
+    }
+    return true;
   }
 }

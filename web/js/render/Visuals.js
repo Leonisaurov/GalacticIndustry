@@ -187,11 +187,13 @@ function vignetteCanvas(size) {
 
 /** java.util.Random estático (semejante al used en Java: new Random(seed)). */
 function _javaRandom(seed) {
-  let s = BigInt(seed) & 0xffffffffffffffffn;
-  if (s === 0n) s = 0x5DEECE66Dn;
+  const MASK_48 = (1n << 48n) - 1n;
+  const MULTIPLIER = 0x5DEECE66Dn;
+  const ADDEND = 0xBn;
+  let s = (BigInt(seed) ^ MULTIPLIER) & MASK_48;
   const next = () => {
-    s = (s * 0x5DEECE66Dn + 0xBn) & ((1n << 48n) - 1n);
-    return Number(s >> 16n) / 0x100000000;
+    s = (s * MULTIPLIER + ADDEND) & MASK_48;
+    return Number(s >> 24n) / (1 << 24);
   };
   return next;
 }
@@ -281,7 +283,7 @@ export class VisualsArt {
   /** Viñeta tintada (para el destello rojo al recibir un golpe). */
   vignetteTint(batch, w, h, r, g, b, alpha) {
     if (!this._vignette) return;
-    batch.setColor(r, g, b, alpha);
+    batch.setColor(r, g, b, additiveAlpha(alpha));
     batch.draw(this._vignette, 0, 0, w, h);
   }
 }

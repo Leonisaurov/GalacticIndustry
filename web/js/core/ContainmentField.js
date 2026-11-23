@@ -22,14 +22,12 @@ export class ContainmentField {
     this.tmp = new Vector2();
     /** Último punto de impacto, para HUD y telemetría. */
     this.lastImpact = new Vector2();
-    this.impactFlash = 0;
     this.impacts = 0;
     this.lastBlocked = false;
     this.fieldDisabled = false;
   }
 
   clear() {
-    this.impactFlash = 0;
     this.impacts = 0;
     this.lastBlocked = false;
     this.fieldDisabled = false;
@@ -38,7 +36,6 @@ export class ContainmentField {
 
   update(dt, world) {
     if (!world || !world.station) return;
-    this.impactFlash = Math.max(0, this.impactFlash - dt);
     const station = world.station;
     const ring = station.def.safeRadius;
     if (ring <= 0) return;
@@ -86,7 +83,6 @@ export class ContainmentField {
     }
     this.lastBlocked = true;
     this.impacts++;
-    this.impactFlash = 0.45;
     const ix = world.station.pos.x + n.x * ring;
     const iy = world.station.pos.y + n.y * ring;
     this.lastImpact.set(ix, iy);

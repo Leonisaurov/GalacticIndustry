@@ -195,10 +195,10 @@ export class SpaceBackground {
           const h = SpaceBackground.hash(gx, gy, 911 + layer * 23);
           if (h < 0.55) continue;
           const px = (gx + SpaceBackground.hash(gx, gy, 929 + layer * 23)) * cell - ox
-            + Math.sin(this.time * 0.6 + h * 21) * 6 * unit;
+            + MathUtils.sin(this.time * 0.6 + h * 21) * 6 * unit;
           const py = (gy + SpaceBackground.hash(gx, gy, 947 + layer * 23)) * cell - oy
-            + Math.cos(this.time * 0.5 + h * 17) * 6 * unit;
-          const tw = 0.5 + 0.5 * Math.sin(this.time * 1.25 + h * 33);
+            + MathUtils.cos(this.time * 0.5 + h * 17) * 6 * unit;
+          const tw = 0.5 + 0.5 * MathUtils.sin(this.time * 1.25 + h * 33);
           const alpha = (0.07 + 0.08 * tw) * intensity;
           this.art.star(this.batch, camX + px, camY + py, (1.0 + h * 1.1) * unit, DUST_TINT, alpha);
         }
@@ -216,7 +216,7 @@ export class SpaceBackground {
     const drift = SpaceBackground.hash(Math.floor(this.time / period), 17, 5);
     const cx = camX + dir * (t * 1.5 - 0.75) * ww;
     const cy = camY + wh * (0.28 + 0.30 * drift) - t * wh * 0.16;
-    const fade = Math.sin(t * Math.PI);
+    const fade = MathUtils.sin(t * Math.PI);
     this.art.star(this.batch, cx, cy, 4.2, WHITE, 0.85 * fade);
     for (let k = 1; k <= 5; k++) {
       this.art.glow(this.batch, cx - dir * k * 26, cy + t * k * 7, 30 - k * 4,

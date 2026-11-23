@@ -117,7 +117,7 @@ export class RadarScreen {
     shapes.end();
     this.batch.begin();
     Visuals.additive(this.batch);
-    this.space.stars(w * 0.5, h * 0.5, w, h, u, 0.55);
+    this.space.stars(w * 0.5 + this.game.time * 4, h * 0.5 - this.game.time * 2, w, h, u, 0.55);
     this.batch.end();
     Visuals.normal(this.batch);
 

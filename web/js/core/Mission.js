@@ -20,6 +20,9 @@ export class Mission {
   restoreState(status, remaining) {
     this.status = status ?? MISSION_STATUS.OFFERED;
     this.remaining = Math.max(0, Math.min(this.deadline, remaining));
+    if (this.status === MISSION_STATUS.ACTIVE && this.remaining <= 0) {
+      this.status = MISSION_STATUS.FAILED;
+    }
   }
 
   title() {

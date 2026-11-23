@@ -1,5 +1,5 @@
 // Acople de la nave a una estación (DockingSystem).
-export const MAX_DOCK_SPEED = 30;
+export const MAX_DOCK_SPEED = 26;
 
 export const DockingSystem = {
   MAX_DOCK_SPEED,

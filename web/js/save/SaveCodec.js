@@ -23,6 +23,7 @@ import { ShipModuleDef } from "../core/ShipModuleDef.js";
 import { COMMODITY, COMMODITIES } from "../core/Commodity.js";
 import { Market } from "../core/Market.js";
 import { PilotAgent, AGENT_STATE } from "../core/PilotAgent.js";
+import { AgentRoster } from "../core/AgentRoster.js";
 import { Mission, MISSION_STATUS } from "../core/Mission.js";
 import { Station } from "../core/Station.js";
 import { StationModule } from "../core/StationModule.js";
@@ -37,6 +38,11 @@ import { PART, PART_COUNT, PART_MAX } from "../core/ShipConstants.js";
 
 export const VERSION = 3;
 
+const finiteNum = (v, d) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : d;
+};
+
 // ---------- encode ----------
 
 export function encode(session) {
@@ -44,7 +50,8 @@ export function encode(session) {
   const ship = world.ship;
   const spec = session.ownedShip;
   const market = world.station?.market;
-  const interiorCount = session.playerStation.moduleCount();
+  const interiorScene = session.playerStation.buildInterior();
+  const interiorCount = interiorScene ? interiorScene.moduleCount?.() ?? session.playerStation.moduleCount() : session.playerStation.moduleCount();
 
   const out = {
     version: VERSION,
@@ -158,6 +165,19 @@ export function encode(session) {
         }
         return out;
       })(),
+      agents: Array.from({ length: world.agents.size() }, (_, i) => world.agents.get(i)).map((a) => ({
+        id: a.id,
+        name: a.name,
+        role: a.role,
+        state: a.state,
+        fuel: a.fuel,
+        maxFuel: a.maxFuel,
+        credits: a.credits,
+        commodity: a.commodity.name,
+        timer: a.timer,
+        objective: a.objective,
+        cargo: a.cargo.entries().map((c) => ({ commodity: c.commodity.name, amount: c.amount })),
+      })),
       station: {
         x: world.station.pos.x,
         y: world.station.pos.y,
@@ -179,19 +199,6 @@ export function encode(session) {
           remaining: m.remaining,
           status: m.status,
         })),
-        agents: Array.from({ length: world.agents.size() }, (_, i) => world.agents.get(i)).map((a) => ({
-          id: a.id,
-          name: a.name,
-          role: a.role,
-          state: a.state,
-          fuel: a.fuel,
-          maxFuel: a.maxFuel,
-          credits: a.credits,
-          commodity: a.commodity.name,
-          timer: a.timer,
-          objective: a.objective,
-          cargo: a.cargo.entries().map((c) => ({ commodity: c.commodity.name, amount: c.amount })),
-        })),
       },
       playerStation: {
         built: session.playerStation.built(),
@@ -208,11 +215,11 @@ export function encode(session) {
           .filter((c) => c.amount > 0)
           .map((c) => ({ commodity: c.commodity.name, amount: c.amount })),
         interior: {
-          id: "player-station",
-          kind: "PLAYER_STATION",
-          rooms: 1 + interiorCount,
-          doors: interiorCount,
-          interactables: interiorCount + 1,
+          id: interiorScene?.id ?? "player-station",
+          kind: interiorScene?.kind ?? "PLAYER_STATION",
+          rooms: interiorScene ? interiorScene.roomCount() : 1 + interiorCount,
+          doors: interiorScene ? interiorScene.doorCount() : interiorCount,
+          interactables: interiorScene ? interiorScene.interactableCount() : interiorCount + 1,
           // Avatar fields (T17/T28)
           ...(session.interiorRoom != null ? {
             avatarRoom: session.interiorRoom,
@@ -335,21 +342,21 @@ function parseCore(root) {
     else if (cat === "NEW") category = SHIP_CATEGORY.NEW;
     const specModules = Array.isArray(owned.modules)
       ? owned.modules.filter((m) => typeof m === "string" && m.length > 0) : [];
-    const specParts = Array.isArray(owned.parts) ? owned.parts.map(Number) : [];
-    const component = specParts.length > 1 ? specParts[1] / PART_MAX : 1;
+    const specParts = Array.isArray(owned.parts) ? owned.parts.map((n) => finiteNum(n, 0)) : [];
+    const component = specParts.length > 1 ? (finiteNum(specParts[1], PART_MAX) / PART_MAX) : 1;
     d.ownedShip = new ShipSpec(
       String(owned.id ?? "owned"),
       String(owned.label ?? "NAVE"),
       category,
       ShipClassDef.byId(owned.shipClass ?? SHIP_CLASS.MINER.id),
-      Number(owned.hull ?? 100),
-      component,
-      Number(owned.fuelCapacity ?? 160),
-      Number(owned.efficiency ?? 1),
-      Number(owned.massFactor ?? 1),
-      Number(owned.cargo ?? 100),
+      finiteNum(owned.hull, 100),
+      Number.isFinite(component) ? component : 1,
+      finiteNum(owned.fuelCapacity, 160),
+      finiteNum(owned.efficiency, 1),
+      finiteNum(owned.massFactor, 1),
+      finiteNum(owned.cargo, 100),
       specModules,
-      Math.trunc(Number(owned.price ?? 0)) || 0,
+      Math.trunc(finiteNum(owned.price, 0)) || 0,
       String(owned.description ?? ""));
   } else {
     d.ownedShip = null;
@@ -387,19 +394,19 @@ function parseCore(root) {
     d.breach = false;
   }
 
-  d.x = Number(ship.x ?? 0);
-  d.y = Number(ship.y ?? 0);
-  d.vx = Number(ship.vx ?? 0);
-  d.vy = Number(ship.vy ?? 0);
-  d.heading = Number(ship.heading ?? 90);
-  d.fuel = Number(ship.fuel ?? 0);
-  d.hull = Number(ship.hull ?? 0);
-  d.invulnerable = Number(ship.invulnerable ?? 0);
-  d.docked = ship.docked === true;
+  d.x = finiteNum(ship.x, 0);
+  d.y = finiteNum(ship.y, 0);
+  d.vx = finiteNum(ship.vx, 0);
+  d.vy = finiteNum(ship.vy, 0);
+  d.heading = finiteNum(ship.heading, 90);
+  d.fuel = finiteNum(ship.fuel, 0);
+  d.hull = finiteNum(ship.hull, 0);
+  d.invulnerable = finiteNum(ship.invulnerable, 0);
+  d.docked = ship.docked === true || ship.docked === 1 || ship.docked === "true";
   d.shipClass = String(ship.shipClass ?? SHIP_CLASS.MINER.id);
-  d.specFuelCapacity = Number(ship.specFuelCapacity ?? -1);
-  d.specFuelFactor = Number(ship.specFuelFactor ?? 1);
-  d.specMassFactor = Number(ship.specMassFactor ?? 1);
+  d.specFuelCapacity = finiteNum(ship.specFuelCapacity, -1);
+  d.specFuelFactor = finiteNum(ship.specFuelFactor, 1);
+  d.specMassFactor = finiteNum(ship.specMassFactor, 1);
   const parts = ship.parts;
   if (!Array.isArray(parts) || parts.length < 7) return null;
   d.parts = Array.from({ length: PART_COUNT }, (_, i) =>
@@ -439,7 +446,7 @@ function parseCore(root) {
   if (Array.isArray(sector.legacyParts)) {
     d.legacyParts = sector.legacyParts.map(Number);
   } else {
-    d.legacyParts = new Array(PART_COUNT).fill(PART_MAX);
+    d.legacyParts = new Array(PART_COUNT).fill(0);
   }
 
   if (!Array.isArray(sector.chunks)) return null;
@@ -476,7 +483,11 @@ function parseCore(root) {
   d.pickups = [];
   for (const p of sector.pickups) {
     if (!p) return null;
-    d.pickups.push({ x: Number(p.x ?? 0), y: Number(p.y ?? 0), life: Number(p.life ?? FuelPickup.LIFE) });
+    d.pickups.push({
+      x: finiteNum(Number(p.x ?? 0), 0),
+      y: finiteNum(Number(p.y ?? 0), 0),
+      life: Math.max(0, finiteNum(Number(p.life ?? FuelPickup.LIFE), FuelPickup.LIFE)),
+    });
   }
 
   d.fragments = [];
@@ -487,18 +498,18 @@ function parseCore(root) {
       const amount = Math.trunc(Number(o.amount ?? 0)) || 0;
       if (!commodity || amount <= 0) continue;
       d.fragments.push({
-        x: Number(o.x ?? 0), y: Number(o.y ?? 0),
-        vx: Number(o.vx ?? 0), vy: Number(o.vy ?? 0),
+        x: finiteNum(Number(o.x ?? 0), 0), y: finiteNum(Number(o.y ?? 0), 0),
+        vx: finiteNum(Number(o.vx ?? 0), 0), vy: finiteNum(Number(o.vy ?? 0), 0),
         commodity, amount,
-        life: Number(o.life ?? OreFragment.LIFE),
+        life: Math.max(0.01, finiteNum(Number(o.life ?? OreFragment.LIFE), OreFragment.LIFE)),
       });
     }
   }
 
   d.station = sector.station && typeof sector.station === "object" ? sector.station : null;
   if (d.station) {
-    d.stationX = Number(d.station.x ?? GameData.MOTHERSHIP_X);
-    d.stationY = Number(d.station.y ?? GameData.MOTHERSHIP_Y);
+    d.stationX = finiteNum(Number(d.station.x ?? GameData.MOTHERSHIP_X), GameData.MOTHERSHIP_X);
+    d.stationY = finiteNum(Number(d.station.y ?? GameData.MOTHERSHIP_Y), GameData.MOTHERSHIP_Y);
     d.stationName = String(d.station.name ?? GameData.MOTHERSHIP.name);
     d.stationStorage = [];
     if (Array.isArray(d.station.storage)) {
@@ -510,23 +521,29 @@ function parseCore(root) {
       }
     }
     d.agents = [];
-    if (Array.isArray(d.station.agents)) {
+    const rawAgents = Array.isArray(sector.agents)
+      ? sector.agents
+      : (sector.station && Array.isArray(sector.station.agents) ? sector.station.agents : null);
+    if (Array.isArray(rawAgents)) {
       d.hasAgents = true;
-      for (const a of d.station.agents) {
+      for (const a of rawAgents) {
         if (!a) continue;
         const data = {
           id: String(a.id ?? "M-0"),
           name: String(a.name ?? a.id ?? "M-0"),
-          role: a.role === "HAULER" ? "HAULER" : "MINER",
-          state: AGENT_STATE[a.state] ?? "DOCKED",
-          fuel: Number(a.fuel ?? 120),
-          maxFuel: Number(a.maxFuel ?? 120),
-          credits: Math.trunc(Number(a.credits ?? 200)) || 0,
+          role: (a.role == null ? "MINER"
+            : (a.role === "HAULER" || a.role === "MINER" ? a.role : null)),
+          state: (a.state == null ? "DOCKED"
+            : (AGENT_STATE[a.state] != null ? AGENT_STATE[a.state] : null)),
+          fuel: finiteNum(Number(a.fuel ?? 120), 120),
+          maxFuel: finiteNum(Number(a.maxFuel ?? 120), 120),
+          credits: Math.max(0, Math.trunc(finiteNum(Number(a.credits ?? 200), 200))) || 0,
           commodity: COMMODITY.byDisplayName(a.commodity) ?? null,
-          timer: Math.max(0, Number(a.timer ?? 0)),
+          timer: Math.max(0, finiteNum(Number(a.timer ?? 0), 0)),
           objective: String(a.objective ?? "NODRIZA"),
           cargo: [],
         };
+        if (data.role == null || data.state == null) return null;
         if (Array.isArray(a.cargo)) {
           for (const entry of a.cargo) {
             if (!entry) continue;
@@ -545,14 +562,17 @@ function parseCore(root) {
         if (!m) continue;
         const commodity = COMMODITY.byDisplayName(m.commodity);
         if (!commodity) continue;
+        const _missionStatus = (m.status == null ? "OFFERED"
+            : (MISSION_STATUS[m.status] != null ? MISSION_STATUS[m.status] : null));
+        if (_missionStatus == null) return null;
         d.missions.push({
           id: String(m.id ?? "M-0"),
           commodity,
-          amount: Math.max(1, Math.trunc(Number(m.amount ?? 1)) || 1),
-          reward: Math.max(1, Math.trunc(Number(m.reward ?? 1)) || 1),
-          deadline: Number(m.deadline ?? 600),
-          remaining: Number(m.remaining ?? m.deadline ?? 600),
-          status: MISSION_STATUS[m.status] ?? "OFFERED",
+          amount: Math.max(1, Math.trunc(finiteNum(Number(m.amount ?? 1), 1)) || 1),
+          reward: Math.max(1, Math.trunc(finiteNum(Number(m.reward ?? 1), 1)) || 1),
+          deadline: finiteNum(Number(m.deadline ?? 600), 600),
+          remaining: finiteNum(Number(m.remaining ?? m.deadline ?? 600), 600),
+          status: _missionStatus,
         });
       }
     }
@@ -771,7 +791,7 @@ function apply(d, session) {
   world.legacyWreckHull = d.legacyHull;
   // Clase real del naufragio; byId vuelve a MINER si el valor es desconocido.
   world.legacyWreckClass = ShipClassDef.byId(d.legacyClass);
-  for (let i = 0; i < PART_COUNT; i++) world.legacyWreckParts[i] = d.legacyParts[i] ?? PART_MAX;
+  for (let i = 0; i < PART_COUNT; i++) world.legacyWreckParts[i] = d.legacyParts[i] ?? 0;
   world.generatedChunks().clear();
   for (const k of d.chunks) world.generatedChunks().add(k);
   world.asteroids.clear();
@@ -801,10 +821,10 @@ function apply(d, session) {
       world.agents.clear();
       for (const data of d.agents) {
         const agent = new PilotAgent(data.id, data.name, data.role,
-          60, // AgentRoster.CARGO_CAPACITY
+          AgentRoster.CARGO_CAPACITY,
           data.maxFuel,
-          180, // AgentRoster.SPEED
-          4);  // AgentRoster.MINING_RATE
+          AgentRoster.SPEED,
+          AgentRoster.MINING_RATE);
         agent.state = data.state;
         agent.fuel = Math.max(0, Math.min(data.fuel, data.maxFuel));
         agent.credits = Math.max(0, data.credits);

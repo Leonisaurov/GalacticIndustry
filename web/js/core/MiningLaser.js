@@ -51,7 +51,7 @@ export class MiningLaser {
   }
 
   canMine(ship, capacitor, asteroid = null) {
-    const target = asteroid ?? this.target;
+    const target = arguments.length >= 3 ? asteroid : this.target;
     if (!this.active || !ship || !capacitor || !target) return false;
     if (target.depleted() || ship.part[PART.MINING_LASER] <= 0) return false;
     if (!capacitor.hasEnergy()) return false;

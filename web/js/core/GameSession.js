@@ -14,6 +14,7 @@ import { ShipSpec, SHIP_CATEGORY } from "./ShipSpec.js";
 import { ShipOffer } from "./ShipOffer.js";
 import { SHIP_CLASS } from "./ShipClassDef.js";
 import { ShipMarket } from "./ShipMarket.js";
+import { MathUtils } from "../gdx/MathUtils.js";
 
 /** Clave heredada de la partida en curso (run2). */
 export const RUN_KEY = "run2";
@@ -102,9 +103,14 @@ export class GameSession {
     const target = this.universe.sector(sectorId);
     if (target == null || this.sector == null) return null;
     const old = this.sector;
+    const previousActive = this.streamer.activeId;
     this.streamer.switchTo(sectorId, old);
     const next = this.streamer.load(sectorId, this.profile.upgrades);
-    if (next == null) return null;
+    if (next == null) {
+      this.streamer.activeId = previousActive;
+      this.streamer._recomputeLoaded();
+      return null;
+    }
     next.ship.copyTravelStateFrom(old.ship);
     next.attachLifeSupport(this.lifeSupport);
     this.universe.discover(sectorId);
@@ -152,13 +158,16 @@ export class GameSession {
   }
 
   static _marketSeed(id) {
-    let hash = 0x5A17C0DE;
+    let hash = 0x5A17C0DEn;
     if (id != null) {
       for (let i = 0; i < id.length; i++) {
-        hash = (hash * 31 + id.charCodeAt(i)) | 0;
+        hash = hash * 31n + BigInt(id.charCodeAt(i));
       }
     }
-    return hash >>> 0;
+    // Aritmética long de Java (con signo, 64 bits).
+    hash = hash & 0xffffffffffffffffn;
+    if (hash >= (1n << 63n)) hash -= (1n << 64n);
+    return hash;
   }
 
   marketSeed() { return GameSession._marketSeed(this.profile?.id); }
@@ -188,7 +197,7 @@ export class GameSession {
     if (this.sector.station != null) {
       this.sector.station.snapToDock(ship.pos);
       ship.heading = this.sector.station.dockHeading();
-      ship.dir.set(Math.cos(ship.heading * Math.PI / 180), Math.sin(ship.heading * Math.PI / 180));
+      ship.dir.set(MathUtils.cosDeg(ship.heading), MathUtils.sinDeg(ship.heading));
     }
     ship.docked = false;
     ship.wrecked = false;

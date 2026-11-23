@@ -108,4 +108,18 @@ export class RandomXS128 {
     const v = Number((this._nextLong() >> 40n) & 0xffffffn);
     return v / (1 << 24);
   }
+
+  /** Entero uniforme [0, bound) con rechazo, estilo java.util.Random/libGDX. */
+  nextInt(bound) {
+    if (!Number.isInteger(bound) || bound <= 0) throw new RangeError("bound must be positive");
+    if ((bound & -bound) === bound) {
+      return Number((BigInt(bound) * BigInt(Number((this._nextLong() >> 33n) & 0x7fffffffn))) >> 31n);
+    }
+    for (;;) {
+      const bits = Number((this._nextLong() >> 33n) & 0x7fffffffn);
+      const val = bits % bound;
+      if (bits - val + (bound - 1) >= 0x80000000) continue;
+      return val;
+    }
+  }
 }

@@ -92,7 +92,7 @@ export class InteriorRenderer {
     for (let i = 0; i < scene.interactables.length; i++) {
       const item = scene.interactables[i];
       const color = item.action === ACTION.EXIT ? DOOR_C : Visuals.GOLD;
-      const pulse = 0.75 + 0.25 * Math.sin(time * 3 + i);
+      const pulse = Visuals.reduceFlash ? 0.75 : 0.75 + 0.25 * Math.sin(time * 3 + i);
       this.shapes.setColor(color.r, color.g, color.b, 0.16 * pulse);
       this.shapes.circle(item.x, item.y, item.radius);
       this.shapes.setColor(color);
@@ -301,14 +301,14 @@ export class InteriorRenderer {
       switch (item.action) {
         case ACTION.REFINERY:
           art.glow(batch, item.x, item.y, 26, REFINERY_HOT,
-            0.30 + 0.15 * (0.5 + 0.5 * Math.sin(time * 2.4)));
+            0.30 + 0.15 * (Visuals.reduceFlash ? 0.5 : (0.5 + 0.5 * MathUtils.sin(time * 2.4))));
           break;
         case ACTION.FUEL:
           art.glow(batch, item.x, item.y, 20, Visuals.ACCENT, 0.16);
           break;
         case ACTION.REPAIR:
           art.glow(batch, item.x, item.y, 22, Visuals.ACCENT,
-            0.17 + 0.09 * (0.5 + 0.5 * Math.sin(time * 3.1)));
+            0.17 + 0.09 * (Visuals.reduceFlash ? 0.5 : (0.5 + 0.5 * MathUtils.sin(time * 3.1))));
           break;
         case ACTION.MARKET:
           art.glow(batch, item.x, item.y, 26, Visuals.GOLD, 0.13);
@@ -1004,14 +1004,14 @@ export class InteriorRenderer {
     const px = -s;
     const py = c;
     // Reposo: balanceo sutil de extremidades además de la respiración (N-3).
-    const swing = moving ? Math.sin(walkPhase)
-      : Math.sin(idleTime * 1.4) * 0.10;
-    const breathe = moving ? 0 : Math.sin(idleTime * 2.2) * 0.7;
+    const swing = moving ? MathUtils.sin(walkPhase)
+      : MathUtils.sin(idleTime * 1.4) * 0.10;
+    const breathe = moving ? 0 : MathUtils.sin(idleTime * 2.2) * 0.7;
     // Ciclo de caminata de 4 fases (N-4): contacto, paso, contacto opuesto,
     // paso. El BOB vertical levanta torso+cabeza entre los dos contactos
     // del ciclo (|cos| pica en fase 0 y PI, vale en los pasos de PI/2 y
     // 3PI/2); los pies no reciben bob.
-    const bob = moving ? Math.abs(Math.cos(walkPhase)) * 0.5 : 0;
+    const bob = moving ? Math.abs(MathUtils.cos(walkPhase)) * 0.5 : 0;
     const bx = x;
     const by = y + bob;
 
@@ -1103,7 +1103,7 @@ export class InteriorRenderer {
     if (role === "TECH") {
       shapes.setColor(TANK);
       shapes.rectLine(bx - c * 8.6, by - s * 8.6, bx - c * 12.4, by - s * 12.4, 1.1);
-      const tip = 0.4 + 0.6 * (Math.sin(time * 5.4) > 0 ? 1 : 0.12);
+      const tip = Visuals.reduceFlash ? 0.4 : 0.4 + 0.6 * (MathUtils.sin(time * 5.4) > 0 ? 1 : 0.12);
       shapes.setColor(VISOR_TECH.r, VISOR_TECH.g, VISOR_TECH.b, tip);
       shapes.circle(bx - c * 12.6, by - s * 12.6, 1.05);
     }

@@ -48,13 +48,22 @@ export class TractorBeam {
     const range = this.range();
     const speed = this.speed();
     const accel = speed * 1.8;
+    const candidates = [];
     for (let i = 0; i < fragments.size; i++) {
       const f = fragments.get(i);
       const dx = ship.pos.x - f.pos.x;
       const dy = ship.pos.y - f.pos.y;
       const dist2 = dx * dx + dy * dy;
       if (dist2 > range * range) continue;
-      const dist = Math.sqrt(dist2);
+      candidates.push({ f, dist2 });
+    }
+    candidates.sort((a, b) => a.dist2 - b.dist2);
+    for (const c of candidates) {
+      if (this.targets.size >= this.capacity()) break;
+      const f = c.f;
+      const dx = ship.pos.x - f.pos.x;
+      const dy = ship.pos.y - f.pos.y;
+      const dist = Math.sqrt(c.dist2);
       if (dist > 0.001) {
         f.vel.x += (dx / dist) * accel * dt;
         f.vel.y += (dy / dist) * accel * dt;
@@ -62,7 +71,6 @@ export class TractorBeam {
         if (vlen > MAX_PULL_SPEED) f.vel.scl(MAX_PULL_SPEED / vlen);
       }
       this.targets.add(f);
-      if (this.targets.size >= this.capacity()) break;
     }
     this._active = this.targets.size > 0;
     return this._active;

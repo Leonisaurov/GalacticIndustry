@@ -19,7 +19,10 @@ export class MissionService {
   }
 
   ensureOffers(market, stationName) {
-    if (this.missions_.length > 0) return;
+    const allFinished = this.missions_.length > 0
+      && this.missions_.every((m) => m.finished());
+    if (this.missions_.length > 0 && !allFinished) return;
+    if (allFinished) this.missions_ = [];
     const seed = stationName == null ? 7 : javaStringHash(stationName);
     const values = COMMODITIES;
     for (let i = 0; i < OFFERS; i++) {
@@ -52,6 +55,7 @@ export class MissionService {
   accept(id) {
     const m = this.byId(id);
     if (!m || m.status !== MISSION_STATUS.OFFERED) return false;
+    if (this.missions_.some((mm) => mm.status === MISSION_STATUS.ACTIVE)) return false;
     m.status = MISSION_STATUS.ACTIVE;
     m.remaining = m.deadline;
     return true;
@@ -60,7 +64,7 @@ export class MissionService {
   /** Entrega la carga y paga la recompensa. Devuelve el total pagado o 0. */
   complete(id, cargo, upgrades) {
     const m = this.byId(id);
-    if (!m || m.status !== MISSION_STATUS.ACTIVE || !cargo || !upgrades
+    if (!m || m.status !== MISSION_STATUS.ACTIVE || m.remaining <= 0 || !cargo || !upgrades
         || cargo.amount(m.commodity) < m.amount) {
       return 0;
     }

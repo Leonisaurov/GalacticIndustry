@@ -65,6 +65,15 @@ function fail(message) {
     app.resize(canvas.width, canvas.height);
   }
 
+  // Desbloqueo de audio por gesto (política de autoplay): una sola vez.
+  const unlockAudio = () => {
+    if (app?.audio?.unlock) app.audio.unlock();
+    window.removeEventListener("pointerdown", unlockAudio);
+    window.removeEventListener("keydown", unlockAudio);
+  };
+  window.addEventListener("pointerdown", unlockAudio, { once: true });
+  window.addEventListener("keydown", unlockAudio, { once: true });
+
   window.addEventListener("resize", resize);
   window.addEventListener("orientationchange", resize);
   document.addEventListener("visibilitychange", () => {
@@ -161,7 +170,7 @@ function fail(message) {
     if (dead) return; // error fatal ya reportado: no volver a renderizar
     requestAnimationFrame(frame);
     Gdx.tick(t);
-    // Clamp 1/30 = paridad con MyGame.java:1392 (antes 0.1: al volver de
+    // Clamp 1/30 = paridad con MyGame.java:1400 (antes 0.1: al volver de
     // ocultar la pestaña simulaba 100 ms, 3× el tope del APK, S-167).
     const dt = Math.min(1 / 30, Gdx.graphics.getDeltaTime());
     try {

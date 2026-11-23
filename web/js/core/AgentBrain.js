@@ -76,6 +76,12 @@ export const AgentBrain = {
 
   decide(agent, market) {
     if (agent.fuel < AGENT_TRIP_FUEL) AgentBrain.refuel(agent);
+    if (agent.fuel < AGENT_TRIP_FUEL) {
+      agent.state = AGENT_STATE.IDLE;
+      agent.timer = AGENT_IDLE_SECONDS;
+      agent.objective = "ESPERAR";
+      return;
+    }
     let best = null;
     let bestUtility = 0;
     for (const commodity of COMMON) {
@@ -125,7 +131,7 @@ export const AgentBrain = {
     const missing = agent.maxFuel - agent.fuel;
     if (missing <= 0.01) return;
     const affordable = Math.floor(agent.credits / AGENT_FUEL_PRICE);
-    const bought = Math.min(Math.ceil(missing), Math.max(0, affordable));
+    const bought = Math.min(Math.floor(missing), Math.max(0, affordable));
     if (bought <= 0) return;
     agent.credits -= Math.round(bought * AGENT_FUEL_PRICE);
     agent.fuel = Math.min(agent.maxFuel, agent.fuel + bought);

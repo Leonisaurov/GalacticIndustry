@@ -61,8 +61,8 @@ export class OreFragment {
     for (let i = 0; i < 6; i++) {
       const ang = a0 + i * 60 * MathUtils.degreesToRadians;
       const r = size * (i % 2 === 0 ? 1 : 0.62);
-      vx[i] = this.pos.x + Math.cos(ang) * r;
-      vy[i] = this.pos.y + Math.sin(ang) * r;
+      vx[i] = this.pos.x + MathUtils.cos(ang) * r;
+      vy[i] = this.pos.y + MathUtils.sin(ang) * r;
     }
     shapes.setColor(base.r * 0.30, base.g * 0.30, base.b * 0.32, 0.95 * blink);
     for (let i = 0; i < 6; i++) {

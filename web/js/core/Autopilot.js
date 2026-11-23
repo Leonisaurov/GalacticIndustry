@@ -341,6 +341,7 @@ export class Autopilot {
     this.kind = STOP;
     this.rock = null;
     this.cell = null;
+    this.station = null;
     this.stopTime = 0;
   }
 

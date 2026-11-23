@@ -2,6 +2,7 @@
 // más exportar/importar el guardado como fichero JSON (D-050).
 // El guardado es opaco aquí: validar el contenido es tarea de SaveCodec (T11).
 import { BrowserStorage, MemoryStorage } from "./Storage.js";
+import { validate as validateSave } from "./SaveCodec.js";
 
 export const DEFAULT_SLOT = "slot1";
 export const LEGACY_SLOT = "legacy";
@@ -110,8 +111,8 @@ export class SaveStore {
   }
 
   /**
-   * Importa un fichero JSON: debe parsear como objeto. El guardado actual se
-   * conserva como .bak antes de sobrescribir. Devuelve { ok, status }.
+   * Importa un fichero JSON validado por SaveCodec. El guardado actual se
+   * conserva como .bak solo si es válido. Devuelve { ok, status }.
    */
   importSlot(text, slot = DEFAULT_SLOT) {
     let parsed = null;
@@ -123,8 +124,11 @@ export class SaveStore {
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       return { ok: false, status: "SHAPE" };
     }
-    this.save(text, slot, () => true);
-    return { ok: true, status: "IMPORTED" };
+    if (!validateSave(text)) {
+      return { ok: false, status: "INVALID" };
+    }
+    const ok = this.save(text, slot, validateSave);
+    return ok ? { ok: true, status: "IMPORTED" } : { ok: false, status: "WRITE" };
   }
 }
 

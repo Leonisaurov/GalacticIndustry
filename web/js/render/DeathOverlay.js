@@ -14,8 +14,9 @@ export function deathCameraZoom(deathTimer, reduceMotion = false) {
 /** Fundido rojo y atenuación según deathTimer. */
 export class DeathOverlay {
   /** Destello blanco, viñeta roja y fundido mientras la nave explota. */
-  static drawFlourish(shapes, batch, art, deathTimer, w, h) {
-    const flash = MathUtils.clamp(1 - deathTimer / 0.30, 0, 1);
+  static drawFlourish(shapes, batch, art, deathTimer, w, h, reduceFlash = false) {
+    const rawFlash = reduceFlash ? 0 : MathUtils.clamp(1 - deathTimer / 0.30, 0, 1);
+    const flash = rawFlash * rawFlash;
     const dim = MathUtils.clamp((deathTimer - 1.20) / 1.20, 0, 1) * 0.60;
     shapes.setColor(1, 1, 1, 1);
     if (flash > 0) {

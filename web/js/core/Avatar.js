@@ -58,7 +58,7 @@ export class Avatar {
     }
     this.facingX = dx;
     this.facingY = dy;
-    this.facingAngle = Math.atan2(dy, dx) * 180 / Math.PI;
+    this.facingAngle = Math.fround(Math.atan2(dy, dx) * 180 / Math.PI);
     const step = AVATAR_SPEED * dt;
     const beforeX = this.x;
     const beforeY = this.y;

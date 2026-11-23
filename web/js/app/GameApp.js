@@ -200,10 +200,14 @@ export class GameApp {
     this.starterTest = true; // nueva partida → flujo de arranque a pie (como MyGame en modo real)
     this.laserWasActive = false;
     this.lastMissiles = 0;
+    this.lastAsteroidDestroyCount = 0;
     this.lastHull = 0;
     this.lastCargoUnits = 0;
     this.alarmWas = false;
     this.debug = debug;
+    // Salida segura en menú: exige segundo Atrás/Escape en 2,5 s (paridad Java S-167).
+    this.exitArmed = false;
+    this.exitArmTimer = 0;
     // Ajuste de zoom (R-001, UPD-020) y pantalla completa, alojados en CONFIG
     // desde S-160 (D-058); el botón HTML ⛶ queda oculto.
     this.zoomConfigContext = "exterior";
@@ -444,6 +448,7 @@ export class GameApp {
     } else if (status === LoadStatus.INVALID) {
       this.logEvent("{\"event\":\"save_invalid\"}");
     }
+    this.autosaveTimer = 0;
   }
 
   /** Guarda la partida en curso (la pausa, la tienda y el cierre la llaman). */
@@ -480,6 +485,19 @@ export class GameApp {
     if (this.audio != null) {
       this.audio.onBackground();
     }
+    // Saneamiento de entrada: limpiar toques/teclas para evitar slots fantasma.
+    this.gameInput.resetControls();
+    if (typeof Gdx !== "undefined" && Gdx.input) {
+      for (let i = 0; i < 5; i++) {
+        Gdx.input._down[i] = false;
+        Gdx.input._justDown[i] = false;
+      }
+      Gdx.input._slots?.clear();
+      Gdx.input._bySlot?.clear();
+      Gdx.input._keyDown?.clear();
+      Gdx.input._justKey?.clear();
+    }
+    for (let i = 0; i < 5; i++) this.gameInput.wasDown[i] = false;
     if (this.state === PLAYING) {
       this.resetControls();
       this.state = PAUSED;
@@ -492,12 +510,15 @@ export class GameApp {
     if (this.audio != null) {
       this.audio.onForeground();
     }
+    this.gameInput.resetControls();
+    for (let i = 0; i < 5; i++) this.gameInput.wasDown[i] = false;
   }
 
   clearRun() {
     this.saves.clear();
     this.session.clearRun();
     this.runActive = false;
+    this.autosaveTimer = 0;
   }
 
   /** Reanuda la partida guardada o empieza una nueva si no hay ninguna. */
@@ -507,6 +528,7 @@ export class GameApp {
     this.world.pilot.cancel();
     this.deathTimer = 0;
     this.overCoins = 0;
+    this.autosaveTimer = 0;
     this.worldCam.zoom = this.userZoom;
     if (!this.runActive) {
       if (this.legacySaves != null && this.legacySaves.hasSave()) {
@@ -606,6 +628,7 @@ export class GameApp {
 
   /** Viaja al sector indicado (WARP/CONVENCIONAL); actualiza mundo y UI. */
   travelTo(id, mode) {
+    Visuals.reduceFlash = this.upgrades.reduceFlash();
     const result = TravelService.travelMode(this.session, id, mode ?? TRAVEL_MODE.WARP);
     if (!result.ok) {
       this.logEvent("{\"event\":\"warp_fail\",\"error\":\"" + result.error + "\"}");
@@ -614,7 +637,10 @@ export class GameApp {
     this.world = this.session.sector;
     this.refreshSkyEnvironment();
     this.playHud.setWorld(this.world);
-    this.world.fx.flash(0, -220, WHITE_COLOR, 30, 0.30);
+    if (!Visuals.reduceFlash) {
+      this.world.fx.flash(0, -220, WHITE_COLOR, 30, 0.30);
+      this.world.fx.flash(0, -220, Visuals.INFO, 20, 0.38);
+    }
     this.playSfx("WARP");
     this.logEvent("{\"event\":\"warp_arrived\",\"sector\":\"" + id + "\"}");
     return true;
@@ -627,9 +653,17 @@ export class GameApp {
     this.time += dt;
     this.space.time = this.time;
     if (this.ui != null) this.ui.u = this.u;
+    Visuals.reduceFlash = this.upgrades.reduceFlash();
+    Visuals.reduceMotion = this.upgrades.reduceMotion();
 
     const back = this.gameInput.backRequested();
     if (back) this.handleBack();
+    if (this.exitArmed) {
+      this.exitArmTimer += dt;
+      if (this.exitArmTimer > 2.5) {
+        this.exitArmed = false;
+      }
+    }
 
     const w = this.worldWidth;
     const h = this.worldHeight;
@@ -685,9 +719,10 @@ export class GameApp {
     this.batch.setProjectionMatrix(this._hudCameraCombined(h));
     this.batch.begin();
     Visuals.normal(this.batch);
+    Visuals.reduceFlash = this.upgrades.reduceFlash();
     this.art.vignette(this.batch, w, h, 0.30);
     if ((this.state === PLAYING || this.state === PAUSED)
-      && this.world.ship.damageFlash > 0) {
+      && this.world.ship.damageFlash > 0 && !Visuals.reduceFlash) {
       const pulse = 0.35 + 0.65 * Math.abs(MathUtils.sin(this.time * 9));
       this.art.vignetteTint(this.batch, w, h, 1, 0.16, 0.22, 0.34 * pulse);
     }
@@ -1135,7 +1170,7 @@ export class GameApp {
       return;
     }
 
-    // Atajos de depuración T/Y (MyGame.java:1986-1990): con el flag debug,
+    // Atajos de depuración T/Y (MyGame.java:2024-2029): con el flag debug,
     // viajan al sector siguiente/anterior. debugWarp() ya exige ese flag.
     const warp = this.gameInput.debugWarp();
     if (warp != null) {
@@ -1173,7 +1208,8 @@ export class GameApp {
           + ",\"fullPayment\":" + this.rescue.fullPayment()
           + ",\"coins\":" + this.upgrades.coins() + "}");
       }
-      this.session.update(dt, new Controls());
+      this.controlsScratch.reset();
+      this.session.update(dt, this.controlsScratch);
       this.hud.throttle = 0;
       this.gameInput.thrustLevel = 0;
       if (this.world.isOver()) {
@@ -1219,7 +1255,12 @@ export class GameApp {
       (i) => this._onControl(i),
       (i) => this._worldPoint(i),
       (p) => this._pickTarget(p));
-
+    // Paridad con MyGame.handleTaps(): un toque en espacio libre cancela el
+    // piloto automático y para el láser (además de disparar).
+    if (freeTap) {
+      this.world.pilot.cancel();
+      this.world.ship.laser.stop();
+    }
     const controls = this.controlsScratch;
     controls.reset();
     controls.turn = (keys.turnLeft ? 1 : 0) - (keys.turnRight ? 1 : 0);
@@ -1356,6 +1397,10 @@ export class GameApp {
     const audio = this.audio;
     if (audio == null) return;
     const ship = this.world.ship;
+    if (this.world.destroyedAsteroids !== this.lastAsteroidDestroyCount) {
+      this.lastAsteroidDestroyCount = this.world.destroyedAsteroids;
+      audio.playWithVolume(Sfx.EXPLOSION, 0.45 + 0.25 * (this.world.lastDestroyedSize ?? 0));
+    }
     const hullFrac = ship.part[PART.HULL] / Math.max(1, ship.maxHull);
     const o2 = this.session.pilot.o2AlertLevel();
     const danger = hullFrac < 0.40 || o2 > 0 || this._canRescue() || this.rescue.active();
@@ -1400,7 +1445,9 @@ export class GameApp {
         this.gameInput.joyR * 1.45, i)
       || hud.pointerIn(this.gameInput.sliderZone, i)
       || this._tapHit(this.btnPause, i)
+      || this._tapHit(this.btnMap, i)
       || (this.upgrades.loadout.hasRadar() && this._tapHit(this.btnRadar, i))
+      || (this._canBuildBase() && this._tapHit(this.btnBuildBase, i))
       || (this._canRecoverLegacy() && this._tapHit(this.btnRecover, i))
       || (this._canDock() && this._tapHit(this.btnDock, i))
       || (this._canRescue() && this._tapHit(this.btnRescue, i));
@@ -1417,16 +1464,11 @@ export class GameApp {
   }
 
   _worldPoint(i) {
-    const cam = this.worldCam;
-    // unproject con la vista de mundo (cámara centrada en la nave)
-    const vw = this.worldView.getWorldWidth() * cam.zoom;
-    const vh = this.worldView.getWorldHeight() * cam.zoom;
     const rawX = Gdx.input.getX(i);
     const rawY = Gdx.input.getY(i);
-    const x = (rawX / Math.max(1, Gdx.graphics.getWidth()) - 0.5) * vw + cam.position.x;
-    const y = (0.5 - rawY / Math.max(1, Gdx.graphics.getHeight())) * vh + cam.position.y;
-    // Vector2 real (como el APK): pickTarget usa dst()/closestPoint sobre el resultado.
-    return this._worldTouchScratch.set(x, y);
+    this._worldTouchScratch.set(rawX, rawY);
+    this.worldView.unproject(this._worldTouchScratch);
+    return this._worldTouchScratch;
   }
 
   _pickTarget(p) {
@@ -1610,10 +1652,15 @@ export class GameApp {
     // Como updateInterior() del APK: el joystick se procesa ANTES que el
     // movimiento del avatar (sin esto, knobX/knobY se quedan en 0).
     this.gameInput.updateJoystick();
+    const hud = this.hud;
+    hud.joyCx = this.gameInput.joyCx;
+    hud.joyCy = this.gameInput.joyCy;
+    hud.joyR = this.gameInput.joyR;
+    hud.knobX = this.gameInput.knobX;
+    hud.knobY = this.gameInput.knobY;
+    hud.joyAiming = this.gameInput.joyAiming;
+    hud.joyPointer = this.gameInput.joyPointer;
     this.interiorScreen.update(dt);
-    if (this.interiorScreen.scene != null) {
-      this.interiorScreen.scene.updateNpcs(dt);
-    }
   }
 
   // ---------- BACK ----------
@@ -1621,7 +1668,12 @@ export class GameApp {
   handleBack() {
     switch (this.state) {
       case MENU:
-        Gdx.app?.exit?.();
+        if (this.exitArmed) {
+          Gdx.app?.exit?.();
+        } else {
+          this.exitArmed = true;
+          this.exitArmTimer = 0;
+        }
         break;
       case PLAYING:
         this.resetControls();
@@ -1701,32 +1753,37 @@ export class GameApp {
   }
 
   openPlayerMarket() {
+    if (this.session.playerStation.tradeMarket() == null) {
+      this.logEvent("{\"event\":\"market_unavailable\",\"station\":\"PLATAFORMA\"}");
+      return;
+    }
     this.marketFromPlayer = true;
     this.marketScreen.enter();
     this.state = MARKET;
     this.layout();
-    this.logEvent("{\"event\":\"market_open\",\"market\":\"player\"}");
+    this.logEvent("{\"event\":\"market_open\",\"station\":\"PLATAFORMA\"}");
   }
 
   activeMarket() {
-    if (this.marketFromPlayer) {
+    if (this.marketFromPlayer && this.session.playerStation.tradeMarket() != null) {
       return this.session.playerStation.tradeMarket();
     }
     return this.world.station.market;
   }
 
   marketName() {
-    if (this.marketFromPlayer) {
-      return "ESTACION PERSONAL";
-    }
-    return this.world.station.def.name;
+    return this.marketFromPlayer ? "PLATAFORMA" : this.world.station.def.name;
   }
 
   logTrade(trade) {
-    this.logEvent("{\"event\":\"trade\",\"id\":\"" + trade.id
-      + "\",\"qty\":" + trade.quantity
-      + ",\"unitPrice\":" + Number(trade.unitPrice).toFixed(2)
-      + ",\"total\":" + Number(trade.total).toFixed(2)
+    const side = trade.bought ? "buy" : "sell";
+    const commodity = trade.commodity?.name ?? "?";
+    const amount = trade.amount ?? trade.quantity ?? 0;
+    this.logEvent("{\"event\":\"trade\",\"side\":\"" + side
+      + "\",\"commodity\":\"" + commodity
+      + "\",\"amount\":" + amount
+      + ",\"unitPrice\":" + Number(trade.unitPrice ?? 0).toFixed(2)
+      + ",\"total\":" + Number(trade.total ?? 0).toFixed(2)
       + ",\"credits\":" + this.upgrades.coins() + "}");
   }
 
@@ -1806,8 +1863,8 @@ export class GameApp {
     const world = this.world;
     const time = this.time;
     const shake = world.shake;
-    const sx = shake > 0.01 ? Math.sin(time * 73) * shake : 0;
-    const sy = shake > 0.01 ? Math.cos(time * 91) * shake * 0.7 : 0;
+    const sx = shake > 0.01 ? MathUtils.sin(time * 73) * shake : 0;
+    const sy = shake > 0.01 ? MathUtils.cos(time * 91) * shake * 0.7 : 0;
     const camX = world.ship.pos.x + sx;
     const camY = world.ship.pos.y + sy;
     this.worldCam.zoom = ((this.state === DYING || this.state === OVER)
@@ -1971,6 +2028,7 @@ export class GameApp {
     this.hud.knobX = this.gameInput.knobX;
     this.hud.knobY = this.gameInput.knobY;
     this.hud.joyAiming = this.gameInput.joyAiming;
+    this.hud.joyPointer = this.gameInput.joyPointer;
     this.playHud.setWorld(this.world);
     this.playHud.draw(w, h);
 

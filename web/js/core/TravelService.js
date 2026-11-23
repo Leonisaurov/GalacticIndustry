@@ -83,16 +83,16 @@ export const TravelService = {
     }
     quote.fuelCost = Math.max(1, Math.round(fuel));
     quote.energyCost = Math.max(1, Math.round(energy));
+    if (session.ship().docked) {
+      quote.error = "Despega antes de viajar";
+      return quote;
+    }
     if (session.sector.ship.fuel < quote.fuelCost) {
       quote.error = "Sin combustible";
       return quote;
     }
     if (session.sector.ship.capacitor.energy < quote.energyCost) {
       quote.error = "Sin energia";
-      return quote;
-    }
-    if (session.ship().docked) {
-      quote.error = "Despega antes de viajar";
       return quote;
     }
     quote.ok = true;
@@ -105,16 +105,20 @@ export const TravelService = {
       return new TravelResult(false, quote.error, quote);
     }
     const ship = session.sector.ship;
+    const prevFuel = ship.fuel;
+    const prevEnergy = ship.capacitor.energy;
     ship.fuel = Math.max(0, ship.fuel - quote.fuelCost);
     ship.capacitor.drain(quote.energyCost);
+    const next = session.switchSector(targetId);
+    if (next == null) {
+      ship.fuel = prevFuel;
+      ship.capacitor.energy = prevEnergy;
+      return new TravelResult(false, "No se pudo cargar el destino", quote);
+    }
     ship.thrusting = false;
     ship.laser.stop();
     ship.tractor.stop();
     session.sector.pilot.cancel();
-    const next = session.switchSector(targetId);
-    if (next == null) {
-      return new TravelResult(false, "No se pudo cargar el destino", quote);
-    }
     return new TravelResult(true, "", quote);
   },
 
@@ -138,18 +142,22 @@ export const TravelService = {
       return new TravelResult(false, plan.error, quote);
     }
     const ship = session.sector.ship;
+    const prevFuel = ship.fuel;
+    const prevEnergy = ship.capacitor.energy;
     ship.fuel = Math.max(0, ship.fuel - plan.fuelCost);
     if (plan.mode === TRAVEL_MODE.WARP) {
       ship.capacitor.drain(plan.energyCost);
+    }
+    const next = session.switchSector(targetId);
+    if (next == null) {
+      ship.fuel = prevFuel;
+      ship.capacitor.energy = prevEnergy;
+      return new TravelResult(false, "No se pudo cargar el destino", null);
     }
     ship.thrusting = false;
     ship.laser.stop();
     ship.tractor.stop();
     session.sector.pilot.cancel();
-    const next = session.switchSector(targetId);
-    if (next == null) {
-      return new TravelResult(false, "No se pudo cargar el destino", null);
-    }
     const quote = new TravelQuote();
     quote.ok = true;
     quote.fromSectorId = plan.fromSectorId;
