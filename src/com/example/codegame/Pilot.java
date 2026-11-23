@@ -154,7 +154,7 @@ class Pilot {
             float savedOxygen = Float.parseFloat(p[3]);
             float savedO2Max = Float.parseFloat(p[4]);
             Status savedStatus = p.length >= 6 ? Status.valueOf(p[5]) : Status.OK;
-            if (savedMaxHealth <= 0f || savedO2Max <= 0f) {
+            if (!(savedMaxHealth > 0f) || !(savedO2Max > 0f)) {
                 return false;
             }
             maxHealth = savedMaxHealth;

@@ -3108,6 +3108,14 @@ public class MyGame implements ApplicationListener {
                 }
             }
         }
+        // D-056: toda compra de nave instala ATRAQUE AUTO gratis.
+        if (!upgrades.hasShipModule(ShipModuleDef.DOCKING_AUTOPILOT)) {
+            int slot = upgrades.loadout().freeCompatibleSlot(
+                    ShipModuleDef.DOCKING_AUTOPILOT, upgrades.shipClass());
+            if (slot >= 0) {
+                upgrades.installShipModule(slot, ShipModuleDef.DOCKING_AUTOPILOT);
+            }
+        }
         if (starterTest && interiorAvatar != null) {
             interiorAvatar.roomId = "hangar";
             interiorAvatar.x = 150f;

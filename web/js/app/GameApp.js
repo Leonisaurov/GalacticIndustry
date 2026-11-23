@@ -34,7 +34,7 @@ import { GAME_STATE } from "../ui/GameState.js";
 import { Button } from "../ui/Button.js";
 import { OverlayRenderer } from "../render/OverlayRenderer.js";
 import { IntroSequence } from "../render/IntroSequence.js";
-import { DeathOverlay } from "../render/DeathOverlay.js";
+
 import { InteriorRenderer } from "../render/InteriorRenderer.js";
 import { InteriorScreen } from "../screens/InteriorScreen.js";
 import { StationScreen } from "../screens/StationScreen.js";
@@ -1053,12 +1053,28 @@ export class GameApp {
     this.world.ship.thrusting = false;
     this.world.shake = 0;
     if (this.pullProgress >= 1) {
-      this.world.ship.docked = true;
-      this.world.ship.pos.set(this.world.station.dockPoint.x,
-        this.world.station.dockPoint.y);
-      this.world.ship.vel.setZero();
+      // Finaliza con la semántica de DockingSystem para no omitir
+      // cancelación de piloto/herramientas ni docking a estación del jugador.
+      if (!DockingSystem.dock(this.world)) {
+        this.world.ship.docked = true;
+        this.world.ship.pos.set(this.world.station.dockPoint.x,
+          this.world.station.dockPoint.y);
+        this.world.ship.vel.setZero();
+        this.world.ship.thrusting = false;
+        this.world.ship.laser.stop();
+        this.world.ship.tractor.stop();
+        this.world.pilot.cancel();
+      }
       this.playSfx("DOCK");
-      this.enterMothershipInterior();
+      this.state = DOCKED;
+      this.resetControls();
+      if (this.world.dockedAtPlayer) {
+        this.openManagement();
+      } else if (this.world.station && this.world.station.def && this.world.station.def.isMothership()) {
+        this.enterMothershipInterior();
+      } else {
+        this.openStation();
+      }
       this.saveRun();
     }
   }
@@ -1135,11 +1151,9 @@ export class GameApp {
     // Van ANTES del avance del mundo, como updatePlaying() en el APK:
     // un toque en un botón se lo traga el botón y no dispara misil.
     if (this._canBuildBase() && this.tapped(this.btnBuildBase)) {
-      const result = ConstructionService.canBuild(this.session,
+      const result = ConstructionService.buildCore(this.session,
         this.world.ship.pos.x, this.world.ship.pos.y);
       if (result.ok) {
-        this.world.playerStation.place(this.world.ship.pos.x, this.world.ship.pos.y,
-          this.session.currentSector.id);
         this.world.dockedAtPlayer = true;
         this.world.ship.docked = true;
         this.resetControls();
@@ -1147,7 +1161,11 @@ export class GameApp {
         this.managementScreen.enter();
         this.layout();
         this.saveRun();
-        this.logEvent("{\"event\":\"base_built\"}");
+        this.logEvent("{\"event\":\"base_build\",\"sector\":\""
+          + this.session.currentSector.id + "\"}");
+      } else {
+        this.logEvent("{\"event\":\"base_fail\",\"error\":\""
+          + result.error + "\"}");
       }
       return;
     }
@@ -1231,7 +1249,17 @@ export class GameApp {
     }
 
     if (this._canDock() && this.tapped(this.btnDock)) {
-      this.startPullIn();
+      if (DockingSystem.canDockPlayer(this.world)) {
+        if (DockingSystem.dock(this.world)) {
+          this.state = DOCKED;
+          this.resetControls();
+          this.openManagement();
+          this.saveRun();
+          this.logEvent("{\"event\":\"dock\",\"manual\":true,\"player\":true}");
+        }
+      } else {
+        this.startPullIn();
+      }
       return;
     }
 

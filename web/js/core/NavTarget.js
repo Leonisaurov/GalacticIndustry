@@ -59,7 +59,9 @@ export class NavTarget {
     if (world == null) return false;
     if (this.ref == null) return true;
     const r = this.ref;
-    if (r === world.station || r === world.playerStation) return true;
+    if (this.type === NAV_TYPE.STATION || this.type === NAV_TYPE.MOTHERSHIP) {
+      return r === world.station || r === world.playerStation;
+    }
     if (this.type === NAV_TYPE.ASTEROID) {
       return world.asteroids && typeof world.asteroids.contains === "function"
         && world.asteroids.contains(r, true);

@@ -30,12 +30,20 @@ export const AUDIO_FACTORY = Object.freeze({
       return a;
     };
     const pooled = make();
+    const clones = new Set();
+    const trackClone = (a) => {
+      const cleanup = () => { clones.delete(a); };
+      a.addEventListener("ended", cleanup, { once: true });
+      a.addEventListener("error", cleanup, { once: true });
+      clones.add(a);
+    };
     return {
       play(volume) {
         if (pooled.ended || pooled.currentTime > 0) {
           const a = make();
           a.volume = volume;
-          a.play().catch(() => {});
+          trackClone(a);
+          a.play().catch(() => { clones.delete(a); });
           return;
         }
         pooled.volume = volume;
@@ -51,10 +59,20 @@ export const AUDIO_FACTORY = Object.freeze({
       stop() {
         pooled.pause();
         pooled.currentTime = 0;
+        for (const a of clones) {
+          a.pause();
+          a.src = "";
+        }
+        clones.clear();
       },
       dispose() {
         pooled.pause();
         pooled.src = "";
+        for (const a of clones) {
+          a.pause();
+          a.src = "";
+        }
+        clones.clear();
       },
     };
   },

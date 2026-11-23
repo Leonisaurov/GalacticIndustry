@@ -346,7 +346,7 @@ export class GameWorld {
       let hull = -1, invuln = 0;
       let coins = 0, pts = 0, time = 0;
       const parts = new Array(9).fill(0);
-      for (let i = 0; i < parts.length; i++) parts[i] = i === PART.HULL ? -1 : 100;
+      for (let i = 0; i < parts.length; i++) parts[i] = i === PART.HULL ? -1 : Ship.PART_MAX;
       const chunks = new Set();
       const rocks = new GdxArray();
       const cells = new GdxArray();
@@ -395,7 +395,7 @@ export class GameWorld {
       this.ship.dir.set(MathUtils.cosDeg(heading), MathUtils.sinDeg(heading));
       this.ship.part[PART.HULL] = Math.min(hull, this.ship.maxHull);
       for (let i = 1; i < 9; i++) {
-        this.ship.part[i] = MathUtils.clamp(parts[i], 0, 100);
+        this.ship.part[i] = MathUtils.clamp(parts[i], 0, Ship.PART_MAX);
       }
       this.ship.syncFuel(this.up);
       this.ship.fuel = Math.min(fuelLeft, this.ship.maxFuel);

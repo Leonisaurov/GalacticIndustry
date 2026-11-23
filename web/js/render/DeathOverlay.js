@@ -18,19 +18,22 @@ export class DeathOverlay {
     const rawFlash = reduceFlash ? 0 : MathUtils.clamp(1 - deathTimer / 0.30, 0, 1);
     const flash = rawFlash * rawFlash;
     const dim = MathUtils.clamp((deathTimer - 1.20) / 1.20, 0, 1) * 0.60;
-    shapes.setColor(1, 1, 1, 1);
-    if (flash > 0) {
-      shapes.setColor(1, 0.96, 0.86, flash * 0.62);
-      shapes.rect(0, 0, w, h);
-    }
-    if (dim > 0) {
-      shapes.setColor(0, 0, 0, dim);
-      shapes.rect(0, 0, w, h);
+    if (flash > 0 || dim > 0) {
+      shapes.begin(0);
+      if (flash > 0) {
+        shapes.setColor(1, 0.96, 0.86, flash * 0.62);
+        shapes.rect(0, 0, w, h);
+      }
+      if (dim > 0) {
+        shapes.setColor(0, 0, 0, dim);
+        shapes.rect(0, 0, w, h);
+      }
+      shapes.end();
     }
 
     batch.begin();
     Visuals.normal(batch);
-    if (deathTimer < 0.75 && art != null) {
+    if (!reduceFlash && deathTimer < 0.75 && art != null) {
       const p = 1 - deathTimer / 0.75;
       art.vignetteTint(batch, w, h, 1, 0.20, 0.16, 0.30 * p * p);
     }

@@ -377,16 +377,21 @@ function parseCore(root) {
     }
   }
 
-  d.health = Number(pilot.health ?? Pilot.START_MAX);
-  d.maxHealth = Number(pilot.maxHealth ?? Pilot.START_MAX);
-  d.oxygen = Number(pilot.oxygen ?? Pilot.START_MAX);
-  d.o2Max = Number(pilot.o2Max ?? Pilot.START_MAX);
+  const strictFinite = (v, fallback) => {
+    const n = Number(v ?? fallback);
+    if (!Number.isFinite(n)) throw new Error("non-finite");
+    return n;
+  };
+  d.health = strictFinite(pilot.health, Pilot.START_MAX);
+  d.maxHealth = strictFinite(pilot.maxHealth, Pilot.START_MAX);
+  d.oxygen = strictFinite(pilot.oxygen, Pilot.START_MAX);
+  d.o2Max = strictFinite(pilot.o2Max, Pilot.START_MAX);
   d.status = String(pilot.status ?? PilotStatus.OK);
   d.aboard = pilot.aboard !== false;
-  d.grace = Number(pilot.grace ?? Pilot.O2_GRACE_SECONDS);
+  d.grace = strictFinite(pilot.grace, Pilot.O2_GRACE_SECONDS);
   if (lifeSupport && typeof lifeSupport === "object") {
-    d.filter = clamp(Number(lifeSupport.filter ?? LifeSupport.FILTER_MAX), 0, LifeSupport.FILTER_MAX);
-    d.leak = Math.max(0, Number(lifeSupport.leak ?? 0));
+    d.filter = clamp(strictFinite(lifeSupport.filter, LifeSupport.FILTER_MAX), 0, LifeSupport.FILTER_MAX);
+    d.leak = Math.max(0, strictFinite(lifeSupport.leak, 0));
     d.breach = lifeSupport.breach === true;
   } else {
     d.filter = LifeSupport.FILTER_MAX;
@@ -430,16 +435,16 @@ function parseCore(root) {
       if (typeof id === "string" && id.length > 0) d.discovered.push(id);
     }
   }
-  d.stationEnergy = Number(root.stationEnergy ?? -1);
-  d.coinsEarned = Math.trunc(Number(sector.coinsEarned ?? 0)) || 0;
-  d.score = Math.trunc(Number(sector.score ?? 0)) || 0;
-  d.elapsed = Math.max(0, Number(sector.elapsed ?? 0));
-  d.lastSimTime = Number(sector.lastSimTime ?? 0);
+  d.stationEnergy = strictFinite(root.stationEnergy, -1);
+  d.coinsEarned = Math.trunc(strictFinite(sector.coinsEarned, 0)) || 0;
+  d.score = Math.trunc(strictFinite(sector.score, 0)) || 0;
+  d.elapsed = Math.max(0, strictFinite(sector.elapsed, 0));
+  d.lastSimTime = strictFinite(sector.lastSimTime, 0);
   d.legacyWreck = sector.legacyWreck === true;
-  d.legacyX = Number(sector.legacyX ?? 0);
-  d.legacyY = Number(sector.legacyY ?? 0);
-  d.legacyHeading = Number(sector.legacyHeading ?? 0);
-  d.legacyHull = Number(sector.legacyHull ?? 0);
+  d.legacyX = strictFinite(sector.legacyX, 0);
+  d.legacyY = strictFinite(sector.legacyY, 0);
+  d.legacyHeading = strictFinite(sector.legacyHeading, 0);
+  d.legacyHull = strictFinite(sector.legacyHull, 0);
   // Partidas viejas sin el campo caen a MINER (retrocompatible).
   d.legacyClass = typeof sector.legacyClass === "string" && sector.legacyClass.length
     ? sector.legacyClass : SHIP_CLASS.MINER.id;
@@ -538,7 +543,7 @@ function parseCore(root) {
           fuel: finiteNum(Number(a.fuel ?? 120), 120),
           maxFuel: finiteNum(Number(a.maxFuel ?? 120), 120),
           credits: Math.max(0, Math.trunc(finiteNum(Number(a.credits ?? 200), 200))) || 0,
-          commodity: COMMODITY.byDisplayName(a.commodity) ?? null,
+          commodity: COMMODITY.byDisplayName(a.commodity) ?? COMMODITY.SILICATO,
           timer: Math.max(0, finiteNum(Number(a.timer ?? 0), 0)),
           objective: String(a.objective ?? "NODRIZA"),
           cargo: [],

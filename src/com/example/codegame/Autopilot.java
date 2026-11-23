@@ -283,6 +283,8 @@ class Autopilot {
      * Atraque automático por fases: espera -> alineación -> corredor -> acople.
      * No teletransporta la nave: la mueve por el corredor y solo acopla cuando
      * se cumplen los requisitos reales de {@link DockingSystem}.
+     * Port de la mejora D-057/UPD-018 (web): retrofrenada anticipada y guiado por
+     * eje en ALIGN/FINAL para evitar sobrepaso y bang-bang.
      */
     private void steerStation(Controls c, GameWorld w, float dt) {
         Ship ship = w.ship;
@@ -312,29 +314,81 @@ class Autopilot {
             dockPhase = APPROACH;
         }
 
-        Vector2 goal = dockPhase == FINAL ? station.dockPoint : station.approachPoint;
-        toTarget.set(goal).sub(ship.pos);
-        float dist = toTarget.len();
-        Vector2 d = dist > 1e-3f ? toTarget.scl(1f / dist)
-                : toTarget.set(MathUtils.cosDeg(station.dockHeading()),
-                MathUtils.sinDeg(station.dockHeading()));
-        float targetSpeed;
         if (dockPhase == APPROACH) {
+            toTarget.set(station.approachPoint).sub(ship.pos);
+            float dist = toTarget.len();
+            Vector2 d = dist > 1e-3f ? toTarget.scl(1f / dist)
+                    : toTarget.set(MathUtils.cosDeg(station.dockHeading()),
+                    MathUtils.sinDeg(station.dockHeading()));
             float slow = dist - 12f;
-            targetSpeed = slow > 0f
+            float targetSpeed = slow > 0f
                     ? Math.min(130f, (float) Math.sqrt(2f * accel * 0.55f * slow))
                     : 0f;
-        } else if (dockPhase == ALIGN) {
-            targetSpeed = dist > 6f ? Math.min(18f, dist * 0.6f) : 0f;
-        } else {
-            targetSpeed = dist > 4f
-                    ? Math.min(26f, Math.max(9f, dist * 0.9f)) : 0f;
+            desired.set(d).scl(targetSpeed);
+            for (int i = 0; i < w.asteroids.size; i++) {
+                avoid(w.asteroids.get(i), ship, w.up.maxSpeed());
+            }
+            if (!station.inDockCorridor(ship.pos)) {
+                avoidStation(station, ship, w.up.maxSpeed());
+            }
+            relVel.set(ship.vel);
+            float retroDist = (speed * speed) / (2f * accel * 0.55f);
+            if (speed > STOP_SPEED && retroDist * 0.8f > dist) {
+                float aimDeg = (float) Math.atan2(-relVel.y, -relVel.x) * MathUtils.radiansToDegrees;
+                c.aiming = true;
+                c.aimDeg = aimDeg;
+                float misalign = Math.abs(Ship.wrapDeg(aimDeg - ship.heading));
+                if (misalign < THRUST_CONE) {
+                    c.thrust = speed > BRAKE_TAPER ? 1f
+                            : MathUtils.clamp(speed / BRAKE_TAPER, 0.08f, 1f);
+                }
+                return;
+            }
+            need.set(desired).sub(relVel);
+            float needLen = need.len();
+            if (needLen > 4f) {
+                float aimDeg = (float) Math.atan2(need.y, need.x) * MathUtils.radiansToDegrees;
+                float misalign = Math.abs(Ship.wrapDeg(aimDeg - ship.heading));
+                c.aiming = true;
+                c.aimDeg = aimDeg;
+                if (misalign < THRUST_CONE) {
+                    c.thrust = MathUtils.clamp(needLen / accel, 0f, 1f);
+                }
+            }
+            return;
         }
-        desired.set(d).scl(targetSpeed);
+
+        // ALIGN y FINAL: guiado por el eje de muelle (D-057, UPD-018).
+        float ang = station.dockHeading();
+        float ux = MathUtils.cosDeg(ang), uy = MathUtils.sinDeg(ang);
+        float nx = -uy, ny = ux;
+        Vector2 dockPt = station.dockPoint;
+        float dxp = dockPt.x - ship.pos.x, dyp = dockPt.y - ship.pos.y;
+        float dAlong = dxp * ux + dyp * uy;
+        float latErr = ship.pos.x * nx + ship.pos.y * ny - (dockPt.x * nx + dockPt.y * ny);
+        float vAlong = ship.vel.x * ux + ship.vel.y * uy;
+        float vNorm = ship.vel.x * nx + ship.vel.y * ny;
+        float target = dockPhase == FINAL
+                ? (dAlong > 4f ? Math.min(26f, Math.max(9f, dAlong * 0.9f)) : 0f)
+                : (dAlong > 6f ? Math.min(18f, Math.max(4f, dAlong * 0.6f)) : 0f);
+        if (vAlong > target + 2.5f
+                || (dAlong > 2f && vAlong > (float) Math.sqrt(2f * accel * 0.55f * dAlong) * 1.05f + STOP_SPEED)) {
+            relVel.set(ship.vel);
+            float aimDeg = (float) Math.atan2(-relVel.y, -relVel.x) * MathUtils.radiansToDegrees;
+            c.aiming = true;
+            c.aimDeg = aimDeg;
+            float misalign = Math.abs(Ship.wrapDeg(aimDeg - ship.heading));
+            if (misalign < THRUST_CONE) {
+                c.thrust = speed > BRAKE_TAPER ? 1f
+                        : MathUtils.clamp(speed / BRAKE_TAPER, 0.08f, 1f);
+            }
+            return;
+        }
+        float latVel = MathUtils.clamp(-0.9f * latErr, -18f, 18f) - 1.6f * vNorm;
+        desired.set(ux * target + nx * latVel, uy * target + ny * latVel);
         for (int i = 0; i < w.asteroids.size; i++) {
             avoid(w.asteroids.get(i), ship, w.up.maxSpeed());
         }
-        // Dentro del corredor no se aplica la avoidance del casco.
         if (!station.inDockCorridor(ship.pos)) {
             avoidStation(station, ship, w.up.maxSpeed());
         }
@@ -349,11 +403,9 @@ class Autopilot {
             if (misalign < THRUST_CONE) {
                 c.thrust = MathUtils.clamp(needLen / accel, 0f, 1f);
             }
-        }
-        if (dockPhase != APPROACH && alignment > ALIGN_ANGLE && speed < 24f) {
-            // Cerca de la boca, prioriza mirar al eje de entrada.
+        } else {
             c.aiming = true;
-            c.aimDeg = station.dockHeading();
+            c.aimDeg = ang;
         }
     }
 

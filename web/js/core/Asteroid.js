@@ -169,7 +169,10 @@ export class Asteroid {
       for (let i = 0; i < remainders.length; i++) {
         if (!used[i] && remainders[i] > best) { best = remainders[i]; pick = i; }
       }
-      if (pick < 0) used.fill(false);
+      if (pick < 0) {
+        used.fill(false);
+        continue;
+      }
       full[pick]++;
       used[pick] = true;
       left--;
