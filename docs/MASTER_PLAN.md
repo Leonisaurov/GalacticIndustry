@@ -405,7 +405,7 @@ No se fijan porcentajes definitivos de pérdida ni eficiencia hasta las pruebas 
 masaTotal   = masaBase + masaCarga
 carga       = masaCarga / capacidad
 aceleracion = thrust * engineFactor * (1 - 0.25*carga)
-velocidad   = maxSpeed * (1 - 0.12*carga) * factorAlas
+velocidad   = maxSpeed * (0.35 + 0.65*engine) * (0.78 + 0.22*wing) * massSpeed / sqrt(max(0.6, specMassFactor))
 giro        = 220 * steer * (0.55 + 0.45*wing) * (1 - 0.10*carga)
 consumo     = 10 * fuelUse * (1 + 0.35*carga)
 ```

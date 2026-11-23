@@ -109,7 +109,7 @@ Naves diferenciadas e personalización visible:
 - Aspecto por categoría SCRAP/USED/NEW (hullB, parches, espina viva en NEW).
 - Módulos montados en los slots reales (`ShipSlotDef.localX/Y`) con plato oscuro
   y núcleo de color (`Ship.moduleColor`).
-- Huella de los 8 niveles de mejora (MOTOR, DEPÓSITO, CANON, BLINDAJE, GASOLINA,
+- Huella de las 8 categorías de mejora (MOTOR, DEPÓSITO, CANON, BLINDAJE, GASOLINA,
   BODEGA, LASER, TRACTOR) acumulativa por nivel, con niveles cacheados por
   frame en `Ship.visualLevels` (cero lecturas por frame en drawBody).
 - `drawLegacyWreck` con categoría SCRAP explícita.

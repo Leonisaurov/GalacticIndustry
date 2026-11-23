@@ -27,7 +27,7 @@ módulo `AUTOPILOT` instalado para seleccionar blancos.
 | `STATION` | Implementado | Aproximación y acoplamiento. |
 | `STOP` | Implementado | Frenada al perder el objetivo. |
 | Cancelación | Implementado | El jugador recupera el control. |
-| Requisito de módulo | Implementado | `ShipLoadout.hasAutopilot()` o `hasDockingAutopilot()` (`MyGame.java:2250-2253`). |
+| Requisito de módulo | Implementado | `ShipLoadout.hasAutopilot()` o `hasDockingAutopilot()` (`MyGame.java:2275-2279`). |
 | Adquisición del módulo | Implementada | Pestaña `MODULOS` de la estación: compra por 150 CR, primera ranura libre, retirada sin reembolso. |
 
 ## 3. Ruta mínima de lectura
@@ -78,13 +78,13 @@ del bidón).
 ## 9. Problemas conocidos
 
 - `MyGame.pickTarget` exige un módulo de piloto para elegir estación, asteroide
-  o bidón: `AUTOPILOT` **o** `DOCKING_AUTOPILOT` (`MyGame.java:2250-2253`);
+  o bidón: `AUTOPILOT` **o** `DOCKING_AUTOPILOT` (`MyGame.java:2275-2279`);
   sin ninguno, el toque en espacio libre dispara. Se compran en la pestaña
   `MODULOS` de la estación (`23_ship_modules`).
 - **S-165:** el port web tenía `_pickTarget` divergente (nunca activaba el
   modo `MINE`, prefería la roca sin comparar distancias y media el bidón sin
   restar `FuelPickup.RADIUS=12`); hoy es espejo 1:1 de la lógica de Java
-  (`web/js/app/GameApp.js`, `MyGame.java:2249-2295`). Desviación histórica
+  (`web/js/app/GameApp.js`, `MyGame.java:2274-2293`). Desviación histórica
   aprobada aparte: el guiado de atraque web (perfil v²/2a) difiere del
   bang-bang de Java por D-057.
 - El piloto debe frenar (`STOP`) al perder el objetivo y limpiar el acelerador;
@@ -97,15 +97,15 @@ del bidón).
 Movimiento y combustible, nave y módulos, minería, estaciones, HUD.
 
 
-## 11. Propuesta UPD-006 (no implementada)
+## 11. UPD-006 — implementado (COMPLETADO)
 
-`UPD-006` separa dos especialidades, pendiente de aprobación global:
+`UPD-006` (T01–T43, salvo T34 pospuesto) ya está implementado:
 
 - `AUTOPILOT` existente: minería, asteroides, bidones y selección de blancos.
 - `DOCKING_AUTOPILOT` nuevo: aproximación, alineación y acoplamiento en
   estaciones.
-- El estacionamiento manual no requiere módulo y debe seguir siendo funcional.
+- El estacionamiento manual no requiere módulo y sigue siendo funcional.
 - La migración de guardados y la semántica de `MyGame.pickTarget()` se definen en
   `UPD-006-T35`.
 
-Decisión: `D-019`. No se ha modificado el código del piloto automático.
+Decisión: `D-019`. El código del piloto automático refleja lo anterior.
