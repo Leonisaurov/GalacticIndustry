@@ -137,6 +137,10 @@ function makeStorage() {
 function makeEnv(tracker, options) {
   options = options || {};
   const elements = {};
+  // Captura de descargas (UPD-001-T04): simula Blob + <a download> y permite
+  // resolver querySelectorAll("#prop-* input:checked") con ids inyectados.
+  const downloadCaptures = [];
+  let lastBlobText = null;
   const idRe = /id="([^"]+)"/g;
   let m;
   while ((m = idRe.exec(HTML)) !== null) {
@@ -156,12 +160,34 @@ function makeEnv(tracker, options) {
     body: new Element("body"),
     __listeners: {},
     getElementById: function (id) { return elements[id] || null; },
-    createElement: function (tag) { return new Element(tag); },
+    createElement: function (tag) {
+      const el = new Element(tag);
+      if (options.downloadCapture) {
+        el.click = function () {
+          if (String(el.tagName) === "A") {
+            downloadCaptures.push({ filename: el.download || "", text: lastBlobText || "" });
+          }
+        };
+      }
+      return el;
+    },
     querySelector: function (selector) {
       if (selector && selector.charAt(0) === "#") return elements[selector.slice(1)] || null;
       return null;
     },
-    querySelectorAll: function () { return []; },
+    querySelectorAll: function (selector) {
+      const rule = options.downloadCapture && typeof selector === "string"
+        ? /#([a-z-]+) input:checked/.exec(selector) : null;
+      if (rule && options.downloadCapture.checkedInputs && options.downloadCapture.checkedInputs[rule[1]]) {
+        return options.downloadCapture.checkedInputs[rule[1]].map(function (v) {
+          return { value: v, type: "checkbox", checked: true };
+        });
+      }
+      if (options.downloadCapture && typeof selector === "string" && selector === "#prop-related") {
+        return [];
+      }
+      return [];
+    },
     addEventListener: function (type, fn) { (this.__listeners[type] = this.__listeners[type] || []).push(fn); },
     execCommand: function () { return false; }
   };
@@ -198,7 +224,9 @@ function makeEnv(tracker, options) {
     setInterval: setInterval,
     clearInterval: clearInterval,
     URL: { createObjectURL: function () { return "blob:test"; }, revokeObjectURL: function () {} },
-    Blob: function Blob() {},
+    Blob: options.downloadCapture
+      ? function (parts) { lastBlobText = (parts || []).join(""); return { parts: parts }; }
+      : function Blob() {},
     fetch: options.fetch || function () { throw new Error("fetch no debe usarse con file://"); },
     JSON: JSON,
     Math: Math,
@@ -214,7 +242,7 @@ function makeEnv(tracker, options) {
   };
   vm.createContext(context);
   vm.runInContext(JS, context, { filename: "dashboard.js" });
-  return { context: context, document: document, window: window, elements: elements };
+  return { context: context, document: document, window: window, elements: elements, downloadCaptures: downloadCaptures };
 }
 
 function clone(value) { return JSON.parse(JSON.stringify(value)); }
@@ -593,6 +621,98 @@ check(text(envVivo, "summary-cards").indexOf("80%") !== -1, "el auto-refresco ap
 
 const refinementsEnv = makeEnv(BASE_DATA);
 check(text(refinementsEnv, "version-details").indexOf("Refinamientos del plan") !== -1, "el panel muestra la bitacora de refinamientos");
+
+// 5. Generador de propuestas y expediente de revisión (UPD-001-T04).
+// Cubre los 5 criterios del tracker: campos registrados, .md/.txt/bloque JSON,
+// expediente con las 6 clases de elemento, once secciones terminando en
+// OBSERVACIONES DEL USUARIO y datos ausentes marcados como no documentados.
+const sysId = (((BASE_DATA.reviewCatalog || {}).systems || [])[0] || {}).id;
+const featId = (((BASE_DATA.reviewCatalog || {}).features || [])[0] || {}).id;
+const stageId = (BASE_DATA.stages[0] || {}).id;
+const genEnv = makeEnv(BASE_DATA, {
+  downloadCapture: {
+    checkedInputs: {
+      "prop-systems": sysId ? [sysId] : [],
+      "prop-features": featId ? [featId] : []
+    }
+  }
+});
+function fireReviewChange(env, type, id, checked) {
+  (env.document.__listeners.change || []).forEach(function (fn) {
+    fn({
+      target: {
+        tagName: "INPUT",
+        type: "checkbox",
+        checked: checked,
+        getAttribute: function (name) {
+          return name === "data-review-type" ? type : name === "data-review-id" ? id : null;
+        }
+      },
+      preventDefault: function () {}
+    });
+  });
+}
+function setField(env, id, value) {
+  const el = env.document.getElementById(id);
+  if (el) el.value = value;
+}
+function lastCapture(env) { return env.downloadCaptures[env.downloadCaptures.length - 1]; }
+
+// A. Propuesta .md con todos los campos.
+setField(genEnv, "prop-name", "Mejora de prueba S-166");
+setField(genEnv, "prop-description", "Descripción de prueba del generador de propuestas.");
+setField(genEnv, "prop-motivation", "Motivo de prueba para la cobertura del generador.");
+setField(genEnv, "prop-observations", "Observaciones de prueba (datos).");
+setField(genEnv, "prop-related", "T-001");
+setField(genEnv, "prop-type", "MEJORA");
+setField(genEnv, "prop-priority", "P2");
+clickElement(genEnv, "proposal-md");
+const propMd = lastCapture(genEnv);
+check(!!propMd, "el generador produce una descarga de propuesta .md");
+check(/^UPD-\d+-propuesta\.md$/.test(propMd && propMd.filename), "el nombre de archivo propuesta es ID-propuesta.md (" + (propMd && propMd.filename) + ")");
+const checkNames = [
+  ["nombre", "Mejora de prueba S-166"],
+  ["descripción", "Descripción de prueba del generador de propuestas."],
+  ["motivo", "Motivo de prueba para la cobertura del generador."],
+  ["tipo de cambio", "Mejora"],
+  ["prioridad", "Prioridad: P2"],
+  ["observaciones", "Observaciones de prueba (datos)."]
+];
+checkNames.forEach(function (pair) {
+  check(propMd.text.indexOf(pair[1]) !== -1, "la propuesta registra el campo " + pair[0]);
+});
+check(propMd.text.indexOf(sysId || "") !== -1, "la propuesta registra el sistema afectado");
+check(propMd.text.indexOf("Funcionalidades relacionadas") !== -1 && propMd.text.indexOf(featId || "") !== -1, "la propuesta registra la funcionalidad afectada");
+check(propMd.text.indexOf("```json") !== -1 && propMd.text.indexOf("\"status\": \"PROPUESTA\"") !== -1, "la propuesta incluye el bloque JSON para el tracker");
+
+// B. Propuesta .txt: mismo contenido con JSON sin cercas.
+clickElement(genEnv, "proposal-txt");
+const propTxt = lastCapture(genEnv);
+check(/\.txt$/.test(propTxt.filename), "el generador produce también .txt");
+check(propTxt.text.indexOf("```") === -1 && propTxt.text.indexOf("\"status\": \"PROPUESTA\"") !== -1, "el .txt lleva el bloque JSON sin cercas markdown");
+check(propTxt.text.indexOf("Pendiente de contrastar con el código real") !== -1, "los datos ausentes se marcan como no documentados y no se inventan");
+
+// C. Expediente de revisión: las seis clases de elemento.
+fireReviewChange(genEnv, "updates", "UPD-001", true);
+fireReviewChange(genEnv, "updateTasks", "UPD-001-T04", true);
+if (stageId) fireReviewChange(genEnv, "stages", stageId, true);
+fireReviewChange(genEnv, "tasks", "T-001", true);
+if (sysId) fireReviewChange(genEnv, "systems", sysId, true);
+if (featId) fireReviewChange(genEnv, "features", featId, true);
+clickElement(genEnv, "review-md");
+const revMd = lastCapture(genEnv);
+check(/expediente-revision-.*\.md$/.test(revMd.filename), "el expediente se descarga como expediente-revision-<fecha>.md");
+check(revMd.text.indexOf("UPD-001") !== -1 && revMd.text.indexOf("UPD-001-T04") !== -1, "el expediente incluye actualización y tarea de actualización seleccionadas");
+check(stageId === undefined || revMd.text.indexOf(stageId) !== -1, "el expediente incluye la etapa seleccionada");
+check(revMd.text.indexOf("T-001") !== -1, "el expediente incluye la tarea del plan base seleccionada");
+check(revMd.text.indexOf(sysId || "") !== -1 && revMd.text.indexOf(featId || "") !== -1, "el expediente incluye sistema y funcionalidad seleccionados");
+const allSections = ["1. Identificación", "2. Funcionamiento previsto", "3. Estado de implementación",
+  "4. Resumen de lo implementado realmente", "5. Archivos y clases modificados",
+  "6. Pruebas realizadas y resultados", "7. Criterios de aceptación", "8. Problemas conocidos",
+  "9. Limitaciones", "10. Dependencias", "11. Decisiones de diseño relacionadas"];
+check(allSections.every(function (s) { return revMd.text.indexOf(s) !== -1; }), "cada elemento del expediente lleva las once secciones");
+check(revMd.text.trim().indexOf("OBSERVACIONES DEL USUARIO") !== -1, "el expediente termina en OBSERVACIONES DEL USUARIO");
+check(revMd.text.indexOf("No hay") !== -1 || revMd.text.indexOf("No documentado en el tracker.") !== -1, "los campos ausentes del expediente se marcan, nunca se inventan");
 
 if (failures) {
   console.error("\n" + failures + " comprobaciones fallaron.");
