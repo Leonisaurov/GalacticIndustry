@@ -77,6 +77,11 @@ function fail(message) {
       app.onForeground();
     }
   });
+  // S-167: navegadores que no emiten visibilitychange al cerrar/recargar la
+  // pestaña (Safari iOS). Se llama en ambos: onBackground es idempotente y
+  // barato si ya guardó.
+  window.addEventListener("pagehide", () => app.onBackground());
+  window.addEventListener("beforeunload", () => app.onBackground());
 
   fullscreenBtn?.addEventListener("click", async () => {
     await toggleFullscreen(document);
@@ -156,7 +161,9 @@ function fail(message) {
     if (dead) return; // error fatal ya reportado: no volver a renderizar
     requestAnimationFrame(frame);
     Gdx.tick(t);
-    const dt = Math.min(0.1, Gdx.graphics.getDeltaTime());
+    // Clamp 1/30 = paridad con MyGame.java:1392 (antes 0.1: al volver de
+    // ocultar la pestaña simulaba 100 ms, 3× el tope del APK, S-167).
+    const dt = Math.min(1 / 30, Gdx.graphics.getDeltaTime());
     try {
       app.renderFrame(dt);
     } catch (e) {

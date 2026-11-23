@@ -259,6 +259,22 @@ export function validate(text) {
   return parse(text) != null;
 }
 
+// Claves de chunk (long de Java) como enteros seguros de JS: en juego normal
+// |key| < 2^53 siempre (cx,cy acotados); una clave fuera del rango exacto solo
+// llega de un JSON manipulado a mano y se rechaza (S-167).
+function chunkKey(k) {
+  const n = typeof k === "number" ? k : Number(String(k).trim());
+  if (!Number.isSafeInteger(n)) return null;
+  return BigInt(n);
+}
+
+// Número de campo de asteroide: finito exigido (Java rechazaría el string con
+// NumberFormatException → save INVALID; un NaN aquí daría rocas inmatables).
+function rockNumber(v, fallback) {
+  const n = Math.trunc(Number(v ?? fallback));
+  return Number.isFinite(n) ? n : null;
+}
+
 export function decode(text, session) {
   const d = parse(text);
   return d != null && apply(d, session);
@@ -273,6 +289,16 @@ function parse(text) {
     return null;
   }
   if (!root || typeof root !== "object") return null;
+  try {
+    return parseCore(root);
+  } catch (e) {
+    // Paridad con Java (SaveCodec.catch RuntimeException → INVALID): un JSON
+    // sintácticamente válido pero numéricamente hostil se rechaza, no lanza (S-167).
+    return null;
+  }
+}
+
+function parseCore(root) {
   const version = Number(root.version ?? 0);
   if (!(version >= 2 && version <= VERSION)) return null;
   const profile = root.profile, pilot = root.pilot, ship = root.ship, sector = root.sector, lifeSupport = root.lifeSupport;
@@ -282,9 +308,12 @@ function parse(text) {
   d.playerId = String(profile.playerId ?? PlayerProfile.DEFAULT_PLAYER_ID);
   d.profileId = String(profile.characterId ?? profile.id ?? PlayerProfile.DEFAULT_ID);
   d.profileName = String(profile.name ?? PlayerProfile.DEFAULT_NAME);
-  d.coins = Math.trunc(Number(profile.coins ?? 0)) || 0;
-  d.refills = Math.trunc(Number(profile.refills ?? 0)) || 0;
-  d.debt = Math.trunc(Number(profile.debt ?? 0)) || 0;
+  // Rango [0, 2^31-1]: Java satura el entero al cargar (d2i) y luego clampa a
+  // >=0 (Upgrades); la web guardaba hasta 2^53 (S-167).
+  const INT32_MAX = 2147483647;
+  d.coins = clamp(Math.trunc(Number(profile.coins ?? 0)) || 0, 0, INT32_MAX);
+  d.refills = clamp(Math.trunc(Number(profile.refills ?? 0)) || 0, 0, INT32_MAX);
+  d.debt = clamp(Math.trunc(Number(profile.debt ?? 0)) || 0, 0, INT32_MAX);
   d.hasShip = profile.hasShip !== false; // missing → true (v2)
   d.starterBudgetGranted = profile.starterBudgetGranted !== false;
   d.starterBudget = Math.trunc(Number(profile.starterBudget ?? 0)) || 0;
@@ -410,20 +439,32 @@ function parse(text) {
   }
 
   if (!Array.isArray(sector.chunks)) return null;
-  d.chunks = sector.chunks.map((k) => BigInt(Math.trunc(Number(k))));
+  d.chunks = [];
+  for (const k of sector.chunks) {
+    const key = chunkKey(k);
+    if (key == null) return null;
+    d.chunks.push(key);
+  }
 
   if (!Array.isArray(sector.asteroids)) return null;
   d.asteroids = [];
   for (const rock of sector.asteroids) {
     if (!rock) return null;
+    const ax = rockNumber(rock.x, 0), ay = rockNumber(rock.y, 0),
+      avx = rockNumber(rock.vx, 0), avy = rockNumber(rock.vy, 0),
+      ahp = rockNumber(rock.hp, 1), ares = rockNumber(rock.reserve, -1),
+      amax = rockNumber(rock.maxReserve ?? rock.reserve, -1),
+      asize = rockNumber(rock.size, 0);
+    if (ax == null || ay == null || avx == null || avy == null || ahp == null
+        || ares == null || amax == null || asize == null) return null;
     d.asteroids.push({
-      x: Number(rock.x ?? 0), y: Number(rock.y ?? 0),
-      vx: Number(rock.vx ?? 0), vy: Number(rock.vy ?? 0),
-      size: clampSize(Math.trunc(Number(rock.size ?? 0))),
-      hp: Math.trunc(Number(rock.hp ?? 1)),
+      x: ax, y: ay,
+      vx: avx, vy: avy,
+      size: clampSize(asize),
+      hp: ahp,
       type: AsteroidType.byName(rock.type ?? "C"),
-      reserve: Math.trunc(Number(rock.reserve ?? -1)),
-      maxReserve: Math.trunc(Number(rock.maxReserve ?? rock.reserve ?? -1)),
+      reserve: ares,
+      maxReserve: amax,
     });
   }
 
@@ -602,20 +643,37 @@ function parse(text) {
       if (!sp || typeof sp.id !== "string" || sp.id === "") continue;
       const snap = new SectorRuntime.Snapshot(sp.id);
       if (Array.isArray(sp.chunks)) {
-        for (const k of sp.chunks) snap.chunks.push(BigInt(Math.trunc(Number(k))));
+        for (const k of sp.chunks) {
+          const key = chunkKey(k);
+          if (key == null) return null;
+          snap.chunks.push(key);
+        }
       }
       if (Array.isArray(sp.asteroids)) {
         for (const rock of sp.asteroids) {
           if (!rock) continue;
+          const ax = rockNumber(rock.x, 0), ay = rockNumber(rock.y, 0),
+            avx = rockNumber(rock.vx, 0), avy = rockNumber(rock.vy, 0),
+            ahp = rockNumber(rock.hp, 1), ares = rockNumber(rock.reserve, -1),
+            amax = rockNumber(rock.maxReserve ?? rock.reserve, -1),
+            asize = rockNumber(rock.size, 0);
+          if (ax == null || ay == null || avx == null || avy == null || ahp == null
+              || ares == null || amax == null || asize == null) return null;
+          let seed;
+          try {
+            seed = BigInt(String(rock.seed ?? "1").trim());
+          } catch (e) {
+            return null;
+          }
           const a = new SectorRuntime.Rock();
-          a.x = Number(rock.x ?? 0); a.y = Number(rock.y ?? 0);
-          a.vx = Number(rock.vx ?? 0); a.vy = Number(rock.vy ?? 0);
-          a.size = clampSize(Math.trunc(Number(rock.size ?? 0)));
-          a.hp = Math.trunc(Number(rock.hp ?? 1));
+          a.x = ax; a.y = ay;
+          a.vx = avx; a.vy = avy;
+          a.size = clampSize(asize);
+          a.hp = ahp;
           a.type = AsteroidType.byName(rock.type ?? "C");
-          a.reserve = Math.trunc(Number(rock.reserve ?? -1));
-          a.maxReserve = Math.trunc(Number(rock.maxReserve ?? rock.reserve ?? -1));
-          a.seed = BigInt(String(rock.seed ?? "1"));
+          a.reserve = ares;
+          a.maxReserve = amax;
+          a.seed = seed;
           snap.asteroids.push(a);
         }
       }

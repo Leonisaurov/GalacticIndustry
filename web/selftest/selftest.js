@@ -813,8 +813,13 @@ check("un guardado sin mercado usa los valores por defecto",
 {
   const fs = await import("node:fs");
   const path = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  // Raíz relativa al propio selftest (web/selftest/../js), independiente del CWD
+  // (S-167: antes path.resolve("web/js") fallaba si se lanzaba desde web/).
+  var SOURCE_ROOT = path.dirname(fileURLToPath(import.meta.url))
+    + "/../js";
   var sourceHas = function (token) {
-    const root = path.resolve("web/js");
+    const root = SOURCE_ROOT;
     const stack = [root];
     while (stack.length) {
       const dir = stack.pop();

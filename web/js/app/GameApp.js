@@ -97,6 +97,9 @@ const MIN_H = 800;
  *  APK solo guarda en transiciones, pero el navegador/WebView puede morir
  *  sin evento. saveRun() medido en ~1.2 ms: imperceptible. */
 const AUTOSAVE_INTERVAL = 45;
+// S-167: cap de la importación D-050 (un JSON de cientos de MB puede congelar
+// la pestaña en JSON.parse). Los guardados reales rondan cientos de KB.
+const MAX_IMPORT_CHARS = 8 * 1024 * 1024;
 
 const smoothstep = (t) => t * t * (3 - 2 * t);
 const lerpAngle = (from, to, alpha) => {
@@ -163,6 +166,7 @@ export class GameApp {
     this.overlay = new OverlayRenderer(this, this.ui, this.batch, this.shapes, this.art);
     this.intro = new IntroSequence();
     this.gameInput = new GameInput(debug);
+    this.controlsScratch = new Controls();
     this.rescue = new RescueService();
 
     this.world.immortal = false;
@@ -802,7 +806,10 @@ export class GameApp {
    * Devuelve true solo si el JSON era un guardado válido y se aplicó.
    */
   importSaveText(text) {
-    if (typeof text !== "string" || !validate(text)) {
+    // S-167: un JSON arbitrario enorme puede congelar la pestaña en JSON.parse
+    // (los guardados reales rondan cientos de KB); cap generoso y rechazo limpio.
+    if (typeof text !== "string" || text.length > MAX_IMPORT_CHARS
+        || !validate(text)) {
       this.logEvent("{\"event\":\"save_import\",\"status\":\"INVALID\"}");
       return false;
     }
@@ -1199,7 +1206,8 @@ export class GameApp {
       (i) => this._worldPoint(i),
       (p) => this._pickTarget(p));
 
-    const controls = new Controls();
+    const controls = this.controlsScratch;
+    controls.reset();
     controls.turn = (keys.turnLeft ? 1 : 0) - (keys.turnRight ? 1 : 0);
     controls.aiming = this.gameInput.joyAiming;
     controls.aimDeg = this.gameInput.joyAimDeg;

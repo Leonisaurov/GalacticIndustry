@@ -109,10 +109,18 @@ public class MyGame implements ApplicationListener {
     private float recoveryTimer;
     private int characterSerial;
     private final Vector2 touch = new Vector2();
+    /** Scratch de entrada reutilizado por fotograma (S-167: sin alloc por frame). */
+    private final Controls inputScratch = new Controls();
 
     private int state = MENU;
     /** Botón Atrás de Android: se atiende en el hilo de render. */
     private volatile boolean backRequested;
+    /** Salida confirmada: el primer Atrás en MENU arma, el segundo sale (S-167). */
+    boolean exitArmed;
+    private float exitArmTimer;
+    /** Autosave periódico en juego (S-167, paridad con web D-059: 45 s). */
+    private float autosaveTimer;
+    private static final float AUTOSAVE_INTERVAL = 45f;
     float time;
     float u = 1f;
     /** Tiempo de la secuencia de explosión antes del diálogo de fin de partida. */
@@ -1407,6 +1415,13 @@ public class MyGame implements ApplicationListener {
         if (back) {
             handleBack();
         }
+        if (exitArmed) {
+            // El aviso de salida caduca (S-167): un solo Atrás erróneo no cierra.
+            exitArmTimer += dt;
+            if (exitArmTimer > 2.5f) {
+                exitArmed = false;
+            }
+        }
 
         switch (state) {
             case PLAYING: updatePlaying(dt); break;
@@ -2038,8 +2053,8 @@ public class MyGame implements ApplicationListener {
                         rescue.paid(), rescue.lost(), rescue.fullPayment(),
                         upgrades.coins()));
             }
-            Controls idle = new Controls();
-            session.update(dt, idle);
+            inputScratch.reset();
+            session.update(dt, inputScratch);
             throttle = 0f;
             thrustLevel = 0f;
             if (world.isOver()) {
@@ -2097,14 +2112,24 @@ public class MyGame implements ApplicationListener {
         worldCam.update();
         boolean freeTap = handleTaps();
 
-        Controls c = new Controls();
-        c.turn = (Gdx.input.isKeyPressed(Input.Keys.LEFT) ? 1f : 0f)
+        inputScratch.reset();
+        inputScratch.turn = (Gdx.input.isKeyPressed(Input.Keys.LEFT) ? 1f : 0f)
                 - (Gdx.input.isKeyPressed(Input.Keys.RIGHT) ? 1f : 0f);
-        c.aiming = joyAiming;
-        c.aimDeg = joyAimDeg;
+        inputScratch.aiming = joyAiming;
+        inputScratch.aimDeg = joyAimDeg;
         throttle = Math.max(thrustLevel, keyThrust ? 1f : 0f);
-        c.thrust = throttle;
-        c.fire = keyFire || freeTap;
+        inputScratch.thrust = throttle;
+        inputScratch.fire = keyFire || freeTap;
+        // Autosave periódico en juego (S-167, paridad D-059 web): cada 45 s de
+        // partida viva, fuera del hitStop para no distorsionar la medición.
+        if (runActive && !world.isOver() && world.hitStop <= 0f) {
+            autosaveTimer += dt;
+            if (autosaveTimer >= AUTOSAVE_INTERVAL) {
+                autosaveTimer = 0f;
+                saveRun();
+                logEvent("{\"event\":\"autosave\"}");
+            }
+        }
         float worldDt = dt;
         if (world.hitStop > 0f && !Visuals.reduceMotion) {
             world.hitStop = Math.max(0f, world.hitStop - dt);
@@ -2112,7 +2137,7 @@ public class MyGame implements ApplicationListener {
         } else if (Visuals.reduceMotion) {
             world.hitStop = 0f;
         }
-        session.update(worldDt, c);
+        session.update(worldDt, inputScratch);
         // El piloto de estacionamiento puede completar el acople por sí mismo.
         if (world.ship.docked && state == PLAYING) {
             resetControls();
@@ -2132,7 +2157,7 @@ public class MyGame implements ApplicationListener {
         updateAudio(dt);
         if (world.pilot.active()) {
             // El piloto ha tomado los controles: la barra muestra su empuje.
-            throttle = c.thrust;
+            throttle = inputScratch.thrust;
         } else if (pilotWasActive && sliderPointer < 0 && !keyThrust) {
             // El piloto ha terminado (objetivo destruido/recogido): el acelerador
             // vuelve a 0 para que no siga gastando combustible en la dirección de frenada.
@@ -2414,12 +2439,18 @@ public class MyGame implements ApplicationListener {
 
     /**
      * Navegación con Atrás/Escape. Nunca cierra la app durante una partida:
-     * pausa, vuelve de las pantallas y confirma la salida solo desde el menú.
+     * pausa, vuelve de las pantallas y en el menú exige un segundo Atrás
+     * dentro de 2,5 s (con aviso en pantalla; S-167).
      */
     private void handleBack() {
         switch (state) {
             case MENU:
-                Gdx.app.exit();
+                if (exitArmed) {
+                    Gdx.app.exit();
+                } else {
+                    exitArmed = true;
+                    exitArmTimer = 0f;
+                }
                 break;
             case PLAYING:
                 resetControls();

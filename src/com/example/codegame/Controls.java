@@ -13,4 +13,13 @@ class Controls {
     float thrust;
     /** Disparar en este fotograma. */
     boolean fire;
+
+    /** Cero todo para reutilizar la instancia (S-167: 1 Controls por frame). */
+    void reset() {
+        turn = 0f;
+        aiming = false;
+        aimDeg = 0f;
+        thrust = 0f;
+        fire = false;
+    }
 }

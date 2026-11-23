@@ -37,7 +37,8 @@ export class Gdx {
       getDeltaTime() { return this.deltaTime; },
       _advance(t) {
         if (!this._lastT) this._lastT = t - 1000 / 60;
-        this.deltaTime = Math.min((t - this._lastT) / 1000, 0.1);
+        // Clamp 1/30 = paridad con MyGame.java:1392 (S-167).
+        this.deltaTime = Math.min((t - this._lastT) / 1000, 1 / 30);
         this._lastT = t;
       },
     };

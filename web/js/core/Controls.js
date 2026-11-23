@@ -13,4 +13,13 @@ export class Controls {
     /** Disparar en este fotograma. */
     this.fire = false;
   }
+
+  /** Cero todo para reutilizar la instancia (S-167: 1 Controls por frame). */
+  reset() {
+    this.turn = 0;
+    this.aiming = false;
+    this.aimDeg = 0;
+    this.thrust = 0;
+    this.fire = false;
+  }
 }

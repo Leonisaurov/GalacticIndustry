@@ -120,6 +120,11 @@ final class OverlayRenderer {
         ui.drawTitle("ASTEROIDES", w * 0.5f, h * 0.905f, 2.25f * u);
         ui.textCentered("SIMULADOR DE MINERIA, EXPLORACION Y SUPERVIVENCIA",
                 w * 0.5f, h * 0.862f, 0.76f * u, Visuals.ACCENT);
+        if (game.exitArmed) {
+            // S-167: el primer Atrás en el menú no cierra; avisa y exige otro.
+            ui.textCentered("PULSA ATRAS DE NUEVO PARA SALIR",
+                    w * 0.5f, h * 0.83f, 0.78f * u, Visuals.WARN);
+        }
 
         float rowW = cw - 72f * u;
         float rowX = cx + 36f * u;

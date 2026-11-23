@@ -30,6 +30,9 @@ class OreFragment {
     final int amount;
     final Vector2 pos = new Vector2();
     final Vector2 vel = new Vector2();
+    // Buffers del prisma reutilizados (S-167: sin alloc new float[6] por frame).
+    private final float[] px = new float[6];
+    private final float[] py = new float[6];
     private float life = LIFE;
     private float spin;
     private float rot;
@@ -79,31 +82,29 @@ class OreFragment {
 
         // Cristal: prisma de 6 caras con facetas y arista viva.
         float a0 = rot * MathUtils.degreesToRadians;
-        float[] vx = new float[6];
-        float[] vy = new float[6];
         for (int i = 0; i < 6; i++) {
             float ang = a0 + i * 60f * MathUtils.degreesToRadians;
             float r = size * (i % 2 == 0 ? 1f : 0.62f);
-            vx[i] = pos.x + MathUtils.cos(ang) * r;
-            vy[i] = pos.y + MathUtils.sin(ang) * r;
+            px[i] = pos.x + MathUtils.cos(ang) * r;
+            py[i] = pos.y + MathUtils.sin(ang) * r;
         }
         // Silueta oscura del cristal.
         shapes.setColor(base.r * 0.30f, base.g * 0.30f, base.b * 0.32f, 0.95f * blink);
         for (int i = 0; i < 6; i++) {
             int j = (i + 1) % 6;
-            shapes.triangle(pos.x, pos.y, vx[i], vy[i], vx[j], vy[j]);
+            shapes.triangle(pos.x, pos.y, px[i], py[i], px[j], py[j]);
         }
         // Faceta iluminada (tres caras superiores).
         shapes.setColor(base.r, base.g, base.b, 0.96f * blink);
-        shapes.triangle(pos.x, pos.y, vx[5], vy[5], vx[0], vy[0]);
-        shapes.triangle(pos.x, pos.y, vx[0], vy[0], vx[1], vy[1]);
+        shapes.triangle(pos.x, pos.y, px[5], py[5], px[0], py[0]);
+        shapes.triangle(pos.x, pos.y, px[0], py[0], px[1], py[1]);
         // Faceta en sombra.
         shapes.setColor(base.r * 0.52f, base.g * 0.52f, base.b * 0.55f, 0.96f * blink);
-        shapes.triangle(pos.x, pos.y, vx[2], vy[2], vx[3], vy[3]);
-        shapes.triangle(pos.x, pos.y, vx[3], vy[3], vx[4], vy[4]);
+        shapes.triangle(pos.x, pos.y, px[2], py[2], px[3], py[3]);
+        shapes.triangle(pos.x, pos.y, px[3], py[3], px[4], py[4]);
         // Arista viva superior y nucleo.
         shapes.setColor(1f, 1f, 1f, 0.75f * blink);
-        shapes.rectLine(vx[5], vy[5], vx[0], vy[0], 1.4f);
+        shapes.rectLine(px[5], py[5], px[0], py[0], 1.4f);
         shapes.setColor(1f, 1f, 1f, 0.85f * blink);
         shapes.circle(pos.x, pos.y, size * 0.18f, 8);
     }

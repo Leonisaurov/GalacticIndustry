@@ -28,6 +28,9 @@ export class OreFragment {
     this.life = Math.max(0.01, life);
     this.spin = MathUtils.random(-140, 140);
     this.rot = MathUtils.random(360);
+    // Buffers del prisma reutilizados (S-167: sin alloc new Array(6) por frame).
+    this.px = new Array(6);
+    this.py = new Array(6);
   }
 
   lifeRemaining() { return this.life; }
@@ -54,7 +57,7 @@ export class OreFragment {
     shapes.circle(this.pos.x, this.pos.y + 1.5, size * 1.15, 8);
 
     const a0 = this.rot * MathUtils.degreesToRadians;
-    const vx = new Array(6), vy = new Array(6);
+    const vx = this.px, vy = this.py;
     for (let i = 0; i < 6; i++) {
       const ang = a0 + i * 60 * MathUtils.degreesToRadians;
       const r = size * (i % 2 === 0 ? 1 : 0.62);
