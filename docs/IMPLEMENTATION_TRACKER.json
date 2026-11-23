@@ -4,8 +4,8 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-22T20:18:00-06:00",
-    "lastSessionId": "S-165",
+    "lastUpdated": "2026-11-22T20:30:00-06:00",
+    "lastSessionId": "S-166",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
       "result": "OK",
@@ -588,7 +588,7 @@
         "05_death",
         "16_universe"
       ],
-      "technicalNotes": "Refactor estructural sin cambios de diseño: MyGame pasa de ~2.600 a ~1.460 líneas y delega el dibujo en módulos con estado explícito.",
+      "technicalNotes": "Refactor estructural sin cambios de diseño: MyGame pasa de ~2.600 a ~1.460 líneas y delega el dibujo en módulos con estado explícito. Nota de depuración de referencias (S-166, S-165): 19_melt fue retirado y sustituido por 13_station (venta en estación); las citas de 19_melt en los tests de esta tarea son recibos históricos de su época: no hay tools/tests/19_melt.sh y no debe ejecutarse hoy.",
       "executionLog": [
         {
           "sessionId": "S-037",
@@ -630,7 +630,7 @@
         "python3 tools/sync-dashboard.py --check"
       ],
       "createdAt": "2026-11-08",
-      "updatedAt": "2026-11-08T02:00:00-06:00"
+      "updatedAt": "2026-11-22T20:24:00-06:00"
     },
     {
       "id": "T-101",
@@ -11734,6 +11734,33 @@
       "outcome": "COMPLETADO",
       "notes": "Bug solo del port web (Android ya minaba via MyGame.pickTarget:2292). Cambio de codigo web necesario y verificado con 10 aserciones de paridad; el flow del test compra nave, aborda e instala AUTOPILOTO en ranura libre (la de serie trae docking/tools). Propuestas abiertas al usuario via S-165: cerrar UPD-015-T39 (PWA vs D-055), purgar 19_melt, aserciones del generador del panel. Sin cambios Java, sin build Android, sin dispositivo. Sin publicacion ni push (D-051).",
       "document": "docs/sessions/S-165.md"
+    },
+    {
+      "id": "S-166",
+      "date": "2026-11-22T20:20:25-06:00",
+      "agent": "mistral-vibe",
+      "title": "S-166: cierre PWA (T-39 por D-055), 19_melt y aserciones del generador del panel",
+      "summary": "Cierre de las tres propuestas de S-165 con aprobacion explicita del usuario. (1) UPD-015-T39 (PWA/offline) pasa a POSPUESTO con countsForProgress=false: el COMPLETADO era falso verde desde D-055/S-125 (la PWA se retiro); la puerta queda abierta segun peticion del usuario - se conservan web/sw.js (kill-switch) y web/test/pwa_offline_cdp.mjs (verificador offline), y la via de retorno (manifest + cache-first vN+1 + test CDP al runner) queda documentada en technicalNotes y executionLog. (2) 19_melt: definido como recibos historicos (el test se retiro en T-405); T-007 lleva nota de que no debe ejecutarse hoy, sin reescribir historia. (3) Generador de propuestas/expediente (UPD-001-T04) cubierto con 28 aserciones nuevas en tools/tests/dashboard_versions_test.js via captura de descargas. Hueco SIN CUBRIR: 23 -> 18 (de los cuales los restantes son acuerdos con humano).",
+      "tasks": [],
+      "files": [
+        "tools/tests/dashboard_versions_test.js",
+        "docs/IMPLEMENTATION_TRACKER.json",
+        "docs/systems/continuity.md",
+        "docs/STATUS.md",
+        "docs/dashboard/data.json",
+        "docs/dashboard/index.html",
+        "docs/sessions/S-166.md"
+      ],
+      "tests": [
+        "node tools/tests/dashboard_versions_test.js -> 28 aserciones nuevas, OK: panel por versiones verificado",
+        "tcr -c 3 -m 2G tools/run-tests.sh --tools -> OK runner: grupo --tools superado",
+        "cd web && tcr node test/run_tests.mjs -> 33 suites ok, 0 fallidas",
+        "python3 tools/sync-dashboard.py -> OK: tracker valido y sincronizado (UPD-015 sin error de cascada)",
+        "python3 tools/continuity.py doctor -> Tracker OK · Derivados OK"
+      ],
+      "outcome": "COMPLETADO",
+      "notes": "Aprobacion textual del usuario tras S-165: 'Adelante con todas, solo que PWA si abra en el futuro'. La PWA se deja POSPUESTO (no borrado) conservando via de retorno; los recibos historicos de 19_melt se anotan, no se reescriben. Restan solo criterios de verificacion humana no automatizables catalogados en S-165. Sin build Android ni dispositivo. Sin publicacion ni push (D-051).",
+      "document": "docs/sessions/S-166.md"
     }
   ],
   "issues": [
@@ -21937,7 +21964,7 @@
       "changeType": "CARACTERISTICA",
       "priority": "P1",
       "createdAt": "2026-11-11T19:37:45-06:00",
-      "updatedAt": "2026-11-19T00:39:03-06:00",
+      "updatedAt": "2026-11-22T20:24:00-06:00",
       "description": "Port fiel 1:1 del juego a HTML/JS/CSS con Canvas 2D y ES modules sobre hosting estatico (surge.sh, D-051); portrait-only con opcion de pantalla completa (D-054); SelfTest portado a node y paridad visual sistematica (D-048); el web es la plataforma de refinamiento prioritaria y Android queda para despues del cierre (D-049); PWA/offline como mejora final (D-052, G12); icono propio en lugar de android.jpg (D-053, T38). Nace pendiente: no se implementa hasta que el usuario confirme el plan final.",
       "motivation": "La version Android es completa pero ata el juego al telefono. Una version web lo abre a cualquier navegador y permite probarlo con un enlace.",
       "affectedSystems": [
@@ -25073,8 +25100,8 @@
           "description": "Al final del port (D-052): manifest.webmanifest (portrait forzado, nombre, iconos), service worker con cache-first versionada de todos los ficheros estaticos, instalable y jugable offline tras la primera carga; surge.sh sigue siendo el hosting objetivo.",
           "category": "implementation",
           "priority": "P2",
-          "status": "COMPLETADO",
-          "countsForProgress": true,
+          "status": "POSPUESTO",
+          "countsForProgress": false,
           "dependencies": [
             "UPD-015-T36"
           ],
@@ -25083,10 +25110,10 @@
             "D-052"
           ],
           "files": [
-            "web/manifest.webmanifest",
             "web/sw.js",
             "web/index.html",
-            "web/test/pwa_offline_cdp.mjs"
+            "web/test/pwa_offline_cdp.mjs",
+            "web/test/viewport_test.js"
           ],
           "contextFiles": [
             "web/index.html",
@@ -25096,7 +25123,6 @@
             "docs/updates/UPD-015.md"
           ],
           "artifacts": [
-            "web/manifest.webmanifest",
             "web/sw.js",
             "web/test/pwa_offline_cdp.mjs"
           ],
@@ -25109,7 +25135,7 @@
             "Recarga sin red OK",
             "Lighthouse: installable"
           ],
-          "technicalNotes": "Cache-first con version de cache; sin dependencias; se ejecuta tras T36 y antes de T37.",
+          "technicalNotes": "La PWA se implemento en S-120 (manifest + sw cache-first, verificado offline por CDP) y se retiro en la estabilizacion por D-055 (S-125): today web/sw.js es un kill-switch que desinstala cualquier SW viejo y purga sus caches, y web/test/viewport_test.js aserctia la ausencia de manifest/serviceWorker. El estado COMPLETADO previo era un falso verde desde D-055 (detectado en S-165). S-166, con aprobacion explicita del usuario, lo deja POSPUESTO: la PWA puede volver en el futuro; via de retorno documentada: reintroducir manifest.webmanifest + registro cache-first (vN+1) y reenganchar web/test/pwa_offline_cdp.mjs (conservado intacto) al runner.",
           "executionLog": [
             {
               "sessionId": "S-120",
@@ -25124,6 +25150,13 @@
               "agent": "OpenCode / inkling-2-small-free",
               "status": "COMPLETADO",
               "summary": "PWA y offline: manifest.webmanifest (portrait forzado, nombre, iconos T38 maskable), sw.js cache-first versionada (asteroides-web-v1) con 146 estáticos precacheados, verificado por CDP sobre WebSocket nativo (sin dependencias): SW registrado (1), página recargada con red emulada offline (ERR_NETWORK/offline) y el juego arranca desde caché (título y canvas intactos). Sin despliegue (D-051: autorización explícita)."
+            },
+            {
+              "sessionId": "S-166",
+              "date": "2026-11-22T20:24:00-06:00",
+              "agent": "mistral-vibe",
+              "status": "POSPUESTO",
+              "summary": "Falso verde REPORTADO en S-165 y cerrado aqui con aprobacion explicita del usuario (cita tras S-165: 'Adelante con todas, solo que PWA si abra en el futuro'). La PWA se retiro en S-125 (D-055) y este criterio no representa el producto actual; sin una PWA activa, 'instalable y sin red' no puede demostrarse. Se conserva web/sw.js (kill-switch) y web/test/pwa_offline_cdp.mjs (verificador offline) para la futura reactivacion."
             }
           ],
           "evidence": [
@@ -25132,7 +25165,7 @@
             "147 archivos precacheados, 146 únicos; todos los estaticos devuelven 200"
           ],
           "createdAt": "2026-11-11T19:44:44-06:00",
-          "updatedAt": "2026-11-12T00:18:35-06:00",
+          "updatedAt": "2026-11-22T20:24:00-06:00",
           "assignedSessionId": "S-120",
           "assignedAt": "2026-11-12T00:12:14-06:00"
         },

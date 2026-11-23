@@ -120,7 +120,11 @@ cifras completas y sesiones abiertas).
 - `dashboard_versions_test.js` / `.py`: renderizado en DOM mínimo de Node;
   selector, línea de tiempo, modos, contenido por versión, progreso aislado,
   ausencia de etapas inventadas, pendientes globales, propuesta pendiente y
-  consumo de `derived-data` con respaldo local.
+  consumo de `derived-data` con respaldo local. Desde S-166 también el
+  generador de propuestas y el expediente de revisión (UPD-001-T04):
+  descargas .md/.txt capturadas vía Blob/`<a download>` simulados, campos
+  registrados, bloque JSON del tracker, once secciones del expediente y
+  datos ausentes marcados (nunca inventados).
 - `tools/run-tests.sh --tools`: ejecuta `--check`, `check-docs.py`,
   `continuity_test.py`, las pruebas del panel y `check_docs_test.py` sin
   dispositivo Android ni build. No forma parte de `--all`.

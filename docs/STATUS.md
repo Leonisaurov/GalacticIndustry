@@ -6,8 +6,8 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-22T20:18:00-06:00 |
-| Última sesión registrada | S-165 |
+| Última actualización | 2026-11-22T20:30:00-06:00 |
+| Última sesión registrada | S-166 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
 | Próxima tarea disponible | Ninguna |
@@ -20,12 +20,12 @@
 | Tareas base bloqueadas | 0 |
 | Tareas base pospuestas | 2 |
 | Tareas base que requieren decisión | 0 |
-| Tareas de actualización completadas | 155/155 |
+| Tareas de actualización completadas | 154/154 |
 | Tareas de actualización pendientes | 0 |
 | Actualizaciones pendientes de aprobación | 0 (ninguna) |
 | Decisiones pendientes | 0 (ninguna) |
 | Versión inicial | v0.1 — Implementación inicial |
-| Actualización actual | `UPD-015` — Port del juego a HTML, JS y CSS (web/) — plan único (COMPLETADA, 41/41) |
+| Actualización actual | `UPD-015` — Port del juego a HTML, JS y CSS (web/) — plan único (COMPLETADA, 40/40) |
 
 ## Sesiones activas
 
@@ -47,13 +47,13 @@
 - `UPD-012` · v0.13 · Homogeneizacion del harness y estado operativo unico · COMPLETADA · 1/1 (100 %)
 - `UPD-013` · v0.14 · Salud, trazabilidad y acabado del harness · COMPLETADA · 6/6 (100 %)
 - `UPD-014` · v0.15 · Aprobacion final y politicas especializadas · COMPLETADA · 11/11 (100 %)
-- `UPD-015` · v0.16 · Port del juego a HTML, JS y CSS (web/) — plan único · COMPLETADA · 41/41 (100 %)
+- `UPD-015` · v0.16 · Port del juego a HTML, JS y CSS (web/) — plan único · COMPLETADA · 40/40 (100 %)
 
 ## Últimas sesiones
 
+- `S-166` · 2026-11-22T20:20:25-06:00 · S-166: cierre PWA (T-39 por D-055), 19_melt y aserciones del generador del panel · [registro](sessions/S-166.md)
 - `S-165` · 2026-11-22T20:08:16-06:00 · Profundidad 12: cobertura real de criterios COMPLETADO y paridad de reglas Java/web · [registro](sessions/S-165.md)
 - `S-164` · 2026-11-22T19:34:30-06:00 · Profundidad 11: auditoria de persistencia dormida y contraste de fichas · [registro](sessions/S-164.md)
-- `S-163` · 2026-11-22T16:11:36-06:00 · Profundidad 10: auditoria desde cero del codigo Java, paridad y calidad · [registro](sessions/S-163.md)
 
 ## Referencias
 
