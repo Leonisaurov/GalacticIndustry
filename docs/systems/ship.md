@@ -69,8 +69,9 @@ T-103 (loadout), T-301…T-306 (carga y masa), T-1101 (clases), T-1109 (módulos
 
 - El módulo `autopilot` se exige para seleccionar blancos (`MyGame.pickTarget`),
   no para volar manualmente.
-- Hay 4 ranuras para 5 módulos; el jugador debe elegir. Retirar un módulo no
-  reembolsa créditos.
+- Hay 4 ranuras para los 7 módulos del catálogo (`ShipModuleDef`: AUTOPILOT,
+  MINING, RADAR, PROPULSION, TOOLS, NAVIGATION y DOCKING_AUTOPILOT); el jugador
+  debe elegir. Retirar un módulo no reembolsa créditos.
 - La capacidad se mide en masa; cambiar a unidades exigiría revisar comercio,
   minería y balance.
 - No hay editor visual completo de nave.

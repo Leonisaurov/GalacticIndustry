@@ -23,7 +23,7 @@ hay streaming ni audio online. El jugador puede silenciar sonido y música.
 | Efectos | Implementado | Disparo, impacto, explosión, recogida, etc. |
 | Motor | Implementado | Bucle ligado al empuje. |
 | Música | Implementado | Pistas locales y cambios de ambiente. |
-| Ambientes | Implementado | Exploración, tensión, estación. |
+| Ambientes | Parcial | Exploración y tensión (mezcla dinámica por peligro: casco < 40 %, O2 bajo, rescate). Ambiente de estación: **no implementado** — la música no cambia al acoplar (Auditado en S-164: `AudioService.java:115-150`, `MyGame.java:2712-2716`). |
 | Silencio | Implementado | Opciones de sonido y música. |
 | Audio online | No implementado | Sin red. |
 | Recursos en jars | Prohibido | Deben vivir en `assets/`. |

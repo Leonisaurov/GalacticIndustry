@@ -69,6 +69,12 @@ T-502 (acoplamiento y aproximación).
 - El piloto automático debe limpiar el acelerador y frenar (`STOP`) al perder el
   objetivo; si se cambia, revisar `04_autopilot`.
 - El consumo exacto depende de mejoras y masa; no duplicar fórmulas en documentos.
+- La prefs `refills` de `Upgrades` (contador de repostajes, escrito por
+  `StationScreen` al repostar y persistido en SaveCodec) es un **contador
+  contable sin mecánica**: su única consumidora histórica era `refillCost()`
+  con precio duplicado (`REFILL_BASE << refillCount`), sustituido en T-304 por
+  el coste lineal por unidad. No usar nunca Python para replicar su aritmética
+  si vuelve a consumirse (truncado de `%` distinto: Java/JS hacia cero).
 
 ## 9. Dependencias
 

@@ -203,16 +203,19 @@ adb shell am start -n com.example.codegame/.MainActivity --ez wing_test true
 
 `MyGame` emite por logcat con el tag `AsteroidsTelemetry`:
 
-- `{"event":"state","state":"MENU|PLAYING|PAUSED|SHOP|OVER|DYING"}` en cada
-  cambio de estado.
-- `{"event":"status",...}` cada 0,4 s con fps, monedas, banco, puntos, oleada,
-  casco (`hull`/`maxHull`), integridad de las partes (`parts`), combustible,
-  acelerador, velocidad, asteroides, bidones, misiles, `ignoredHits`, posición,
-  tamaño de pantalla, modo del piloto (`NONE`, `FUEL`, `ASTEROID`, `STOP`),
-  `immortal`, `shopReturn` y `overCoins`. Incluye supervivencia:
-  `pilotHealth`, `pilotOxygen`, `pilotStatus`, `pilotGrace`, `pilotLeak`,
-  `pilotBreach`, `o2Alert` y `pilotO2Seconds`.
-- Eventos puntuales: `death`, `shop`, `run_start`, `buy`, `refill`, `repair`.
+- `{"event":"state","state":"MENU|PLAYING|PAUSED|DOCKED|MARKET|OVER|DYING|…"}`
+  en cada cambio de estado.
+- `{"event":"status",...}` cada 0,4 s con el inventario completo del juego
+  (≈173 campos: nave, partes, fuel, piloto/O2, brújula, mercado, estación
+  personal, mapa y roster de agentes — ver `MyGame.telemetry()` como fuente
+  canónica), incluyendo el contrato activo: `missionStatus`/`missionAmount`/
+  `missionRemaining`/`missionReward` (S-163). Algunos campos son solo
+  observacionales: ningún test los consume (S-164 los listó en su informe).
+- Eventos puntuales vía `logEvent`: `run_start`, `save_recovered`,
+  `save_invalid`, `ship_module`, `new_character`, `recovery`, `base_build`,
+  `base_fail`, `rescue_request`, `rescue`, `legacy_recovered`, `dock`,
+  `warp_fail` y los de StationScreen (`store`, `sell`, `station_fuel`,
+  `station_o2`, `repair`, `buy`, `refill`...).
 
 Los scripts usan `wait_current_state` y `json_get` para esperar estados y
 comprobar campos sin mirar píxeles.

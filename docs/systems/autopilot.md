@@ -27,7 +27,7 @@ módulo `AUTOPILOT` instalado para seleccionar blancos.
 | `STATION` | Implementado | Aproximación y acoplamiento. |
 | `STOP` | Implementado | Frenada al perder el objetivo. |
 | Cancelación | Implementado | El jugador recupera el control. |
-| Requisito de módulo | Implementado | `ShipLoadout.hasAutopilot()`. |
+| Requisito de módulo | Implementado | `ShipLoadout.hasAutopilot()` o `hasDockingAutopilot()` (`MyGame.java:2250-2253`). |
 | Adquisición del módulo | Implementada | Pestaña `MODULOS` de la estación: compra por 150 CR, primera ranura libre, retirada sin reembolso. |
 
 ## 3. Ruta mínima de lectura
@@ -74,9 +74,10 @@ T-404 (piloto automático), T-502 (aproximación a estación), T-1109 (módulos)
 
 ## 9. Problemas conocidos
 
-- `MyGame.pickTarget` exige el módulo `AUTOPILOT` para elegir estación,
-  asteroide o bidón; sin él, el toque en espacio libre dispara. El módulo se
-  compra en la pestaña `MODULOS` de la estación (`23_ship_modules`).
+- `MyGame.pickTarget` exige un módulo de piloto para elegir estación, asteroide
+  o bidón: `AUTOPILOT` **o** `DOCKING_AUTOPILOT` (`MyGame.java:2250-2253`);
+  sin ninguno, el toque en espacio libre dispara. Se compran en la pestaña
+  `MODULOS` de la estación (`23_ship_modules`).
 - El piloto debe frenar (`STOP`) al perder el objetivo y limpiar el acelerador;
   si se cambia, revisar `04_autopilot`.
 - Los comentarios de `Pilot` sobre "frenada" son históricos; el piloto

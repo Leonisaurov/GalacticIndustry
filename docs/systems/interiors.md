@@ -102,8 +102,10 @@ Interiores orgánicos (cenital de nave real, no cajas planas):
 - Tiras de luz cálidas (techo) con charcos de luz aditiva; luz ambiental por
   sala y focos por acción (REFINERY parpadeo, REPAIR, FUEL, MARKET, REST, EXIT,
   BOARD_SHIP, dealer/cockpit/technical/living).
-- Mobiliario por `Interactable.Action` (tabla cerrada de 10 acciones); zona de
-  descanso con `Action.REST` (ya no reutiliza MARKET); hangar con TU nave.
+- Mobiliario por `Interactable.Action` (tabla cerrada de 11 acciones: STORAGE,
+  REPAIR, REFINERY, MARKET, EXIT, BUY_SHIP, EQUIP, FUEL, CONTRACTS,
+  BOARD_SHIP y REST); zona de descanso con `Action.REST` (ya no reutiliza
+  MARKET); hangar con TU nave.
 - Props/NPC por roomId/acción como constantes; `18_interiors` intacto (3/2/3).
 - Personajes articulados (compartido avatar/NPC): casco con visera y reflejo,
   peto segmentado, extremidades de 2 huesos con articulaciones, mochila con
