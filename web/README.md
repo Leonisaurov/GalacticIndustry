@@ -81,8 +81,8 @@ Parámetros de URL (solo desarrollo; no son parte del juego):
 ## Pruebas
 
 ```sh
-npm test           # toda la lógica (31 suites + SelfTest), sin red
-npm run selftest   # solo SelfTest (607 aserciones, TODO OK)
+npm test           # toda la lógica (33 suites + SelfTest), sin red
+npm run selftest   # solo SelfTest (608 aserciones, TODO OK)
 npm run smoke      # humo E2E en navegador (autocontenido; autoservidor en :8331)
 npm run zoom       # E2E del zoom del HUD (autocontenido; autoservidor en :8332)
 npm run pwa        # kill-switch PWA (autocontenido; autoservidor en :8333)
@@ -143,7 +143,7 @@ No se publican fuentes de Android, SDKs ni secretos.
 
 ### Checklist de publicación
 
-- [ ] `npm test` en verde (31 suites + SelfTest 607/607).
+- [ ] `npm test` en verde (33 suites + SelfTest 608/608).
 - [ ] Humo en navegador verde (`node web/test/smoke.js`, Chromium).
 - [ ] `node web/test/smoke.js` repetido tras cualquier cambio de `js/`.
 - [ ] `web/README.md` actualizado (qué cambió y por qué).

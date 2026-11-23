@@ -39,6 +39,7 @@ const SUITES = [
   "dom_save_bridge_test.js",
   "random_test.js",
   "autopilot_test.js",
+  "pick_mine_test.js",
   "contracts_ui_test.js",
 ];
 

@@ -19,6 +19,7 @@ import { Visuals, ACCENT, BTN_PRIMARY, BTN_SECONDARY, BTN_WARM, BTN_OFF,
 import { GameSession } from "../core/GameSession.js";
 import { Controls } from "../core/Controls.js";
 import { Ship } from "../core/Ship.js";
+import { FuelPickup } from "../core/FuelPickup.js";
 import { PART, PART_COUNT, PART_NAMES } from "../core/ShipConstants.js";
 import { DockingSystem } from "../core/DockingSystem.js";
 import { RescueService } from "../core/RescueService.js";
@@ -1422,30 +1423,41 @@ export class GameApp {
       return true;
     }
     if (auto) {
-      let best = null;
-      let bestD = Number.MAX_VALUE;
+      // Paridad con Java (MyGame.pickTarget): asteroides y bidones comparten
+      // la medición (bidón con -FuelPickup.RADIUS), empate -> asteroide, y un
+      // asteroide tocado activa el modo MINE (aparcarse a 180 u y minar solo).
+      let rock = null;
+      let rockD = slop;
       for (let i = 0; i < world.asteroids.size; i++) {
         const a = world.asteroids.get(i);
         const d = Math.hypot(a.pos.x - p.x, a.pos.y - p.y) - a.radius;
-        if (d < slop && d < bestD) {
-          bestD = d;
-          best = a;
+        if (d < rockD) {
+          rockD = d;
+          rock = a;
         }
       }
-      if (best == null) {
-        for (let i = 0; i < world.fuel.size; i++) {
-          const f = world.fuel.get(i);
-          const d = Math.hypot(f.pos.x - p.x, f.pos.y - p.y);
-          if (d < slop && d < bestD) {
-            bestD = d;
-            best = f;
-          }
+      let cell = null;
+      let cellD = slop;
+      for (let i = 0; i < world.fuel.size; i++) {
+        const f = world.fuel.get(i);
+        const d = Math.hypot(f.pos.x - p.x, f.pos.y - p.y) - FuelPickup.RADIUS;
+        if (d < cellD) {
+          cellD = d;
+          cell = f;
         }
       }
-      if (best != null) {
-        world.pilot.target(best);
-        return true;
+      if (rock == null && cell == null) return false;
+      if (rock != null && (cell == null || rockD <= cellD)) {
+        world.pilot.mine(rock);
+      } else {
+        world.pilot.targetCell(cell);
       }
+      // El piloto toma el mando: el acelerador manual no debe reactivarse al terminar.
+      if (this.gameInput.sliderPointer < 0) {
+        this.gameInput.thrustLevel = 0;
+        this.hud.throttle = 0;
+      }
+      return true;
     }
     return false;
   }
