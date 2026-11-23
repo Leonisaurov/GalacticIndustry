@@ -229,7 +229,7 @@ final class OverlayRenderer {
         float u = game.u;
         float pad = 16f * u;
         float pw = Math.min(w - 4f * pad, 520f * u);
-        float ph = 520f * u;
+        float ph = 620f * u;
         float px = (w - pw) * 0.5f;
         float py = (h - ph) * 0.5f;
         boolean soundOn = !game.audioMuted();
@@ -249,6 +249,9 @@ final class OverlayRenderer {
                 game.upgrades.reduceMotion() ? Visuals.BTN_PRIMARY : Visuals.BTN_OFF, true);
         if (game.btnExportSave != null) ui.drawButton(game.btnExportSave, Visuals.BTN_SECONDARY, true);
         if (game.btnImportSave != null) ui.drawButton(game.btnImportSave, Visuals.BTN_SECONDARY, true);
+        if (game.btnFullscreen != null) ui.drawButton(game.btnFullscreen, Visuals.BTN_SECONDARY, true);
+        if (game.btnZoomOut != null) ui.drawButton(game.btnZoomOut, Visuals.BTN_SECONDARY, true);
+        if (game.btnZoomIn != null) ui.drawButton(game.btnZoomIn, Visuals.BTN_SECONDARY, true);
         ui.drawButton(game.btnConfigBack, Visuals.BTN_SECONDARY, true);
         ui.led(px + 34f * u, py + ph - 34f * u, 3f * u, Visuals.ACCENT);
         float iconX = game.btnMute.bounds.x + 24f * u;
@@ -269,6 +272,9 @@ final class OverlayRenderer {
         ui.drawButtonText(game.btnReduceMotion, true);
         if (game.btnExportSave != null) ui.drawButtonText(game.btnExportSave, true);
         if (game.btnImportSave != null) ui.drawButtonText(game.btnImportSave, true);
+        if (game.btnFullscreen != null) ui.drawButtonText(game.btnFullscreen, true);
+        if (game.btnZoomOut != null) ui.drawButtonText(game.btnZoomOut, true);
+        if (game.btnZoomIn != null) ui.drawButtonText(game.btnZoomIn, true);
         ui.drawButtonText(game.btnConfigBack, true);
         batch.end();
     }

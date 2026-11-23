@@ -202,7 +202,7 @@ public class MyGame implements ApplicationListener {
 
     Button btnPlay, btnResume, btnMenu, btnRetry, btnOverMenu, btnMute, btnMusic,
             btnReduceFlash, btnReduceMotion, btnConfig, btnConfigBack,
-            btnExportSave, btnImportSave;
+            btnExportSave, btnImportSave, btnFullscreen, btnZoomOut, btnZoomIn;
     /** Barra de aceleración: su rectángulo es btnThrust.bounds. */
     private Button btnThrust, btnPause;
     /** Recuperar la nave del personaje anterior cuando se está cerca. */
@@ -1079,25 +1079,31 @@ public class MyGame implements ApplicationListener {
         btnMenu = new Button("MENU", cx, pausePy + 58f * u, bw, 52f * u);
 
         // Configuración: ajustes y accesibilidad (mismo panel centrado).
-        float cfgPh = 520f * u;
+        float cfgPh = 620f * u;
         float cfgPy = (h - cfgPh) * 0.5f;
         boolean muted = audio != null && audio.muted();
         btnMute = new Button(muted ? "SONIDO OFF" : "SONIDO ON",
-                cx, cfgPy + 350f * u, bw, 44f * u);
+                cx, cfgPy + 450f * u, bw, 44f * u);
         boolean musicOff = audio != null && audio.musicMuted();
         btnMusic = new Button(musicOff ? "MUSICA OFF" : "MUSICA ON",
-                cx, cfgPy + 294f * u, bw, 44f * u);
+                cx, cfgPy + 394f * u, bw, 44f * u);
         boolean rf = upgrades.reduceFlash();
         boolean rm = upgrades.reduceMotion();
         float half = bw * 0.36f;
         float pairW = half * 2f + 12f * u;
         float pairX = (w - pairW) * 0.5f;
         btnReduceFlash = new Button(rf ? "MENOS FLASH  ON" : "MENOS FLASH  OFF",
-                pairX, cfgPy + 238f * u, half, 36f * u);
+                pairX, cfgPy + 338f * u, half, 36f * u);
         btnReduceMotion = new Button(rm ? "MENOS MOVIM  ON" : "MENOS MOVIM  OFF",
-                pairX + half + 12f * u, cfgPy + 238f * u, half, 36f * u);
-        btnExportSave = new Button("EXPORTAR SAVE", cx, cfgPy + 176f * u, bw, 44f * u);
-        btnImportSave = new Button("IMPORTAR SAVE", cx, cfgPy + 120f * u, bw, 44f * u);
+                pairX + half + 12f * u, cfgPy + 338f * u, half, 36f * u);
+        btnExportSave = new Button("EXPORTAR SAVE", cx, cfgPy + 282f * u, bw, 44f * u);
+        btnImportSave = new Button("IMPORTAR SAVE", cx, cfgPy + 226f * u, bw, 44f * u);
+        boolean fs = Gdx.graphics.isFullscreen();
+        btnFullscreen = new Button(fs ? "PANTALLA COMPLETA ON" : "PANTALLA COMPLETA OFF",
+                cx, cfgPy + 170f * u, bw, 44f * u);
+        float zHalf = bw * 0.48f;
+        btnZoomOut = new Button("ZOOM -", cx, cfgPy + 114f * u, zHalf - 6f * u, 44f * u);
+        btnZoomIn = new Button("ZOOM +", cx + zHalf + 6f * u, cfgPy + 114f * u, zHalf - 6f * u, 44f * u);
         btnConfigBack = new Button("VOLVER", cx, cfgPy + 58f * u, bw, 52f * u);
 
         // Fin de partida: mismo criterio de panel centrado.
@@ -2477,6 +2483,32 @@ public class MyGame implements ApplicationListener {
                 return;
             }
             logEvent("{\"event\":\"save_import\",\"ok\":false}");
+            resetControls();
+            return;
+        }
+        if (tapped(btnFullscreen)) {
+            if (Gdx.graphics.isFullscreen()) {
+                Gdx.graphics.setWindowedMode(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+            } else {
+                Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode());
+            }
+            resetControls();
+            layoutUi();
+            return;
+        }
+        if (tapped(btnZoomOut)) {
+            userZoomExterior = MathUtils.clamp(userZoomExterior + 0.05f,
+                    SaveCodec.ZOOM_EXTERIOR_MIN, SaveCodec.ZOOM_EXTERIOR_MAX);
+            session.zoomExterior = userZoomExterior;
+            saveRun();
+            resetControls();
+            return;
+        }
+        if (tapped(btnZoomIn)) {
+            userZoomExterior = MathUtils.clamp(userZoomExterior - 0.05f,
+                    SaveCodec.ZOOM_EXTERIOR_MIN, SaveCodec.ZOOM_EXTERIOR_MAX);
+            session.zoomExterior = userZoomExterior;
+            saveRun();
             resetControls();
             return;
         }
