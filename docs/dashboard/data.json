@@ -6,8 +6,8 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-22T21:35:00-06:00",
-      "lastSessionId": "S-167",
+      "lastUpdated": "2026-11-22T22:20:00-06:00",
+      "lastSessionId": "S-168",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
         "result": "OK",
@@ -11808,6 +11808,31 @@
         "outcome": "COMPLETADO",
         "notes": "Frente de profundidad con Adelante del usuario; pruebas Android en emulador limitadas al minimo (ninguna en esta sesion, conforme a instruccion). Hallazgos bajos documentados sin corregir (S-167): asimetria de economia offline, marketTarget l2i en Java, stationName muerto (sin XSS real), wave/score negativos. H-2 (chunks sin tope): solo si la telemetria muestra crecimiento real. Pendiente del usuario: logout/login GNOME para auto-move-windows (acuerdo ebe8440). Sin publicacion ni push (D-051).",
         "document": "docs/sessions/S-167.md"
+      },
+      {
+        "id": "S-168",
+        "date": "2026-11-22T20:39:34-06:00",
+        "agent": "mistral-vibe",
+        "title": "Profundidad 14: coherencia plan-implementacion (incongruencias anotadas, sin corregir)",
+        "summary": "Profundidad 14: inventario de incongruencias plan-implementacion (solo anotado, nada corregido). Dos auditorias paralelas verificadas contra codigo. Hallazgo clave: la premisa 'personajes bolas' NO se confirma - InteriorRenderer.java:928-1051 dibuja avatar articulado (piernas/brazos 2 huesos, casco visera reflejo, mochila) con paridad web; la imagen de bola es el estado previo congelado en UPD-006.md:141-145/UPD-007.md:82-83. Inventario real: V-1/V-2 fichas interiors.md/stations.md congeladas en 'no implementada' pese a UPD-006 COMPLETADA (MEDIA); V-3 criterio NPC 'evitacion simple' de UPD-006-T41 COMPLETADO sin logica de evitacion en NpcActor (MEDIA); V-4/V-5 snapshots sin anotar (BAJA); V-6 NPC en reposo con walkPhase congelado (BAJA). Sistemas: S-1/S-2 ALTA - T-704 COMPLETADO y MASTER_PLAN 601 prometen que las COMPRAS de agentes mueven stock/precios pero Market.buyTo (Market.java:136) no tiene NI UNA llamada (solo sellTo en AgentBrain.java:136; codigo muerto en ambas plataformas); S-3 LOD tripartito del plan (otro sector 10 s) no existe - SimClock.advanceFar sin llamadas y tier 10 s sin codigo (MEDIA); S-4 ficha agents.md sobrepromete (MEDIA); S-5 T-1102 promete contratos de transporte y no hay: unico tipo ENTREGAR y pool de 2 ofertas sin renovacion jamas (MEDIA); S-6 multi-personaje solo capacidad no expuesta (BAJA); S-7 cuatro desviaciones 1:1 sin ID de decision (BAJA); S-8/S-9 referencias muertas en tasks[].files del tracker (BAJA); S-10 comentarios muertos Pilot/LifeSupport contradicen el codigo real (BAJA). Aplazamientos D-012/T-1007/T-39 verificados coherentes (no son fallos). Correcciones candidatas listadas en la sesion, pendientes de aprobacion del usuario.",
+        "tasks": [],
+        "files": [
+          "docs/sessions/S-168.md",
+          "docs/IMPLEMENTATION_TRACKER.json",
+          "docs/STATUS.md",
+          "docs/dashboard/data.json",
+          "docs/dashboard/index.html"
+        ],
+        "tests": [
+          "sed -n 928,950p src/com/example/codegame/InteriorRenderer.java -> drawCharacter confirmado con drawLeg x2 + drawArm x2 (verificacion propia del orquestador)",
+          "grep -rn buyTo|advanceFar en src/ y web/js/ -> solo definiciones Market.java:136 / SimClock.java:25 y espejos; cero llamadas",
+          "python3 tools/check-docs.py -> OK (229 enlaces locales)",
+          "python3 tools/sync-dashboard.py -> OK: tracker valido y sincronizado",
+          "python3 tools/continuity.py doctor -> Tracker OK · Derivados OK"
+        ],
+        "outcome": "COMPLETADO",
+        "notes": "Entregable de la sesion: inventario de 16 incongruencias (2 ALTA, 5 MEDIA, 9 BAJA) en docs/sessions/S-168.md. Sin correcciones de codigo: el usuario pidio anotar primero. Sin build (no se toco codigo). Sin publicacion ni push (D-051).",
+        "document": "docs/sessions/S-168.md"
       }
     ],
     "issues": [
@@ -26250,7 +26275,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-22T21:35:00-06:00",
+    "derivadoDe": "2026-11-22T22:20:00-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -26395,7 +26420,7 @@
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-22T21:35:00-06:00",
+      "fecha": "2026-11-22T22:20:00-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",
