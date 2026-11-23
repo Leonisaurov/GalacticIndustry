@@ -4,8 +4,8 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-22T22:20:00-06:00",
-    "lastSessionId": "S-168",
+    "lastUpdated": "2026-11-22T21:52:00-06:00",
+    "lastSessionId": "S-169",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
       "result": "OK",
@@ -11831,6 +11831,33 @@
       "outcome": "COMPLETADO",
       "notes": "Entregable de la sesion: inventario de 16 incongruencias (2 ALTA, 5 MEDIA, 9 BAJA) en docs/sessions/S-168.md. Sin correcciones de codigo: el usuario pidio anotar primero. Sin build (no se toco codigo). Sin publicacion ni push (D-051).",
       "document": "docs/sessions/S-168.md"
+    },
+    {
+      "id": "S-169",
+      "date": "2026-11-22T21:34:01-06:00",
+      "agent": "mistral-vibe",
+      "title": "Profundidad 15: coherencia grafica rendered-vs-docs (naves, asteroides, estacion, personajes, interiores, web)",
+      "summary": "Profundidad 15: coherencia grafica rendered-vs-docs (solo anotado, nada corregido). Dos auditorias paralelas verificadas en codigo de ambas plataformas. Exterior: X-1 ALTA - web nunca llama space.gradient/farPlanet/dust/comets/nebula en vuelo (GameApp.js:1811-1826 rect plano + rejilla; modulo portado SpaceBackground.js sin llamador), Java cumple (MyGame.java:3302-3313); X-2 MEDIA starColor solo definido/validado sin render en ambas; X-3 MEDIA viñetas global+daño ausentes en web (solo viñeta de muerte); X-4 MEDIA drawLegacyWreck fija MINER+NEW en lugar de SCRAP (Ship.java:389-394); X-5..X-10 BAJA (estacion 8/6 paneles vs '16' del doc, revelado pasa alas reales sin known, haz sin tinte LASER, gasolina muerta, parpadeo 4 Hz, fichas ship.md/universe.md congeladas). Interiores+paridad: N-1 MEDIA escotillas y uniones curvas sin dibujo en ninguna plataforma (T16 COMPLETADO); N-2 MEDIA BUY_SHIP es 1 triangulo no 'silueta de nave' (confirmado visualmente en captura del juego real); N-5..N-9 BAJA (rol WORKSHOP inexistente, FUEL sin tanque, sin LOD con dt por frame, 3 ambare paralelos, tokens muertos). Paridad Java/wed: exacta en 10+ comparaciones (estrellas, motor, vetas, haz, tractor, radar, PlayerStation, misil, paleta, particulas 520); patron X-1/X-3: modulo web portado pero caller no lo usa. Personaje (N-3/N-4/N-10/N-11) anotado como INFORMATIVO por decision expresa del usuario ('el personaje esta bien'). Inventario completo en docs/sessions/S-169.md.",
+      "tasks": [],
+      "files": [
+        "docs/sessions/S-169.md",
+        "docs/IMPLEMENTATION_TRACKER.json",
+        "docs/STATUS.md",
+        "docs/dashboard/data.json",
+        "docs/dashboard/index.html"
+      ],
+      "tests": [
+        "grep -rn escotilla|porthole src/ web/ -> 0 hits (N-1 confirmed)",
+        "sed -n 170,179p src/com/example/codegame/InteriorRenderer.java -> BUY_SHIP = 1 triangulo holografico (N-2)",
+        "grep -rn starColor en src/ y web/js/ -> solo definicion/validacion, cero renders (X-2)",
+        "grep comets|dust|farPlanet|gradient en web/js/app/GameApp.js -> 0 llamadas en vuelo (X-1)",
+        "python3 /tmp/s169_capture_tab.py 261B647D0195 /tmp/s169_game_top.png -> sala CONCESIONARIO con triangulo holografico (N-2 corroborado visualmente)",
+        "python3 tools/sync-dashboard.py -> OK: tracker validado y sincronizado",
+        "python3 tools/continuity.py doctor -> Tracker OK · Derivados OK"
+      ],
+      "outcome": "COMPLETADO",
+      "notes": "Entregable: inventario de 21 hallazgos graficos NUEVOS (1 ALTA, 5 MEDIA, 15 BAJA) en docs/sessions/S-169.md, sin duplicar los 16 de S-168. Sin correcciones: el usuario pidio anotar primero. Personaje explícitamente fuera de foco. Sin build ni push (D-051).",
+      "document": "docs/sessions/S-169.md"
     }
   ],
   "issues": [
