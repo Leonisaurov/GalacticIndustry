@@ -6,8 +6,8 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-22T17:37:00-06:00",
-      "lastSessionId": "S-163",
+      "lastUpdated": "2026-11-22T19:56:00-06:00",
+      "lastSessionId": "S-164",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
         "result": "OK",
@@ -11684,6 +11684,31 @@
         "outcome": "COMPLETADO",
         "notes": "Fallo de calidad real de T-1102 corregido y verificado en Java, web y emulador. recordRefill dormido desde T-304 recableado con pruebas. Nota de estabilidad: no ejecutar dos SelfTest en paralelo (fallo aislado observado una vez). Restan confirmas optativas del usuario en telefono (etiqueta de contrato en vuelo, SFX). Sin publicacion ni push (D-051).",
         "document": "docs/sessions/S-163.md"
+      },
+      {
+        "id": "S-164",
+        "date": "2026-11-22T19:34:30-06:00",
+        "agent": "mistral-vibe",
+        "title": "Profundidad 11: auditoria de persistencia dormida y contraste de fichas",
+        "summary": "Auditoria Profundidad 11 con dos frentes. (1) Persistencia dormida: paridad de preferencias Java/JS 1:1 sin claves dormidas; SaveCodec 1:1 simetrico sin huerfanas. H-1 confirmado: refills quedo sin consumidor de gameplay tras T-304 (en el Initial Commit duplicaba el precio de repostaje: REFILL_BASE << refills); clasificado como diseno, no bug, y documentado como vestigial en flight.md. Telemetria: 173 campos, 32 observacionales sin consumidor en tests (catalogados, sin tocar codigo). (2) Contraste de 64 afirmaciones en las 20 fichas de docs/systems: 58 IMPLEMENTADA, 3 PARCIAL, 0 AUSENTE, 0 POR VERIFICAR; desajustes doc menores corregidos (audio: ambientes solo exploracion/tension; ship: 7 modulos no 5; interiors: 11 acciones no 10; autopilot: pickTarget exige AUTOPILOT o DOCKING_AUTOPILOT; pruebas.md: bloque Telemetria actualizado a 173 campos y eventos logEvent). Sin cambios de codigo: la auditoria no encontro bugs que corregir.",
+        "tasks": [],
+        "files": [
+          "docs/systems/audio.md",
+          "docs/systems/autopilot.md",
+          "docs/systems/flight.md",
+          "docs/systems/interiors.md",
+          "docs/systems/ship.md",
+          "docs/reference/pruebas.md",
+          "docs/sessions/S-164.md"
+        ],
+        "tests": [
+          "python3 tools/check-docs.py -> OK (229 enlaces locales, fichas de INDEX.md referenciadas)",
+          "cd web && tcr node test/run_tests.mjs -> 32 suites ok, 0 fallidas (selftest 608 aserciones, TODO OK)",
+          "grep -c '经纪|Citadel|arquero' docs/reference/pruebas.md -> 0 (bloque Telemetria limpio tras corregir texto corrupto de la primera edicion)"
+        ],
+        "outcome": "COMPLETADO",
+        "notes": "Auditoria documental: sin cambios de codigo ni pruebas de dispositivo. refills queda como contador vestigial documentado (decision T-304 de coste lineal). Los 32 campos de telemetria observacionales quedan catalogados en docs/sessions/S-164.md para decidir una futura telemetria minima. Pendiente del acuerdo de emulador (ebe8440): logout/login de GNOME del usuario para activar auto-move-windows y que Droidloom nazca en el escritorio 3. Sin publicacion ni push (D-051).",
+        "document": "docs/sessions/S-164.md"
       }
     ],
     "issues": [
@@ -26120,7 +26145,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-22T17:37:00-06:00",
+    "derivadoDe": "2026-11-22T19:56:00-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -26265,7 +26290,7 @@
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-22T17:37:00-06:00",
+      "fecha": "2026-11-22T19:56:00-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",
