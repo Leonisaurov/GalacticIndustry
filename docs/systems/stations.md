@@ -79,7 +79,11 @@ tienda de pausa), T-505 (almacén), T-506 (rescate), T-507 (tráfico).
 Nave, economía, contratos, supervivencia, persistencia, HUD y universo.
 
 
-## 10. Propuesta UPD-006 (no implementada)
+## 10. Propuesta UPD-006 (histórica, superada)
+
+> **Nota 2026-11-22 (S-169):** UPD-006 fue completada (cierre con D-029) y su
+> alcance fue superado por `UPD-007`. Esta sección se conserva tal como se
+> escribió antes de la aprobación.
 
 `UPD-006` propone, pendiente de aprobación global:
 

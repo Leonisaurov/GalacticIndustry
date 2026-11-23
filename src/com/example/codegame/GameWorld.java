@@ -61,6 +61,8 @@ class GameWorld {
     float legacyWreckHeading;
     float legacyWreckHull;
     final float[] legacyWreckParts = new float[Ship.PART_COUNT];
+    /** Clase real de la nave que dejó el resto (el desguace no es siempre MINER). */
+    ShipClassDef legacyWreckClass = ShipClassDef.MINER;
     final Array<Asteroid> asteroids = new Array<>();
     final Array<Missile> missiles = new Array<>();
     final Array<FuelPickup> fuel = new Array<>();
@@ -183,6 +185,7 @@ class GameWorld {
         legacyWreckPos.setZero();
         legacyWreckHeading = 0f;
         legacyWreckHull = 0f;
+        legacyWreckClass = ShipClassDef.MINER;
         updateChunks();
     }
 
@@ -195,6 +198,7 @@ class GameWorld {
         legacyWreckPos.set(wreck.pos);
         legacyWreckHeading = wreck.heading;
         legacyWreckHull = wreck.part[Ship.HULL];
+        legacyWreckClass = wreck.shipClass != null ? wreck.shipClass : ShipClassDef.MINER;
         System.arraycopy(wreck.part, 0, legacyWreckParts, 0, Ship.PART_COUNT);
     }
 
@@ -240,6 +244,7 @@ class GameWorld {
         legacyWreckPos.set(other.ship.pos);
         legacyWreckHeading = other.ship.heading;
         legacyWreckHull = other.ship.part[Ship.HULL];
+        legacyWreckClass = other.ship.shipClass != null ? other.ship.shipClass : ShipClassDef.MINER;
         System.arraycopy(other.ship.part, 0, legacyWreckParts, 0, Ship.PART_COUNT);
     }
 
@@ -1093,15 +1098,22 @@ class GameWorld {
         float ex = laserImpactX(target);
         float ey = laserImpactY(target);
         Color beam = Visuals.laserColor(target.type);
+        // Tinte por nivel LASER (UPD-007.md:241): desde el nivel 2 el haz se
+        // calienta hacia un blanco incandescente; niveles 0/1 quedan intactos.
+        // Determinista y sin allocations (solo mezcla escalar de los canales).
+        float heat = Math.min(1f, Math.max(0, ship.laser.level() - 1) * 0.25f);
+        float br = beam.r + (1f - beam.r) * 0.25f * heat;
+        float bg = beam.g + (1f - beam.g) * 0.18f * heat;
+        float bb = beam.b + (1f - beam.b) * 0.05f * heat;
         float pulse = 0.85f + 0.15f * MathUtils.sin(elapsed * 12f);
         float energy = ship.capacitor.fraction();
 
         // Corona del haz (envolvente) y pulsos de energia viajando al impacto.
-        shapes.setColor(beam.r, beam.g, beam.b, 0.30f * energy);
+        shapes.setColor(br, bg, bb, 0.30f * energy);
         shapes.rectLine(sx, sy, ex, ey, 5.2f + 1.6f * pulse);
-        shapes.setColor(beam.r, beam.g, beam.b, 0.16f * energy);
+        shapes.setColor(br, bg, bb, 0.16f * energy);
         shapes.rectLine(sx, sy, ex, ey, (7f + 2f * pulse) * 1.6f);
-        shapes.setColor(beam.r, beam.g, beam.b, 0.55f * energy);
+        shapes.setColor(br, bg, bb, 0.55f * energy);
         shapes.rectLine(sx, sy, ex, ey, 3.2f + 1.2f * pulse);
         shapes.setColor(1f, 1f, 1f, 0.75f * energy);
         shapes.rectLine(sx, sy, ex, ey, 1.2f);
@@ -1110,14 +1122,14 @@ class GameWorld {
             float t = (travel + k * 0.5f) % 1f;
             float mx = sx + (ex - sx) * t;
             float my = sy + (ey - sy) * t;
-            shapes.setColor(beam.r, beam.g, beam.b, 0.85f * (1f - t * 0.45f) * energy);
+            shapes.setColor(br, bg, bb, 0.85f * (1f - t * 0.45f) * energy);
             shapes.circle(mx, my, 2.1f + pulse * 0.6f, 8);
             shapes.setColor(1f, 1f, 1f, 0.9f * (1f - t * 0.45f) * energy);
             shapes.circle(mx, my, 1.05f, 6);
         }
 
         // Impacto: anillo, núcleo y chispas direccionales que laten con el haz.
-        shapes.setColor(beam.r, beam.g, beam.b, 0.28f * energy);
+        shapes.setColor(br, bg, bb, 0.28f * energy);
         shapes.circle(ex, ey, (target.radius * 0.42f + 4f) * pulse, 14);
         shapes.setColor(1f, 0.95f, 0.75f, 0.85f * energy);
         shapes.circle(ex, ey, 2.6f + 1.2f * pulse, 10);
@@ -1126,7 +1138,7 @@ class GameWorld {
             float sa = elapsed * 2.1f + i * 90f;
             float dx = MathUtils.cosDeg(sa) * (target.radius * 0.42f + 4f + sparkLen);
             float dy = MathUtils.sinDeg(sa) * (target.radius * 0.42f + 4f + sparkLen);
-            shapes.setColor(beam.r, beam.g, beam.b, 0.55f * energy);
+            shapes.setColor(br, bg, bb, 0.55f * energy);
             shapes.rectLine(ex, ey, ex + dx, ey + dy, 1.4f);
         }
     }
@@ -1182,9 +1194,12 @@ class GameWorld {
         }
         shapes.setColor(0.55f, 0.18f, 0.22f, 0.28f);
         shapes.circle(legacyWreckPos.x, legacyWreckPos.y, Ship.RADIUS * 2.2f, 20);
+        // Chatarra real (X-4): clase genuina del naufragio y categoría SCRAP,
+        // así el casco se pinta desgastado y sin la espina luminosa de nave nueva.
         Ship.drawBody(shapes, legacyWreckPos.x, legacyWreckPos.y, legacyWreckHeading,
                 Ship.RADIUS * 1.15f, false, 0.55f, 0f,
-                legacyWreckParts[Ship.WING_LEFT], legacyWreckParts[Ship.WING_RIGHT]);
+                legacyWreckParts[Ship.WING_LEFT], legacyWreckParts[Ship.WING_RIGHT],
+                legacyWreckClass, ShipSpec.Category.SCRAP, null, null);
     }
 
     /** Brillos aditivos del mundo: motores, impactos, objetivos y partículas. */

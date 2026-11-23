@@ -29,6 +29,11 @@ final class SpaceBackground {
     private final Color nebulaA = new Color();
     private final Color nebulaB = new Color();
     private final Color nebulaC = new Color();
+    /** Color de estrella de la galaxia (GalaxyDef.starColor) y mezcla 0-1. */
+    private final Color starTarget = new Color(1f, 1f, 1f, 1f);
+    private float starMix;
+    /** Rascar para teñir cada estrella sin allocations por frame. */
+    private static final Color STAR_MIX = new Color();
 
     SpaceBackground(SpriteBatch batch, ShapeRenderer shapes, Visuals art) {
         this.batch = batch;
@@ -53,6 +58,7 @@ final class SpaceBackground {
             r = 0.78f; g = 0.92f; b = 1.18f;
         }
         if (galaxy == null) {
+            starMix = 0f;
             nebulaA.set(Visuals.NEBULA_PURPLE.r * r, Visuals.NEBULA_PURPLE.g * g, Visuals.NEBULA_PURPLE.b * b, 1f);
             nebulaB.set(Visuals.NEBULA_BLUE.r * r, Visuals.NEBULA_BLUE.g * g, Visuals.NEBULA_BLUE.b * b, 1f);
             nebulaC.set(Visuals.NEBULA_TEAL.r * r, Visuals.NEBULA_TEAL.g * g, Visuals.NEBULA_TEAL.b * b, 1f);
@@ -62,6 +68,12 @@ final class SpaceBackground {
         float gr = ((hex >> 16) & 0xff) / 255f;
         float gg = ((hex >> 8) & 0xff) / 255f;
         float gb = (hex & 0xff) / 255f;
+        // X-2: el color de estrella de la galaxia tiñe las estrellas (mezcla
+        // sutil 0.35 fija, determinista).
+        int sext = galaxy.starColor;
+        starTarget.set(((sext >> 16) & 0xff) / 255f, ((sext >> 8) & 0xff) / 255f,
+                (sext & 0xff) / 255f, 1f);
+        starMix = 0.35f;
         // Tono principal de la galaxia, variante mas clara y variante profunda.
         nebulaA.set(clamp(gr * 1.15f * r), clamp(gg * 1.15f * g), clamp(gb * 1.15f * b), 1f);
         nebulaB.set(clamp(gr * 1.55f * r + 0.03f), clamp(gg * 1.55f * g + 0.03f), clamp(gb * 1.55f * b + 0.04f), 1f);
@@ -110,6 +122,14 @@ final class SpaceBackground {
                             c = Visuals.ACCENT;
                         } else {
                             c = Color.WHITE;
+                        }
+                        if (starMix > 0f) {
+                            // X-2: tinte de galaxia sobre el color base,
+                            // determinista y sin allocations (rascar fijo).
+                            STAR_MIX.set(c.r + (starTarget.r - c.r) * starMix,
+                                    c.g + (starTarget.g - c.g) * starMix,
+                                    c.b + (starTarget.b - c.b) * starMix, 1f);
+                            c = STAR_MIX;
                         }
                         art.star(batch, camX + px, camY + py, size, c, alpha);
                         if (layer == 2 && h3 > 0.965f) {

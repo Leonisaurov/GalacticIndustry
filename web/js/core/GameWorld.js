@@ -24,6 +24,8 @@ import { PlayerStation } from "./PlayerStation.js";
 import { GameData } from "./GameData.js";
 import { COMMODITY, COMMODITIES } from "./Commodity.js";
 import { Visuals } from "../render/Visuals.js";
+import { SHIP_CATEGORY } from "./ShipSpec.js";
+import { SHIP_CLASS } from "./ShipClassDef.js";
 
 export const CHUNK = 800;
 export const RING = 2;
@@ -92,6 +94,8 @@ export class GameWorld {
     this.legacyWreckHeading = 0;
     this.legacyWreckHull = 0;
     this.legacyWreckParts = new Array(9).fill(0);
+    /** Clase real de la nave que dejó el resto (el desguace no es siempre MINER). */
+    this.legacyWreckClass = SHIP_CLASS.MINER;
     this.asteroids = new GdxArray();
     this.missiles = new GdxArray();
     this.fuel = new GdxArray();
@@ -169,6 +173,7 @@ export class GameWorld {
     this.legacyWreckHeading = 0;
     this.legacyWreckHull = 0;
     this.legacyWreckParts.fill(0);
+    this.legacyWreckClass = SHIP_CLASS.MINER;
     this._updateChunks();
   }
 
@@ -179,6 +184,7 @@ export class GameWorld {
     this.legacyWreckPos.set(wreck.pos);
     this.legacyWreckHeading = wreck.heading;
     this.legacyWreckHull = wreck.part[PART.HULL];
+    this.legacyWreckClass = wreck.shipClass ?? SHIP_CLASS.MINER;
     for (let i = 0; i < 9; i++) this.legacyWreckParts[i] = wreck.part[i];
   }
 
@@ -219,6 +225,7 @@ export class GameWorld {
     this.legacyWreckPos.set(other.ship.pos);
     this.legacyWreckHeading = other.ship.heading;
     this.legacyWreckHull = other.ship.part[PART.HULL];
+    this.legacyWreckClass = other.ship.shipClass ?? SHIP_CLASS.MINER;
     for (let i = 0; i < 9; i++) this.legacyWreckParts[i] = other.ship.part[i];
   }
 
@@ -872,14 +879,21 @@ export class GameWorld {
     const ex = this._laserImpactX(target);
     const ey = this._laserImpactY(target);
     const beam = Visuals.laserColor(target.type);
+    // Tinte por nivel LASER (UPD-007.md:241): desde el nivel 2 el haz se
+    // calienta hacia un blanco incandescente; niveles 0/1 quedan intactos.
+    // Determinista y sin allocations (solo mezcla escalar de los canales).
+    const heat = Math.min(1, Math.max(0, this.ship.laser.level() - 1) * 0.25);
+    const br = beam.r + (1 - beam.r) * 0.25 * heat;
+    const bg = beam.g + (1 - beam.g) * 0.18 * heat;
+    const bb = beam.b + (1 - beam.b) * 0.05 * heat;
     const pulse = 0.85 + 0.15 * MathUtils.sin(this.elapsed * 12);
     const energy = this.ship.capacitor.fraction();
 
-    shapes.setColor(beam.r, beam.g, beam.b, 0.30 * energy);
+    shapes.setColor(br, bg, bb, 0.30 * energy);
     shapes.rectLine(sx, sy, ex, ey, 5.2 + 1.6 * pulse);
-    shapes.setColor(beam.r, beam.g, beam.b, 0.16 * energy);
+    shapes.setColor(br, bg, bb, 0.16 * energy);
     shapes.rectLine(sx, sy, ex, ey, (7 + 2 * pulse) * 1.6);
-    shapes.setColor(beam.r, beam.g, beam.b, 0.55 * energy);
+    shapes.setColor(br, bg, bb, 0.55 * energy);
     shapes.rectLine(sx, sy, ex, ey, 3.2 + 1.2 * pulse);
     shapes.setColor(1, 1, 1, 0.75 * energy);
     shapes.rectLine(sx, sy, ex, ey, 1.2);
@@ -888,13 +902,13 @@ export class GameWorld {
       const t = (travel + k * 0.5) % 1;
       const mx = sx + (ex - sx) * t;
       const my = sy + (ey - sy) * t;
-      shapes.setColor(beam.r, beam.g, beam.b, 0.85 * (1 - t * 0.45) * energy);
+      shapes.setColor(br, bg, bb, 0.85 * (1 - t * 0.45) * energy);
       shapes.circle(mx, my, 2.1 + pulse * 0.6, 8);
       shapes.setColor(1, 1, 1, 0.9 * (1 - t * 0.45) * energy);
       shapes.circle(mx, my, 1.05, 6);
     }
 
-    shapes.setColor(beam.r, beam.g, beam.b, 0.28 * energy);
+    shapes.setColor(br, bg, bb, 0.28 * energy);
     shapes.circle(ex, ey, (target.radius * 0.42 + 4) * pulse, 14);
     shapes.setColor(1, 0.95, 0.75, 0.85 * energy);
     shapes.circle(ex, ey, 2.6 + 1.2 * pulse, 10);
@@ -903,7 +917,7 @@ export class GameWorld {
       const sa = this.elapsed * 2.1 + i * 90;
       const dx = MathUtils.cosDeg(sa) * (target.radius * 0.42 + 4 + sparkLen);
       const dy = MathUtils.sinDeg(sa) * (target.radius * 0.42 + 4 + sparkLen);
-      shapes.setColor(beam.r, beam.g, beam.b, 0.55 * energy);
+      shapes.setColor(br, bg, bb, 0.55 * energy);
       shapes.rectLine(ex, ey, ex + dx, ey + dy, 1.4);
     }
   }
@@ -950,9 +964,12 @@ export class GameWorld {
     if (!this.legacyWreck) return;
     shapes.setColor(0.55, 0.18, 0.22, 0.28);
     shapes.circle(this.legacyWreckPos.x, this.legacyWreckPos.y, SHIP_RADIUS * 2.2, 20);
+    // Chatarra real (X-4): clase genuina del naufragio y categoría SCRAP,
+    // así el casco se pinta desgastado y sin la espina luminosa de nave nueva.
     Ship._drawBody(shapes, this.legacyWreckPos.x, this.legacyWreckPos.y, this.legacyWreckHeading,
       SHIP_RADIUS * 1.15, false, 0.55, 0,
-      this.legacyWreckParts[PART.WING_LEFT], this.legacyWreckParts[PART.WING_RIGHT]);
+      this.legacyWreckParts[PART.WING_LEFT], this.legacyWreckParts[PART.WING_RIGHT],
+      this.legacyWreckClass, SHIP_CATEGORY.SCRAP, null, null);
   }
 
   /** Dibuja el mundo visible con la cámara ya posicionada. */

@@ -73,7 +73,7 @@ class OreFragment {
     }
 
     void draw(ShapeRenderer shapes) {
-        float blink = life < 8f && ((int) (life * 8f) % 2 == 0) ? 0.45f : 1f;
+        float blink = life < 8f && ((int) (life * 4f) % 2 == 0) ? 0.45f : 1f;
         Color base = colorFor(commodity);
         float size = RADIUS * (0.85f + 0.25f * MathUtils.sin(rot * MathUtils.degreesToRadians * 2f));
 
@@ -111,7 +111,7 @@ class OreFragment {
 
     void drawGlow(SpriteBatch batch, Visuals art) {
         Color base = colorFor(commodity);
-        float blink = life < 8f && ((int) (life * 8f) % 2 == 0) ? 0.4f : 1f;
+        float blink = life < 8f && ((int) (life * 4f) % 2 == 0) ? 0.4f : 1f;
         art.glow(batch, pos.x, pos.y, RADIUS * 3.6f, base, 0.20f * blink);
         art.glow(batch, pos.x, pos.y, RADIUS * 1.5f, Color.WHITE, 0.10f * blink);
     }

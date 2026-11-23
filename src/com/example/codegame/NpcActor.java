@@ -5,7 +5,7 @@ import com.badlogic.gdx.math.MathUtils;
 
 /**
  * NPC básico de interior (UPD-006-T41): recorre una lista corta de puntos
- * (sala, puerta, pasillo, otra sala) a baja frecuencia, sin colisión compleja y
+ * (sala, puerta, pasillo, otra sala), sin colisión compleja y
  * sin bloquear al jugador. No crea objetos por frame.
  */
 final class NpcActor {
@@ -21,7 +21,7 @@ final class NpcActor {
     boolean moving;
     Color color = new Color(0.75f, 0.55f, 0.35f, 1f);
     String name = "NPC";
-    /** Rol derivado del origen: DEALER/TECH/CIVIL (cambia la silueta, no solo el color). */
+    /** Rol derivado del origen: DEALER/WORKSHOP/TECH/CIVIL (cambia la silueta, no solo el color). */
     String role = "CIVIL";
 
     private final float[] waypoints;
@@ -43,8 +43,9 @@ final class NpcActor {
     }
 
     /**
-     * Avanza hacia el siguiente punto. {@code dt} se puede acumular a baja
-     * frecuencia desde MyGame; no se hacen búsquedas ni asignaciones.
+     * Avanza hacia el siguiente punto. {@link MyGame#update} pasa {@code dt}
+     * completo cada frame (sin LOD; ver interiors.md — S-169 N-7); el método es
+     * barato de todas formas: no se hacen búsquedas ni asignaciones.
      */
     void update(float dt, InteriorScene scene) {
         if (waypoints.length < 2 || dt <= 0f) {
@@ -73,7 +74,10 @@ final class NpcActor {
         x += dx / dist * step;
         y += dy / dist * step;
         facingAngle = MathUtils.atan2(dy, dx) * MathUtils.radiansToDegrees;
-        walkPhase += step / 26f * (float) Math.PI * 2f;
+        // Zancada alineada con la del avatar (dist/STRIDE*2PI, Avatar) para que
+        // a igual velocidad las extremidades oscilen igual (N-10). La fase
+        // avanza continua al girar y el wrap 2PI se mantiene.
+        walkPhase += step / Avatar.STRIDE * (float) Math.PI * 2f;
         if (walkPhase > (float) Math.PI * 2f) {
             walkPhase -= (float) Math.PI * 2f;
         }

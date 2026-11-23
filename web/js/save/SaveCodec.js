@@ -129,6 +129,7 @@ export function encode(session) {
       legacyY: world.legacyWreckPos.y,
       legacyHeading: world.legacyWreckHeading,
       legacyHull: world.legacyWreckHull,
+      legacyClass: world.legacyWreckClass.id,
       legacyParts: [...world.legacyWreckParts],
       chunks: [...world.generatedChunks()].map((k) => Number(k)),
       asteroids: (() => {
@@ -432,6 +433,9 @@ function parseCore(root) {
   d.legacyY = Number(sector.legacyY ?? 0);
   d.legacyHeading = Number(sector.legacyHeading ?? 0);
   d.legacyHull = Number(sector.legacyHull ?? 0);
+  // Partidas viejas sin el campo caen a MINER (retrocompatible).
+  d.legacyClass = typeof sector.legacyClass === "string" && sector.legacyClass.length
+    ? sector.legacyClass : SHIP_CLASS.MINER.id;
   if (Array.isArray(sector.legacyParts)) {
     d.legacyParts = sector.legacyParts.map(Number);
   } else {
@@ -765,6 +769,8 @@ function apply(d, session) {
   world.legacyWreckPos.set(d.legacyX, d.legacyY);
   world.legacyWreckHeading = d.legacyHeading;
   world.legacyWreckHull = d.legacyHull;
+  // Clase real del naufragio; byId vuelve a MINER si el valor es desconocido.
+  world.legacyWreckClass = ShipClassDef.byId(d.legacyClass);
   for (let i = 0; i < PART_COUNT; i++) world.legacyWreckParts[i] = d.legacyParts[i] ?? PART_MAX;
   world.generatedChunks().clear();
   for (const k of d.chunks) world.generatedChunks().add(k);

@@ -33,7 +33,7 @@ export class FuelPickup {
 
   draw(shapes) {
     const y = this.pos.y + MathUtils.sin(this.bob) * 4;
-    const blink = this.life < 5 && (Math.floor(this.life * 8) % 2 === 0) ? 0.45 : 1;
+    const blink = this.life < 5 && (Math.floor(this.life * 4) % 2 === 0) ? 0.45 : 1;
     const pulse = 0.75 + 0.25 * MathUtils.sin(this.bob * 1.7);
 
     for (let i = 0; i < 10; i++) {
@@ -61,7 +61,7 @@ export class FuelPickup {
   drawGlow(batch, art) {
     const y = this.pos.y + MathUtils.sin(this.bob) * 4;
     const pulse = 0.72 + 0.28 * MathUtils.sin(this.bob * 1.7);
-    const blink = this.life < 5 && (Math.floor(this.life * 8) % 2 === 0) ? 0.4 : 1;
+    const blink = this.life < 5 && (Math.floor(this.life * 4) % 2 === 0) ? 0.4 : 1;
     art.glow(batch, this.pos.x, y, FUEL_RADIUS * 5.2, GLOW, 0.22 * pulse * blink);
     art.glow(batch, this.pos.x, y, FUEL_RADIUS * 2.4, Color.WHITE, 0.16 * pulse * blink);
   }

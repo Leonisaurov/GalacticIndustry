@@ -678,6 +678,20 @@ export class GameApp {
       this._drawWorld();
     }
     this._drawHud(w, h);
+    // Viñetas globales al final del HUD (paridad MyGame.java:3461-3466):
+    // base 0.30 en todas las pantallas, más pulso rojo en vuelo/pausa con
+    // daño reciente (el helper art.vignette*/vignetteTint ya existía en
+    // Visuals.js). Pulso a ~1.43 Hz, dentro del límite D-043 de 3 Hz.
+    this.batch.setProjectionMatrix(this._hudCameraCombined(h));
+    this.batch.begin();
+    Visuals.normal(this.batch);
+    this.art.vignette(this.batch, w, h, 0.30);
+    if ((this.state === PLAYING || this.state === PAUSED)
+      && this.world.ship.damageFlash > 0) {
+      const pulse = 0.35 + 0.65 * Math.abs(MathUtils.sin(this.time * 9));
+      this.art.vignetteTint(this.batch, w, h, 1, 0.16, 0.22, 0.34 * pulse);
+    }
+    this.batch.end();
     this.gameInput.updateTouchState();
     this._telemetry(dt);
     Gdx.finishFrame();
@@ -1791,7 +1805,6 @@ export class GameApp {
   _drawWorld() {
     const world = this.world;
     const time = this.time;
-    const u = this.u;
     const shake = world.shake;
     const sx = shake > 0.01 ? Math.sin(time * 73) * shake : 0;
     const sy = shake > 0.01 ? Math.cos(time * 91) * shake * 0.7 : 0;
@@ -1805,37 +1818,46 @@ export class GameApp {
     this.worldCam.update();
     const combined = this.worldCam.combined;
 
-    // Pasada de formas y-arriba
+    // Fondo del mundo vivo (paridad MyGame.java:3302-3323, X-1): degradado
+    // del cielo y planeta lejano del sector en la pasada base, y nebulosa,
+    // estrellas, polvo y cometas en la aditiva. Sin rejilla (el Java no la
+    // tiene; se retiro del port al unificar el fondo).
+    const ww = this.worldView.getWorldWidth() * this.worldCam.zoom;
+    const wh = this.worldView.getWorldHeight() * this.worldCam.zoom;
+
+    // Pasada 1 (formas): degradado del cielo + planeta lejano del sector.
     this.shapes.begin(ShapeType.Filled);
     this.shapes.setProjectionMatrix(combined);
-    // Fondo del mundo: degradado + rejilla tenue
-    this.space; // SpaceBackground se dibuja en la pasada de batch (abajo)
-    const skyHalf = Math.max(this.worldView.getWorldWidth(),
-      this.worldView.getWorldHeight()) * 4;
-    this.shapes.setColor(0.028, 0.040, 0.072, 1);
-    this.shapes.rect(camX - skyHalf, camY - skyHalf, skyHalf * 2, skyHalf * 2);
-    this.shapes.setColor(0.08, 0.13, 0.22, 0.55);
-    const grid = 100;
-    const gx0 = Math.floor((camX - skyHalf) / grid) * grid;
-    for (let gx = gx0; gx <= camX + skyHalf; gx += grid) {
-      this.shapes.rect(gx, camY - skyHalf, 1.5, skyHalf * 2);
+    this.space.gradient(camX, camY, ww, wh);
+    if (this.session.currentSector != null) {
+      this.space.farPlanet(camX, camY, this.session.currentSector.seed, 1);
     }
-    const gy0 = Math.floor((camY - skyHalf) / grid) * grid;
-    for (let gy = gy0; gy <= camY + skyHalf; gy += grid) {
-      this.shapes.rect(camX - skyHalf, gy, skyHalf * 2, 1.5);
-    }
+    this.shapes.end();
+
+    // Pasada 2 (aditiva): nebulosa, estrellas, polvo y cometas.
+    this.batch.begin();
+    this.batch.setProjectionMatrix(combined);
+    Visuals.additive(this.batch);
+    this.space.nebula(camX, camY, ww, wh, 1, 1.15);
+    this.space.stars(camX, camY, ww, wh, 1, 1);
+    this.space.dust(camX, camY, ww, wh, 1, 1);
+    this.space.comets(camX, camY, ww, wh);
+    this.batch.end();
+    Visuals.normal(this.batch);
+
+    // Pasada 3 (formas): entidades del mundo (encima del cielo aditivo).
+    this.shapes.begin(ShapeType.Filled);
+    this.shapes.setProjectionMatrix(combined);
     world.draw(this.shapes);
     this.shapes.end();
 
-    // Pasada de sprites y-arriba (estrellas aditivas + entidades)
+    // Pasada 4 (aditiva): glow de entidades.
     this.batch.begin();
     this.batch.setProjectionMatrix(combined);
-    this.batch.setBlendFunction("GL_SRC_ALPHA", "GL_ONE");
-    this.space.stars(camX, camY, this.worldView.getWorldWidth(),
-      this.worldView.getWorldHeight(), u, 1.0);
-    Visuals.normal(this.batch);
+    Visuals.additive(this.batch);
     world.drawGlow(this.batch, this.art);
     this.batch.end();
+    Visuals.normal(this.batch);
 
     // Textos de etiquetas del mundo (nombre de estación, biomas…)
     this.batch.begin();

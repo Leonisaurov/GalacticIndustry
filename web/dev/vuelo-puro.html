@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>vuelo-puro · banco S-170 X-1/X-2/X-3</title>
+<style>
+  html,body{margin:0;background:#0a1220;color:#9fb6d2;font:13px/1.5 system-ui,sans-serif}
+  header{padding:10px 14px}
+  .badge{display:inline-block;background:#1d3858;color:#9fd8ff;border-radius:8px;padding:1px 8px;margin-right:8px;font-weight:600}
+  .exp{max-width:1200px;padding:0 14px 20px}
+  canvas{display:block;background:#05080f}
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">v1</span> vuelo-puro :: banco S-170 — fondo vivo en vuelo (X-1) +
+  <b>starColor</b> en estrellas (X-2). Usa los <b>renderers reales</b> de web/js.
+</header>
+<div class="exp">
+  Si ves: degradado de cielo + planeta lejano bandado a la derecha, nebulosa de
+  color galáctico, estrellas en 3 capas (algunas ámbar/amarillas), polvo con
+  parallax y un cometa cruzando — X-1/X-2 cumplen el contrato de MyGame.java.
+  A la izquierda, una silueta colocada a mano referencia el zoom original.
+</div>
+<canvas id="cv" width="1200" height="640"></canvas>
+<script type="module">
+import { Gdx } from "../js/gdx/Gdx.js";
+import { ShapeRenderer, ShapeType } from "../js/gdx/ShapeRenderer.js";
+import { SpriteBatch } from "../js/gdx/SpriteBatch.js";
+import { SpaceBackground } from "../js/render/SpaceBackground.js";
+import { Visuals, VisualsArt } from "../js/render/Visuals.js";
+
+const canvas = document.getElementById("cv");
+Gdx.init(canvas, { dpr: 1 });
+const shapes = new ShapeRenderer();
+const batch = new SpriteBatch(canvas.width, canvas.height);
+const art = new VisualsArt();
+art.create(); // genera las texturas runtime (sin esto star/glow/cloud son no-op)
+const space = new SpaceBackground(batch, shapes, art);
+
+// Galaxia con starColor distinto (X-2): setEnvironment fija nebulosa + mix estelar.
+space.setEnvironment({
+  nebulaColor: 0x8a5cf6, // violeta de identidad de galaxia
+  starColor: 0xffd27f,   // estrellos cálidos de esta galaxia
+});
+
+// Proyección centrada en la cámara: el mundo (camX, camY) cae en el centro
+// del canvas, igual que el worldCam del juego (origen, y-arriba).
+function camProj(camX, camY) {
+  return { a: 1, b: 0, c: 0, d: -1, e: canvas.width / 2 - camX, f: canvas.height / 2 + camY };
+}
+
+// Exposición para sondas CDP (solo dev).
+window.__dbg = { space, shapes, batch, camProj, drawFrame };
+
+function drawFrame(t) {
+  space.time = t / 1000;
+  const w = canvas.width, h = canvas.height;
+  const camX = 10 * Math.sin(space.time * 0.05), camY = 8 * Math.cos(space.time * 0.04);
+  const proj = camProj(camX, camY);
+
+  // Pasada base: degradado + planeta lejano del sector (X-1, spec MyGame.java:3302-3313).
+  shapes.setProjectionMatrix(proj);
+  shapes.begin(ShapeType.Filled);
+  space.gradient(camX, camY, w, h);
+  // Planeta lejano bandado (misma ruta que farPlanet → planet); colocado en vista.
+  space.planet(w * 0.36, -110, 130);
+  shapes.end();
+
+  // Pasada aditiva: nebulosa, estrellas con starColor, polvo, cometas.
+  batch.setProjectionMatrix(proj);
+  batch.begin();
+  Visuals.additive(batch);
+  space.nebula(camX, camY, w, h, 1, 1.15);
+  space.stars(camX, camY, w, h, 1, 1);
+  space.dust(camX, camY, w, h, 1, 1);
+  space.comets(camX, camY, w, h);
+  batch.end();
+  Visuals.normal(batch);
+}
+requestAnimationFrame(function loop(t) {
+  drawFrame(t);
+  requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>

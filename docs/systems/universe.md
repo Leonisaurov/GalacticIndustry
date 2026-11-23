@@ -78,7 +78,11 @@ T-801…T-808: universo, sectores, streaming, warp, mapa y contenido.
 Nave y combustible, estaciones, persistencia, mapa/HUD y economía.
 
 
-## 10. Propuesta UPD-006 (no implementada)
+## 10. Propuesta UPD-006 (histórica, superada)
+
+> **Nota 2026-11-22 (S-169):** UPD-006 fue completada (cierre con D-029) y su
+> alcance fue superado por `UPD-007` (§11). Esta sección se conserva tal como
+> se escribió antes de la aprobación.
 
 `UPD-006` propone, pendiente de aprobación global:
 
@@ -90,7 +94,7 @@ Nave y combustible, estaciones, persistencia, mapa/HUD y economía.
 - Warp opcional como ventaja tecnológica, con energía/combustible.
 - El mapa muestra ambos modos y sus requisitos.
 
-Decisiones: `D-021`. No se ha modificado el código del universo ni el warp.
+Decisiones: `D-021`. En la época de la propuesta aún no se había modificado el código del universo ni el warp (llegó con UPD-006-COMPLETADA/UPD-007).
 
 ## 11. UPD-007 (v0.8, 2026-11-10)
 

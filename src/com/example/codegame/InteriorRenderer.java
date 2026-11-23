@@ -22,14 +22,10 @@ final class InteriorRenderer {
     private static final Color WALL_INNER = new Color(0.10f, 0.20f, 0.34f, 1f);
     /** Verde de seguridad industrial (OSHA) para SALIDA/egress. */
     private static final Color DOOR_C = new Color(0.30f, 0.85f, 0.48f, 0.9f);
-    private static final Color AVATAR_C = new Color(0.45f, 0.95f, 1f, 1f);
     private static final Color TEXT_C = new Color(0.82f, 0.92f, 1f, 1f);
     private static final Color TEXT_DIM = new Color(0.55f, 0.70f, 0.85f, 1f);
-    private static final Color SUIT_DARK = new Color(0.13f, 0.30f, 0.40f, 1f);
     private static final Color SUIT_MID = new Color(0.28f, 0.62f, 0.72f, 1f);
     private static final Color SUIT_LIGHT = new Color(0.55f, 0.90f, 1f, 1f);
-    private static final Color AMBER = new Color(1f, 0.72f, 0.30f, 1f);
-    private static final Color NPC_BODY = new Color(0.55f, 0.62f, 0.72f, 1f);
     private static final Color HIGHLIGHT = new Color(1f, 0.82f, 0.35f, 1f);
 
     private static final Color ROOM_WARM = new Color(1f, 0.80f, 0.52f, 1f);
@@ -137,7 +133,7 @@ final class InteriorRenderer {
                     shapes.setColor(0.34f, 0.42f, 0.55f, 1f);
                     shapes.rectLine(x - 11f, y + 2f, x - 6f, y + 13f, 2.2f);
                     shapes.rectLine(x - 6f, y + 13f, x + 3f, y + 10f, 2f);
-                    shapes.setColor(AMBER);
+                    shapes.setColor(Visuals.ACCENT);
                     shapes.circle(x + 3f, y + 10f, 1.7f, 8);
                     break;
                 case REFINERY:
@@ -168,14 +164,43 @@ final class InteriorRenderer {
                     shapes.rect(x + 9.6f, y + 8.6f, 4.4f, 3.2f);
                     break;
                 case BUY_SHIP:
-                    // Escritorio y holograma de nave (gira lento).
+                    // Escritorio y holograma de nave (gira lento): silueta compuesta
+                    // con casco rombo, 2 alas triangulares y motor con glow
+                    // (UPD-007-T11 / N-2). Misma paleta holografica cian, sin
+                    // allocations por frame.
                     shapes.setColor(0.19f, 0.24f, 0.35f, 1f);
                     shapes.rect(x - 14f, y - 9f, 28f, 6.4f);
                     float ha = time * 1.4f;
+                    float hfx = MathUtils.cosDeg(ha);
+                    float hfy = MathUtils.sinDeg(ha);
+                    float hpx = -hfy;
+                    float hpy = hfx;
+                    float hcx = x;
+                    float hcy = y + 9f;
+                    // Alas en flecha (2 triangulos), detras del casco.
+                    shapes.setColor(0.35f, 0.95f, 1f, 0.34f);
+                    shapes.triangle(hcx + hfx * 2.5f - hpx * 3.2f, hcy + hfy * 2.5f - hpy * 3.2f,
+                            hcx - hfx * 5f - hpx * 8f, hcy - hfy * 5f - hpy * 8f,
+                            hcx - hfx * 5f - hpx * 2.8f, hcy - hfy * 5f - hpy * 2.8f);
+                    shapes.triangle(hcx + hfx * 2.5f + hpx * 3.2f, hcy + hfy * 2.5f + hpy * 3.2f,
+                            hcx - hfx * 5f + hpx * 8f, hcy - hfy * 5f + hpy * 8f,
+                            hcx - hfx * 5f + hpx * 2.8f, hcy - hfy * 5f + hpy * 2.8f);
+                    // Glow tenue del motor, tras el casco.
+                    shapes.setColor(0.55f, 0.95f, 1f, 0.22f);
+                    shapes.circle(hcx - hfx * 8.6f, hcy - hfy * 8.6f, 4.2f, 12);
+                    shapes.setColor(0.35f, 0.95f, 1f, 0.50f);
+                    shapes.circle(hcx - hfx * 8.8f, hcy - hfy * 8.8f, 2.2f, 10);
+                    // Casco rombo (2 triangulos compartiendo eje).
                     shapes.setColor(0.35f, 0.95f, 1f, 0.75f);
-                    shapes.triangle(x + MathUtils.cosDeg(ha) * 8f, y + 9f + MathUtils.sinDeg(ha) * 8f,
-                            x + MathUtils.cosDeg(ha + 120f) * 8f, y + 9f + MathUtils.sinDeg(ha + 120f) * 8f,
-                            x + MathUtils.cosDeg(ha + 240f) * 8f, y + 9f + MathUtils.sinDeg(ha + 240f) * 8f);
+                    shapes.triangle(hcx + hfx * 10f, hcy + hfy * 10f,
+                            hcx + hfx * 0.5f - hpx * 3.8f, hcy + hfy * 0.5f - hpy * 3.8f,
+                            hcx - hfx * 8f, hcy - hfy * 8f);
+                    shapes.triangle(hcx + hfx * 10f, hcy + hfy * 10f,
+                            hcx - hfx * 8f, hcy - hfy * 8f,
+                            hcx + hfx * 0.5f + hpx * 3.8f, hcy + hfy * 0.5f + hpy * 3.8f);
+                    // Tobera del motor sobre el glow.
+                    shapes.setColor(0.55f, 0.95f, 1f, 0.88f);
+                    shapes.circle(hcx - hfx * 8.8f, hcy - hfy * 8.8f, 1.3f, 8);
                     break;
                 case EQUIP:
                     // Rack vertical con 4 ranuras LED.
@@ -187,13 +212,28 @@ final class InteriorRenderer {
                     }
                     break;
                 case FUEL:
-                    // Surtidor con visor y manguera.
+                    // Surtidor con visor y manguera hacia el tanque (N-6).
                     shapes.setColor(0.24f, 0.26f, 0.31f, 1f);
                     shapes.rect(x - 9f, y - 11f, 15f, 22f);
                     shapes.setColor(0.98f, 0.72f, 0.25f, 0.92f);
                     shapes.rect(x - 6.6f, y + 1f, 10.4f, 4f);
                     shapes.setColor(0.32f, 0.33f, 0.37f, 1f);
                     shapes.rectLine(x + 6f, y + 1f, x + 15f, y - 8f, 2f);
+                    // Tanque vertical: cuerpo, tapa y nivel de combustible.
+                    shapes.setColor(0.20f, 0.22f, 0.27f, 1f);
+                    shapes.rect(x + 15.5f, y - 11f, 8f, 22f);
+                    shapes.setColor(0.34f, 0.36f, 0.41f, 1f);
+                    shapes.rect(x + 15f, y + 11f, 9f, 2.4f);
+                    // Ventana del nivel con la linea de combustible (2/3 lleno).
+                    shapes.setColor(0.05f, 0.07f, 0.10f, 1f);
+                    shapes.rect(x + 17f, y - 8f, 3.6f, 16f);
+                    shapes.setColor(Visuals.ACCENT.r, Visuals.ACCENT.g, Visuals.ACCENT.b, 0.9f);
+                    shapes.rect(x + 17.4f, y - 8f, 2.8f, 10.6f);
+                    shapes.setColor(1f, 0.86f, 0.45f, 1f);
+                    shapes.rect(x + 17.4f, y + 2.4f, 2.8f, 1.2f);
+                    // Brida donde la manguera entra al tanque.
+                    shapes.setColor(0.42f, 0.44f, 0.50f, 1f);
+                    shapes.circle(x + 15.5f, y - 8f, 1.3f, 6);
                     break;
                 case CONTRACTS:
                     // Tablon con papeles.
@@ -225,7 +265,7 @@ final class InteriorRenderer {
                     shapes.rect(x - 13.8f, y + 2.6f, 8f, 9.4f);
                     shapes.rect(x + 5.7f, y - 10.8f, 8f, 9.4f);
                     shapes.rect(x + 5.7f, y + 2.6f, 8f, 9.4f);
-                    shapes.setColor(AMBER.r, AMBER.g, AMBER.b, 0.9f);
+                    shapes.setColor(Visuals.ACCENT.r, Visuals.ACCENT.g, Visuals.ACCENT.b, 0.9f);
                     shapes.circle(x, y + 17f, 1.7f, 8);
                     break;
                 default:
@@ -535,6 +575,8 @@ final class InteriorRenderer {
 
     /** Extras por identidad de sala o tipo de modulo. */
     private void drawRoomExtras(Room room, float time) {
+        // Escotillas y juntas curvas del casco (N-1), deterministas por id.
+        drawHullOpenings(room);
         String id = room.id;
         float left = room.x - room.width * 0.5f;
         float bottom = room.y - room.height * 0.5f;
@@ -579,7 +621,7 @@ final class InteriorRenderer {
             shapes.rect(left + w * 0.68f, bottom + h - 36f, 8f, 9f);
             shapes.setColor(0.2f, 0.28f, 0.4f, 1f);
             shapes.rectLine(left + w * 0.30f + 4f, bottom + h - 27f, left + w * 0.30f + 4f, bottom + h - 60f, 1.6f);
-            shapes.setColor(AMBER);
+            shapes.setColor(Visuals.ACCENT);
             shapes.circle(left + w * 0.30f + 4f, bottom + h - 62f, 2.2f, 8);
             // Tablas de herramientas.
             for (int k = 0; k < 2; k++) {
@@ -734,6 +776,86 @@ final class InteriorRenderer {
         }
     }
 
+    /**
+     * Escotillas y uniones curvas del casco (UPD-007-T16 / N-1): 1-2 portholes
+     * (aro metalico + vidrio atenuado + glow tenue) sobre las paredes largas y
+     * 1-2 solapas curvas de media luna tapando la junta entre paneles. Todo
+     * determinista por hash de roomId, sin allocations.
+     */
+    private void drawHullOpenings(Room room) {
+        float w = room.width;
+        float h = room.height;
+        boolean horizontal = w >= h;
+        float span = horizontal ? w : h;
+        if (span < 150f) {
+            return;
+        }
+        float left = room.x - w * 0.5f;
+        float bottom = room.y - h * 0.5f;
+        // Portholes: hash decide 1 o 2 y la fraccion de muro de cada uno.
+        float p0 = 0.26f + 0.48f * hashId(room.id, 71);
+        float p1 = 0.26f + 0.48f * hashId(room.id, 89);
+        if (hashId(room.id, 61) >= 0.5f) {
+            if (horizontal) {
+                drawPorthole(left + p0 * w, bottom + h - 8.5f);
+                drawPorthole(left + p1 * w, bottom + 8.5f);
+            } else {
+                drawPorthole(left + 8.5f, bottom + p0 * h);
+                drawPorthole(left + w - 8.5f, bottom + p1 * h);
+            }
+        } else if (horizontal) {
+            drawPorthole(left + p0 * w, bottom + h - 8.5f);
+        } else {
+            drawPorthole(left + 8.5f, bottom + p0 * h);
+        }
+        // Solapas curvas (1-2) entre paneles de la misma pared larga.
+        int joints = hashId(room.id, 97) >= 0.5f ? 2 : 1;
+        float j0 = 0.24f + 0.42f * hashId(room.id, 103);
+        if (joints == 2) {
+            // La segunda solapa se despega de la primera sin salir del muro.
+            float j1 = 0.24f + 0.42f * hashId(room.id, 113) + 0.18f;
+            if (j1 > 0.8f) {
+                j1 -= 0.42f;
+            }
+            if (horizontal) {
+                drawJoint(left + j0 * w, bottom + h - 8.5f, 180f);
+                drawJoint(left + j1 * w, bottom + h - 8.5f, 180f);
+            } else {
+                drawJoint(left + 8.5f, bottom + j0 * h, 90f);
+                drawJoint(left + 8.5f, bottom + j1 * h, 90f);
+            }
+        } else if (horizontal) {
+            drawJoint(left + j0 * w, bottom + h - 8.5f, 180f);
+        } else {
+            drawJoint(left + 8.5f, bottom + j0 * h, 90f);
+        }
+    }
+
+    /** Escotilla de casco: glow tenue, aro metalico y vidrio atenuado. */
+    private void drawPorthole(float px, float py) {
+        shapes.setColor(0.55f, 0.75f, 0.95f, 0.10f);
+        shapes.circle(px, py, 7.5f, 14);
+        shapes.setColor(0.44f, 0.54f, 0.68f, 1f);
+        shapes.circle(px, py, 4.6f, 14);
+        shapes.setColor(0.07f, 0.11f, 0.18f, 1f);
+        shapes.circle(px, py, 3.4f, 12);
+        shapes.setColor(0.42f, 0.62f, 0.88f, 0.30f);
+        shapes.circle(px, py, 2.6f, 12);
+        shapes.setColor(1f, 1f, 1f, 0.55f);
+        shapes.circle(px + 0.8f, py + 0.8f, 0.6f, 5);
+    }
+
+    /** Solapa curva entre paneles: media luna de placa con remache en cada punta. */
+    private void drawJoint(float jx, float jy, float startDeg) {
+        shapes.setColor(PANEL);
+        shapes.arc(jx, jy, 4.6f, startDeg, 180f, 12);
+        shapes.setColor(RIVET);
+        shapes.circle(jx + MathUtils.cosDeg(startDeg) * 4.6f,
+                jy + MathUtils.sinDeg(startDeg) * 4.6f, 0.9f, 5);
+        shapes.circle(jx + MathUtils.cosDeg(startDeg + 180f) * 4.6f,
+                jy + MathUtils.sinDeg(startDeg + 180f) * 4.6f, 0.9f, 5);
+    }
+
 
     /**
      * Pasillos que literalmente conectan las salas: puente de suelo entre los
@@ -876,11 +998,11 @@ final class InteriorRenderer {
             shapes.setColor(0.30f, 0.24f, 0.12f, 1f);
             if (axisX) {
                 shapes.rect(door.x - 7f, door.y + half + jambT, 14f, 2.6f);
-                shapes.setColor(AMBER.r, AMBER.g, AMBER.b, lamp);
+                shapes.setColor(Visuals.ACCENT.r, Visuals.ACCENT.g, Visuals.ACCENT.b, lamp);
                 shapes.circle(door.x, door.y + half + jambT + 1.3f, 1.35f, 8);
             } else {
                 shapes.rect(door.x + half + jambT, door.y - 7f, 2.6f, 14f);
-                shapes.setColor(AMBER.r, AMBER.g, AMBER.b, lamp);
+                shapes.setColor(Visuals.ACCENT.r, Visuals.ACCENT.g, Visuals.ACCENT.b, lamp);
                 shapes.circle(door.x + half + jambT + 1.3f, door.y, 1.35f, 8);
             }
         }
@@ -923,6 +1045,7 @@ final class InteriorRenderer {
     private static final Color VISOR_CIVIL = new Color(0.30f, 0.85f, 0.98f, 1f);
     private static final Color VISOR_TECH = new Color(1f, 0.56f, 0.16f, 1f);
     private static final Color VISOR_DEALER = new Color(0.98f, 0.78f, 0.36f, 1f);
+    private static final Color VISOR_WORKSHOP = new Color(0.70f, 0.92f, 0.34f, 1f);
 
     /** Personaje articulado: extremidades de 2 huesos, casco con visera y mochila con tanque. */
     private void drawCharacter(float x, float y, float facingAngle, float walkPhase,
@@ -933,8 +1056,17 @@ final class InteriorRenderer {
         float s = MathUtils.sinDeg(facingAngle);
         float px = -s;
         float py = c;
-        float swing = moving ? MathUtils.sin(walkPhase) : 0f;
+        // Reposo: balanceo sutil de extremidades ademas de la respiracion (N-3).
+        float swing = moving ? MathUtils.sin(walkPhase)
+                : MathUtils.sin(idleTime * 1.4f) * 0.10f;
         float breathe = moving ? 0f : MathUtils.sin(idleTime * 2.2f) * 0.7f;
+        // Ciclo de caminata de 4 fases (N-4): contacto, paso, contacto opuesto,
+        // paso. El BOB vertical levanta torso+cabeza entre los dos contactos
+        // del ciclo (|cos| pica en fase 0 y PI, vale en los pasos de PI/2 y
+        // 3PI/2); los pies no reciben bob.
+        float bob = moving ? Math.abs(MathUtils.cos(walkPhase)) * 0.5f : 0f;
+        float bx = x;
+        float by = y + bob;
 
         // Sombra eliptica.
         shapes.setColor(0f, 0f, 0f, 0.35f);
@@ -948,71 +1080,85 @@ final class InteriorRenderer {
         drawArm(x, y, c, s, px, py, 1f, -swing, limb);
         drawArm(x, y, c, s, px, py, -1f, swing, limb);
 
-        // Torso con peto segmentado: base, costura central y placas.
+        // Torso con peto segmentado: base, costura central y placas (con bob).
         float breatheR = 7.2f + breathe * 0.4f;
         shapes.setColor(limb);
-        shapes.circle(x, y, breatheR + 0.9f, 16);
+        shapes.circle(bx, by, breatheR + 0.9f, 16);
         shapes.setColor(torso);
-        shapes.circle(x, y, breatheR, 16);
+        shapes.circle(bx, by, breatheR, 16);
         // Placas del peto: lineas transversales al frente.
         shapes.setColor(torsoLight);
-        shapes.rectLine(x + c * 2.6f - px * 4.2f, y + s * 2.6f - py * 4.2f,
-                x + c * 2.6f + px * 4.2f, y + s * 2.6f + py * 4.2f, 1.6f);
+        shapes.rectLine(bx + c * 2.6f - px * 4.2f, by + s * 2.6f - py * 4.2f,
+                bx + c * 2.6f + px * 4.2f, by + s * 2.6f + py * 4.2f, 1.6f);
         shapes.setColor(SUIT_SEAM);
-        shapes.rectLine(x + c * 0.4f - px * 5.2f, y + s * 0.4f - py * 5.2f,
-                x + c * 0.4f + px * 5.2f, y + s * 0.4f + py * 5.2f, 1.1f);
-        shapes.rectLine(x + c * 5.0f - px * 3.4f, y + s * 5.0f - py * 3.4f,
-                x + c * 5.0f + px * 3.4f, y + s * 5.0f + py * 3.4f, 1.1f);
+        shapes.rectLine(bx + c * 0.4f - px * 5.2f, by + s * 0.4f - py * 5.2f,
+                bx + c * 0.4f + px * 5.2f, by + s * 0.4f + py * 5.2f, 1.1f);
+        shapes.rectLine(bx + c * 5.0f - px * 3.4f, by + s * 5.0f - py * 3.4f,
+                bx + c * 5.0f + px * 3.4f, by + s * 5.0f + py * 3.4f, 1.1f);
         // Costura central a lo largo del frente.
-        shapes.rectLine(x + c * 1.2f, y + s * 1.2f, x + c * 6.4f, y + s * 6.4f, 1.1f);
+        shapes.rectLine(bx + c * 1.2f, by + s * 1.2f, bx + c * 6.4f, by + s * 6.4f, 1.1f);
 
         // Mochila con tanque: trasera desplazada, 2 cilindros y LED ambar.
         shapes.setColor(BACKPACK);
-        shapes.circle(x - c * 6.4f, y - s * 6.4f, 5.6f, 14);
+        shapes.circle(bx - c * 6.4f, by - s * 6.4f, 5.6f, 14);
         shapes.setColor(TANK);
-        shapes.rectLine(x - c * 6.4f - px * 2.3f, y - s * 6.4f - py * 2.3f,
-                x - c * 9.2f - px * 2.3f, y - s * 9.2f - py * 2.3f, 1.9f);
-        shapes.rectLine(x - c * 6.4f + px * 2.3f, y - s * 6.4f + py * 2.3f,
-                x - c * 9.2f + px * 2.3f, y - s * 9.2f + py * 2.3f, 1.9f);
-        shapes.setColor(AMBER);
-        shapes.circle(x - c * 8.2f, y - s * 8.2f, 1.5f, 8);
+        shapes.rectLine(bx - c * 6.4f - px * 2.3f, by - s * 6.4f - py * 2.3f,
+                bx - c * 9.2f - px * 2.3f, by - s * 9.2f - py * 2.3f, 1.9f);
+        shapes.rectLine(bx - c * 6.4f + px * 2.3f, by - s * 6.4f + py * 2.3f,
+                bx - c * 9.2f + px * 2.3f, by - s * 9.2f + py * 2.3f, 1.9f);
+        shapes.setColor(Visuals.ACCENT);
+        shapes.circle(bx - c * 8.2f, by - s * 8.2f, 1.5f, 8);
 
         // Hombreras: mas grandes para TECH, planas para DEALER.
         float padR = "TECH".equals(role) ? 3.3f : "DEALER".equals(role) ? 2.3f : 2.8f;
         shapes.setColor(limb);
-        shapes.circle(x + px * 7.4f, y + py * 7.4f, padR, 10);
-        shapes.circle(x - px * 7.4f, y - py * 7.4f, padR, 10);
+        shapes.circle(bx + px * 7.4f, by + py * 7.4f, padR, 10);
+        shapes.circle(bx - px * 7.4f, by - py * 7.4f, padR, 10);
         shapes.setColor(torsoLight);
-        shapes.circle(x + px * 7.4f, y + py * 7.4f, padR * 0.55f, 8);
-        shapes.circle(x - px * 7.4f, y - py * 7.4f, padR * 0.55f, 8);
+        shapes.circle(bx + px * 7.4f, by + py * 7.4f, padR * 0.55f, 8);
+        shapes.circle(bx - px * 7.4f, by - py * 7.4f, padR * 0.55f, 8);
+
+        // Cinturon de herramientas del WORKSHOP: 2 riñoneras a los costados
+        // de la cadera (N-5: casco/visera y cinturon; nada mas).
+        if ("WORKSHOP".equals(role)) {
+            shapes.setColor(0.16f, 0.13f, 0.09f, 1f);
+            shapes.rect(bx + px * 6.6f - 1.7f, by + py * 6.6f - 1.7f, 3.4f, 3.4f);
+            shapes.rect(bx - px * 6.6f - 1.7f, by - py * 6.6f - 1.7f, 3.4f, 3.4f);
+        }
 
         // Casco: aro oscuro + domo claro.
         shapes.setColor(SUIT_SEAM);
-        shapes.circle(x + c * 4.6f, y + s * 4.6f, 5.6f, 16);
+        shapes.circle(bx + c * 4.6f, by + s * 4.6f, 5.6f, 16);
         shapes.setColor(helmet);
-        shapes.circle(x + c * 4.6f, y + s * 4.6f, 4.7f, 16);
+        shapes.circle(bx + c * 4.6f, by + s * 4.6f, 4.7f, 16);
         // Visera orientada al frente + reflejo diagonal.
         Color visor = "TECH".equals(role) ? VISOR_TECH
-                : "DEALER".equals(role) ? VISOR_DEALER : VISOR_CIVIL;
+                : "DEALER".equals(role) ? VISOR_DEALER
+                : "WORKSHOP".equals(role) ? VISOR_WORKSHOP : VISOR_CIVIL;
         if (role == null) {
             visor = VISOR_PLAYER;
         }
         shapes.setColor(SUIT_SEAM);
-        shapes.circle(x + c * 6.7f, y + s * 6.7f, 3.15f, 12);
+        shapes.circle(bx + c * 6.7f, by + s * 6.7f, 3.15f, 12);
         shapes.setColor(visor.r * 0.32f, visor.g * 0.32f, visor.b * 0.32f, 1f);
-        shapes.circle(x + c * 6.7f, y + s * 6.7f, 2.55f, 12);
+        shapes.circle(bx + c * 6.7f, by + s * 6.7f, 2.55f, 12);
         shapes.setColor(visor);
-        shapes.circle(x + c * 6.9f, y + s * 6.9f, 1.5f, 10);
+        shapes.circle(bx + c * 6.9f, by + s * 6.9f, 1.5f, 10);
         shapes.setColor(1f, 1f, 1f, 0.9f);
-        shapes.circle(x + c * 7.3f + 0.55f, y + s * 7.3f + 0.45f, 0.7f, 6);
+        shapes.circle(bx + c * 7.3f + 0.55f, by + s * 7.3f + 0.45f, 0.7f, 6);
+        // Casco del WORKSHOP con tinte ocre de taller (silueta distinta).
+        if ("WORKSHOP".equals(role)) {
+            shapes.setColor(0.52f, 0.58f, 0.34f, 0.30f);
+            shapes.circle(bx + c * 4.6f, by + s * 4.6f, 4.7f, 16);
+        }
 
         // Antena de TECH con punta parpadeante.
         if ("TECH".equals(role)) {
             shapes.setColor(TANK);
-            shapes.rectLine(x - c * 8.6f, y - s * 8.6f, x - c * 12.4f, y - s * 12.4f, 1.1f);
+            shapes.rectLine(bx - c * 8.6f, by - s * 8.6f, bx - c * 12.4f, by - s * 12.4f, 1.1f);
             float tip = 0.4f + 0.6f * (MathUtils.sin(time * 5.4f) > 0f ? 1f : 0.12f);
             shapes.setColor(VISOR_TECH.r, VISOR_TECH.g, VISOR_TECH.b, tip);
-            shapes.circle(x - c * 12.6f, y - s * 12.6f, 1.05f, 6);
+            shapes.circle(bx - c * 12.6f, by - s * 12.6f, 1.05f, 6);
         }
     }
 

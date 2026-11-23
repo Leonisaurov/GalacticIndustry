@@ -1,7 +1,9 @@
-// NPC básico de interior (NpcActor): recorre una lista corta de puntos a
-// baja frecuencia, sin colisión compleja y sin bloquear al jugador.
+// NPC básico de interior (NpcActor): recorre una lista corta de puntos,
+// sin colisión compleja y sin bloquear al jugador (sin LOD: dt por frame,
+// ver interiors.md — S-169 N-7).
 import { MathUtils } from "../gdx/MathUtils.js";
 import { Color } from "../gdx/Color.js";
+import { AVATAR_STRIDE } from "./Avatar.js";
 
 export const NPC_SPEED = 42;
 export const NPC_WAYPOINT_RADIUS = 14;
@@ -19,7 +21,7 @@ export class NpcActor {
     this.moving = false;
     this.color = color ?? new Color(0.75, 0.55, 0.35, 1);
     this.name = name ?? "NPC";
-    /** Rol derivado del origen: DEALER/TECH/CIVIL. */
+    /** Rol derivado del origen: DEALER/WORKSHOP/TECH/CIVIL. */
     this.role = "CIVIL";
     this.waypoints = waypoints == null ? new Array(0) : waypoints;
     if (!Array.isArray(this.waypoints)) this.waypoints = Array.from(this.waypoints);
@@ -50,7 +52,10 @@ export class NpcActor {
     this.x += (dx / dist) * step;
     this.y += (dy / dist) * step;
     this.facingAngle = MathUtils.atan2(dy, dx) * MathUtils.radiansToDegrees;
-    this.walkPhase += (step / 26) * Math.PI * 2;
+    // Zancada alineada con la del avatar (dist/STRIDE*2PI, Avatar) para que
+    // a igual velocidad las extremidades oscilen igual (N-10). La fase
+    // avanza continua al girar y el wrap 2PI se mantiene.
+    this.walkPhase += (step / AVATAR_STRIDE) * Math.PI * 2;
     if (this.walkPhase > Math.PI * 2) this.walkPhase -= Math.PI * 2;
     this.moving = true;
     if (scene != null) {

@@ -16,14 +16,10 @@ const WALL = new Color(0.28, 0.52, 0.82, 0.85);
 const WALL_INNER = new Color(0.10, 0.20, 0.34, 1);
 /** Verde de seguridad industrial (OSHA) para SALIDA/egress. */
 const DOOR_C = new Color(0.30, 0.85, 0.48, 0.9);
-const AVATAR_C = new Color(0.45, 0.95, 1, 1);
 const TEXT_C = new Color(0.82, 0.92, 1, 1);
 const TEXT_DIM = new Color(0.55, 0.70, 0.85, 1);
-const SUIT_DARK = new Color(0.13, 0.30, 0.40, 1);
 const SUIT_MID = new Color(0.28, 0.62, 0.72, 1);
 const SUIT_LIGHT = new Color(0.55, 0.90, 1, 1);
-const AMBER = new Color(1, 0.72, 0.30, 1);
-const NPC_BODY = new Color(0.55, 0.62, 0.72, 1);
 const HIGHLIGHT = new Color(1, 0.82, 0.35, 1);
 
 const ROOM_WARM = new Color(1, 0.80, 0.52, 1);
@@ -51,6 +47,7 @@ const VISOR_PLAYER = new Color(0.10, 0.62, 0.82, 1);
 const VISOR_CIVIL = new Color(0.30, 0.85, 0.98, 1);
 const VISOR_TECH = new Color(1, 0.56, 0.16, 1);
 const VISOR_DEALER = new Color(0.98, 0.78, 0.36, 1);
+const VISOR_WORKSHOP = new Color(0.70, 0.92, 0.34, 1);
 
 /** Color de traje por rol de NPC (limb/torso/light/helmet). */
 const NPC_SUITS = [
@@ -135,7 +132,7 @@ export class InteriorRenderer {
           shapes.setColor(0.34, 0.42, 0.55, 1);
           shapes.rectLine(x - 11, y + 2, x - 6, y + 13, 2.2);
           shapes.rectLine(x - 6, y + 13, x + 3, y + 10, 2);
-          shapes.setColor(AMBER);
+          shapes.setColor(ACCENT);
           shapes.circle(x + 3, y + 10, 1.7);
           break;
         case ACTION.REFINERY:
@@ -163,13 +160,43 @@ export class InteriorRenderer {
           shapes.rect(x + 9.6, y + 8.6, 4.4, 3.2);
           break;
         case ACTION.BUY_SHIP: {
+          // Escritorio y holograma de nave (gira lento): silueta compuesta
+          // con casco rombo, 2 alas triangulares y motor con glow
+          // (UPD-007-T11 / N-2). Misma paleta holografica cian, sin
+          // allocations por frame.
           shapes.setColor(0.19, 0.24, 0.35, 1);
           shapes.rect(x - 14, y - 9, 28, 6.4);
           const ha = time * 1.4;
+          const hfx = MathUtils.cosDeg(ha);
+          const hfy = MathUtils.sinDeg(ha);
+          const hpx = -hfy;
+          const hpy = hfx;
+          const hcx = x;
+          const hcy = y + 9;
+          // Alas en flecha (2 triangulos), detras del casco.
+          shapes.setColor(0.35, 0.95, 1, 0.34);
+          shapes.triangle(hcx + hfx * 2.5 - hpx * 3.2, hcy + hfy * 2.5 - hpy * 3.2,
+            hcx - hfx * 5 - hpx * 8, hcy - hfy * 5 - hpy * 8,
+            hcx - hfx * 5 - hpx * 2.8, hcy - hfy * 5 - hpy * 2.8);
+          shapes.triangle(hcx + hfx * 2.5 + hpx * 3.2, hcy + hfy * 2.5 + hpy * 3.2,
+            hcx - hfx * 5 + hpx * 8, hcy - hfy * 5 + hpy * 8,
+            hcx - hfx * 5 + hpx * 2.8, hcy - hfy * 5 + hpy * 2.8);
+          // Glow tenue del motor, tras el casco.
+          shapes.setColor(0.55, 0.95, 1, 0.22);
+          shapes.circle(hcx - hfx * 8.6, hcy - hfy * 8.6, 4.2);
+          shapes.setColor(0.35, 0.95, 1, 0.50);
+          shapes.circle(hcx - hfx * 8.8, hcy - hfy * 8.8, 2.2);
+          // Casco rombo (2 triangulos compartiendo eje).
           shapes.setColor(0.35, 0.95, 1, 0.75);
-          shapes.triangle(x + MathUtils.cosDeg(ha) * 8, y + 9 + MathUtils.sinDeg(ha) * 8,
-            x + MathUtils.cosDeg(ha + 120) * 8, y + 9 + MathUtils.sinDeg(ha + 120) * 8,
-            x + MathUtils.cosDeg(ha + 240) * 8, y + 9 + MathUtils.sinDeg(ha + 240) * 8);
+          shapes.triangle(hcx + hfx * 10, hcy + hfy * 10,
+            hcx + hfx * 0.5 - hpx * 3.8, hcy + hfy * 0.5 - hpy * 3.8,
+            hcx - hfx * 8, hcy - hfy * 8);
+          shapes.triangle(hcx + hfx * 10, hcy + hfy * 10,
+            hcx - hfx * 8, hcy - hfy * 8,
+            hcx + hfx * 0.5 + hpx * 3.8, hcy + hfy * 0.5 + hpy * 3.8);
+          // Tobera del motor sobre el glow.
+          shapes.setColor(0.55, 0.95, 1, 0.88);
+          shapes.circle(hcx - hfx * 8.8, hcy - hfy * 8.8, 1.3);
           break;
         }
         case ACTION.EQUIP:
@@ -180,14 +207,31 @@ export class InteriorRenderer {
             shapes.circle(x - 9 + k * 6, y, 1.7);
           }
           break;
-        case ACTION.FUEL:
+        case ACTION.FUEL: {
+          // Surtidor con visor y manguera hacia el tanque (N-6).
           shapes.setColor(0.24, 0.26, 0.31, 1);
           shapes.rect(x - 9, y - 11, 15, 22);
           shapes.setColor(0.98, 0.72, 0.25, 0.92);
           shapes.rect(x - 6.6, y + 1, 10.4, 4);
           shapes.setColor(0.32, 0.33, 0.37, 1);
           shapes.rectLine(x + 6, y + 1, x + 15, y - 8, 2);
+          // Tanque vertical: cuerpo, tapa y nivel de combustible.
+          shapes.setColor(0.20, 0.22, 0.27, 1);
+          shapes.rect(x + 15.5, y - 11, 8, 22);
+          shapes.setColor(0.34, 0.36, 0.41, 1);
+          shapes.rect(x + 15, y + 11, 9, 2.4);
+          // Ventana del nivel con la linea de combustible (2/3 lleno).
+          shapes.setColor(0.05, 0.07, 0.10, 1);
+          shapes.rect(x + 17, y - 8, 3.6, 16);
+          shapes.setColor(ACCENT.r, ACCENT.g, ACCENT.b, 0.9);
+          shapes.rect(x + 17.4, y - 8, 2.8, 10.6);
+          shapes.setColor(1, 0.86, 0.45, 1);
+          shapes.rect(x + 17.4, y + 2.4, 2.8, 1.2);
+          // Brida donde la manguera entra al tanque.
+          shapes.setColor(0.42, 0.44, 0.50, 1);
+          shapes.circle(x + 15.5, y - 8, 1.3);
           break;
+        }
         case ACTION.CONTRACTS:
           shapes.setColor(0.32, 0.25, 0.12, 1);
           shapes.rect(x - 13, y - 10, 26, 20);
@@ -216,7 +260,7 @@ export class InteriorRenderer {
           shapes.rect(x - 13.8, y + 2.6, 8, 9.4);
           shapes.rect(x + 5.7, y - 10.8, 8, 9.4);
           shapes.rect(x + 5.7, y + 2.6, 8, 9.4);
-          shapes.setColor(AMBER.r, AMBER.g, AMBER.b, 0.9);
+          shapes.setColor(ACCENT.r, ACCENT.g, ACCENT.b, 0.9);
           shapes.circle(x, y + 17, 1.7);
           break;
         default:
@@ -515,6 +559,8 @@ export class InteriorRenderer {
   /** Extras por identidad de sala o tipo de módulo. */
   _drawRoomExtras(room, time) {
     const shapes = this.shapes;
+    // Escotillas y juntas curvas del casco (N-1), deterministas por id.
+    this._drawHullOpenings(room);
     const id = room.id;
     const left = room.x - room.width * 0.5;
     const bottom = room.y - room.height * 0.5;
@@ -559,7 +605,7 @@ export class InteriorRenderer {
       shapes.rect(left + w * 0.68, bottom + h - 36, 8, 9);
       shapes.setColor(0.2, 0.28, 0.4, 1);
       shapes.rectLine(left + w * 0.30 + 4, bottom + h - 27, left + w * 0.30 + 4, bottom + h - 60, 1.6);
-      shapes.setColor(AMBER);
+      shapes.setColor(ACCENT);
       shapes.circle(left + w * 0.30 + 4, bottom + h - 62, 2.2);
       // Tablas de herramientas.
       for (let k = 0; k < 2; k++) {
@@ -715,6 +761,84 @@ export class InteriorRenderer {
   }
 
   /**
+   * Escotillas y uniones curvas del casco (UPD-007-T16 / N-1): 1-2 portholes
+   * (aro metálico + vidrio atenuado + glow tenue) sobre las paredes largas y
+   * 1-2 solapas curvas de media luna tapando la junta entre paneles. Todo
+   * determinista por hash de roomId, sin allocations.
+   */
+  _drawHullOpenings(room) {
+    const w = room.width;
+    const h = room.height;
+    const horizontal = w >= h;
+    const span = horizontal ? w : h;
+    if (span < 150) return;
+    const left = room.x - w * 0.5;
+    const bottom = room.y - h * 0.5;
+    // Portholes: hash decide 1 o 2 y la fracción de muro de cada uno.
+    const p0 = 0.26 + 0.48 * hashOf(room.id, 71);
+    const p1 = 0.26 + 0.48 * hashOf(room.id, 89);
+    if (hashOf(room.id, 61) >= 0.5) {
+      if (horizontal) {
+        this._drawPorthole(left + p0 * w, bottom + h - 8.5);
+        this._drawPorthole(left + p1 * w, bottom + 8.5);
+      } else {
+        this._drawPorthole(left + 8.5, bottom + p0 * h);
+        this._drawPorthole(left + w - 8.5, bottom + p1 * h);
+      }
+    } else if (horizontal) {
+      this._drawPorthole(left + p0 * w, bottom + h - 8.5);
+    } else {
+      this._drawPorthole(left + 8.5, bottom + p0 * h);
+    }
+    // Solapas curvas (1-2) entre paneles de la misma pared larga.
+    const joints = hashOf(room.id, 97) >= 0.5 ? 2 : 1;
+    const j0 = 0.24 + 0.42 * hashOf(room.id, 103);
+    if (joints === 2) {
+      // La segunda solapa se despega de la primera sin salir del muro.
+      let j1 = 0.24 + 0.42 * hashOf(room.id, 113) + 0.18;
+      if (j1 > 0.8) j1 -= 0.42;
+      if (horizontal) {
+        this._drawJoint(left + j0 * w, bottom + h - 8.5, 180);
+        this._drawJoint(left + j1 * w, bottom + h - 8.5, 180);
+      } else {
+        this._drawJoint(left + 8.5, bottom + j0 * h, 90);
+        this._drawJoint(left + 8.5, bottom + j1 * h, 90);
+      }
+    } else if (horizontal) {
+      this._drawJoint(left + j0 * w, bottom + h - 8.5, 180);
+    } else {
+      this._drawJoint(left + 8.5, bottom + j0 * h, 90);
+    }
+  }
+
+  /** Escotilla de casco: glow tenue, aro metálico y vidrio atenuado. */
+  _drawPorthole(px, py) {
+    const shapes = this.shapes;
+    shapes.setColor(0.55, 0.75, 0.95, 0.10);
+    shapes.circle(px, py, 7.5);
+    shapes.setColor(0.44, 0.54, 0.68, 1);
+    shapes.circle(px, py, 4.6);
+    shapes.setColor(0.07, 0.11, 0.18, 1);
+    shapes.circle(px, py, 3.4);
+    shapes.setColor(0.42, 0.62, 0.88, 0.30);
+    shapes.circle(px, py, 2.6);
+    shapes.setColor(1, 1, 1, 0.55);
+    shapes.circle(px + 0.8, py + 0.8, 0.6);
+  }
+
+  /** Solapa curva entre paneles: media luna de placa con remache en cada punta. */
+  _drawJoint(jx, jy, startDeg) {
+    const shapes = this.shapes;
+    shapes.setColor(PANEL);
+    shapes.arc(jx, jy, 4.6, startDeg, 180, 12);
+    shapes.setColor(RIVET);
+    shapes.circle(jx + MathUtils.cosDeg(startDeg) * 4.6,
+      jy + MathUtils.sinDeg(startDeg) * 4.6, 0.9);
+    shapes.circle(jx + MathUtils.cosDeg(startDeg + 180) * 4.6,
+      jy + MathUtils.sinDeg(startDeg + 180) * 4.6, 0.9);
+  }
+
+  /**
    * Pasillos que conectan las salas: puente de suelo entre los vanos de cada
    * puerta con vigas laterales remachadas. Se adapta a cualquier configuración.
    */
@@ -843,11 +967,11 @@ export class InteriorRenderer {
       shapes.setColor(0.30, 0.24, 0.12, 1);
       if (axisX) {
         shapes.rect(door.x - 7, door.y + half + jambT, 14, 2.6);
-        shapes.setColor(AMBER.r, AMBER.g, AMBER.b, lamp);
+        shapes.setColor(ACCENT.r, ACCENT.g, ACCENT.b, lamp);
         shapes.circle(door.x, door.y + half + jambT + 1.3, 1.35);
       } else {
         shapes.rect(door.x + half + jambT, door.y - 7, 2.6, 14);
-        shapes.setColor(AMBER.r, AMBER.g, AMBER.b, lamp);
+        shapes.setColor(ACCENT.r, ACCENT.g, ACCENT.b, lamp);
         shapes.circle(door.x + half + jambT + 1.3, door.y, 1.35);
       }
     }
@@ -879,8 +1003,17 @@ export class InteriorRenderer {
     const s = MathUtils.sinDeg(facingAngle);
     const px = -s;
     const py = c;
-    const swing = moving ? Math.sin(walkPhase) : 0;
+    // Reposo: balanceo sutil de extremidades además de la respiración (N-3).
+    const swing = moving ? Math.sin(walkPhase)
+      : Math.sin(idleTime * 1.4) * 0.10;
     const breathe = moving ? 0 : Math.sin(idleTime * 2.2) * 0.7;
+    // Ciclo de caminata de 4 fases (N-4): contacto, paso, contacto opuesto,
+    // paso. El BOB vertical levanta torso+cabeza entre los dos contactos
+    // del ciclo (|cos| pica en fase 0 y PI, vale en los pasos de PI/2 y
+    // 3PI/2); los pies no reciben bob.
+    const bob = moving ? Math.abs(Math.cos(walkPhase)) * 0.5 : 0;
+    const bx = x;
+    const by = y + bob;
 
     // Sombra elíptica.
     shapes.setColor(0, 0, 0, 0.35);
@@ -894,71 +1027,85 @@ export class InteriorRenderer {
     this._drawArm(x, y, c, s, px, py, 1, -swing, limb);
     this._drawArm(x, y, c, s, px, py, -1, swing, limb);
 
-    // Torso con peto segmentado: base, costura central y placas.
+    // Torso con peto segmentado: base, costura central y placas (con bob).
     const breatheR = 7.2 + breathe * 0.4;
     shapes.setColor(limb);
-    shapes.circle(x, y, breatheR + 0.9);
+    shapes.circle(bx, by, breatheR + 0.9);
     shapes.setColor(torso);
-    shapes.circle(x, y, breatheR);
+    shapes.circle(bx, by, breatheR);
     // Placas del peto: líneas transversales al frente.
     shapes.setColor(torsoLight);
-    shapes.rectLine(x + c * 2.6 - px * 4.2, y + s * 2.6 - py * 4.2,
-      x + c * 2.6 + px * 4.2, y + s * 2.6 + py * 4.2, 1.6);
+    shapes.rectLine(bx + c * 2.6 - px * 4.2, by + s * 2.6 - py * 4.2,
+      bx + c * 2.6 + px * 4.2, by + s * 2.6 + py * 4.2, 1.6);
     shapes.setColor(SUIT_SEAM);
-    shapes.rectLine(x + c * 0.4 - px * 5.2, y + s * 0.4 - py * 5.2,
-      x + c * 0.4 + px * 5.2, y + s * 0.4 + py * 5.2, 1.1);
-    shapes.rectLine(x + c * 5.0 - px * 3.4, y + s * 5.0 - py * 3.4,
-      x + c * 5.0 + px * 3.4, y + s * 5.0 + py * 3.4, 1.1);
+    shapes.rectLine(bx + c * 0.4 - px * 5.2, by + s * 0.4 - py * 5.2,
+      bx + c * 0.4 + px * 5.2, by + s * 0.4 + py * 5.2, 1.1);
+    shapes.rectLine(bx + c * 5.0 - px * 3.4, by + s * 5.0 - py * 3.4,
+      bx + c * 5.0 + px * 3.4, by + s * 5.0 + py * 3.4, 1.1);
     // Costura central a lo largo del frente.
-    shapes.rectLine(x + c * 1.2, y + s * 1.2, x + c * 6.4, y + s * 6.4, 1.1);
+    shapes.rectLine(bx + c * 1.2, by + s * 1.2, bx + c * 6.4, by + s * 6.4, 1.1);
 
     // Mochila con tanque: trasera desplazada, 2 cilindros y LED ámbar.
     shapes.setColor(BACKPACK);
-    shapes.circle(x - c * 6.4, y - s * 6.4, 5.6);
+    shapes.circle(bx - c * 6.4, by - s * 6.4, 5.6);
     shapes.setColor(TANK);
-    shapes.rectLine(x - c * 6.4 - px * 2.3, y - s * 6.4 - py * 2.3,
-      x - c * 9.2 - px * 2.3, y - s * 9.2 - py * 2.3, 1.9);
-    shapes.rectLine(x - c * 6.4 + px * 2.3, y - s * 6.4 + py * 2.3,
-      x - c * 9.2 + px * 2.3, y - s * 9.2 + py * 2.3, 1.9);
-    shapes.setColor(AMBER);
-    shapes.circle(x - c * 8.2, y - s * 8.2, 1.5);
+    shapes.rectLine(bx - c * 6.4 - px * 2.3, by - s * 6.4 - py * 2.3,
+      bx - c * 9.2 - px * 2.3, by - s * 9.2 - py * 2.3, 1.9);
+    shapes.rectLine(bx - c * 6.4 + px * 2.3, by - s * 6.4 + py * 2.3,
+      bx - c * 9.2 + px * 2.3, by - s * 9.2 + py * 2.3, 1.9);
+    shapes.setColor(ACCENT);
+    shapes.circle(bx - c * 8.2, by - s * 8.2, 1.5);
 
     // Hombreras: más grandes para TECH, planas para DEALER.
     const padR = role === "TECH" ? 3.3 : role === "DEALER" ? 2.3 : 2.8;
     shapes.setColor(limb);
-    shapes.circle(x + px * 7.4, y + py * 7.4, padR);
-    shapes.circle(x - px * 7.4, y - py * 7.4, padR);
+    shapes.circle(bx + px * 7.4, by + py * 7.4, padR);
+    shapes.circle(bx - px * 7.4, by - py * 7.4, padR);
     shapes.setColor(torsoLight);
-    shapes.circle(x + px * 7.4, y + py * 7.4, padR * 0.55);
-    shapes.circle(x - px * 7.4, y - py * 7.4, padR * 0.55);
+    shapes.circle(bx + px * 7.4, by + py * 7.4, padR * 0.55);
+    shapes.circle(bx - px * 7.4, by - py * 7.4, padR * 0.55);
+
+    // Cinturón de herramientas del WORKSHOP: 2 riñoneras a los costados
+    // de la cadera (N-5: casco/visera y cinturón; nada más).
+    if (role === "WORKSHOP") {
+      shapes.setColor(0.16, 0.13, 0.09, 1);
+      shapes.rect(bx + px * 6.6 - 1.7, by + py * 6.6 - 1.7, 3.4, 3.4);
+      shapes.rect(bx - px * 6.6 - 1.7, by - py * 6.6 - 1.7, 3.4, 3.4);
+    }
 
     // Casco: aro oscuro + domo claro.
     shapes.setColor(SUIT_SEAM);
-    shapes.circle(x + c * 4.6, y + s * 4.6, 5.6);
+    shapes.circle(bx + c * 4.6, by + s * 4.6, 5.6);
     shapes.setColor(helmet);
-    shapes.circle(x + c * 4.6, y + s * 4.6, 4.7);
+    shapes.circle(bx + c * 4.6, by + s * 4.6, 4.7);
     // Visera orientada al frente + reflejo diagonal.
     let visor = role === "TECH" ? VISOR_TECH
-      : role === "DEALER" ? VISOR_DEALER : VISOR_CIVIL;
+      : role === "DEALER" ? VISOR_DEALER
+      : role === "WORKSHOP" ? VISOR_WORKSHOP : VISOR_CIVIL;
     if (role == null) {
       visor = VISOR_PLAYER;
     }
     shapes.setColor(SUIT_SEAM);
-    shapes.circle(x + c * 6.7, y + s * 6.7, 3.15);
+    shapes.circle(bx + c * 6.7, by + s * 6.7, 3.15);
     shapes.setColor(visor.r * 0.32, visor.g * 0.32, visor.b * 0.32, 1);
-    shapes.circle(x + c * 6.7, y + s * 6.7, 2.55);
+    shapes.circle(bx + c * 6.7, by + s * 6.7, 2.55);
     shapes.setColor(visor);
-    shapes.circle(x + c * 6.9, y + s * 6.9, 1.5);
+    shapes.circle(bx + c * 6.9, by + s * 6.9, 1.5);
     shapes.setColor(1, 1, 1, 0.9);
-    shapes.circle(x + c * 7.3 + 0.55, y + s * 7.3 + 0.45, 0.7);
+    shapes.circle(bx + c * 7.3 + 0.55, by + s * 7.3 + 0.45, 0.7);
+    // Casco del WORKSHOP con tinte ocre de taller (silueta distinta).
+    if (role === "WORKSHOP") {
+      shapes.setColor(0.52, 0.58, 0.34, 0.30);
+      shapes.circle(bx + c * 4.6, by + s * 4.6, 4.7);
+    }
 
     // Antena de TECH con punta parpadeante.
     if (role === "TECH") {
       shapes.setColor(TANK);
-      shapes.rectLine(x - c * 8.6, y - s * 8.6, x - c * 12.4, y - s * 12.4, 1.1);
+      shapes.rectLine(bx - c * 8.6, by - s * 8.6, bx - c * 12.4, by - s * 12.4, 1.1);
       const tip = 0.4 + 0.6 * (Math.sin(time * 5.4) > 0 ? 1 : 0.12);
       shapes.setColor(VISOR_TECH.r, VISOR_TECH.g, VISOR_TECH.b, tip);
-      shapes.circle(x - c * 12.6, y - s * 12.6, 1.05);
+      shapes.circle(bx - c * 12.6, by - s * 12.6, 1.05);
     }
   }
 

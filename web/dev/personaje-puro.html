@@ -1,0 +1,360 @@
+<!doctype html>
+<!-- Vista PURA del personaje de perfil (S-168): UN solo personaje caminando
+     en sitio, centrado, sobre fondo estático. Sin filas cenitales, sin NPCs,
+     sin LEDs externos: únicamente la animación de zancada. La cámara NO se
+     mueve (sin interpolación, sin drift): lo único que se redibuja cada frame
+     son las extremidades del personaje. Aprobado como prototipo de vista
+     lateral; si se aprueba como render, vive en InteriorRenderer. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personaje · animación pura — GalacticIndustry</title>
+<style>
+  html, body { margin: 0; background: #0b0f16; color: #d3ecff; height: 100%;
+               overflow: hidden; }
+  #juego { width: 100%; height: 100%; touch-action: none; display: block; }
+  #juego canvas { width: 100%; height: 100%; }
+  .barra { position: fixed; top: 8px; left: 8px; display: flex; gap: 8px;
+           align-items: center; z-index: 2; }
+  button { background: #16283f; color: #d3ecff; border: 1px solid #2b4868;
+           border-radius: 6px; padding: 6px 14px; font-size: 13px; cursor: pointer; }
+  button.activo { background: #24557e; border-color: #57a8e0; }
+  .nota { color: #7fa0bd; font: 13px/1.4 system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<div class="barra">
+  <button id="btnAnimar" class="activo">Animar</button>
+  <button id="btnZoomMenos">−</button>
+  <button id="btnZoomMas">+</button>
+  <span id="lblZoom" class="nota">zoom 6x</span>
+  <button id="btnVoltear">◀ girar</button>
+  <span class="nota" id="lblVista">vista: perfil ▶</span>
+  <span class="nota" id="ver">v9 · codos doblando hacia adelante</span>
+</div>
+<div id="juego"></div>
+<script type="module">
+import { Gdx } from "../js/gdx/Gdx.js";
+import { ShapeRenderer } from "../js/gdx/ShapeRenderer.js";
+
+const host = document.getElementById("juego");
+const canvas = document.createElement("canvas");
+host.appendChild(canvas);
+
+let zoom = 5;
+let frozen = false;
+let time = 0;
+let walk = 0;
+let facing = 1;
+
+// Paleta real del juego (InteriorRenderer.js; duplicada solo en este prototipo).
+const S = (r, g, b, a = 1) => ({ r, g, b, a });
+const SUIT_LIMB = S(0.16, 0.22, 0.30);
+const SUIT_MID = S(0.28, 0.62, 0.72);
+const SUIT_LIGHT = S(0.55, 0.90, 1);
+const SUIT_SEAM = S(0.05, 0.09, 0.13);
+const SUIT_BOOT = S(0.10, 0.13, 0.18);
+const BACKPACK = S(0.13, 0.17, 0.25);
+const TANK = S(0.30, 0.40, 0.52);
+const AMBER = S(1, 0.72, 0.30);
+const VISOR_PLAYER = S(0.10, 0.62, 0.82);
+const MULT = (c, k) => S(c.r * k, c.g * k, c.b * k, c.a);
+
+const shapes = new ShapeRenderer();
+Gdx.init(canvas, { dpr: Math.min(window.devicePixelRatio || 1, 2) });
+
+/** Personaje de perfil; (x, ground) = punto de apoyo. Copia del prototipo
+ *  aprobado en personaje.html (misma zancada de 2 huesos). */
+function drawProfile(sh, x, ground, walkPhase, moving) {
+  const swing = moving ? Math.sin(walkPhase) : 0;
+  const lean = moving ? swing * 0.05 : 0;
+
+  // Sombra (estática: no camina en sitio, no se desplaza).
+  sh.setColor(0, 0, 0, 0.35);
+  sh.ellipse(x, ground + 0.8, 22, 4.6);
+
+  const leg = (phase, behind) => {
+    const caderaX = x - facing * 1.1 + lean * 6;
+    const caderaY = ground + 11.2;
+    const a = moving ? 0.55 * Math.sin(walkPhase + phase) : 0; // un solo seno: alterna papel
+    const bend = moving
+      ? 0.28 + 0.42 * Math.max(0, Math.sin(walkPhase + phase + 0.9))
+      : (behind ? 0.05 : 0.02);
+    const L1 = 5.6, L2 = 5.0;
+    const kneeX = caderaX + facing * Math.sin(a) * L1;
+    const kneeY = caderaY - Math.cos(a) * L1;
+    const b = a - bend;
+    const bootX = kneeX + facing * Math.sin(b) * L2;
+    const bootY = kneeY - Math.cos(b) * L2;
+    const limb = behind ? MULT(SUIT_LIMB, 0.7) : SUIT_LIMB;
+    sh.setColor(limb);
+    sh.rectLine(caderaX, caderaY, kneeX, kneeY, 3.2);
+    sh.rectLine(kneeX, kneeY, bootX, bootY, 2.7);
+    sh.setColor(SUIT_BOOT);
+    sh.circle(kneeX, kneeY, 1.6);
+    sh.circle(bootX, bootY, 2.2);
+    sh.rectLine(bootX, bootY - 0.8, bootX + facing * 2.6, bootY - 0.8, 1.8);
+  };
+
+  const arm = (phase, behind) => {
+    const shX = x + facing * (0.6 + lean * 4);
+    const shY = ground + 17.4;
+    // brazo opuesto a la pierna del mismo costado; también un solo seno.
+    const a = moving ? -0.75 * Math.sin(walkPhase + phase) : 0.06;
+    // codo humano dobla HACIA ADELANTE: flexión POSITIVA sobre el antebrazo
+    // (antes negativa: la mano salía por detrás del codo = invertido).
+    const codoBend = (moving
+      ? 0.25 + 0.4 * Math.max(0, -Math.sin(walkPhase + phase)) // dobla al adelantar
+      : 0.22);
+    const L1 = 4.2, L2 = 3.8;
+    const elbowX = shX + facing * Math.sin(a) * L1;
+    const elbowY = shY - Math.cos(a) * L1;
+    const b = a + codoBend;
+    const handX = elbowX + facing * Math.sin(b) * L2;
+    const handY = elbowY - Math.cos(b) * L2;
+    const limb = behind ? MULT(SUIT_LIMB, 0.7) : SUIT_LIMB;
+    sh.setColor(limb);
+    sh.rectLine(shX, shY, elbowX, elbowY, 2.8);
+    sh.rectLine(elbowX, elbowY, handX, handY, 2.4);
+    sh.setColor(SUIT_BOOT);
+    sh.circle(elbowX, elbowY, 1.4);
+    sh.circle(handX, handY, 1.7);
+  };
+
+  leg(Math.PI, true);
+  arm(Math.PI, true);
+
+  const backX = x - facing * 4.6;
+  sh.setColor(BACKPACK);
+  sh.rectLine(backX, ground + 11.6, backX - facing * 0.6, ground + 18.6, 3.0);
+  sh.setColor(TANK);
+  sh.rectLine(backX - facing * 1.9, ground + 12.2, backX - facing * 1.9, ground + 17.4, 1.5);
+  sh.rectLine(backX + facing * 0.5, ground + 12.2, backX + facing * 0.5, ground + 17.4, 1.5);
+  sh.setColor(AMBER);
+  sh.circle(backX - facing * 0.6, ground + 18.9, 1.1);
+
+  const torsoY0 = ground + 10.6, torsoH = 7.6;
+  sh.setColor(SUIT_MID);
+  sh.circle(x, ground + 11.4, 3.9);
+  sh.rectLine(x - 3.4, torsoY0 + torsoH * 0.25, x + 3.4, torsoY0 + torsoH * 0.25, 6.4);
+  sh.rectLine(x - 3.1, torsoY0 + torsoH * 0.75, x + 3.1, torsoY0 + torsoH * 0.75, 4.6);
+  sh.setColor(SUIT_LIGHT);
+  sh.rectLine(x - facing * 1.4, torsoY0 + torsoH * 0.25 - 2.6,
+              x - facing * 1.4, torsoY0 + torsoH * 0.25 + 2.6, 1.4);
+  sh.setColor(SUIT_SEAM);
+  sh.rectLine(x, torsoY0 + 1.2, x, torsoY0 + torsoH * 0.25 + 2.6, 1.0);
+  sh.circle(x, ground + 18.6, 2.2);
+
+  const shX2 = x + facing * (0.6 + lean * 4), shY2 = ground + 17.4;
+  sh.setColor(SUIT_LIMB);
+  sh.circle(shX2, shY2, 3.0);
+  sh.setColor(SUIT_LIGHT);
+  sh.circle(shX2, shY2, 1.7);
+
+  // extremidades delanteras por ENCIMA del torso (se ve cómo se adelantan)
+  arm(0, false);
+  leg(0, false);
+
+  const headX = x + facing * (1.1 + lean * 4), headY = ground + 22.0;
+  sh.setColor(SUIT_SEAM);
+  sh.circle(headX, headY, 4.9);
+  sh.setColor(SUIT_LIGHT);
+  sh.circle(headX, headY, 4.1);
+  sh.setColor(SUIT_SEAM);
+  sh.circle(headX + facing * 2.1, headY - 0.2, 2.7);
+  sh.setColor(MULT(VISOR_PLAYER, 0.32));
+  sh.circle(headX + facing * 2.2, headY - 0.2, 2.1);
+  sh.setColor(VISOR_PLAYER);
+  sh.circle(headX + facing * 2.5, headY - 0.3, 1.5);
+  sh.setColor(1, 1, 1, 0.9);
+  sh.circle(headX + facing * 2.9, headY + 0.7, 0.7);
+}
+
+// ---------- vista frontal / trasera (mismo lenguaje visual) ----------
+/** view: 'front' (hacia el espectador) o 'back' (de espaldas).
+ *  Caminando hacia/desde la cámara: las piernas se abren lateralmente y
+ *  alternan la zancada; la mochila se ve completa de espaldas, oculta de frente. */
+function drawFrontBack(sh, x, ground, walkPhase, moving, back) {
+  const sway = moving ? Math.sin(walkPhase) : 0;
+
+  sh.setColor(0, 0, 0, 0.35);
+  sh.ellipse(x, ground + 0.8, 20, 4.6);
+
+  // piernas: abren/cierran en X con fase propia, el pie que adelanta se levanta
+  const legFB = (dir, phase, behind) => {
+    const caderaY = ground + 11.2;
+    const paso = moving ? Math.sin(walkPhase + phase) : 0; // zancada propia
+    const lift = moving ? Math.max(0, Math.cos(walkPhase + phase)) * 1.2 : 0;
+    const kneeX = x + dir * (1.6 + paso * 1.5);
+    const kneeY = caderaY - 5.4;
+    const bootX = x + dir * 1.6 + paso * 2.6;
+    const bootY = ground + 0.9 + lift;
+    const limb = behind ? MULT(SUIT_LIMB, 0.7) : SUIT_LIMB;
+    sh.setColor(limb);
+    sh.rectLine(x + dir * 1.6, caderaY, kneeX, kneeY, 3.2);
+    sh.rectLine(kneeX, kneeY, bootX, bootY, 2.7);
+    sh.setColor(SUIT_BOOT);
+    sh.circle(kneeX, kneeY, 1.6);
+    sh.circle(bootX, bootY, 2.2);
+  };
+
+  // brazos: balancean HACIA/DESDE la cámara (no de lado): al Swing hacia el
+  // espectador la mano se ve mayor, algo más baja y recogida al cuerpo.
+  const armFB = (dir, phase, behind) => {
+    const shY = ground + 17.4;
+    const paso = moving ? Math.sin(walkPhase + phase) : 0;
+    const elbowX = x + dir * 4.4;
+    const elbowY = shY - 3.6;
+    const handX = x + dir * 4.9 - dir * Math.max(0, paso) * 0.6; // recogida
+    const handY = elbowY - 3.4 + Math.max(0, paso) * 0.9;        // al acercarse, cae un poco
+    const limb = behind ? MULT(SUIT_LIMB, 0.7) : SUIT_LIMB;
+    sh.setColor(limb);
+    sh.rectLine(x + dir * 3.6, shY, elbowX, elbowY, 2.8);
+    sh.rectLine(elbowX, elbowY, handX, handY, 2.4);
+    sh.setColor(SUIT_BOOT);
+    sh.circle(elbowX, elbowY, 1.4);
+    sh.circle(handX, handY, 1.7 + Math.max(0, paso) * 0.35);     // más cerca, más grande
+  };
+
+  // profundidad: pierna/brazo traseros (dir opuesto al frente) primero
+  legFB(-1, Math.PI, true);
+  armFB(-1, Math.PI, true);
+
+  // mochila: completa de espaldas (delante visualmente), oculta de frente
+  if (back) {
+    sh.setColor(BACKPACK);
+    sh.rectLine(x - 2.0, ground + 11.4, x - 2.0, ground + 18.8, 1.4);
+    sh.rectLine(x + 2.0, ground + 11.4, x + 2.0, ground + 18.8, 1.4);
+    sh.setColor(TANK);
+    sh.rectLine(x - 1.2, ground + 12.0, x - 1.2, ground + 18.0, 1.7);
+    sh.rectLine(x + 1.2, ground + 12.0, x + 1.2, ground + 18.0, 1.7);
+    sh.setColor(AMBER);
+    sh.circle(x, ground + 19.2, 1.1);
+  }
+
+  // torso + peto (simétrico)
+  const torsoY0 = ground + 10.6, torsoH = 7.6;
+  sh.setColor(SUIT_MID);
+  sh.circle(x, ground + 11.4, 3.9);
+  sh.rectLine(x - 3.4, torsoY0 + torsoH * 0.25, x + 3.4, torsoY0 + torsoH * 0.25, 6.4);
+  sh.rectLine(x - 3.1, torsoY0 + torsoH * 0.75, x + 3.1, torsoY0 + torsoH * 0.75, 4.6);
+  if (!back) {
+    sh.setColor(SUIT_LIGHT);
+    sh.rectLine(x - 1.8, torsoY0 + torsoH * 0.25 - 2.4,
+                x - 1.8, torsoY0 + torsoH * 0.25 + 2.4, 1.4);
+    sh.rectLine(x + 1.0, torsoY0 + torsoH * 0.25 - 2.4,
+                x + 1.0, torsoY0 + torsoH * 0.25 + 2.4, 1.4);
+  }
+  sh.setColor(SUIT_SEAM);
+  sh.rectLine(x, torsoY0 + 1.2, x, torsoY0 + torsoH * 0.25 + 2.6, 1.0);
+  sh.circle(x, ground + 18.6, 2.2);
+
+  // hombreras a los dos lados
+  sh.setColor(SUIT_LIMB);
+  sh.circle(x - 3.6, ground + 17.4, 3.0);
+  sh.circle(x + 3.6, ground + 17.4, 3.0);
+  sh.setColor(SUIT_LIGHT);
+  sh.circle(x - 3.6, ground + 17.4, 1.6);
+  sh.circle(x + 3.6, ground + 17.4, 1.6);
+
+  // casco: visera centrada de frente; plano de espaldas
+  const headY = ground + 22.0;
+  sh.setColor(SUIT_SEAM);
+  sh.circle(x, headY, 4.9);
+  sh.setColor(SUIT_LIGHT);
+  sh.circle(x, headY, 4.1);
+  if (!back) {
+    sh.setColor(SUIT_SEAM);
+    sh.circle(x, headY - 0.3, 2.9);
+    sh.setColor(MULT(VISOR_PLAYER, 0.32));
+    sh.circle(x, headY - 0.3, 2.3);
+    sh.setColor(VISOR_PLAYER);
+    sh.circle(x, headY - 0.3, 1.7);
+    sh.setColor(1, 1, 1, 0.9);
+    sh.circle(x + 1.0, headY + 0.4, 0.7);
+  } else {
+    sh.setColor(SUIT_SEAM);
+    sh.circle(x, headY - 1.2, 1.4); // nuca
+  }
+
+  // extremidades delanteras
+  armFB(1, 0, false);
+  legFB(1, 0, false);
+}
+
+// ---------- vista del personaje grande (cíclica con el botón) ----------
+let vista = 0; // 0 perfil→ · 1 espaldas · 2 perfil← · 3 frente
+function dibujaGrande() {
+  if (vista === 0) {
+    drawProfile(shapes, 0, 0, walk, true);
+  } else if (vista === 1) {
+    drawFrontBack(shapes, 0, 0, walk, true, true);
+  } else if (vista === 2) {
+    facing = -1; drawProfile(shapes, 0, 0, walk, true); facing = 1;
+  } else {
+    drawFrontBack(shapes, 0, 0, walk, true, false);
+  }
+}
+
+function frame() {
+  if (!frozen) {
+    time += 1 / 60;
+    walk += 0.12;
+  }
+  // Cámara fija SIEMPRE: sin interpolación, sin drift. El fondo no tiene ni
+  // una sola fuente de movimiento; solo se animan las extremidades.
+  if (!frozen) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = host.clientWidth, h = Math.max(host.clientHeight, 200);
+    if (canvas.width !== Math.round(w * dpr)
+        || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = Gdx.ctx;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#0b0f16";
+    ctx.fillRect(0, 0, w, h);
+
+    // abajo: el animado con apoyo en world y=0 (bajo en pantalla);
+    // arriba: la fila estática de fases en world y=+70.
+    const s = zoom;
+    const cam = { a: s, b: 0, c: 0, d: -s,
+                  e: w * 0.5, f: h * 0.78 };
+    shapes.begin(0);
+    shapes.setProjectionMatrix(cam);
+    // --- fila de 4 vistas, TODAS caminan en sincronía ---
+    //     perfil derecho · de espaldas · perfil izquierdo · de frente
+    drawProfile(shapes, -115, 70, walk, true);              // facing +1
+    drawFrontBack(shapes, -40, 70, walk, true, true);       // espaldas
+    facing = -1; drawProfile(shapes, 40, 70, walk, true); facing = 1;
+    drawFrontBack(shapes, 115, 70, walk, true, false);      // frente
+    // --- el personaje animado en la vista seleccionada, debajo ---
+    dibujaGrande();
+    shapes.end();
+  }
+  requestAnimationFrame(frame);
+}
+
+const lbl = document.getElementById("lblZoom");
+const refresca = () => { lbl.textContent = "zoom " + zoom + "x"; };
+document.getElementById("btnZoomMas").onclick = () => { zoom = Math.min(zoom + 1, 12); refresca(); };
+document.getElementById("btnZoomMenos").onclick = () => { zoom = Math.max(zoom - 1, 2); refresca(); };
+const bA = document.getElementById("btnAnimar");
+bA.onclick = () => {
+  frozen = !frozen;
+  bA.classList.toggle("activo", !frozen);
+  bA.textContent = frozen ? "Congelado ▶" : "Animar";
+};
+document.getElementById("btnVoltear").onclick = () => {
+  vista = (vista + 1) % 4;
+  document.getElementById("lblVista").textContent =
+    ["vista: perfil ▶", "vista: espaldas", "vista: perfil ◀", "vista: frente"][vista];
+};
+
+refresca();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

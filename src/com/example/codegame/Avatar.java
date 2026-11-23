@@ -55,10 +55,9 @@ final class Avatar {
         if (len < 0.001f) {
             moving = false;
             idleTime += dt;
-            walkPhase *= 0.90f;
-            if (walkPhase < 0.01f) {
-                walkPhase = 0f;
-            }
+            // N-11: sin decay de fase muerta; en reposo walkPhase queda
+            // congelado (asi lo lee el dibujo) y el wrap guard del andar
+            // sigue siendo seguro al reanudar (la fase aparece donde quedo).
             return;
         }
         if (len > 1f) {

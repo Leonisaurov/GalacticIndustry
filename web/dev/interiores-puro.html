@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>interiores-puro — banco de pruebas S-170 (hallazgos N-x)</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; padding: 0; background: #0b0f18; color: #c8d6e8;
+    font-family: "Segoe UI", system-ui, sans-serif; }
+  header { padding: 10px 16px 6px; }
+  h1 { font-size: 15px; margin: 0; color: #e8eef8; font-weight: 600; }
+  p.hint { font-size: 12px; margin: 4px 0 10px; color: #7d8ea6; }
+  .badge { display: inline-block; margin-right: 10px; padding: 2px 9px;
+    border-radius: 10px; background: #223148; color: #ffd27a;
+    font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+  #lienzo { display: block; margin: 0 auto; border: 1px solid #223148;
+    border-radius: 6px; background: #0b0f18; }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px;
+    padding: 8px 16px 16px; font-size: 12px; color: #8fa2ba; max-width: 1240px;
+    margin: 0 auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="badge">i1</span>interiores-puro :: banco S-170 — N-1/N-2/N-6/N-5/N-3/N-4/N-10/N-11</h1>
+  <p class="hint">
+    Página autocontenida de pruebas: usa los <b>renderers reales</b> de
+    <code>web/js</code> (InteriorRenderer.js, InteriorScene.js, NpcActor.js) con
+    salas sintéticas. Abrir con un servidor estático (p. ej.
+    <code>python3 -m http.server</code> desde la raíz del repo) en
+    <code>/web/dev/interiores-puro.html</code>.
+  </p>
+</header>
+<canvas id="lienzo" width="1256" height="880"></canvas>
+<div class="legend">
+  <span>(a) Sala orgánica: <b>escotillas</b> (aro + vidrio + glow) y <b>juntas curvas</b> entre paneles — N-1.</span>
+  <span>(b) Sala COMPRAR NAVE: <b>silueta de nave</b> holográfica (casco + alas + motor con glow) — N-2.</span>
+  <span>(c) Sala COMBUSTIBLE: surtidor + manguera + <b>tanque vertical con nivel</b> — N-6.</span>
+  <span>(d) NPCs caminando (zancada del avatar, balanceo en reposo, bob 4 fases) incluido un <b>WORKSHOP</b> — N-3/N-4/N-5/N-10/N-11.</span>
+</div>
+<script type="module">
+import { Gdx } from "../js/gdx/Gdx.js";
+import { ShapeRenderer, ShapeType } from "../js/gdx/ShapeRenderer.js";
+import { InteriorScene } from "../js/core/InteriorScene.js";
+import { Room } from "../js/core/Room.js";
+import { Interactable, ACTION } from "../js/core/Interactable.js";
+import { NpcActor } from "../js/core/NpcActor.js";
+import { InteriorRenderer } from "../js/render/InteriorRenderer.js";
+
+const canvas = document.getElementById("lienzo");
+Gdx.init(canvas);
+const ctx = Gdx.ctx;
+const shapes = new ShapeRenderer();
+const renderer = new InteriorRenderer(shapes, null, null);
+
+// ---------- escenas sintéticas con los tipos reales del juego ----------
+function makeScene(id, roomId, name, w, h) {
+  const scene = new InteriorScene(id, InteriorScene.Kind.PLAYER_STATION);
+  scene.addRoom(new Room(roomId, name, 0, 0, w, h, -1, null));
+  return scene;
+}
+
+// (a) Sala orgánica ancha: activa escotillas y juntas curvas (span >= 150).
+const salaOrganica = makeScene("organica", "estancia-a", "ESTANCIA", 360, 260);
+salaOrganica.addInteractable(new Interactable("contratos-a", "estancia-a",
+  "CONTRATOS", 0, -30, 42, ACTION.CONTRACTS));
+
+// (b) Sala BUY_SHIP con la silueta holográfica.
+const salaBuy = makeScene("buy", "dealer-b", "CONCESIONARIO", 280, 230);
+salaBuy.addInteractable(new Interactable("buy-b", "dealer-b",
+  "COMPRAR NAVE", 0, 0, 50, ACTION.BUY_SHIP));
+
+// (c) Sala FUEL con surtidor + tanque vertical.
+const salaFuel = makeScene("fuel", "commerce-c", "COMBUSTIBLE", 260, 230);
+salaFuel.addInteractable(new Interactable("fuel-c", "commerce-c",
+  "COMBUSTIBLE", -30, 0, 40, ACTION.FUEL));
+salaFuel.addInteractable(new Interactable("market-c", "commerce-c",
+  "MERCADO", 95, 0, 40, ACTION.MARKET));
+
+// (d) Sala con NPCs caminando; uno WORKSHOP (N-5).
+const salaNpcs = makeScene("npcs", "hall-d", "PASILLO CENTRAL", 430, 330);
+const npcDefs = [
+  ["WORKSHOP", [ -140, 100, 140, 100, 140, -100, -140, -100]],
+  ["TECH",     [ 150, -60, 40, 130, -150, 60, -40, -130]],
+  ["DEALER",   [ -60, -120, 120, -120, 120, -30, -60, -30]],
+  ["CIVIL",    [ -170, 0, -30, 0, -30, 130, -170, 130]],
+  ["CIVIL",    [ 60, 120, 170, 40, 60, -140, -20, -20]],
+];
+for (let i = 0; i < npcDefs.length; i++) {
+  const [role, waypoints] = npcDefs[i];
+  const npc = new NpcActor("hall-d", waypoints[0], waypoints[1], waypoints,
+    null, "NPC");
+  npc.role = role;
+  npc.walkPhase = (i + 1) * 1.3; // fases desfasadas para ver el ciclo 4 fases
+  salaNpcs.addNpc(npc);
+}
+
+// ---------- layout de 4 paneles (2x2) sobre el lienzo ----------
+const PW = 620, PH = 430;
+const panels = [
+  { scene: salaOrganica, col: 0, row: 0, s: 1.0 },
+  { scene: salaBuy, col: 1, row: 0, s: 1.0 },
+  { scene: salaFuel, col: 0, row: 1, s: 1.0 },
+  { scene: salaNpcs, col: 1, row: 1, s: 0.85 },
+];
+
+function drawPanel(p, time) {
+  const room = p.scene.rooms[0];
+  const px = p.col * PW;
+  const py = p.row * PH;
+  // Fondo del panel.
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#0d1320";
+  ctx.fillRect(px + 8, py + 8, PW - 16, PH - 16);
+  ctx.restore();
+  // Centro de la sala en el centro del panel (y-arriba para el renderer).
+  const s = p.s;
+  const ox = px + PW * 0.5 - room.x * s;
+  const oy = py + PH * 0.5 + room.y * s;
+  const matrix = { a: s, b: 0, c: 0, d: -s, e: ox, f: oy };
+  shapes.begin(ShapeType.Filled);
+  shapes.setProjectionMatrix(matrix);
+  renderer.draw(p.scene, null, time);
+  shapes.end();
+  // Etiqueta de sala: misma convención que drawLabels (esquina superior izquierda).
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "rgba(140,160,190,0.85)";
+  ctx.font = "11px 'Segoe UI', sans-serif";
+  const lx = ox + (room.x - room.width * 0.5 + 14) * s;
+  const ly = oy - (room.y + room.height * 0.5 - 16) * s;
+  ctx.fillText(room.name, lx, ly);
+  ctx.restore();
+}
+
+let lastT = 0;
+function frame(t) {
+  const time = t / 1000;
+  const dt = lastT ? Math.min(1 / 30, time - lastT) : 1 / 60;
+  lastT = time;
+  // NPCs avanzan con su update real (fase continua, wrap 2PI).
+  for (const p of panels) p.scene.updateNpcs(dt);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#0b0f18";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  for (const p of panels) drawPanel(p, time);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

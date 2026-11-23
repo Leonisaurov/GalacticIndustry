@@ -159,6 +159,7 @@ final class SaveCodec {
             w.set("legacyY", world.legacyWreckPos.y);
             w.set("legacyHeading", world.legacyWreckHeading);
             w.set("legacyHull", world.legacyWreckHull);
+            w.set("legacyClass", world.legacyWreckClass.id);
             w.name("legacyParts").array();
             for (int i = 0; i < Ship.PART_COUNT; i++) {
                 w.value(world.legacyWreckParts[i]);
@@ -547,6 +548,8 @@ final class SaveCodec {
             d.legacyY = sector.getFloat("legacyY", 0f);
             d.legacyHeading = sector.getFloat("legacyHeading", 0f);
             d.legacyHull = sector.getFloat("legacyHull", 0f);
+            // Partidas viejas sin el campo caen a MINER (retrocompatible).
+            d.legacyClass = sector.getString("legacyClass", ShipClassDef.MINER.id);
             JsonValue legacyParts = sector.get("legacyParts");
             if (legacyParts != null && legacyParts.isArray()) {
                 int count = Math.min(legacyParts.size, Ship.PART_COUNT);
@@ -990,6 +993,8 @@ final class SaveCodec {
         world.legacyWreckPos.set(d.legacyX, d.legacyY);
         world.legacyWreckHeading = d.legacyHeading;
         world.legacyWreckHull = d.legacyHull;
+        // Clase real del naufragio; byId vuelve a MINER si el valor es desconocido.
+        world.legacyWreckClass = ShipClassDef.byId(d.legacyClass);
         System.arraycopy(d.legacyParts, 0, world.legacyWreckParts, 0, Ship.PART_COUNT);
         world.generatedChunks().clear();
         for (long chunk : d.chunks) {
@@ -1240,6 +1245,7 @@ final class SaveCodec {
         float legacyHeading;
         float legacyHull;
         final float[] legacyParts = new float[Ship.PART_COUNT];
+        String legacyClass = ShipClassDef.MINER.id;
         long[] chunks;
         final List<AsteroidData> asteroids = new ArrayList<>();
         final List<CargoData> cargo = new ArrayList<>();

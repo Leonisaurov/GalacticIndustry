@@ -1,0 +1,370 @@
+<!doctype html>
+<!-- Vista de inspección del personaje (S-168): dibuja el avatar real del juego
+     —mismos métodos _drawAvatar/_drawNpcs de InteriorRenderer, sin copiar el
+     dibujo— con zoom y en las 8 direcciones, para ver la vista de lado.
+     La fila «LATERAL (prototype)» es un prototipo de render de perfil del
+     mismo esqueleto 2-huesos (mochila, visera, reflejo, roles) que de
+     aprobarse viviría en InteriorRenderer con las constantes reales.
+     Servir desde web/ (python3 -m http.server) y abrir /dev/personaje.html -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personaje · vista de lado — GalacticIndustry</title>
+<style>
+  html, body { margin: 0; background: #0b0f16; color: #d3ecff; height: 100%;
+               overflow: hidden; }
+  body { display: flex; flex-direction: column; }
+  #juego { flex: 1; width: 100%; touch-action: none; display: block; }
+  #juego canvas { width: 100%; height: 100%; }
+  .barra { display: flex; gap: 8px; align-items: center; padding: 8px 12px;
+           background: #101826; font: 13px/1.4 system-ui, sans-serif; flex-wrap: wrap; }
+  button { background: #16283f; color: #d3ecff; border: 1px solid #2b4868;
+           border-radius: 6px; padding: 6px 14px; font-size: 13px; cursor: pointer; }
+  button.activo { background: #24557e; border-color: #57a8e0; }
+  .nota { color: #7fa0bd; }
+  input[type=range] { accent-color: #57a8e0; width: 120px; }
+</style>
+</head>
+<body>
+<div class="barra">
+  <button id="btnCaminar" class="activo">Caminando</button>
+  <button id="btnReposo">En reposo</button>
+  <button id="btnAnimar">Animar</button>
+  <button id="btnZoomMenos">−</button>
+  <button id="btnZoomMas">+</button>
+  <span id="lblZoom" class="nota">zoom 4x</span>
+  <button id="btnPerfil">Perfil</button>
+  <button id="btnCuadricula" class="activo">Cuadrícula</button>
+  <button id="btnVoltear">◀ girar</button>
+  <span class="nota">Arrastra para desplazar · Fila 1: avatar en 8 direcciones · Fila 2: NPCs por rol · Fila 3: LATERAL (prototipo de perfil)</span>
+</div>
+<div id="juego"></div>
+<script type="module">
+import { Gdx } from "../js/gdx/Gdx.js";
+import { ShapeRenderer } from "../js/gdx/ShapeRenderer.js";
+import { InteriorRenderer } from "../js/render/InteriorRenderer.js";
+
+const host = document.getElementById("juego");
+const canvas = document.createElement("canvas");
+host.appendChild(canvas);
+
+let zoom = 3;
+let caminando = true;
+let frozen = false;         // animación de caminado activa por defecto
+let time = 0;
+let walk = 0;
+let facing = 1;             // lado del prototipo de perfil
+let camX = 0, camY = -58;   // centro de cámara en mundo
+let camTargetY = -58;       // cuadrícula completa por defecto
+let dirty = true;           // hay que re-dibujar (interacción/recarga)
+
+// Paleta real del juego (InteriorRenderer.js; duplicada solo para el
+// prototipo: si se aprueba, vivirá como constantes del renderer).
+const S = (r, g, b, a = 1) => ({ r, g, b, a });
+const SUIT_LIMB = S(0.16, 0.22, 0.30);
+const SUIT_MID = S(0.28, 0.62, 0.72);
+const SUIT_LIGHT = S(0.55, 0.90, 1);
+const SUIT_SEAM = S(0.05, 0.09, 0.13);
+const SUIT_BOOT = S(0.10, 0.13, 0.18);
+const BACKPACK = S(0.13, 0.17, 0.25);
+const TANK = S(0.30, 0.40, 0.52);
+const AMBER = S(1, 0.72, 0.30);
+const VISOR_PLAYER = S(0.10, 0.62, 0.82);
+const MULT = (c, k) => S(c.r * k, c.g * k, c.b * k, c.a);
+
+// Lote y fuente: _drawAvatar y _drawNpcs solo usan shapes; stubs sin-op suficientes.
+const shapes = new ShapeRenderer();
+const stubBatch = { begin(){}, end(){}, setColor(){}, draw(){}, data: { setScale(){} } };
+const stubFont = { draw(){}, data: { setScale(){} } };
+const renderer = new InteriorRenderer(shapes, stubBatch, stubFont);
+
+// Gdx una sola vez (re-init adjuntaría listeners de entrada duplicados).
+Gdx.init(canvas, { dpr: Math.min(window.devicePixelRatio || 1, 2) });
+
+// ---------- prototipo de vista lateral ----------
+/**
+ * Personaje de perfil (elevación), mismo lenguaje visual que drawCharacter:
+ * casco con visera y reflejo, mochila con 2 tanques y LED, extremidades de
+ * 2 huesos con ciclo de zancada. (x, ground) = punto de apoyo en el suelo.
+ * facing: +1 mira a la derecha, -1 a la izquierda.
+ */
+function drawProfile(sh, x, ground, walkPhase, moving, idleTime) {
+  const swing = moving ? Math.sin(walkPhase) : 0;
+  const breathe = moving ? 0 : Math.sin(idleTime * 2.2) * 0.25;
+  const lean = moving ? swing * 0.05 : 0; // inclinación sutil al andar
+
+  // Sombra.
+  sh.setColor(0, 0, 0, 0.35);
+  sh.ellipse(x, ground + 0.8, 22, 4.6);
+
+  // ---- piernas: cadera -> rodilla -> bota (2 huesos), ciclo de zancada ----
+  const leg = (phase, behind) => {
+    const caderaX = x - facing * 1.1 + lean * 6;
+    const caderaY = ground + 11.2;
+    const a = moving ? swing * 0.55 * Math.sin(walkPhase + phase) : 0;
+    const bend = moving
+      ? 0.28 + 0.42 * Math.max(0, Math.sin(walkPhase + phase + 0.9))
+      : (behind ? 0.05 : 0.02);
+    const L1 = 5.6, L2 = 5.0;
+    const kneeX = caderaX + facing * Math.sin(a) * L1;
+    const kneeY = caderaY - Math.cos(a) * L1;
+    const b = a - bend;
+    const bootX = kneeX + facing * Math.sin(b) * L2;
+    const bootY = kneeY - Math.cos(b) * L2;
+    const limb = behind ? MULT(SUIT_LIMB, 0.7) : SUIT_LIMB;
+    sh.setColor(limb);
+    sh.rectLine(caderaX, caderaY, kneeX, kneeY, 3.2);
+    sh.rectLine(kneeX, kneeY, bootX, bootY, 2.7);
+    sh.setColor(SUIT_BOOT);
+    sh.circle(kneeX, kneeY, 1.6);
+    sh.circle(bootX, bootY, 2.2);
+    // pie: puntera hacia el frente
+    sh.rectLine(bootX, bootY - 0.8, bootX + facing * 2.6, bootY - 0.8, 1.8);
+  };
+
+  // ---- brazo: hombro -> codo -> mano (2 huesos), balanceo opuesto ----
+  const arm = (phase, behind) => {
+    const shX = x + facing * (0.6 + lean * 4);
+    const shY = ground + 17.4;
+    const a = moving ? -swing * 0.5 * Math.sin(walkPhase + phase) : 0.06;
+    const codoBend = moving
+      ? -0.3 - 0.3 * Math.max(0, Math.cos(walkPhase + phase))
+      : -0.22;
+    const L1 = 4.2, L2 = 3.8;
+    const elbowX = shX + facing * Math.sin(a) * L1;
+    const elbowY = shY - Math.cos(a) * L1;
+    const b = a + codoBend;
+    const handX = elbowX + facing * Math.sin(b) * L2;
+    const handY = elbowY - Math.cos(b) * L2;
+    const limb = behind ? MULT(SUIT_LIMB, 0.7) : SUIT_LIMB;
+    sh.setColor(limb);
+    sh.rectLine(shX, shY, elbowX, elbowY, 2.8);
+    sh.rectLine(elbowX, elbowY, handX, handY, 2.4);
+    sh.setColor(SUIT_BOOT);
+    sh.circle(elbowX, elbowY, 1.4);
+    sh.circle(handX, handY, 1.7);
+  };
+
+  const shoulderPad = () => {
+    const shX = x + facing * (0.6 + lean * 4), shY = ground + 17.4;
+    sh.setColor(SUIT_LIMB);
+    sh.circle(shX, shY, 3.0);
+    sh.setColor(SUIT_LIGHT);
+    sh.circle(shX, shY, 1.7);
+  };
+
+  // Orden de profundidad: pierna/brazo traseros -> mochila -> torso -> pierna/brazo delante -> cabeza.
+  leg(Math.PI, true);
+  arm(Math.PI, true);
+  arm(0, false);
+  leg(0, false);
+
+  // Mochila: barra vertical trasera con 2 tanques y LED ámbar.
+  const backX = x - facing * 4.6;
+  sh.setColor(BACKPACK);
+  sh.rectLine(backX, ground + 11.6, backX - facing * 0.6, ground + 18.6, 3.0);
+  sh.setColor(TANK);
+  sh.rectLine(backX - facing * 1.9, ground + 12.2, backX - facing * 1.9, ground + 17.4, 1.5);
+  sh.rectLine(backX + facing * 0.5, ground + 12.2, backX + facing * 0.5, ground + 17.4, 1.5);
+  sh.setColor(AMBER);
+  sh.circle(backX - facing * 0.6, ground + 18.9, 1.1);
+
+  // Torso con peto: base arqueada + placas + costura.
+  const torsoY0 = ground + 10.6, torsoH = 7.6 + breathe * 0.4;
+  sh.setColor(SUIT_MID);
+  sh.circle(x, ground + 11.4, 3.9);
+  sh.rectLine(x - 3.4, torsoY0 + torsoH * 0.25, x + 3.4, torsoY0 + torsoH * 0.25, 6.4);
+  sh.rectLine(x - 3.1, torsoY0 + torsoH * 0.75, x + 3.1, torsoY0 + torsoH * 0.75, 4.6);
+  sh.setColor(SUIT_LIGHT);
+  sh.rectLine(x - facing * 1.4, torsoY0 + torsoH * 0.25 - 2.6,
+              x - facing * 1.4, torsoY0 + torsoH * 0.25 + 2.6, 1.4); // placa pecho
+  sh.setColor(SUIT_SEAM);
+  sh.rectLine(x, torsoY0 + 1.2, x, torsoY0 + torsoH * 0.25 + 2.6, 1.0); // costura central
+  sh.circle(x, ground + 18.6, 2.2); // cuello/collar
+
+  shoulderPad();
+
+  // Casco + visera + reflejo (orientado al frente; cenital los eleva igual).
+  const headX = x + facing * (1.1 + lean * 4), headY = ground + 22.0 + breathe * 0.3;
+  sh.setColor(SUIT_SEAM);
+  sh.circle(headX, headY, 4.9);
+  sh.setColor(SUIT_LIGHT);
+  sh.circle(headX, headY, 4.1);
+  sh.setColor(SUIT_SEAM);
+  sh.circle(headX + facing * 2.1, headY - 0.2, 2.7);
+  sh.setColor(MULT(VISOR_PLAYER, 0.32));
+  sh.circle(headX + facing * 2.2, headY - 0.2, 2.1);
+  sh.setColor(VISOR_PLAYER);
+  sh.circle(headX + facing * 2.5, headY - 0.3, 1.5);
+  sh.setColor(1, 1, 1, 0.9);
+  sh.circle(headX + facing * 2.9, headY + 0.7, 0.7);
+}
+
+// ---------- escenas ----------
+const rolesNpc = ["DEALER", "TECH", "CIVIL"];
+const escenaNpc = () => ({
+  npcs: rolesNpc.map((role, i) => ({
+    role,
+    x: 0, y: 0,
+    facingAngle: 90 + i * 90,
+    walkPhase: walk,
+    moving: caminando,
+  })),
+});
+// NPCs repartidos en la fila inferior, orientación FIJA (solo anima la zancada).
+function escenaNpcConPosiciones() {
+  return {
+    npcs: rolesNpc.map((role, i) => ({
+      role,
+      x: (i - 1) * 96,
+      y: -52,
+      facingAngle: 90 + i * 30,
+      walkPhase: walk * (i % 2 === 0 ? 1 : -1) + i,
+      moving: caminando,
+    })),
+  };
+}
+const avatar = (ang, phase) => ({
+  x: 0, y: 0,
+  facingAngle: ang,
+  walkPhase: phase,
+  moving: caminando,
+  idleTime: 1.3,
+});
+
+function frame() {
+  if (!frozen) {
+    time += 1 / 60;
+    if (caminando) walk += 0.12;
+  }
+  // Congelado: cámara sin interpolación (nada se mueve solo).
+  if (frozen) {
+    camY = camTargetY;
+  } else {
+    camY += (camTargetY - camY) * 0.25;
+  }
+  // Sin trabajo pendiente: ni re-dibujo ni re-dimensiono ( freeze total ).
+  if (frozen && !dirty && Math.abs(camY - camTargetY) < 0.01) {
+    requestAnimationFrame(frame);
+    return;
+  }
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  dirty = false;
+  const w = host.clientWidth, h = Math.max(host.clientHeight, 200);
+  if (Math.abs(canvas.width - Math.round(w * dpr)) > 1
+      || Math.abs(canvas.height - Math.round(h * dpr)) > 1) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+  }
+  const ctx = Gdx.ctx;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = "#0b0f16";
+  ctx.fillRect(0, 0, w, h);
+
+  const s = zoom; // mundo→pantalla (y-arriba)
+  const cam = { a: s, b: 0, c: 0, d: -s,
+                e: w * 0.5 - camX * s, f: h * 0.5 + camY * s };
+
+  shapes.begin(0);
+  shapes.setProjectionMatrix(cam);
+
+  // --- Fila 1: avatar cenital CONGELADO en las 8 direcciones (pose de referencia;
+  //     time fijo = LED sin parpadear; solo la fila lateral anima) ---
+  for (let i = 0; i < 8; i++) {
+    const ang = i * 45;
+    const fx = (i - 3.5) * 64;
+    const fy = 44;
+    renderer._drawAvatar({ ...avatar(ang, 0), x: fx, y: fy, moving: false, idleTime: 0 }, 0);
+  }
+  // --- Fila 2: NPCs articulados por rol, CONGELADOS (pose de referencia) ---
+  renderer._drawNpcs({
+    npcs: rolesNpc.map((role, i) => ({
+      role,
+      x: (i - 1) * 96,
+      y: -52,
+      facingAngle: 90 + i * 30,
+      walkPhase: i * 0.7,
+      moving: false,
+      idleTime: 0,
+    })),
+  }, 0);
+
+  // --- Fila 3: LATERAL (prototipo de perfil) — ciclo de zancada en 6 fases ---
+  const baseY = -118;
+  const frames = 6;
+  for (let i = 0; i < frames; i++) {
+    const ph = (i / frames) * Math.PI * 2;
+    drawProfile(shapes, (i - (frames - 1) / 2) * 34, baseY, ph, true, 0);
+  }
+  // Idle con respiración al final + etiqueta de fase dibujada con marcador.
+  drawProfile(shapes, ((frames - 1) / 2) * 34 + 40, baseY, 0, false, time);
+  // segunda fila lateral girada (facing opuesto), en reposo y andando
+  const prevFacing = facing;
+  facing = -prevFacing;
+  drawProfile(shapes, -((frames - 1) / 2 + (frames - 1) / 2) * 34 - 34 - 40,
+    baseY - 52, 0, false, time);
+  for (let i = 0; i < frames; i++) {
+    const ph = (i / frames) * Math.PI * 2;
+    drawProfile(shapes, -((frames - 1) / 2 - i) * 34, baseY - 52, ph, true, 0);
+  }
+  facing = prevFacing;
+
+  shapes.end();
+  requestAnimationFrame(frame);
+}
+
+// ---------- interacción ----------
+let dragX = null, dragY = null, camBaseX = 0, camBaseY = 0;
+host.addEventListener("pointerdown", (e) => {
+  dragX = e.clientX; dragY = e.clientY;
+  camBaseX = camX; camBaseY = camY;
+  dirty = true;
+});
+host.addEventListener("pointermove", (e) => {
+  if (dragX == null) return;
+  const s = zoom;
+  camX = camBaseX - (e.clientX - dragX) / s;
+  camY = camBaseY + (e.clientY - dragY) / s;
+  camTargetY = camY;
+  dirty = true;
+});
+host.addEventListener("pointerup", () => { dragX = null; });
+host.addEventListener("pointerleave", () => { dragX = null; });
+
+const repinta = () => { dirty = true; };
+const lbl = document.getElementById("lblZoom");
+const refresca = () => { lbl.textContent = "zoom " + zoom + "x"; repinta(); };
+document.getElementById("btnZoomMas").onclick = () => { zoom = Math.min(zoom + 1, 8); refresca(); };
+document.getElementById("btnZoomMenos").onclick = () => { zoom = Math.max(zoom - 1, 2); refresca(); };
+const bC = document.getElementById("btnCaminar"), bR = document.getElementById("btnReposo");
+bC.onclick = () => { caminando = true; bC.classList.add("activo"); bR.classList.remove("activo"); repinta(); };
+bR.onclick = () => { caminando = false; bR.classList.add("activo"); bC.classList.remove("activo"); repinta(); };
+const bA = document.getElementById("btnAnimar");
+bA.onclick = () => {
+  frozen = !frozen;
+  bA.classList.toggle("activo", frozen);
+  bA.textContent = frozen ? "Animar" : "Congelar";
+  repinta();
+};
+bA.classList.toggle("activo", frozen);
+bA.textContent = frozen ? "Animar" : "Congelar"; // arranca animado
+document.getElementById("btnVoltear").onclick = () => { facing = -facing; repinta(); };
+document.getElementById("btnPerfil").onclick = () => {
+  camTargetY = -128; camX = 0; repinta();
+  document.getElementById("btnPerfil").classList.add("activo");
+  document.getElementById("btnCuadricula").classList.remove("activo");
+};
+document.getElementById("btnCuadricula").onclick = () => {
+  camTargetY = -58; camX = 0; repinta();
+  document.getElementById("btnCuadricula").classList.add("activo");
+  document.getElementById("btnPerfil").classList.remove("activo");
+};
+
+refresca();
+window.addEventListener("resize", repinta);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

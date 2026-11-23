@@ -82,7 +82,11 @@ Movimiento y combustible, daños y reparaciones, minería, comercio, estaciones,
 persistencia e interfaz.
 
 
-## 10. Propuesta UPD-006 (no implementada)
+## 10. Propuesta UPD-006 (histórica, superada)
+
+> **Nota 2026-11-22 (S-169):** UPD-006 fue completada (cierre con D-029) y su
+> alcance gráfico llegó con `UPD-007` (§11). Esta sección se conserva tal como
+> se escribió antes de la aprobación.
 
 `UPD-006` propone, pendiente de aprobación global:
 
@@ -95,7 +99,7 @@ persistencia e interfaz.
 - Ranuras visuales con tipo, posición y compatibilidad.
 - Separación de `AUTOPILOT` (minería) y `DOCKING_AUTOPILOT` (estacionamiento).
 
-Decisiones: `D-019`, `D-020`, `D-022`. No se ha modificado el código de nave.
+Decisiones: `D-019`, `D-020`, `D-022`. En la época de la propuesta aún no se había modificado el código de nave (llegó con UPD-006-COMPLETADA, y el pulido gráfico con UPD-007).
 
 ## 11. UPD-007 (v0.8, 2026-11-10)
 

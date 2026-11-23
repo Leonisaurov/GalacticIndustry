@@ -597,7 +597,6 @@ class Ship {
         int deposito = levels[ShipLoadout.DEPOSITO];
         int canon = levels[ShipLoadout.CANON];
         int blindaje = levels[ShipLoadout.BLINDAJE];
-        int gasolina = levels[ShipLoadout.GASOLINA];
         int bodega = levels[ShipLoadout.BODEGA];
         int laser = levels[ShipLoadout.LASER];
         int tractor = levels[ShipLoadout.TRACTOR];

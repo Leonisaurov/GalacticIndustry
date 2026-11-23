@@ -1280,7 +1280,11 @@ check("el nuevo personaje cambia identidad",
   oldCharacterId !== oldProfile.id
     && "pilot-99" === oldProfile.id
     && "NOVA" === oldProfile.name);
-const deadSession = new GameSession(new Upgrades(true));
+// La clase del naufragio se fija como el juego la aplica: via Upgrades,
+// no mutando el campo visual de la Ship ya construida.
+const deadUp = new Upgrades(true);
+deadUp.setShipClass(SHIP_CLASS.EXPLORER);
+const deadSession = new GameSession(deadUp);
 deadSession.startRun();
 deadSession.sector.ship.pos.set(1234, -567);
 deadSession.sector.ship.heading = 33;
@@ -1297,6 +1301,10 @@ check("el mundo legado carga",
   deathService.load(legacyTemp) === LoadStatus.V2);
 check("el mundo legado conserva asteroides",
   legacyTemp.sector.asteroids.size === deadSession.sector.asteroids.size);
+check("el mundo legado conserva la clase del naufragio",
+  legacyTemp.sector.legacyWreckClass === SHIP_CLASS.EXPLORER);
+check("una clase desconocida del naufragio cae a MINER",
+  ShipClassDef.byId("clase-inventada") === SHIP_CLASS.MINER);
 const reborn = new GameSession(new Upgrades(true));
 reborn.sector.copyWorldFrom(legacyTemp.sector);
 check("la nave legado queda en el lugar de la muerte",
@@ -1318,6 +1326,7 @@ const rebornLoaded = new GameSession(new Upgrades(true));
 check("cargar conserva la nave legado",
   rebornService.load(rebornLoaded) === LoadStatus.V2
     && rebornLoaded.sector.legacyWreck
+    && rebornLoaded.sector.legacyWreckClass === SHIP_CLASS.EXPLORER
     && Math.abs(rebornLoaded.sector.legacyWreckPos.x - 1234) < 0.01
     && Math.abs(rebornLoaded.sector.legacyWreckPos.y + 567) < 0.01);
 rebornLoaded.sector.legacyWreckPos.set(1000, 1000);

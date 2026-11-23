@@ -206,7 +206,9 @@ export class InteriorScene {
 
 function roleFor(roomId) {
   if (roomId === "dealer") return "DEALER";
-  if (roomId === "workshop" || roomId === "technical") return "TECH";
+  // UPD-007-T11 / N-5: taller tiene rol propio, distinto de TECH.
+  if (roomId === "workshop") return "WORKSHOP";
+  if (roomId === "technical") return "TECH";
   return "CIVIL";
 }
 

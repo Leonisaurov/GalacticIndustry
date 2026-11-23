@@ -16,6 +16,22 @@ const PANEL_C = new Color(0.030, 0.042, 0.058, 0.95);
 const DECK_C = new Color(0.022, 0.034, 0.048, 0.94);
 const EDGE_C = new Color(0.20, 0.34, 0.44, 0.42);
 const ROUTE_C = new Color(0.35, 0.90, 1, 0.75);
+/** Rascar para teñir el nodo de sistema sin allocations por frame (X-2). */
+const STAR_NODE = new Color(0, 0, 0, 1);
+
+/**
+ * Color de nodo de sistema: base INFO mezclada 0.35 con el starColor de
+ * la galaxia, determinista y sin allocations (X-2).
+ */
+function systemNodeColor(galaxy) {
+  const hex = galaxy.starColor;
+  const sr = ((hex >> 16) & 0xff) / 255;
+  const sg = ((hex >> 8) & 0xff) / 255;
+  const sb = (hex & 0xff) / 255;
+  STAR_NODE.set(INFO.r + (sr - INFO.r) * 0.35,
+    INFO.g + (sg - INFO.g) * 0.35,
+    INFO.b + (sb - INFO.b) * 0.35, 1);
+}
 
 export class MapScreen {
   constructor(game, ui, batch, shapes, space) {
@@ -411,7 +427,9 @@ export class MapScreen {
         if (!this._systemKnown(system)) continue;
         const sx = this._nodeX(system.mapX);
         const sy = this._nodeY(system.mapY);
-        shapes.setColor(INFO.r, INFO.g, INFO.b, 0.75);
+        // X-2: el starColor de la galaxia tiñe sutilmente el nodo.
+        systemNodeColor(galaxy);
+        shapes.setColor(STAR_NODE.r, STAR_NODE.g, STAR_NODE.b, 0.75);
         shapes.circle(sx, sy, 8 * u);
         shapes.setColor(EDGE_C);
         shapes.rectLine(gx, gy, sx, sy, 1 * u);

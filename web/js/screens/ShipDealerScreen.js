@@ -9,7 +9,7 @@ import { ShipModuleDef, SHIP_MODULES } from "../core/ShipModuleDef.js";
 import { ShipLoadout, MODULE_SLOTS } from "../core/ShipLoadout.js";
 import { ShipSlotDef } from "../core/ShipSlotDef.js";
 import { Ship } from "../core/Ship.js";
-import { PART } from "../core/ShipConstants.js";
+import { PART, PART_MAX } from "../core/ShipConstants.js";
 import {
   Visuals, ACCENT, BTN_PRIMARY, BTN_SECONDARY, BTN_WARM, BTN_OFF,
   GOLD, GOOD, INFO, PANEL_EDGE, TEXT, TEXT_DIM, TEXT_OFF, WARN,
@@ -387,9 +387,13 @@ export class ShipDealerScreen {
       for (let i = 0; i < owned.length; i++) {
         owned[i] = i < spec.modules.length ? ShipModuleDef.byId(spec.modules[i]) : null;
       }
+      // Contrato de revelado (UPD-007.md:208-210): sin inspección no se
+      // revela desgaste ni módulos, así que la silueta oscura pasa alas
+      // prístinas en lugar de las alas dañadas reales de la oferta.
       Ship._drawBody(this.shapes, previewCx, previewCy, 90, previewSize, false,
         known ? 1 : 0.16, this.game.time,
-        spec.parts[PART.WING_LEFT], spec.parts[PART.WING_RIGHT],
+        known ? spec.parts[PART.WING_LEFT] : PART_MAX,
+        known ? spec.parts[PART.WING_RIGHT] : PART_MAX,
         spec.shipClass, known ? spec.category : SHIP_CATEGORY.NEW,
         known ? owned : null);
     }

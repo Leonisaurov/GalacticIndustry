@@ -393,9 +393,13 @@ final class ShipDealerScreen {
             for (int i = 0; i < owned.length; i++) {
                 owned[i] = i < spec.modules.length ? ShipModuleDef.byId(spec.modules[i]) : null;
             }
+            // Contrato de revelado (UPD-007.md:208-210): sin inspección no se
+            // revela desgaste ni módulos, así que la silueta oscura pasa alas
+            // prístinas en lugar de las alas dañadas reales de la oferta.
             Ship.drawBody(shapes, previewCx, previewCy, 90f, previewSize, false,
                     known ? 1f : 0.16f, game.time,
-                    spec.parts[Ship.WING_LEFT], spec.parts[Ship.WING_RIGHT],
+                    known ? spec.parts[Ship.WING_LEFT] : Ship.PART_MAX,
+                    known ? spec.parts[Ship.WING_RIGHT] : Ship.PART_MAX,
                     spec.shipClass, known ? spec.category : ShipSpec.Category.NEW,
                     known ? owned : null);
         }

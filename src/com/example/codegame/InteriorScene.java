@@ -282,7 +282,11 @@ final class InteriorScene {
         if ("dealer".equals(roomId)) {
             return "DEALER";
         }
-        if ("workshop".equals(roomId) || "technical".equals(roomId)) {
+        // UPD-007-T11 / N-5: taller tiene rol propio, distinto de TECH.
+        if ("workshop".equals(roomId)) {
+            return "WORKSHOP";
+        }
+        if ("technical".equals(roomId)) {
             return "TECH";
         }
         return "CIVIL";

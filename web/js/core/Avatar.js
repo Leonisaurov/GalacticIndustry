@@ -47,8 +47,9 @@ export class Avatar {
     if (len < 0.001) {
       this.moving = false;
       this.idleTime += dt;
-      this.walkPhase *= 0.90;
-      if (this.walkPhase < 0.01) this.walkPhase = 0;
+      // N-11: sin decay de fase muerta; en reposo walkPhase queda
+      // congelado (así lo lee el dibujo) y el wrap guard del andar
+      // sigue siendo seguro al reanudar (la fase aparece donde quedó).
       return;
     }
     if (len > 1) {

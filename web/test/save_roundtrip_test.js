@@ -134,5 +134,27 @@ console.log("== Invalidez de texto ==");
   ok("texto vacío rechazado", decode("", s) === false);
 }
 
+console.log("== Naufragio legado: clase persistida (S-170, X-4) ==");
+{
+  const { SHIP_CLASS } = await import("../js/core/ShipClassDef.js");
+  const s = new GameSession(new Upgrades(true));
+  s.startRun();
+  s.sector.ship.shipClass = SHIP_CLASS.EXPLORER;
+  s.sector.markLegacyWreck(s.sector.ship);
+  const text = encode(s);
+  const parsed = JSON.parse(text);
+  ok("legacyClass serializado", parsed.sector.legacyClass === SHIP_CLASS.EXPLORER.id);
+
+  const s2 = new GameSession(new Upgrades(true));
+  ok("decode ok", decode(text, s2));
+  ok("clase del naufragio restaurada", s2.sector.legacyWreckClass === SHIP_CLASS.EXPLORER);
+
+  // Retrocompatibilidad: partida vieja sin el campo cae a MINER.
+  delete parsed.sector.legacyClass;
+  const s3 = new GameSession(new Upgrades(true));
+  ok("decode de partida vieja ok", decode(JSON.stringify(parsed), s3));
+  ok("sin legacyClass cae a MINER", s3.sector.legacyWreckClass === SHIP_CLASS.MINER);
+}
+
 console.log(fail === 0 ? "TODOS LOS TESTS EN VERDE" : `${fail} prueba(s) fallida(s)`);
 process.exit(fail === 0 ? 0 : 1);

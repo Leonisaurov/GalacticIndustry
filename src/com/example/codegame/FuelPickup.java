@@ -45,7 +45,7 @@ class FuelPickup {
 
     void draw(ShapeRenderer shapes) {
         float y = pos.y + MathUtils.sin(bob) * 4f;
-        float blink = life < 5f && ((int) (life * 8f) % 2 == 0) ? 0.45f : 1f;
+        float blink = life < 5f && ((int) (life * 4f) % 2 == 0) ? 0.45f : 1f;
         float pulse = 0.75f + 0.25f * MathUtils.sin(bob * 1.7f);
 
         // Anillo de partículas que late.
@@ -80,7 +80,7 @@ class FuelPickup {
     void drawGlow(SpriteBatch batch, Visuals art) {
         float y = pos.y + MathUtils.sin(bob) * 4f;
         float pulse = 0.72f + 0.28f * MathUtils.sin(bob * 1.7f);
-        float blink = life < 5f && ((int) (life * 8f) % 2 == 0) ? 0.4f : 1f;
+        float blink = life < 5f && ((int) (life * 4f) % 2 == 0) ? 0.4f : 1f;
         art.glow(batch, pos.x, y, RADIUS * 5.2f, GLOW, 0.22f * pulse * blink);
         art.glow(batch, pos.x, y, RADIUS * 2.4f, Color.WHITE, 0.16f * pulse * blink);
     }

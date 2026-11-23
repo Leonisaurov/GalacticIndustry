@@ -128,14 +128,22 @@ export class Station {
     this._octagon(shapes, this.pos.x, this.pos.y + bob, r * 0.90, r * 0.78, r * 0.26, HULL_MID);
     this._octagon(shapes, this.pos.x, this.pos.y + bob, r * 0.72, r * 0.62, r * 0.20, HULL_DARK);
 
-    const panels = r >= 180 ? 8 : 6;
+    // Placas de casco alrededor del octágono con remaches. La variante
+    // capital promete 16 paneles (stations.md:102-103): se reparten en dos
+    // anillos alternos y se espacian las luces de mercado para no apiñar.
+    const capital = r >= 180;
+    const panels = capital ? 16 : 8;
+    const outerK = capital ? 0.88 : 0.82;
+    const outerYK = capital ? 0.76 : 0.70;
+    const panelR = r * (capital ? 0.046 : 0.060);
     for (let i = 0; i < panels; i++) {
+      const ringK = capital && i % 2 === 1 ? 0.70 : 1;
       const a = i * (360 / panels) + this.rotation;
-      const px = this.pos.x + MathUtils.cosDeg(a) * r * 0.82;
-      const py = this.pos.y + bob + MathUtils.sinDeg(a) * r * 0.70;
+      const px = this.pos.x + MathUtils.cosDeg(a) * r * outerK * ringK;
+      const py = this.pos.y + bob + MathUtils.sinDeg(a) * r * outerYK * ringK;
       shapes.setColor(i % 2 === 0 ? HULL_LIGHT : HULL_MID);
-      shapes.circle(px, py, r * 0.060, 8);
-      if (this.def.market && i % 2 === 1) {
+      shapes.circle(px, py, panelR, 8);
+      if (this.def.market && i % 2 === 1 && (!capital || i % 4 === 1)) {
         shapes.setColor(LIGHT_WARM.r, LIGHT_WARM.g, LIGHT_WARM.b,
           0.55 + 0.35 * MathUtils.sin(time * 2.6 + i));
         shapes.circle(px, py, r * 0.022, 6);

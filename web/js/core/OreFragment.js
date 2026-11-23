@@ -49,7 +49,7 @@ export class OreFragment {
   }
 
   draw(shapes) {
-    const blink = this.life < 8 && (Math.floor(this.life * 8) % 2 === 0) ? 0.45 : 1;
+    const blink = this.life < 8 && (Math.floor(this.life * 4) % 2 === 0) ? 0.45 : 1;
     const base = OreFragment.colorFor(this.commodity);
     const size = FRAGMENT_RADIUS * (0.85 + 0.25 * MathUtils.sin(this.rot * MathUtils.degreesToRadians * 2));
 
@@ -83,7 +83,7 @@ export class OreFragment {
 
   drawGlow(batch, art) {
     const base = OreFragment.colorFor(this.commodity);
-    const blink = this.life < 8 && (Math.floor(this.life * 8) % 2 === 0) ? 0.4 : 1;
+    const blink = this.life < 8 && (Math.floor(this.life * 4) % 2 === 0) ? 0.4 : 1;
     art.glow(batch, this.pos.x, this.pos.y, FRAGMENT_RADIUS * 3.6, base, 0.20 * blink);
     art.glow(batch, this.pos.x, this.pos.y, FRAGMENT_RADIUS * 1.5, Color.WHITE, 0.10 * blink);
   }

@@ -931,7 +931,11 @@ public class SelfTest {
                 !oldCharacterId.equals(oldProfile.id)
                         && "pilot-99".equals(oldProfile.id)
                         && "NOVA".equals(oldProfile.name));
-        GameSession deadSession = new GameSession(new PlayerProfile(new Upgrades(true)));
+        // La clase del naufragio se fija como el juego la aplica: via Upgrades,
+        // no mutando el campo visual de la Ship ya construida.
+        Upgrades deadUp = new Upgrades(true);
+        deadUp.setShipClass(ShipClassDef.EXPLORER);
+        GameSession deadSession = new GameSession(new PlayerProfile(deadUp));
         deadSession.startRun();
         deadSession.sector.ship.pos.set(1234f, -567f);
         deadSession.sector.ship.heading = 33f;
@@ -949,6 +953,10 @@ public class SelfTest {
                 deathService.load(legacyTemp) == SaveService.LoadStatus.V2);
         check("el mundo legado conserva asteroides",
                 legacyTemp.sector.asteroids.size == deadSession.sector.asteroids.size);
+        check("el mundo legado conserva la clase del naufragio",
+                legacyTemp.sector.legacyWreckClass == ShipClassDef.EXPLORER);
+        check("una clase desconocida del naufragio cae a MINER",
+                ShipClassDef.byId("clase-inventada") == ShipClassDef.MINER);
         GameSession reborn = new GameSession(new PlayerProfile(new Upgrades(true)));
         reborn.sector.copyWorldFrom(legacyTemp.sector);
         check("la nave legado queda en el lugar de la muerte",
@@ -970,6 +978,7 @@ public class SelfTest {
         check("cargar conserva la nave legado",
                 rebornService.load(rebornLoaded) == SaveService.LoadStatus.V2
                         && rebornLoaded.sector.legacyWreck
+                        && rebornLoaded.sector.legacyWreckClass == ShipClassDef.EXPLORER
                         && Math.abs(rebornLoaded.sector.legacyWreckPos.x - 1234f) < 0.01f
                         && Math.abs(rebornLoaded.sector.legacyWreckPos.y + 567f) < 0.01f);
         rebornLoaded.sector.legacyWreckPos.set(1000f, 1000f);

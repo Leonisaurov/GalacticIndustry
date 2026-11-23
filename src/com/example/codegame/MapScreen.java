@@ -21,6 +21,22 @@ final class MapScreen {
     private static final Color DECK_C = new Color(0.022f, 0.034f, 0.048f, 0.94f);
     private static final Color EDGE_C = new Color(0.20f, 0.34f, 0.44f, 0.42f);
     private static final Color ROUTE_C = new Color(0.35f, 0.90f, 1f, 0.75f);
+    /** Rascar para teñir el nodo de sistema sin allocations por frame (X-2). */
+    private static final Color STAR_NODE = new Color();
+
+    /**
+     * Color de nodo de sistema: base INFO mezclada 0.35 con el starColor de
+     * la galaxia, determinista y sin allocations (X-2).
+     */
+    private static void systemNodeColor(GalaxyDef galaxy) {
+        int hex = galaxy.starColor;
+        float sr = ((hex >> 16) & 0xff) / 255f;
+        float sg = ((hex >> 8) & 0xff) / 255f;
+        float sb = (hex & 0xff) / 255f;
+        STAR_NODE.set(Visuals.INFO.r + (sr - Visuals.INFO.r) * 0.35f,
+                Visuals.INFO.g + (sg - Visuals.INFO.g) * 0.35f,
+                Visuals.INFO.b + (sb - Visuals.INFO.b) * 0.35f, 1f);
+    }
 
     private final java.util.IdentityHashMap<GalaxyDef, Color[]> galaxyTints =
             new java.util.IdentityHashMap<>();
@@ -427,7 +443,9 @@ final class MapScreen {
                 }
                 float sx = nodeX(system.mapX);
                 float sy = nodeY(system.mapY);
-                shapes.setColor(Visuals.INFO.r, Visuals.INFO.g, Visuals.INFO.b, 0.75f);
+                // X-2: el starColor de la galaxia tiñe sutilmente el nodo.
+                systemNodeColor(galaxy);
+                shapes.setColor(STAR_NODE.r, STAR_NODE.g, STAR_NODE.b, 0.75f);
                 shapes.circle(sx, sy, 8f * game.u, 14);
                 shapes.setColor(EDGE_C);
                 shapes.rectLine(gx, gy, sx, sy, 1f * game.u);

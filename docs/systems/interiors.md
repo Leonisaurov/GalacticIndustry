@@ -76,7 +76,11 @@ ajenas, pospuesta).
 Estación personal, estaciones, HUD/entrada, persistencia y render.
 
 
-## 10. Propuesta UPD-006 (no implementada)
+## 10. Propuesta UPD-006 (histórica, superada)
+
+> **Nota 2026-11-22 (S-169):** UPD-006 fue completada (cierre con D-029) y su
+> alcance fue superado por `UPD-007`. Esta sección se conserva tal como se
+> escribió antes de la aprobación.
 
 `UPD-006` propone, pendiente de aprobación global:
 
@@ -89,7 +93,7 @@ Estación personal, estaciones, HUD/entrada, persistencia y render.
 - Población NPC reducida (6–12) con movimiento y objetivos básicos.
 - Los menús se abren desde elementos representados en el mundo.
 
-Decisiones: `D-023`. No se ha modificado el código de interiores.
+Decisiones: `D-023`. En la época de la propuesta aún no se había tocado el código de interiores (llegó con UPD-006-COMPLETADA/UPD-007).
 
 ## 11. UPD-007 (v0.8, 2026-11-10)
 
@@ -109,6 +113,14 @@ Interiores orgánicos (cenital de nave real, no cajas planas):
 - Props/NPC por roomId/acción como constantes; `18_interiors` intacto (3/2/3).
 - Personajes articulados (compartido avatar/NPC): casco con visera y reflejo,
   peto segmentado, extremidades de 2 huesos con articulaciones, mochila con
-  2 cilindros y tanque con LED; silueta por rol (DEALER/TECH/CIVIL).
+  2 cilindros y tanque con LED; silueta por rol (DEALER/WORKSHOP/TECH/CIVIL).
+- Escotillas (1-2 por sala, deterministas) y juntas curvas entre paneles de
+  pared; holograma de `BUY_SHIP` como silueta de nave compuesta; `FUEL` con
+  surtidor + tanque vertical con nivel visible (S-170, cierres de N-1/N-2/N-6).
+- Reposo del personaje: respiración con balanceo sutil y bob de caminata de
+  4 fases (contacto/paso/opuesto/paso); zancada de NPC alineada a la del avatar
+  (`step/STRIDE`); sin LOD en NPCs (dt por frame, actualización barata —
+  decisión S-169 N-7: la "actualización baja" del plan no se implementó y el
+  comentario que la prometía fue retirado).
 - Vanos tipo pasillo homogéneos con el casco (placas con remaches, junta de
   suelo, dintel con luz ámbar); EXIT en verde de seguridad industrial.

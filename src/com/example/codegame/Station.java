@@ -196,15 +196,22 @@ final class Station {
         octagon(shapes, pos.x, pos.y + bob, r * 0.90f, r * 0.78f, r * 0.26f, HULL_MID);
         octagon(shapes, pos.x, pos.y + bob, r * 0.72f, r * 0.62f, r * 0.20f, HULL_DARK);
 
-        // Placas de casco alrededor del octágono con remaches.
-        int panels = r >= 180f ? 8 : 6;
+        // Placas de casco alrededor del octágono con remaches. La variante
+        // capital promete 16 paneles (stations.md:102-103): se reparten en dos
+        // anillos alternos y se espacian las luces de mercado para no apiñar.
+        boolean capital = r >= 180f;
+        int panels = capital ? 16 : 8;
+        float outerK = capital ? 0.88f : 0.82f;
+        float outerYK = capital ? 0.76f : 0.70f;
+        float panelR = r * (capital ? 0.046f : 0.060f);
         for (int i = 0; i < panels; i++) {
+            float ringK = capital && i % 2 == 1 ? 0.70f : 1f;
             float a = i * (360f / panels) + rotation;
-            float px = pos.x + MathUtils.cosDeg(a) * r * 0.82f;
-            float py = pos.y + bob + MathUtils.sinDeg(a) * r * 0.70f;
+            float px = pos.x + MathUtils.cosDeg(a) * r * outerK * ringK;
+            float py = pos.y + bob + MathUtils.sinDeg(a) * r * outerYK * ringK;
             shapes.setColor(i % 2 == 0 ? HULL_LIGHT : HULL_MID);
-            shapes.circle(px, py, r * 0.060f, 8);
-            if (def.market && i % 2 == 1) {
+            shapes.circle(px, py, panelR, 8);
+            if (def.market && i % 2 == 1 && (!capital || i % 4 == 1)) {
                 shapes.setColor(LIGHT_WARM.r, LIGHT_WARM.g, LIGHT_WARM.b,
                         0.55f + 0.35f * MathUtils.sin(time * 2.6f + i));
                 shapes.circle(px, py, r * 0.022f, 6);
