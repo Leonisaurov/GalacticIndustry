@@ -6,8 +6,7 @@ import java.util.List;
 
 /**
  * Sector finito de unos 12.000 x 12.000 u. Define límites, semilla, perfil de
- * generación y estaciones. El runtime 2D llega en T-802; aquí solo viven los
- * datos configurables del universo.
+ * generación y estaciones. El runtime 2D genera asteroides, bidones y puertas.
  */
 final class SectorDef {
 

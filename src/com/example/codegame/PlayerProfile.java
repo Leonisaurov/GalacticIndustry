@@ -3,9 +3,8 @@ package com.example.codegame;
 /**
  * Identidad persistente del jugador y su progreso de cuenta.
  *
- * <p>En esta etapa el perfil solo guarda la identidad y la referencia al
- * progreso existente ({@link Upgrades}); no contiene todavia al piloto fisico
- * ni al loadout de la nave. Esos contenedores llegan en T-102 y T-103.</p>
+ * <p>El perfil guarda la identidad y la referencia al progreso existente
+ * ({@link Upgrades}), al piloto físico y al loadout de la nave.</p>
  */
 class PlayerProfile {
 

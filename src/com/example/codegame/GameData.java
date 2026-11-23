@@ -234,7 +234,7 @@ final class GameData {
         return AsteroidType.roll(random);
     }
 
-    /** Tipo de asteroide según el perfil del sector (T-802). */
+    /** Tipo de asteroide según el perfil del sector. */
     static AsteroidType rollAsteroidType(Random random, SectorDef.Profile profile) {
         if (profile == null || profile == SectorDef.Profile.INICIAL) {
             return AsteroidType.roll(random);
@@ -254,7 +254,7 @@ final class GameData {
         }
     }
 
-    /** Probabilidad de bidón según el perfil del sector (T-802). */
+    /** Probabilidad de bidón según el perfil del sector. */
     static float fuelChance(SectorDef.Profile profile) {
         if (profile == null) {
             return GameWorld.FUEL_CHANCE;

@@ -10,6 +10,7 @@ import { GameData } from "./GameData.js";
 import { COMMODITY, COMMODITIES } from "./Commodity.js";
 import { PART, PART_COUNT } from "./ShipConstants.js";
 import { TradeService } from "./TradeService.js";
+import { O2_GRACE_SECONDS, PilotStatus } from "./Pilot.js";
 import { InteriorScene } from "./InteriorScene.js";
 
 export const PARTNER_STATION_ID = "player-station";
@@ -119,6 +120,12 @@ export class PlayerStation {
       cargo.removeExact(COMMODITY.HIELO, REFINE_ICE);
       ship.refuel(REFINE_FUEL);
       pilot.oxygen = Math.min(pilot.o2Max, pilot.oxygen + REFINE_O2);
+    }
+    if (pilot.oxygen >= pilot.o2Max) {
+      pilot.oxygenGrace = O2_GRACE_SECONDS;
+      if (pilot.status === PilotStatus.HYPOXIC) {
+        pilot.status = PilotStatus.OK;
+      }
     }
     return batches;
   }

@@ -1,15 +1,15 @@
 package com.example.codegame;
 
 /**
- * Piloto del jugador. Su salud y su oxigeno son independientes del casco y de
+ * Piloto del jugador. Su salud y su oxígeno son independientes del casco y de
  * los sistemas de la nave: {@link Ship} no contiene ni modifica estos valores.
  *
- * <p>En esta etapa el piloto permanece a bordo y no consume O2. El consumo, las
- * fugas, la asfixia y los estados derivados se implementan en la Etapa 2.</p>
+ * <p>El consumo de O2, las fugas, la asfixia y los estados derivados están
+ * conectados al ciclo principal.</p>
  */
 class Pilot {
 
-    /** Estados previstos; T-102 solo usa OK. La asfixia llega en T-204. */
+    /** Estados del piloto: OK, HYPOXIC, INCAPACITATED, DEAD. */
     enum Status {
         OK,
         HYPOXIC,

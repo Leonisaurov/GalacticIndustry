@@ -6,8 +6,8 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-22T22:14:52-06:00 |
-| Última sesión registrada | S-171 |
+| Última actualización | 2026-11-23T02:35:00-06:00 |
+| Última sesión registrada | S-173 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
 | Próxima tarea disponible | Ninguna |
@@ -20,7 +20,7 @@
 | Tareas base bloqueadas | 0 |
 | Tareas base pospuestas | 2 |
 | Tareas base que requieren decisión | 0 |
-| Tareas de actualización completadas | 154/154 |
+| Tareas de actualización completadas | 157/157 |
 | Tareas de actualización pendientes | 0 |
 | Actualizaciones pendientes de aprobación | 0 (ninguna) |
 | Decisiones pendientes | 0 (ninguna) |
@@ -48,12 +48,13 @@
 - `UPD-013` · v0.14 · Salud, trazabilidad y acabado del harness · COMPLETADA · 6/6 (100 %)
 - `UPD-014` · v0.15 · Aprobacion final y politicas especializadas · COMPLETADA · 11/11 (100 %)
 - `UPD-015` · v0.16 · Port del juego a HTML, JS y CSS (web/) — plan único · COMPLETADA · 40/40 (100 %)
+- `UPD-016` · v0.22 · Correcciones de calidad post-diagnóstico · COMPLETADA · 3/3 (100 %)
 
 ## Últimas sesiones
 
+- `S-173` · 2026-11-23T02:07:39-06:00 · Correcciones de calidad — repairBreach, oxygen, comentarios, dashboard · [registro](sessions/S-173.md)
+- `S-172` · 2026-11-23T00:01:56-06:00 · Auditoria profunda de calidad y paridad Java-web (descubrimiento) · [registro](sessions/S-172.md)
 - `S-171` · 2026-11-22T22:08:06-06:00 · Auditoria profunda de coherencia S-171: matematica/determinismo, economia, reglas criticas y controles (inventario, sin cambios de codigo) · [registro](sessions/S-171.md)
-- `S-170` · 2026-11-22T21:40:34-06:00 · Implementacion de correcciones del inventario grafico S-169 (X-1..X-10, N-1..N-11) en ambas plataformas · [registro](sessions/S-170.md)
-- `S-169` · 2026-11-22T21:34:01-06:00 · Profundidad 15: coherencia grafica rendered-vs-docs (naves, asteroides, estacion, personajes, interiores, web) · [registro](sessions/S-169.md)
 
 ## Referencias
 

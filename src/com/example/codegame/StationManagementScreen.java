@@ -226,6 +226,7 @@ final class StationManagementScreen {
     private void repair() {
         if (game.session.playerStation.repairAll(game.world.ship,
                 game.upgrades)) {
+            game.session.lifeSupport.repairBreach();
             message = "NAVE REPARADA";
             game.saveRun();
         } else {

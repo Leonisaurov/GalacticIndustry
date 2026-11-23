@@ -211,6 +211,12 @@ final class PlayerStation {
             ship.refuel(REFINE_FUEL);
             pilot.oxygen = Math.min(pilot.o2Max, pilot.oxygen + REFINE_O2);
         }
+        if (pilot.oxygen >= pilot.o2Max) {
+            pilot.oxygenGrace = Pilot.O2_GRACE_SECONDS;
+            if (pilot.status == Pilot.Status.HYPOXIC) {
+                pilot.status = Pilot.Status.OK;
+            }
+        }
         return batches;
     }
 

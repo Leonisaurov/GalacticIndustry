@@ -4,8 +4,8 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-23T00:01:56-06:00",
-    "lastSessionId": "S-171",
+    "lastUpdated": "2026-11-23T02:35:00-06:00",
+    "lastSessionId": "S-173",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
       "result": "OK",
@@ -11945,13 +11945,26 @@
       "date": "2026-11-23T00:01:56-06:00",
       "agent": "beam (opencode-go/beam-free)",
       "title": "Auditoria profunda de calidad y paridad Java-web (descubrimiento)",
+      "summary": "Diagnóstico profundo: 10 hallazgos identificados. Las correcciones se implementaron en UPD-016 (S-173).",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "outcome": "COMPLETADO",
+      "notes": "Actualización prevista: ninguna.",
+      "document": "docs/sessions/S-172.md"
+    },
+    {
+      "id": "S-173",
+      "date": "2026-11-23T02:07:39-06:00",
+      "agent": "junie",
+      "title": "Correcciones de calidad — repairBreach, oxygen, comentarios, dashboard",
       "summary": "Sesión abierta; pendiente de cierre.",
       "tasks": [],
       "files": [],
       "tests": [],
-      "outcome": "EN_PROGRESO",
+      "outcome": "COMPLETADO",
       "notes": "Actualización prevista: ninguna.",
-      "document": "docs/sessions/S-172.md"
+      "document": "docs/sessions/S-173.md"
     }
   ],
   "issues": [
@@ -25755,6 +25768,343 @@
           "status": "COMPLETADA",
           "summary": "Cierre documental y de tracker de UPD-015 a peticion del usuario: §15.14 validado (port jugado en local y LAN), §14.2/§14.3 cerrados, derivados regenerados (sync-dashboard/check-docs) y pruebas de continuidad en verde. Sin commit ni push; Android intacto."
         }
+      ]
+    },
+    {
+      "id": "UPD-016",
+      "displayVersion": "0.22",
+      "name": "Correcciones de calidad post-diagnóstico",
+      "objective": "Conectar repairBreach(), usar Pilot.refillOxygen() correctamente, limpiar comentarios obsoletos y sincronizar dashboard.",
+      "status": "COMPLETADA",
+      "changeType": "CORRECCION",
+      "priority": "P1",
+      "createdAt": "2026-11-23T02:10:00-06:00",
+      "updatedAt": "2026-11-23T02:13:30-06:00",
+      "description": "El diagnóstico profundo (S-172) encontró 6 problemas de calidad en código de producción. Esta actualización los corrige en Java y Web.",
+      "motivation": "repairBreach() nunca se invoca desde el juego; StationScreen y PlayerStation asignan oxygen directamente sin usar refillOxygen(); comentarios T-XXX obsoletos confunden a agentes y desarrolladores.",
+      "affectedSystems": [
+        "SYS-SUPERVIVENCIA",
+        "SYS-ESTACIONES"
+      ],
+      "affectedFeatures": [
+        "F-SUPERVIVENCIA",
+        "F-ESTACION-PERSONAL"
+      ],
+      "relatedStages": [
+        "S11"
+      ],
+      "relatedTasks": [],
+      "relatedUpdates": [],
+      "dependencies": [],
+      "document": "docs/updates/UPD-016.md",
+      "observations": [],
+      "acceptanceCriteria": [
+        "Java compila y 610/610 SelfTest pasan",
+        "Web selftest 610/610 pasan",
+        "sync-dashboard.py --check sin errores",
+        "continuity.py doctor sin errores"
+      ],
+      "implementationLog": [],
+      "reviewExports": [],
+      "approval": {
+        "required": true,
+        "status": "APROBADA",
+        "approvedBy": "Usuario",
+        "approvedAt": "2026-11-23T02:07:00-06:00",
+        "basis": "Después del diagnóstico profundo, el usuario dio permiso explícito para abordar todo.",
+        "explicit": true,
+        "evidence": "Adelante con todo",
+        "legacy": false
+      },
+      "tasks": [
+        {
+          "id": "UPD-016-T01",
+          "updateId": "UPD-016",
+          "title": "Conectar repairBreach() en reparación de nave",
+          "description": "Llamar a lifeSupport.repairBreach() al reparar la nave en StationScreen y PlayerStation.",
+          "category": "implementation",
+          "priority": "P1",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "src/com/example/codegame/StationScreen.java",
+            "src/com/example/codegame/PlayerStation.java",
+            "web/js/screens/StationScreen.js",
+            "web/js/screens/StationManagementScreen.js",
+            "web/js/core/PlayerStation.js"
+          ],
+          "contextFiles": [
+            "src/com/example/codegame/StationScreen.java",
+            "src/com/example/codegame/PlayerStation.java",
+            "src/com/example/codegame/LifeSupport.java"
+          ],
+          "contextDocs": [
+            "docs/systems/survival.md"
+          ],
+          "acceptanceCriteria": [
+            "repairBreach() se llama al reparar la nave",
+            "Tests Java y Web pasan"
+          ],
+          "tests": [
+            "SelfTest Java 610/610",
+            "selftest.js 610/610"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-173",
+              "date": "2026-11-23",
+              "agent": "junie",
+              "status": "COMPLETADO",
+              "summary": "Conectado repairBreach() en StationScreen, StationManagementScreen y port web."
+            }
+          ],
+          "evidence": [
+            "StationScreen.java:211 repairBreach() tras reparar",
+            "StationManagementScreen.java:229 repairBreach() tras repairAll",
+            "web StationScreen.js:192 repairBreach()",
+            "web StationManagementScreen.js:216 repairBreach()"
+          ],
+          "createdAt": "2026-11-23T02:10:00-06:00",
+          "updatedAt": "2026-11-23T02:13:30-06:00"
+        },
+        {
+          "id": "UPD-016-T02",
+          "updateId": "UPD-016",
+          "title": "Usar Pilot.refillOxygen() en StationScreen",
+          "description": "Usar refillOxygen() en vez de asignar pilot.oxygen directamente.",
+          "category": "implementation",
+          "priority": "P2",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "src/com/example/codegame/StationScreen.java",
+            "web/js/screens/StationScreen.js"
+          ],
+          "contextFiles": [
+            "src/com/example/codegame/StationScreen.java",
+            "src/com/example/codegame/Pilot.java"
+          ],
+          "contextDocs": [
+            "docs/systems/survival.md"
+          ],
+          "acceptanceCriteria": [
+            "refillOxygen() se llama en vez de asignar directamente",
+            "Tests pasan"
+          ],
+          "tests": [
+            "SelfTest Java 610/610",
+            "selftest.js 610/610"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-173",
+              "date": "2026-11-23",
+              "agent": "junie",
+              "status": "COMPLETADO",
+              "summary": "Usar refillOxygen() en StationScreen Java y Web."
+            }
+          ],
+          "evidence": [
+            "StationScreen.java:200 refillOxygen() en vez de asignar oxygen",
+            "web StationScreen.js:181 refillOxygen()"
+          ],
+          "createdAt": "2026-11-23T02:10:00-06:00",
+          "updatedAt": "2026-11-23T02:13:30-06:00"
+        },
+        {
+          "id": "UPD-016-T03",
+          "updateId": "UPD-016",
+          "title": "Usar refillOxygen() en PlayerStation.refine() cuando llena al máximo",
+          "description": "PlayerStation.refine() resetea oxygenGrace cuando llena O2 al máximo.",
+          "category": "implementation",
+          "priority": "P2",
+          "status": "COMPLETADO",
+          "countsForProgress": true,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "src/com/example/codegame/PlayerStation.java",
+            "web/js/core/PlayerStation.js"
+          ],
+          "contextFiles": [
+            "src/com/example/codegame/PlayerStation.java",
+            "src/com/example/codegame/Pilot.java"
+          ],
+          "contextDocs": [
+            "docs/systems/survival.md"
+          ],
+          "acceptanceCriteria": [
+            "refine() resetea oxygenGrace cuando llena O2 al máximo",
+            "Tests pasan"
+          ],
+          "tests": [
+            "SelfTest Java 610/610",
+            "selftest.js 610/610"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-173",
+              "date": "2026-11-23",
+              "agent": "junie",
+              "status": "COMPLETADO",
+              "summary": "PlayerStation.refine() resetea oxygenGrace cuando llena O2 al máximo."
+            }
+          ],
+          "evidence": [
+            "PlayerStation.java:214-218 oxygenGrace y status al llenar O2",
+            "web PlayerStation.js:124-128 misma lógica"
+          ],
+          "createdAt": "2026-11-23T02:10:00-06:00",
+          "updatedAt": "2026-11-23T02:13:30-06:00"
+        },
+        {
+          "id": "UPD-016-T04",
+          "updateId": "UPD-016",
+          "title": "Limpiar comentarios obsoletos T-XXX en producción",
+          "description": "Actualizar comentarios que referencian T-102, T-103, T-202, T-203, T-204, T-802 como tareas futuras cuando ya están completadas.",
+          "category": "documentation",
+          "priority": "P3",
+          "status": "COMPLETADO",
+          "countsForProgress": false,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "src/com/example/codegame/LifeSupport.java",
+            "src/com/example/codegame/Pilot.java",
+            "src/com/example/codegame/GameSession.java",
+            "src/com/example/codegame/PlayerProfile.java",
+            "src/com/example/codegame/SectorDef.java",
+            "src/com/example/codegame/GameData.java"
+          ],
+          "contextFiles": [
+            "src/com/example/codegame/LifeSupport.java",
+            "src/com/example/codegame/Pilot.java",
+            "src/com/example/codegame/GameSession.java"
+          ],
+          "contextDocs": [],
+          "acceptanceCriteria": [
+            "Los comentarios reflejan el estado implementado"
+          ],
+          "tests": [
+            "Revisión visual de comentarios en 6 archivos"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-173",
+              "date": "2026-11-23",
+              "agent": "junie",
+              "status": "COMPLETADO",
+              "summary": "Comentarios T-XXX obsoletos actualizados en 6 archivos."
+            }
+          ],
+          "evidence": [
+            "LifeSupport.java, Pilot.java, GameSession.java, PlayerProfile.java, SectorDef.java, GameData.java: comentarios actualizados"
+          ],
+          "createdAt": "2026-11-23T02:10:00-06:00",
+          "updatedAt": "2026-11-23T02:13:30-06:00"
+        },
+        {
+          "id": "UPD-016-T05",
+          "updateId": "UPD-016",
+          "title": "Corregir comentario engañoso en LifeSupport.leak",
+          "description": "El Javadoc dice 'por segundo' pero el código usa 'por minuto'.",
+          "category": "documentation",
+          "priority": "P3",
+          "status": "COMPLETADO",
+          "countsForProgress": false,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "src/com/example/codegame/LifeSupport.java",
+            "web/js/core/LifeSupport.js"
+          ],
+          "contextFiles": [
+            "src/com/example/codegame/LifeSupport.java"
+          ],
+          "contextDocs": [
+            "docs/systems/survival.md"
+          ],
+          "acceptanceCriteria": [
+            "El comentario coincide con el código"
+          ],
+          "tests": [
+            "Revisión visual de LifeSupport.java:27"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-173",
+              "date": "2026-11-23",
+              "agent": "junie",
+              "status": "COMPLETADO",
+              "summary": "Comentario de leak corregido de 'por segundo' a 'por minuto'."
+            }
+          ],
+          "evidence": [
+            "LifeSupport.java:27 'en unidades por minuto' corregido"
+          ],
+          "createdAt": "2026-11-23T02:10:00-06:00",
+          "updatedAt": "2026-11-23T02:13:30-06:00"
+        },
+        {
+          "id": "UPD-016-T06",
+          "updateId": "UPD-016",
+          "title": "Sincronizar dashboard",
+          "description": "Ejecutar sync-dashboard.py para sincronizar el panel.",
+          "category": "maintenance",
+          "priority": "P3",
+          "status": "COMPLETADO",
+          "countsForProgress": false,
+          "dependencies": [],
+          "relatedTaskIds": [],
+          "decisionIds": [],
+          "files": [
+            "docs/dashboard/index.html",
+            "docs/dashboard/data.json"
+          ],
+          "contextFiles": [],
+          "contextDocs": [],
+          "acceptanceCriteria": [
+            "sync-dashboard.py --check sin errores"
+          ],
+          "tests": [
+            "python3 tools/sync-dashboard.py --check"
+          ],
+          "technicalNotes": "",
+          "executionLog": [
+            {
+              "sessionId": "S-173",
+              "date": "2026-11-23",
+              "agent": "junie",
+              "status": "COMPLETADO",
+              "summary": "Dashboard sincronizado."
+            }
+          ],
+          "evidence": [
+            "sync-dashboard.py --check OK"
+          ],
+          "createdAt": "2026-11-23T02:10:00-06:00",
+          "updatedAt": "2026-11-23T02:13:30-06:00"
+        }
+      ],
+      "criterias": [
+        "Java compila y 610/610 SelfTest pasan",
+        "Web selftest 610/610 pasan",
+        "sync-dashboard.py --check sin errores",
+        "continuity.py doctor sin errores"
       ]
     }
   ],

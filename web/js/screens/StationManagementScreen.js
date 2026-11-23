@@ -213,6 +213,7 @@ export class StationManagementScreen {
   _repair() {
     if (this.game.session.playerStation.repairAll(this.game.world.ship,
         this.game.upgrades)) {
+      this.game.session.lifeSupport.repairBreach();
       this.message = "NAVE REPARADA";
       this.game.saveRun();
     } else {

@@ -31,8 +31,8 @@ muerte por casco destruido sí provoca la secuencia de explosión.
 | Asfixia | Implementado | 5 s de gracia y después 1 HP/s; a 0 HP el piloto queda `INCAPACITATED`. |
 | Muerte por piloto | Implementado | `MyGame.triggerPilotDeath()` cierra la partida sin explosión y deja nave legado. |
 | HUD y alertas | Implementado | Barras O2/HP, avisos al 25 %/10 %, texto `FUGA`/`BRECHA`. |
-| Reparación de brecha en juego | **No conectada** | `LifeSupport.repairBreach()` solo se usa en `SelfTest`; la estación no la llama y «REPARAR TODO» no limpia `breach`. |
-| Recarga de O2 en estación | **Parcial** | `StationScreen` asigna `pilot.oxygen = o2Max` directamente y no usa `Pilot.refillOxygen()`. En el instante de la compra no repone la gracia ni cambia `HYPOXIC` a `OK`, pero el siguiente `updateAsphyxia()` con O2 > 0 los restaura. No revive a un piloto `INCAPACITATED` o `DEAD`. |
+| Reparación de brecha en juego | Implementado | `StationScreen` y `StationManagementScreen` llaman a `repairBreach()` tras reparar la nave (UPD-016-T01). |
+| Recarga de O2 en estación | Implementado | `StationScreen` usa `Pilot.refillOxygen()` que repone la gracia y saca de `HYPOXIC` (UPD-016-T02). |
 | Desgaste del filtro | No implementado | El campo `filter` no baja con el uso; la regeneración del filtro es una tasa de O2, no un depósito que se agote. |
 | Bonus por nivel de soporte | No usado | `FILTER_LEVEL_BONUS` existe, pero `LifeSupport.update()` llama a `netOxygenPerMinute(ship, 0)`. |
 
@@ -112,20 +112,10 @@ personaje y nave legado), T-210 (recuperación de desarrollo).
 
 ## 9. Problemas conocidos
 
-- Los comentarios de `Pilot`, `LifeSupport` y `GameSession` todavía dicen que el
-  consumo, las fugas y la asfixia "se conectan en T-202/T-203/T-204". El código
-  ya las implementa; son comentarios históricos obsoletos. No se modificaron
-  para no tocar Java en esta actualización.
-- El comentario de `LifeSupport.leak` dice "unidades de O2 por segundo", pero el
-  cálculo y `update()` lo tratan como unidades por minuto. Prevalece el código.
-- `StationScreen` recarga O2 sin pasar por `Pilot.refillOxygen()`: en el instante
-  de la compra no repone la gracia ni saca de `HYPOXIC`, aunque el siguiente
-  tick con O2 > 0 lo corrige. No revive estados terminales.
-- No hay ninguna ruta de juego que llame a `LifeSupport.repairBreach()`; una
-  brecha abierta solo desaparece al cargar una partida sin ella o al reiniciar.
-  «REPARAR TODO» repara `LIFE_SUPPORT` pero no limpia `breach`, así que la fuga
-  ×1,5 persiste tras reparar la nave.
 - `FILTER_LEVEL_BONUS` no tiene efecto porque siempre se pasa nivel 0.
+- `PlayerStation.refine()` asigna O2 directamente; solo resetea `oxygenGrace`
+  cuando llena al máximo (UPD-016-T03). Para cantidades parciales no se
+  restaura la gracia.
 - La telemetría y el HUD usan la fuga recalculada; si se cambia el orden de
   `GameSession.update()`, hay que revisar `01_logic` y `10_survival`.
 

@@ -3,9 +3,8 @@ package com.example.codegame;
 /**
  * Estado del soporte vital: eficiencia del filtro y fugas de O2.
  *
- * <p>En esta etapa solo se almacena y persiste; el consumo, las fugas por casco
- * y la asfixia se conectan en T-202/T-203/T-204. La integridad de la parte
- * {@link Ship#LIFE_SUPPORT} modulará el filtro en la siguiente tarea.</p>
+ * <p>El consumo, las fugas por casco y la asfixia están conectados.
+ * La integridad de la parte {@link Ship#LIFE_SUPPORT} modula el filtro.</p>
  */
 class LifeSupport {
 
@@ -25,7 +24,7 @@ class LifeSupport {
 
     /** Eficiencia del filtro, de 0 a 100. */
     float filter;
-    /** Fuga adicional de O2, en unidades por segundo. */
+    /** Fuga adicional de O2, en unidades por minuto. */
     float leak;
     /** Brecha crítica que añade fuga extra y aviso. */
     boolean breach;
@@ -93,8 +92,7 @@ class LifeSupport {
     }
 
     /**
-     * Avanza el O2 del piloto. No conecta todavía la asfixia; eso corresponde a
-     * T-204.
+     * Avanza el O2 del piloto: aplica filtro, fugas y asfixia.
      */
     void update(Pilot pilot, Ship ship, float dt) {
         if (pilot == null || ship == null || dt <= 0f || !pilot.alive()) {

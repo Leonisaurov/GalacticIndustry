@@ -4,10 +4,9 @@ package com.example.codegame;
  * Sesion de juego: agrupa el perfil del jugador, el sector activo (con su nave)
  * y los servicios de guardado de la partida en curso.
  *
- * <p>Es el punto de composicion que usara {@link MyGame} para crear, cargar y
- * guardar la partida. El piloto independiente y el loadout modular se anaden en
- * T-102 y T-103; aqui solo se prepara la estructura sin mover la logica de
- * {@link Upgrades} ni cambiar la economia.</p>
+ * <p>Es el punto de composición que usará {@link MyGame} para crear, cargar y
+ * guardar la partida. Contiene al piloto independiente, el soporte vital y el
+ * loadout modular.</p>
  */
 class GameSession {
 
@@ -20,9 +19,9 @@ class GameSession {
     final PlayerProfile profile;
     /** Piloto del jugador; su salud y O2 no pertenecen a la nave. */
     final Pilot pilot;
-    /** Filtro y fugas del soporte vital; se conectará al O2 en T-202/T-203. */
+    /** Filtro y fugas del soporte vital; conectado al O2 del piloto. */
     final LifeSupport lifeSupport;
-    /** Jerarquía de universo; el runtime finito llega en T-802. */
+    /** Jerarquía de universo; el runtime finito está activo. */
     final UniverseState universe;
     /** Sector activo según la definición del universo. */
     SectorDef currentSector;

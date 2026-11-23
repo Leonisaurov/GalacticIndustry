@@ -178,7 +178,7 @@ export class StationScreen {
     } else if (index === 3) {
       const cost = this._o2Cost();
       if (cost > 0 && up.spendCoins(cost)) {
-        this.game.session.pilot.oxygen = this.game.session.pilot.o2Max;
+        this.game.session.pilot.refillOxygen();
         this.message = "OXIGENO COMPLETO";
         this.game.saveRun();
         this.game.logEvent("{\"event\":\"station_o2\",\"cost\":" + cost + "}");
@@ -189,6 +189,7 @@ export class StationScreen {
         for (let i = 0; i < PART_COUNT; i++) {
           this.game.repairPart(i);
         }
+        this.game.session.lifeSupport.repairBreach();
         this.message = "NAVE REPARADA";
         this.game.saveRun();
         this.game.logEvent("{\"event\":\"station_repair\",\"cost\":" + cost + "}");

@@ -197,7 +197,7 @@ final class StationScreen {
         } else if (index == 3) {
             int cost = o2Cost();
             if (cost > 0 && up.spendCoins(cost)) {
-                game.session.pilot.oxygen = game.session.pilot.o2Max;
+                game.session.pilot.refillOxygen();
                 message = "OXIGENO COMPLETO";
                 game.saveRun();
                 game.logEvent("{\"event\":\"station_o2\",\"cost\":" + cost + "}");
@@ -208,6 +208,7 @@ final class StationScreen {
                 for (int i = 0; i < Ship.PART_COUNT; i++) {
                     game.repairPart(i);
                 }
+                game.session.lifeSupport.repairBreach();
                 message = "NAVE REPARADA";
                 game.saveRun();
                 game.logEvent("{\"event\":\"station_repair\",\"cost\":" + cost + "}");
