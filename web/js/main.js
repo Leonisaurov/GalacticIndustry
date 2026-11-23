@@ -73,6 +73,8 @@ function fail(message) {
   };
   window.addEventListener("pointerdown", unlockAudio, { once: true });
   window.addEventListener("keydown", unlockAudio, { once: true });
+  // Puente para el botón Atrás del WebView Android (harness).
+  window.__harnessBack = () => Gdx.input.requestBack();
 
   window.addEventListener("resize", resize);
   window.addEventListener("orientationchange", resize);

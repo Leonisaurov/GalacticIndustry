@@ -245,11 +245,15 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web.canGoBack()) {
-            web.goBack();
-            return;
-        }
-        finish();
+        // Reenviar BACK al juego (GameInput.backRequested) antes de navegar/salir.
+        web.evaluateJavascript(
+            "(function(){if(window.__harnessBack){window.__harnessBack();return 'game';}return 'none';})()",
+            value -> runOnUiThread(() -> {
+                if ("\"none\"".equals(value)) {
+                    if (web.canGoBack()) web.goBack();
+                    else finish();
+                }
+            }));
     }
 
     private void reloadNoCache() {

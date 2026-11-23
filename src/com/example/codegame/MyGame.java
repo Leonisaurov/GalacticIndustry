@@ -38,6 +38,8 @@ public class MyGame implements ApplicationListener {
     static final int INTRO = 14;
     static final int PULL_IN = 15;
     static final int PULL_OUT = 16;
+    /** Configuraciones (paridad web D-058 / UI-01). */
+    static final int CONFIG = 17;
 
     private static final float MIN_W = 480f;
     private static final float MIN_H = 800f;
@@ -190,13 +192,16 @@ public class MyGame implements ApplicationListener {
     private boolean brokeTest;
     private boolean reduceFlashTest;
     private boolean reduceMotionTest;
+    /** Zoom de cámara persistido (paridad web v3 / SAVE-02). */
+    private float userZoomExterior = 1f;
+    private float userZoomInterior = 1f;
     private float telemetryTimer;
     private int lastState = -1;
     private static final String TAG = "AsteroidsTelemetry";
 
 
     Button btnPlay, btnResume, btnMenu, btnRetry, btnOverMenu, btnMute, btnMusic,
-            btnReduceFlash, btnReduceMotion;
+            btnReduceFlash, btnReduceMotion, btnConfig, btnConfigBack;
     /** Barra de aceleración: su rectángulo es btnThrust.bounds. */
     private Button btnThrust, btnPause;
     /** Recuperar la nave del personaje anterior cuando se está cerca. */
@@ -991,6 +996,10 @@ public class MyGame implements ApplicationListener {
                 || status == SaveService.LoadStatus.MIGRATED) {
             runActive = true;
             state = PAUSED;
+            userZoomExterior = MathUtils.clamp(session.zoomExterior,
+                    SaveCodec.ZOOM_EXTERIOR_MIN, SaveCodec.ZOOM_EXTERIOR_MAX);
+            userZoomInterior = MathUtils.clamp(session.zoomInterior,
+                    SaveCodec.ZOOM_INTERIOR_MIN, SaveCodec.ZOOM_INTERIOR_MAX);
             if (status != SaveService.LoadStatus.V2) {
                 logEvent("{\"event\":\"save_recovered\",\"source\":\""
                         + status.name().toLowerCase(Locale.US) + "\"}");
@@ -1004,6 +1013,10 @@ public class MyGame implements ApplicationListener {
     void saveRun() {
         if (runActive && !world.isOver()) {
             syncInteriorState();
+            session.zoomExterior = MathUtils.clamp(userZoomExterior,
+                    SaveCodec.ZOOM_EXTERIOR_MIN, SaveCodec.ZOOM_EXTERIOR_MAX);
+            session.zoomInterior = MathUtils.clamp(userZoomInterior,
+                    SaveCodec.ZOOM_INTERIOR_MIN, SaveCodec.ZOOM_INTERIOR_MAX);
             saves.save(session);
         }
     }
@@ -1057,12 +1070,32 @@ public class MyGame implements ApplicationListener {
         float menuCy = h * 0.33f;
         btnPlay = stacked(runActive ? "CONTINUAR" : "JUGAR", cx, menuCy, bw, bh, gap, 0, 1);
 
-        // Pausa: panel centrado de 440 u; las acciones y el audio van en
-        // bloques separados para que nunca se solapen.
-        float pausePh = 440f * u;
+        // Pausa: acciones. Ajustes van a CONFIG (D-058/UI-01).
+        float pausePh = 320f * u;
         float pausePy = (h - pausePh) * 0.5f;
-        btnResume = new Button("CONTINUAR", cx, pausePy + 270f * u, bw, 56f * u);
-        btnMenu = new Button("MENU", cx, pausePy + 200f * u, bw, 52f * u);
+        btnResume = new Button("CONTINUAR", cx, pausePy + 190f * u, bw, 56f * u);
+        btnConfig = new Button("CONFIGURACION", cx, pausePy + 124f * u, bw, 52f * u);
+        btnMenu = new Button("MENU", cx, pausePy + 58f * u, bw, 52f * u);
+
+        // Configuración: ajustes y accesibilidad (mismo panel centrado).
+        float cfgPh = 440f * u;
+        float cfgPy = (h - cfgPh) * 0.5f;
+        boolean muted = audio != null && audio.muted();
+        btnMute = new Button(muted ? "SONIDO OFF" : "SONIDO ON",
+                cx, cfgPy + 270f * u, bw, 44f * u);
+        boolean musicOff = audio != null && audio.musicMuted();
+        btnMusic = new Button(musicOff ? "MUSICA OFF" : "MUSICA ON",
+                cx, cfgPy + 214f * u, bw, 44f * u);
+        boolean rf = upgrades.reduceFlash();
+        boolean rm = upgrades.reduceMotion();
+        float half = bw * 0.36f;
+        float pairW = half * 2f + 12f * u;
+        float pairX = (w - pairW) * 0.5f;
+        btnReduceFlash = new Button(rf ? "MENOS FLASH  ON" : "MENOS FLASH  OFF",
+                pairX, cfgPy + 132f * u, half, 36f * u);
+        btnReduceMotion = new Button(rm ? "MENOS MOVIM  ON" : "MENOS MOVIM  OFF",
+                pairX + half + 12f * u, cfgPy + 132f * u, half, 36f * u);
+        btnConfigBack = new Button("VOLVER", cx, cfgPy + 58f * u, bw, 52f * u);
 
         // Fin de partida: mismo criterio de panel centrado.
         float overPh = 400f * u;
@@ -1070,21 +1103,6 @@ public class MyGame implements ApplicationListener {
         btnRetry = new Button(recoveryTest ? "RECUPERAR (DEBUG)" : "NUEVO PERSONAJE",
                 cx, overPy + 144f * u, bw, 56f * u);
         btnOverMenu = new Button("MENU", cx, overPy + 86f * u, bw, 52f * u);
-        boolean muted = audio != null && audio.muted();
-        btnMute = new Button(muted ? "SONIDO OFF" : "SONIDO ON",
-                cx, pausePy + 142f * u, bw, 44f * u);
-        boolean musicOff = audio != null && audio.musicMuted();
-        btnMusic = new Button(musicOff ? "MUSICA OFF" : "MUSICA ON",
-                cx, pausePy + 86f * u, bw, 44f * u);
-        boolean rf = upgrades.reduceFlash();
-        boolean rm = upgrades.reduceMotion();
-        float half = bw * 0.36f;
-        float pairW = half * 2f + 12f * u;
-        float pairX = (w - pairW) * 0.5f;
-        btnReduceFlash = new Button(rf ? "MENOS FLASH  ON" : "MENOS FLASH  OFF",
-                pairX, pausePy + 4f * u, half, 36f * u);
-        btnReduceMotion = new Button(rm ? "MENOS MOVIM  ON" : "MENOS MOVIM  OFF",
-                pairX + half + 12f * u, pausePy + 4f * u, half, 36f * u);
 
         joyR = Math.min(70f * u, Math.min(w * 0.155f, h * 0.13f));
         joyCx = pad + joyR * 1.06f;
@@ -1426,6 +1444,7 @@ public class MyGame implements ApplicationListener {
         switch (state) {
             case PLAYING: updatePlaying(dt); break;
             case PAUSED: handlePause(); break;
+            case CONFIG: handleConfig(); break;
             case PULL_IN: updatePullIn(dt); break;
             case PULL_OUT: updatePullOut(dt); break;
             case DOCKED:
@@ -1459,7 +1478,7 @@ public class MyGame implements ApplicationListener {
         }
         if (state == INTERIOR) {
             drawInterior();
-        } else if (state == PLAYING || state == PAUSED || state == OVER
+        } else if (state == PLAYING || state == PAUSED || state == CONFIG || state == OVER
                 || state == DYING || state == PULL_IN || state == PULL_OUT) {
             drawWorld();
         }
@@ -2377,6 +2396,21 @@ public class MyGame implements ApplicationListener {
     }
 
     private void handlePause() {
+        if (tapped(btnConfig)) {
+            state = CONFIG;
+            resetControls();
+            layoutUi();
+            return;
+        }
+        if (tapped(btnResume)) {
+            resumeGame();
+        } else if (tapped(btnMenu)) {
+            state = MENU;
+            saveRun();
+        }
+    }
+
+    private void handleConfig() {
         if (tapped(btnReduceFlash)) {
             upgrades.setReduceFlash(!upgrades.reduceFlash());
             resetControls();
@@ -2409,11 +2443,10 @@ public class MyGame implements ApplicationListener {
             saveRun();
             return;
         }
-        if (tapped(btnResume)) {
-            resumeGame();
-        } else if (tapped(btnMenu)) {
-            state = MENU;
-            saveRun();
+        if (tapped(btnConfigBack)) {
+            state = PAUSED;
+            resetControls();
+            layoutUi();
         }
     }
 
@@ -2463,6 +2496,11 @@ public class MyGame implements ApplicationListener {
                 break;
             case PAUSED:
                 resumeGame();
+                break;
+            case CONFIG:
+                state = PAUSED;
+                resetControls();
+                layoutUi();
                 break;
             case PULL_IN:
             case PULL_OUT:
@@ -3223,7 +3261,9 @@ public class MyGame implements ApplicationListener {
         float fit = Math.max(zoomW, zoomH);
         // libGDX: zoom > 1 = alejar, zoom < 1 = acercar. fit ES el zoom que encaja la escena exacta.
         boolean wholeScene = fit <= 2.0f;
-        float zoom = wholeScene ? Math.max(0.9f, fit) : 1.45f;
+        float naturalZoom = wholeScene ? Math.max(0.9f, fit) : 1.45f;
+        float zoom = MathUtils.clamp(naturalZoom * userZoomInterior,
+                SaveCodec.ZOOM_INTERIOR_MIN, SaveCodec.ZOOM_INTERIOR_MAX);
         // Paridad con el port web (UPD-018): la cámara va siempre pegada al
         // avatar, incluso cuando la escena cabe entera (wholeScene).
         float cx = interiorAvatar == null ? (sceneMinX + sceneMaxX) * 0.5f
@@ -3309,7 +3349,7 @@ public class MyGame implements ApplicationListener {
         float camY = world.ship.pos.y + sy;
         worldCam.zoom = (state == DYING || state == OVER) && !Visuals.reduceMotion
                 ? 1f + 0.16f * MathUtils.clamp(deathTimer / 1.5f, 0f, 1f)
-                : 1f;
+                : MathUtils.clamp(userZoomExterior, SaveCodec.ZOOM_EXTERIOR_MIN, SaveCodec.ZOOM_EXTERIOR_MAX);
         worldCam.position.set(camX, camY, 0f);
         worldCam.update();
         worldView.apply();
@@ -3473,6 +3513,8 @@ public class MyGame implements ApplicationListener {
             playHud.draw(w, h);
             if (state == PAUSED) {
                 overlay.drawPause(w, h);
+            } else if (state == CONFIG) {
+                overlay.drawConfig(w, h);
             } else if (state == OVER) {
                 overlay.drawOver(w, h);
             }
@@ -3482,7 +3524,7 @@ public class MyGame implements ApplicationListener {
         batch.begin();
         Visuals.normal(batch);
         art.vignette(batch, w, h, 0.30f);
-        if ((state == PLAYING || state == PAUSED) && world.ship.damageFlash > 0f
+        if ((state == PLAYING || state == PAUSED || state == CONFIG) && world.ship.damageFlash > 0f
                 && !Visuals.reduceFlash) {
             float pulse = 0.35f + 0.65f * Math.abs(MathUtils.sin(time * 9f));
             art.vignetteTint(batch, w, h, 1f, 0.16f, 0.22f, 0.34f * pulse);

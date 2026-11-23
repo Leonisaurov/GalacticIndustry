@@ -193,38 +193,21 @@ final class OverlayRenderer {
         float u = game.u;
         float pad = 16f * u;
         float pw = Math.min(w - 4f * pad, 520f * u);
-        float ph = 440f * u;
+        float ph = 320f * u;
         float px = (w - pw) * 0.5f;
         float py = (h - ph) * 0.5f;
-
-        boolean soundOn = !game.audioMuted();
-        boolean musicOn = !game.musicMuted();
 
         beginShapes();
         shapes.setColor(0f, 0f, 0f, 0.64f);
         shapes.rect(0f, 0f, w, h);
         ui.frame(px, py, pw, ph, 18f * u, Visuals.PANEL, Visuals.PANEL_EDGE, Visuals.ACCENT);
-        ui.divider(px + 30f * u, py + 190f * u, pw - 60f * u,
-                Visuals.PANEL_EDGE, Visuals.ACCENT);
         ui.drawButton(game.btnResume, Visuals.BTN_PRIMARY, true);
+        ui.drawButton(game.btnConfig, Visuals.BTN_SECONDARY, true);
         ui.drawButton(game.btnMenu, Visuals.BTN_SECONDARY, true);
-        ui.drawButton(game.btnMute,
-                soundOn ? Visuals.BTN_SECONDARY : Visuals.BTN_OFF, true);
-        ui.drawButton(game.btnMusic,
-                musicOn ? Visuals.BTN_SECONDARY : Visuals.BTN_OFF, true);
-        ui.drawButton(game.btnReduceFlash,
-                game.upgrades.reduceFlash() ? Visuals.BTN_PRIMARY : Visuals.BTN_OFF, true);
-        ui.drawButton(game.btnReduceMotion,
-                game.upgrades.reduceMotion() ? Visuals.BTN_PRIMARY : Visuals.BTN_OFF, true);
         ui.led(px + 34f * u, py + ph - 34f * u, 3f * u, Visuals.WARN);
-        // Icons de accion dentro de cada boton, alineados con su borde izquierdo.
         float iconX = game.btnResume.bounds.x + 24f * u;
         ui.drawWarpIcon(iconX, game.btnResume.bounds.y + 28f * u, 8f * u, Visuals.ACCENT);
         drawMenuGlyph(iconX, game.btnMenu.bounds.y + 26f * u, 8f * u, Visuals.STEEL_LIGHT);
-        drawSpeakerGlyph(iconX, game.btnMute.bounds.y + 22f * u, 8f * u,
-                soundOn ? Visuals.GOOD : Visuals.TEXT_OFF);
-        drawNoteGlyph(iconX, game.btnMusic.bounds.y + 22f * u, 8f * u,
-                musicOn ? Visuals.GOOD : Visuals.TEXT_OFF);
         shapes.end();
 
         batch.begin();
@@ -235,13 +218,54 @@ final class OverlayRenderer {
         ui.textCenteredMiddle("OLEADA " + game.world.wave + "   -   PUNTOS " + game.world.score,
                 w * 0.5f, py + ph - 98f * u, 0.82f * u, Visuals.ACCENT);
         ui.drawButtonText(game.btnResume, true);
+        ui.drawButtonText(game.btnConfig, true);
         ui.drawButtonText(game.btnMenu, true);
+        ui.textCenteredMiddle("PARTIDA GUARDADA",
+                w * 0.5f, py + 30f * u, 0.54f * u, Visuals.GOLD);
+        batch.end();
+    }
+
+    void drawConfig(float w, float h) {
+        float u = game.u;
+        float pad = 16f * u;
+        float pw = Math.min(w - 4f * pad, 520f * u);
+        float ph = 440f * u;
+        float px = (w - pw) * 0.5f;
+        float py = (h - ph) * 0.5f;
+        boolean soundOn = !game.audioMuted();
+        boolean musicOn = !game.musicMuted();
+
+        beginShapes();
+        shapes.setColor(0f, 0f, 0f, 0.64f);
+        shapes.rect(0f, 0f, w, h);
+        ui.frame(px, py, pw, ph, 18f * u, Visuals.PANEL, Visuals.PANEL_EDGE, Visuals.ACCENT);
+        ui.drawButton(game.btnMute,
+                soundOn ? Visuals.BTN_SECONDARY : Visuals.BTN_OFF, true);
+        ui.drawButton(game.btnMusic,
+                musicOn ? Visuals.BTN_SECONDARY : Visuals.BTN_OFF, true);
+        ui.drawButton(game.btnReduceFlash,
+                game.upgrades.reduceFlash() ? Visuals.BTN_PRIMARY : Visuals.BTN_OFF, true);
+        ui.drawButton(game.btnReduceMotion,
+                game.upgrades.reduceMotion() ? Visuals.BTN_PRIMARY : Visuals.BTN_OFF, true);
+        ui.drawButton(game.btnConfigBack, Visuals.BTN_SECONDARY, true);
+        ui.led(px + 34f * u, py + ph - 34f * u, 3f * u, Visuals.ACCENT);
+        float iconX = game.btnMute.bounds.x + 24f * u;
+        drawSpeakerGlyph(iconX, game.btnMute.bounds.y + 22f * u, 8f * u,
+                soundOn ? Visuals.GOOD : Visuals.TEXT_OFF);
+        drawNoteGlyph(iconX, game.btnMusic.bounds.y + 22f * u, 8f * u,
+                musicOn ? Visuals.GOOD : Visuals.TEXT_OFF);
+        shapes.end();
+
+        batch.begin();
+        ui.textLeft("SISTEMA / CONFIGURACION", px + 54f * u, py + ph - 22f * u,
+                0.74f * u, Visuals.TEXT_DIM);
+        ui.textCenteredMiddle("CONFIGURACION", w * 0.5f, py + ph - 58f * u,
+                1.40f * u, Color.WHITE);
         ui.drawButtonText(game.btnMute, true);
         ui.drawButtonText(game.btnMusic, true);
         ui.drawButtonText(game.btnReduceFlash, true);
         ui.drawButtonText(game.btnReduceMotion, true);
-        ui.textCenteredMiddle("PARTIDA GUARDADA",
-                w * 0.5f, py + 48f * u, 0.54f * u, Visuals.GOLD);
+        ui.drawButtonText(game.btnConfigBack, true);
         batch.end();
     }
 

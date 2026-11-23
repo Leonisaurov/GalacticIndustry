@@ -224,6 +224,11 @@ class InputSystem {
     return had;
   }
 
+  /** Simula BACK del sistema (usado por harness WebView/Android). */
+  requestBack() {
+    this._justKey.add(Keys.BACK);
+  }
+
   /** Limpieza de marcas "just", al final del frame. */
   _clearFrame() {
     this._justDown.fill(false);

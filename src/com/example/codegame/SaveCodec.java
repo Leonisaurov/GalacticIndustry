@@ -21,6 +21,10 @@ import java.util.List;
 final class SaveCodec {
 
     static final int VERSION = 3;
+    static final float ZOOM_EXTERIOR_MIN = 0.55f;
+    static final float ZOOM_EXTERIOR_MAX = 1.0f;
+    static final float ZOOM_INTERIOR_MIN = 0.40f;
+    static final float ZOOM_INTERIOR_MAX = 2.0f;
 
     private SaveCodec() {
     }
@@ -41,6 +45,10 @@ final class SaveCodec {
             w.set("stationEnergy", session.sector == null
                     || session.sector.station == null ? -1f
                     : session.sector.station.energy.energy);
+            w.name("zoom").object();
+            w.set("exterior", session.zoomExterior);
+            w.set("interior", session.zoomInterior);
+            w.pop();
 
             PlayerProfile profile = session.profile;
             w.name("profile").object();
@@ -539,6 +547,14 @@ final class SaveCodec {
                 }
             }
             d.stationEnergy = root.getFloat("stationEnergy", -1f);
+            JsonValue zoom = root.get("zoom");
+            if (zoom != null && zoom.isObject()) {
+                d.zoomExterior = zoom.getFloat("exterior", 1f);
+                d.zoomInterior = zoom.getFloat("interior", 1f);
+            } else {
+                d.zoomExterior = 1f;
+                d.zoomInterior = 1f;
+            }
             d.coinsEarned = sector.getInt("coinsEarned", 0);
             d.score = sector.getInt("score", 0);
             d.elapsed = sector.getFloat("elapsed", 0f);
@@ -1144,6 +1160,8 @@ final class SaveCodec {
         for (int i = 0; i < d.snapshots.size(); i++) {
             session.universe.putSnapshot(d.snapshots.get(i));
         }
+        session.zoomExterior = MathUtils.clamp(d.zoomExterior, ZOOM_EXTERIOR_MIN, ZOOM_EXTERIOR_MAX);
+        session.zoomInterior = MathUtils.clamp(d.zoomInterior, ZOOM_INTERIOR_MIN, ZOOM_INTERIOR_MAX);
         session.markActive();
         return true;
     }
@@ -1195,6 +1213,8 @@ final class SaveCodec {
         String sectorId = GameData.START_SECTOR_ID;
         final List<String> discovered = new ArrayList<>();
         float stationEnergy = -1f;
+        float zoomExterior = 1f;
+        float zoomInterior = 1f;
         int coinsEarned;
         int score;
         float elapsed;

@@ -35,6 +35,9 @@ class GameSession {
     float interiorX;
     float interiorY;
     boolean interiorActive;
+    /** Zoom persistido de cámara (paridad web v3). */
+    float zoomExterior = 1f;
+    float zoomInterior = 1f;
     /** Runtime del sector actual; contiene la nave, asteroides y efectos. */
     GameWorld sector;
 
