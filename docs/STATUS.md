@@ -6,8 +6,8 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-22T22:05:52-06:00 |
-| Última sesión registrada | S-170 |
+| Última actualización | 2026-11-22T22:14:52-06:00 |
+| Última sesión registrada | S-171 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
 | Próxima tarea disponible | Ninguna |
@@ -51,9 +51,9 @@
 
 ## Últimas sesiones
 
+- `S-171` · 2026-11-22T22:08:06-06:00 · Auditoria profunda de coherencia S-171: matematica/determinismo, economia, reglas criticas y controles (inventario, sin cambios de codigo) · [registro](sessions/S-171.md)
 - `S-170` · 2026-11-22T21:40:34-06:00 · Implementacion de correcciones del inventario grafico S-169 (X-1..X-10, N-1..N-11) en ambas plataformas · [registro](sessions/S-170.md)
 - `S-169` · 2026-11-22T21:34:01-06:00 · Profundidad 15: coherencia grafica rendered-vs-docs (naves, asteroides, estacion, personajes, interiores, web) · [registro](sessions/S-169.md)
-- `S-168` · 2026-11-22T20:39:34-06:00 · Profundidad 14: coherencia plan-implementacion (incongruencias anotadas, sin corregir) · [registro](sessions/S-168.md)
 
 ## Referencias
 

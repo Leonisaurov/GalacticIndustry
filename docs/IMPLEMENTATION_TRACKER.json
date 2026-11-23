@@ -4,8 +4,8 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-22T22:05:52-06:00",
-    "lastSessionId": "S-170",
+    "lastUpdated": "2026-11-22T22:14:52-06:00",
+    "lastSessionId": "S-171",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
       "result": "OK",
@@ -11916,6 +11916,29 @@
       "outcome": "COMPLETADO",
       "notes": "Todo el inventario S-169 corregido en ambas plataformas. Personaje (N-3/N-4/N-10/N-11) aplicado por «aborda todo» pero anotado INFORMATIVO porque el usuario dijo que el personaje estaba bien. Servidores/puertos del usuario (8790/8801) intactos; sin push (D-051). Páginas dev en web/dev/ incluidas en el commit como bancos de verificación.",
       "document": "docs/sessions/S-170.md"
+    },
+    {
+      "id": "S-171",
+      "date": "2026-11-22T22:08:06-06:00",
+      "agent": "mistral-vibe",
+      "title": "Auditoria profunda de coherencia S-171: matematica/determinismo, economia, reglas criticas y controles (inventario, sin cambios de codigo)",
+      "summary": "Auditoría profunda de coherencia (inventario, sin cambios de código) sobre 4 frentes sin auditoría equivalente, con 4 subagentes de solo lectura (matematica/determinismo, economia, reglas criticas, controles) mas contraste de muestreo del orquestador con salidas literales. Resultado: 18 hallazgos (1 ALTA, 8 MEDIA, 9 BAJA) documentados en docs/sessions/S-171.md con muestras negativas de calibracion. Claves: A-03 (ALTA) la semilla del mercado de naves se reduce a 32 bits en web (GameSession.js:158,161) frente a 64 en Java (GameSession.java:199-205) y diverge con cualquier id (verificado: pilot-1 -> web 1124206526 vs Java 90779552974782); D-2 doble updateNpcs por frame en interiores web (GameApp.js:1615 + InteriorScreen.js:168); D-1 el toque libre en web no cancela el piloto (Java MyGame.java:2247-2258 si lo hace); C-1 viñeta roja de daño sin gate reduceFlash (MyGame.java:3462-3465 / GameApp.js:689-693); C-2 flicker de invulnerabilidad a 6 Hz, caso gemelo omitido del X-9 de S-170 (Ship.java:336 / Ship.js:275); B-01/B-02 costes de construccion con doc¿codigo (MASTER_PLAN 500/60/30 y 300/40 vs codigo 300+25h+10c+20s y 120+20h); B-03 y D-3 fichas economy.md/autopilot.md con §11 obsoleto sobre UPD-006; C-3 WARN_TEXT ambar paralelo web-only; C-4/A-02/A-04/D-4/B-04/B-05/D-5 menores. Lo que si cumple: Random.js IDENTIDAD BIT A BIT con la JVM (840 valores), hashes bit-idénticos (343 casos), precios/contratos/potencias de laser espejo exacto, estados del autopilot, joystick/dead zones/hotspots, T/Y con debug flag; tests de contacto en verde (input 41 oks, pick_mine, autopilot, accessibility_sync, random). Sin cambios de codigo; sin tocar Brave ni puertos del usuario; Droidloom no fue necesario.",
+      "tasks": [],
+      "files": [
+        "docs/sessions/S-171.md"
+      ],
+      "tests": [
+        "node web/test/input_test.js -> 41 oks (auditor-controles)",
+        "node web/test/pick_mine_test.js -> TODO OK",
+        "node web/test/autopilot_test.js -> TODO OK",
+        "node web/test/accessibility_sync_test.js -> OK (sincronizacion de accesibilidad verificada)",
+        "node web/test/random_test.js -> 840 valores, IDENTIDAD BIT A BIT CONFIRMADA",
+        "node /tmp/s171_seed_check.js -> pilot-1 [1124206526, 90779552974782, false] (A-03 confirmado)",
+        "javap -c MathUtils (jar gdx 1.14.2) -> sin() con LUT table:[F] (A-01 confirmado)"
+      ],
+      "outcome": "COMPLETADO",
+      "notes": "Inventario anotado a peticion del usuario (primero anotar, no implementar). Pendiente aprobado para siguiente sesion: 1) A-03 semilla de mercado (BigInt/pre-reduccion 48-bit + test de paridad), 2) D-2 doble updateNpcs, 3) D-1 toque libre cancela piloto en web, 4) C-1/C-2 D-043 incompleto (viñeta roja y flicker 6 Hz), 5) decision doc~codigo en costes B-01/B-02 y fichas obsoletas B-03/D-3. No implementado nada: espera la instruccion del usuario. Sin push (D-051).",
+      "document": "docs/sessions/S-171.md"
     }
   ],
   "issues": [
