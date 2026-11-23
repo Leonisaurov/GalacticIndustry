@@ -51,10 +51,12 @@ final class OverlayRenderer {
         float planetY = h * 0.92f;
         float planetR = w * 0.16f;
 
-        float bob = MathUtils.sin(game.time * 1.1f) * 5f * u;
+        Visuals.reduceMotion = game.upgrades.reduceMotion();
+        float bob = Visuals.reduceMotion ? 0f : MathUtils.sin(game.time * 1.1f) * 5f * u;
         float shipX = w * 0.5f;
         float shipY = h * 0.635f + bob;
-        float shipHeading = 22f + MathUtils.sin(game.time * 0.55f) * 5f;
+        float shipHeading = Visuals.reduceMotion ? 22f
+                : 22f + MathUtils.sin(game.time * 0.55f) * 5f;
         float shipSize = 52f * u;
         float engX = shipX - MathUtils.cosDeg(shipHeading) * shipSize * 1.05f;
         float engY = shipY - MathUtils.sinDeg(shipHeading) * shipSize * 1.05f;
@@ -164,10 +166,11 @@ final class OverlayRenderer {
 
     /** Destello blanco, viñeta roja y fundido mientras la nave explota. */
     void drawDeathFlourish(float w, float h) {
+        Visuals.reduceFlash = game.upgrades.reduceFlash();
         float flash = MathUtils.clamp(1f - game.deathTimer / 0.30f, 0f, 1f);
         float dim = MathUtils.clamp((game.deathTimer - 1.20f) / 1.20f, 0f, 1f) * 0.60f;
         beginShapes();
-        if (flash > 0f) {
+        if (flash > 0f && !Visuals.reduceFlash) {
             shapes.setColor(1f, 0.96f, 0.86f, flash * 0.62f);
             shapes.rect(0f, 0f, w, h);
         }
@@ -179,7 +182,7 @@ final class OverlayRenderer {
 
         batch.begin();
         Visuals.normal(batch);
-        if (game.deathTimer < 0.75f) {
+        if (game.deathTimer < 0.75f && !Visuals.reduceFlash) {
             float p = 1f - game.deathTimer / 0.75f;
             art.vignetteTint(batch, w, h, 1f, 0.20f, 0.16f, 0.30f * p * p);
         }

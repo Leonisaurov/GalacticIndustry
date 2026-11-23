@@ -17,8 +17,19 @@ final class MissionService {
     private final List<Mission> missions = new ArrayList<>();
 
     void ensureOffers(Market market, String stationName) {
-        if (!missions.isEmpty()) {
+        // Regenerar si todas las misiones están terminadas.
+        boolean allFinished = !missions.isEmpty();
+        for (Mission m : missions) {
+            if (!m.finished()) {
+                allFinished = false;
+                break;
+            }
+        }
+        if (!missions.isEmpty() && !allFinished) {
             return;
+        }
+        if (allFinished) {
+            missions.clear();
         }
         long seed = stationName == null ? 7L : stationName.hashCode();
         Commodity[] values = Commodity.values();
@@ -68,6 +79,11 @@ final class MissionService {
         if (mission == null || !mission.offered()) {
             return false;
         }
+        for (Mission m : missions) {
+            if (m.active()) {
+                return false;
+            }
+        }
         mission.status = Mission.Status.ACTIVE;
         mission.remaining = mission.deadline;
         return true;
@@ -79,8 +95,8 @@ final class MissionService {
      */
     int complete(String id, CargoHold cargo, Upgrades upgrades) {
         Mission mission = byId(id);
-        if (mission == null || !mission.active() || cargo == null
-                || upgrades == null
+        if (mission == null || !mission.active() || mission.remaining <= 0f
+                || cargo == null || upgrades == null
                 || cargo.amount(mission.commodity) < mission.amount) {
             return 0;
         }

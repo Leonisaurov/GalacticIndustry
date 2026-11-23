@@ -32,12 +32,12 @@ final class EconomySim {
             return;
         }
         int agentTicks = clock.advanceNear(dt);
-        for (int i = 0; i < agentTicks && i < 1000; i++) {
+        for (int i = 0; i < agentTicks && i < 20000; i++) {
             tickAgents(world, AGENT_TICK_SECONDS);
         }
         marketAccumulator += dt;
         int marketTicks = (int) (marketAccumulator / MARKET_TICK_SECONDS);
-        marketTicks = Math.min(marketTicks, 1000);
+        marketTicks = Math.min(marketTicks, 20000);
         if (marketTicks > 0) {
             marketAccumulator -= marketTicks * MARKET_TICK_SECONDS;
             for (int i = 0; i < marketTicks; i++) {

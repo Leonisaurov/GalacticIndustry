@@ -75,6 +75,9 @@ final class TractorBeam {
         float range = range();
         float speed = speed();
         float accel = speed * 1.8f;
+        // Recoger candidatos y ordenar por cercanía para atraer los más cercanos.
+        java.util.ArrayList<OreFragment> candidates = new java.util.ArrayList<>();
+        java.util.ArrayList<Float> dists = new java.util.ArrayList<>();
         for (int i = 0; i < fragments.size; i++) {
             OreFragment f = fragments.get(i);
             float dx = ship.pos.x - f.pos.x;
@@ -83,6 +86,27 @@ final class TractorBeam {
             if (dist2 > range * range) {
                 continue;
             }
+            candidates.add(f);
+            dists.add(dist2);
+        }
+        // Ordenar por distancia ascendente (inserción simple, listas pequeñas).
+        for (int i = 1; i < candidates.size(); i++) {
+            OreFragment fi = candidates.get(i);
+            float di = dists.get(i);
+            int j = i - 1;
+            while (j >= 0 && dists.get(j) > di) {
+                candidates.set(j + 1, candidates.get(j));
+                dists.set(j + 1, dists.get(j));
+                j--;
+            }
+            candidates.set(j + 1, fi);
+            dists.set(j + 1, di);
+        }
+        for (int i = 0; i < candidates.size() && targets.size < capacity(); i++) {
+            OreFragment f = candidates.get(i);
+            float dx = ship.pos.x - f.pos.x;
+            float dy = ship.pos.y - f.pos.y;
+            float dist2 = dx * dx + dy * dy;
             float dist = (float) Math.sqrt(dist2);
             if (dist > 0.001f) {
                 f.vel.x += dx / dist * accel * dt;
@@ -93,9 +117,6 @@ final class TractorBeam {
                 }
             }
             targets.add(f);
-            if (targets.size >= capacity()) {
-                break;
-            }
         }
         active = targets.size > 0;
         return active;

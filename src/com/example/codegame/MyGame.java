@@ -2217,7 +2217,7 @@ public class MyGame implements ApplicationListener {
             knobX = dx;
             knobY = dy;
             joyAiming = len > joyR * 0.2f;
-            joyAimDeg = MathUtils.atan2(dy, dx) * MathUtils.radiansToDegrees;
+            joyAimDeg = (float) Math.atan2(dy, dx) * MathUtils.radiansToDegrees;
         }
     }
 
@@ -2330,7 +2330,9 @@ public class MyGame implements ApplicationListener {
         return pointerInCircle(joyCx, joyCy, joyR * 1.45f, pointer)
                 || pointerIn(sliderZone, pointer)
                 || hit(btnPause, pointer)
+                || hit(btnMap, pointer)
                 || (upgrades.loadout().hasRadar() && hit(btnRadar, pointer))
+                || (canBuildBase() && hit(btnBuildBase, pointer))
                 || (canRecoverLegacy() && hit(btnRecover, pointer))
                 || (canDock() && hit(btnDock, pointer))
                 || (canRescue() && hit(btnRescue, pointer));
@@ -2356,8 +2358,10 @@ public class MyGame implements ApplicationListener {
         world = session.sector;
         refreshSkyEnvironment();
         playHud.setWorld(world);
-        world.fx.flash(0f, -220f, Color.WHITE, 30f, 0.30f);
-        world.fx.flash(0f, -220f, Visuals.INFO, 20f, 0.38f);
+        if (!Visuals.reduceFlash) {
+            world.fx.flash(0f, -220f, Color.WHITE, 30f, 0.30f);
+            world.fx.flash(0f, -220f, Visuals.INFO, 20f, 0.38f);
+        }
         world.fx.shock(0f, -220f, Visuals.INFO, 80f);
         playSfx(AudioService.Sfx.WARP);
         resetControls();
@@ -2860,11 +2864,18 @@ public class MyGame implements ApplicationListener {
             resetControls();
             state = PAUSED;
         }
+        for (int i = 0; i < wasDown.length; i++) {
+            wasDown[i] = false;
+        }
         saveRun();
     }
 
     @Override
     public void resume() {
+        resetControls();
+        for (int i = 0; i < wasDown.length; i++) {
+            wasDown[i] = false;
+        }
     }
 
 
@@ -3205,10 +3216,12 @@ public class MyGame implements ApplicationListener {
         // libGDX: zoom > 1 = alejar, zoom < 1 = acercar. fit ES el zoom que encaja la escena exacta.
         boolean wholeScene = fit <= 2.0f;
         float zoom = wholeScene ? Math.max(0.9f, fit) : 1.45f;
-        float cx = wholeScene ? (sceneMinX + sceneMaxX) * 0.5f
-                : (interiorAvatar == null ? 0f : interiorAvatar.x);
-        float cy = wholeScene ? (sceneMinY + sceneMaxY) * 0.5f
-                : (interiorAvatar == null ? 0f : interiorAvatar.y);
+        // Paridad con el port web (UPD-018): la cámara va siempre pegada al
+        // avatar, incluso cuando la escena cabe entera (wholeScene).
+        float cx = interiorAvatar == null ? (sceneMinX + sceneMaxX) * 0.5f
+                : interiorAvatar.x;
+        float cy = interiorAvatar == null ? (sceneMinY + sceneMaxY) * 0.5f
+                : interiorAvatar.y;
         worldCam.zoom = zoom;
         worldCam.position.set(cx, cy, 0f);
         worldCam.update();
@@ -3457,10 +3470,12 @@ public class MyGame implements ApplicationListener {
             }
         }
 
+        Visuals.reduceFlash = upgrades.reduceFlash();
         batch.begin();
         Visuals.normal(batch);
         art.vignette(batch, w, h, 0.30f);
-        if ((state == PLAYING || state == PAUSED) && world.ship.damageFlash > 0f) {
+        if ((state == PLAYING || state == PAUSED) && world.ship.damageFlash > 0f
+                && !Visuals.reduceFlash) {
             float pulse = 0.35f + 0.65f * Math.abs(MathUtils.sin(time * 9f));
             art.vignetteTint(batch, w, h, 1f, 0.16f, 0.22f, 0.34f * pulse);
         }

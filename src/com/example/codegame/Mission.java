@@ -32,6 +32,9 @@ final class Mission {
     void restoreState(Status status, float remaining) {
         this.status = status == null ? Status.OFFERED : status;
         this.remaining = Math.max(0f, Math.min(deadline, remaining));
+        if (this.status == Status.ACTIVE && this.remaining <= 0f) {
+            this.status = Status.FAILED;
+        }
     }
 
     String title() {

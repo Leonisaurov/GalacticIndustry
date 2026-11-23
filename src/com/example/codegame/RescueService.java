@@ -1,5 +1,7 @@
 package com.example.codegame;
 
+import com.badlogic.gdx.math.MathUtils;
+
 /**
  * Rescate por falta de combustible: evita el softlock sin resucitar al piloto.
  * Tiene un tiempo de espera, cobra créditos y provoca pérdida de carga; si no
@@ -101,6 +103,9 @@ final class RescueService {
     }
 
     private void apply(GameWorld world, Upgrades upgrades) {
+        if (world == null || world.station == null) {
+            return;
+        }
         int available = upgrades == null ? 0 : upgrades.coins();
         fullPayment = available >= CREDIT_COST;
         paid = fullPayment ? CREDIT_COST : Math.max(0, available);

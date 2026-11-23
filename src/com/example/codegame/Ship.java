@@ -314,7 +314,7 @@ class Ship {
     }
 
     boolean canFire() {
-        return cooldown <= 0f && fuel >= FUEL_PER_SHOT && part[CANNON] > 0f;
+        return cooldown <= 0f && fuel >= FUEL_PER_SHOT * 0.6f && part[CANNON] > 0f;
     }
 
     Missile fire(Upgrades up) {
@@ -333,7 +333,7 @@ class Ship {
         if (wrecked) {
             return;
         }
-        float flicker = invulnerable > 0f && ((int) (invulnerable * 12f) % 2 == 0) ? 0.4f : 1f;
+        float flicker = invulnerable > 0f && ((int) (invulnerable * 4f) % 2 == 0) ? 0.4f : 1f;
         // Un poco más grande que el radio de colisión: la nave se lee mejor en pantalla
         // y el margen extra perdona al jugador.
         drawBody(shapes, pos.x, pos.y, heading, RADIUS * 1.28f, thrusting, flicker, time,

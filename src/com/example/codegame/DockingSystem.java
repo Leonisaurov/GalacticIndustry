@@ -9,7 +9,7 @@ package com.example.codegame;
 final class DockingSystem {
 
     /** Velocidad máxima para iniciar el acople, en u/s. */
-    static final float MAX_DOCK_SPEED = 30f;
+    static final float MAX_DOCK_SPEED = 26f;
 
     private DockingSystem() {
     }

@@ -29,13 +29,11 @@ final class ContainmentField {
 
     /** Último punto de impacto, para HUD y telemetría. */
     final Vector2 lastImpact = new Vector2();
-    float impactFlash;
     int impacts;
     boolean lastBlocked;
     boolean fieldDisabled;
 
     void clear() {
-        impactFlash = 0f;
         impacts = 0;
         lastBlocked = false;
         fieldDisabled = false;
@@ -46,7 +44,6 @@ final class ContainmentField {
         if (world == null || world.station == null) {
             return;
         }
-        impactFlash = Math.max(0f, impactFlash - dt);
         Station station = world.station;
         float ring = station.def.safeRadius;
         if (ring <= 0f) {
@@ -104,7 +101,6 @@ final class ContainmentField {
         }
         lastBlocked = true;
         impacts++;
-        impactFlash = 0.45f;
         float ix = world.station.pos.x + n.x * ring;
         float iy = world.station.pos.y + n.y * ring;
         lastImpact.set(ix, iy);

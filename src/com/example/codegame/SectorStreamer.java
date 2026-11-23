@@ -19,7 +19,7 @@ final class SectorStreamer {
     private final UniverseState universe;
     private final PlayerStation playerStation;
     private final Set<String> loaded = new LinkedHashSet<>();
-    private String activeId;
+    String activeId;
 
     SectorStreamer(UniverseState universe) {
         this(universe, new PlayerStation());

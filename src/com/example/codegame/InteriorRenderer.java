@@ -89,7 +89,8 @@ final class InteriorRenderer {
             Interactable item = scene.interactables.get(i);
             Color color = item.action == Interactable.Action.EXIT
                     ? DOOR_C : Visuals.GOLD;
-            float pulse = 0.75f + 0.25f * (float) Math.sin(time * 3f + i);
+            float pulse = Visuals.reduceFlash ? 0.75f
+                    : 0.75f + 0.25f * (float) Math.sin(time * 3f + i);
             shapes.setColor(color.r, color.g, color.b, 0.16f * pulse);
             shapes.circle(item.x, item.y, item.radius, 22);
             shapes.setColor(color);
@@ -311,14 +312,16 @@ final class InteriorRenderer {
             switch (item.action) {
                 case REFINERY:
                     art.glow(batch, item.x, item.y, 26f, REFINERY_HOT,
-                            0.30f + 0.15f * (0.5f + 0.5f * MathUtils.sin(time * 2.4f)));
+                            0.30f + 0.15f * (Visuals.reduceFlash ? 0.5f
+                                    : (0.5f + 0.5f * MathUtils.sin(time * 2.4f))));
                     break;
                 case FUEL:
                     art.glow(batch, item.x, item.y, 20f, Visuals.ACCENT, 0.16f);
                     break;
                 case REPAIR:
                     art.glow(batch, item.x, item.y, 22f, Visuals.ACCENT,
-                            0.17f + 0.09f * (0.5f + 0.5f * MathUtils.sin(time * 3.1f)));
+                            0.17f + 0.09f * (Visuals.reduceFlash ? 0.5f
+                                    : (0.5f + 0.5f * MathUtils.sin(time * 3.1f))));
                     break;
                 case MARKET:
                     art.glow(batch, item.x, item.y, 26f, Visuals.GOLD, 0.13f);
@@ -418,7 +421,8 @@ final class InteriorRenderer {
     private void drawWallPanels(float left, float bottom, float w, float h, Room room) {
         float bh = 13f;
         float gap = 3f;
-        int seed = Math.abs(room.id.hashCode());
+        int hc = room.id.hashCode();
+        int seed = (hc == Integer.MIN_VALUE) ? Integer.MAX_VALUE : Math.abs(hc);
         // Lado superior e inferior
         for (int side = 0; side < 4; side++) {
             boolean horizontal = side < 2;
@@ -476,7 +480,8 @@ final class InteriorRenderer {
 
     /** Carrera de cable con dos empalmes a lo largo de un lado (determinista). */
     private void drawCables(Room room) {
-        int side = Math.abs(room.id.hashCode()) % 4;
+        int hc2 = room.id.hashCode();
+        int side = ((hc2 == Integer.MIN_VALUE) ? Integer.MAX_VALUE : Math.abs(hc2)) % 4;
         float left = room.x - room.width * 0.5f;
         float bottom = room.y - room.height * 0.5f;
         float w = room.width;
@@ -507,7 +512,8 @@ final class InteriorRenderer {
 
     /** Manchas de desgaste tenues (deterministas por sala). */
     private void drawWear(Room room) {
-        int seed = Math.abs(room.id.hashCode());
+        int hc = room.id.hashCode();
+        int seed = (hc == Integer.MIN_VALUE) ? Integer.MAX_VALUE : Math.abs(hc);
         for (int i = 0; i < 3; i++) {
             float hx = hashId(room.id, 11 + i * 7);
             float hy = hashId(room.id, 23 + i * 5);
@@ -1156,7 +1162,8 @@ final class InteriorRenderer {
         if ("TECH".equals(role)) {
             shapes.setColor(TANK);
             shapes.rectLine(bx - c * 8.6f, by - s * 8.6f, bx - c * 12.4f, by - s * 12.4f, 1.1f);
-            float tip = 0.4f + 0.6f * (MathUtils.sin(time * 5.4f) > 0f ? 1f : 0.12f);
+            float tip = Visuals.reduceFlash ? 0.4f
+                    : 0.4f + 0.6f * (MathUtils.sin(time * 5.4f) > 0f ? 1f : 0.12f);
             shapes.setColor(VISOR_TECH.r, VISOR_TECH.g, VISOR_TECH.b, tip);
             shapes.circle(bx - c * 12.6f, by - s * 12.6f, 1.05f, 6);
         }

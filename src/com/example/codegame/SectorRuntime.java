@@ -21,6 +21,10 @@ final class SectorRuntime {
         final List<Long> chunks = new ArrayList<>();
         final List<Rock> asteroids = new ArrayList<>();
         final List<Fuel> fuel = new ArrayList<>();
+        /** Misiones aceptadas del sector (para no perderlas al descargar). */
+        final List<Mission> missions = new ArrayList<>();
+        /** Agentes autónomos del sector. */
+        final List<PilotAgent> agents = new ArrayList<>();
 
         Snapshot(String sectorId) {
             this.sectorId = sectorId;
@@ -75,6 +79,14 @@ final class SectorRuntime {
             fuel.life = pickup.life();
             snapshot.fuel.add(fuel);
         }
+        if (world.station != null && world.station.missions != null) {
+            snapshot.missions.addAll(world.station.missions.missions());
+        }
+        if (world.agents != null) {
+            for (int i = 0; i < world.agents.agents.size; i++) {
+                snapshot.agents.add(world.agents.agents.get(i));
+            }
+        }
         return snapshot;
     }
 
@@ -101,6 +113,17 @@ final class SectorRuntime {
         }
         world.generatedChunks().clear();
         world.generatedChunks().addAll(snapshot.chunks);
+        if (!snapshot.missions.isEmpty() && world.station != null
+                && world.station.missions != null) {
+            List<Mission> copy = new ArrayList<>(snapshot.missions);
+            world.station.missions.replace(copy);
+        }
+        if (!snapshot.agents.isEmpty()) {
+            world.agents.clear();
+            for (int i = 0; i < snapshot.agents.size(); i++) {
+                world.agents.agents.add(snapshot.agents.get(i));
+            }
+        }
     }
 
     /** Suma de reserva guardada; se usa para comprobar que no se duplica. */

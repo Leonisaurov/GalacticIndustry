@@ -300,7 +300,8 @@ final class PlayHud {
             } else if (frac > 0.25f) {
                 fill = tint.set(1f, 0.70f, 0.22f, 1f);
             } else {
-                float pulse = 0.75f + 0.25f * MathUtils.sin(hud.time * 9f);
+                float pulse = Visuals.reduceFlash ? 1f
+                        : 0.75f + 0.25f * MathUtils.sin(hud.time * 9f);
                 fill = tint.set(1f, 0.30f, 0.34f, 1f).mul(pulse, pulse, pulse, 1f);
             }
             float inset = 4f * u;
@@ -669,7 +670,7 @@ final class PlayHud {
         // Marcas de nivel.
         for (int i = 1; i < 5; i++) {
             float ly = y + bh * i / 5f;
-            shapes.setColor(1f, 1f, 1f, i == 5 ? 0.10f : 0.16f);
+            shapes.setColor(1f, 1f, 1f, 0.16f);
             shapes.rect(x + bw * 0.18f, ly, bw * 0.64f, 1.5f * u);
         }
         // Marca blanca de velocidad actual.
@@ -753,7 +754,7 @@ final class PlayHud {
         float dx = tx - world.ship.pos.x;
         float dy = ty - world.ship.pos.y;
         compassDist = (float) Math.sqrt(dx * dx + dy * dy);
-        float absolute = MathUtils.atan2(dy, dx) * MathUtils.radiansToDegrees;
+        float absolute = (float) Math.atan2(dy, dx) * MathUtils.radiansToDegrees;
         compassRel = Ship.wrapDeg(absolute - world.ship.heading);
         compassBehind = Math.abs(compassRel) > 90f;
         compassHere = compassDist < 60f;
@@ -880,7 +881,7 @@ final class PlayHud {
         target.sync();
         float dx = target.pos.x - world.ship.pos.x;
         float dy = target.pos.y - world.ship.pos.y;
-        float abs = MathUtils.atan2(dy, dx) * MathUtils.radiansToDegrees;
+        float abs = (float) Math.atan2(dy, dx) * MathUtils.radiansToDegrees;
         float rel = Ship.wrapDeg(abs - world.ship.heading);
         boolean behind = Math.abs(rel) > 90f;
         float bw = compassBarW(w);
@@ -900,7 +901,7 @@ final class PlayHud {
         float dx = target.pos.x - world.ship.pos.x;
         float dy = target.pos.y - world.ship.pos.y;
         float dist = (float) Math.sqrt(dx * dx + dy * dy);
-        float abs = MathUtils.atan2(dy, dx) * MathUtils.radiansToDegrees;
+        float abs = (float) Math.atan2(dy, dx) * MathUtils.radiansToDegrees;
         float rel = Ship.wrapDeg(abs - world.ship.heading);
         boolean behind = Math.abs(rel) > 90f;
         float y = compassBarY(h) - 34f * u;
@@ -966,13 +967,15 @@ final class PlayHud {
         float barY = h - 120f * u;
         float frac = world.ship.maxFuel > 0f ? world.ship.fuel / world.ship.maxFuel : 0f;
         if (frac < 0.25f) {
-            float pulse = 0.5f + 0.5f * MathUtils.sin(hud.time * 9f);
+            float pulse = Visuals.reduceFlash ? 0.5f
+                    : 0.5f + 0.5f * MathUtils.sin(hud.time * 9f);
             art.glow(batch, barX + fuelBarW(w) * 0.5f, barY + 10f * u, 140f * u,
                     Visuals.DANGER, 0.10f * pulse);
         }
         float hullFrac = world.ship.part[Ship.HULL] / world.ship.maxHull;
         if (hullFrac < 0.35f) {
-            float pulse = 0.5f + 0.5f * MathUtils.sin(hud.time * 9f);
+            float pulse = Visuals.reduceFlash ? 0.5f
+                    : 0.5f + 0.5f * MathUtils.sin(hud.time * 9f);
             art.glow(batch, hullChipX(w) + hullChipW() * 0.5f, hullChipY(h) + hullChipH() * 0.5f,
                     hullChipW() * 1.3f, Visuals.DANGER, 0.12f * pulse);
         }

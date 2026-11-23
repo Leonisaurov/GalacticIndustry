@@ -500,7 +500,7 @@ final class LocalMapScreen {
         float d = selected.pos.dst(game.world.ship.pos);
         float dx = selected.pos.x - game.world.ship.pos.x;
         float dy = selected.pos.y - game.world.ship.pos.y;
-        float abs = MathUtils.atan2(dy, dx) * MathUtils.radiansToDegrees;
+        float abs = (float) Math.atan2(dy, dx) * MathUtils.radiansToDegrees;
         float rel = Ship.wrapDeg(abs - game.world.ship.heading);
         ui.textLeftFit(selected.label, px + 22f * u, py + 118f * u,
                 0.68f * u, pw - 44f * u, Visuals.GOLD);

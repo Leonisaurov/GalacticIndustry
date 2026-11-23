@@ -73,7 +73,7 @@ final class NpcActor {
         }
         x += dx / dist * step;
         y += dy / dist * step;
-        facingAngle = MathUtils.atan2(dy, dx) * MathUtils.radiansToDegrees;
+        facingAngle = (float) Math.atan2(dy, dx) * MathUtils.radiansToDegrees;
         // Zancada alineada con la del avatar (dist/STRIDE*2PI, Avatar) para que
         // a igual velocidad las extremidades oscilen igual (N-10). La fase
         // avanza continua al girar y el wrap 2PI se mantiene.

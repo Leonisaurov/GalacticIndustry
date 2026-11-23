@@ -85,6 +85,12 @@ final class AgentBrain {
         if (agent.fuel < TRIP_FUEL) {
             refuel(agent);
         }
+        if (agent.fuel < TRIP_FUEL) {
+            agent.state = PilotAgent.State.IDLE;
+            agent.timer = IDLE_SECONDS;
+            agent.objective = "ESPERAR";
+            return;
+        }
         Commodity best = null;
         float bestUtility = 0f;
         for (Commodity commodity : COMMON) {
@@ -142,7 +148,7 @@ final class AgentBrain {
             return;
         }
         int affordable = (int) Math.floor(agent.credits / FUEL_PRICE);
-        int bought = Math.min((int) Math.ceil(missing), Math.max(0, affordable));
+        int bought = Math.min((int) Math.floor(missing), Math.max(0, affordable));
         if (bought <= 0) {
             return;
         }

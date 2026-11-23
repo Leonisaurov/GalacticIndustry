@@ -226,7 +226,7 @@ class Autopilot {
 
         if (needLen > band) {
             // Hay que empujar: se gira hacia la dirección necesaria y solo se empuja si está bastante alineada.
-            float aimDeg = MathUtils.atan2(need.y, need.x) * MathUtils.radiansToDegrees;
+            float aimDeg = (float) Math.atan2(need.y, need.x) * MathUtils.radiansToDegrees;
             float misalign = Math.abs(Ship.wrapDeg(aimDeg - ship.heading));
             c.aiming = true;
             c.aimDeg = aimDeg;
@@ -248,7 +248,7 @@ class Autopilot {
             if (t > 0f && t <= Missile.LIFE) {
                 float leadX = px + vx * t;
                 float leadY = py + vy * t;
-                float leadDeg = MathUtils.atan2(leadY, leadX) * MathUtils.radiansToDegrees;
+                float leadDeg = (float) Math.atan2(leadY, leadX) * MathUtils.radiansToDegrees;
                 c.aiming = true;
                 c.aimDeg = leadDeg;
                 // Desvío lateral del punto de encuentro respecto al rumbo actual: el misil va por ahí.
@@ -342,7 +342,7 @@ class Autopilot {
         need.set(desired).sub(relVel);
         float needLen = need.len();
         if (needLen > 4f) {
-            float aimDeg = MathUtils.atan2(need.y, need.x) * MathUtils.radiansToDegrees;
+            float aimDeg = (float) Math.atan2(need.y, need.x) * MathUtils.radiansToDegrees;
             float misalign = Math.abs(Ship.wrapDeg(aimDeg - ship.heading));
             c.aiming = true;
             c.aimDeg = aimDeg;
@@ -363,6 +363,7 @@ class Autopilot {
         kind = STOP;
         rock = null;
         cell = null;
+        station = null;
         stopTime = 0f;
     }
 
@@ -380,7 +381,7 @@ class Autopilot {
             cancel();
             return;
         }
-        float aimDeg = MathUtils.atan2(-ship.vel.y, -ship.vel.x) * MathUtils.radiansToDegrees;
+        float aimDeg = (float) Math.atan2(-ship.vel.y, -ship.vel.x) * MathUtils.radiansToDegrees;
         float misalign = Math.abs(Ship.wrapDeg(aimDeg - ship.heading));
         c.aiming = true;
         c.aimDeg = aimDeg;

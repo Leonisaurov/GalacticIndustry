@@ -187,7 +187,7 @@ class Visuals {
 
     /** Viñeta tintada (para el destello rojo al recibir un golpe). */
     void vignetteTint(SpriteBatch batch, float w, float h, float r, float g, float b, float alpha) {
-        batch.setColor(r, g, b, alpha);
+        batch.setColor(r, g, b, capAdd(alpha));
         batch.draw(vignette, 0f, 0f, w, h);
     }
 

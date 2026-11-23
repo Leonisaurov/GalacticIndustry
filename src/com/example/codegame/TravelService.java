@@ -91,16 +91,16 @@ final class TravelService {
         }
         quote.fuelCost = Math.max(1, Math.round(fuel));
         quote.energyCost = Math.max(1, Math.round(energy));
+        if (session.ship().docked) {
+            quote.error = "Despega antes de viajar";
+            return quote;
+        }
         if (session.sector.ship.fuel < quote.fuelCost) {
             quote.error = "Sin combustible";
             return quote;
         }
         if (session.sector.ship.capacitor.energy < quote.energyCost) {
             quote.error = "Sin energia";
-            return quote;
-        }
-        if (session.ship().docked) {
-            quote.error = "Despega antes de viajar";
             return quote;
         }
         quote.ok = true;
@@ -133,18 +133,22 @@ final class TravelService {
             return new Result(false, plan.error, quote);
         }
         Ship ship = session.sector.ship;
+        float prevFuel = ship.fuel;
+        float prevEnergy = ship.capacitor.energy;
         ship.fuel = Math.max(0f, ship.fuel - plan.fuelCost);
         if (plan.mode == TravelPlan.Mode.WARP) {
             ship.capacitor.drain(plan.energyCost);
+        }
+        GameWorld next = session.switchSector(targetId);
+        if (next == null) {
+            ship.fuel = prevFuel;
+            ship.capacitor.energy = prevEnergy;
+            return new Result(false, "No se pudo cargar el destino", null);
         }
         ship.thrusting = false;
         ship.laser.stop();
         ship.tractor.stop();
         session.sector.pilot.cancel();
-        GameWorld next = session.switchSector(targetId);
-        if (next == null) {
-            return new Result(false, "No se pudo cargar el destino", null);
-        }
         Quote quote = new Quote();
         quote.ok = true;
         quote.fromSectorId = plan.fromSectorId;
@@ -162,16 +166,20 @@ final class TravelService {
             return new Result(false, quote.error, quote);
         }
         Ship ship = session.sector.ship;
+        float prevFuel = ship.fuel;
+        float prevEnergy = ship.capacitor.energy;
         ship.fuel = Math.max(0f, ship.fuel - quote.fuelCost);
         ship.capacitor.drain(quote.energyCost);
+        GameWorld next = session.switchSector(targetId);
+        if (next == null) {
+            ship.fuel = prevFuel;
+            ship.capacitor.energy = prevEnergy;
+            return new Result(false, "No se pudo cargar el destino", quote);
+        }
         ship.thrusting = false;
         ship.laser.stop();
         ship.tractor.stop();
         session.sector.pilot.cancel();
-        GameWorld next = session.switchSector(targetId);
-        if (next == null) {
-            return new Result(false, "No se pudo cargar el destino", quote);
-        }
         return new Result(true, "", quote);
     }
 

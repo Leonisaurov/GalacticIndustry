@@ -131,9 +131,15 @@ class GameSession {
             return null;
         }
         GameWorld old = sector;
+        String previousActive = streamer.activeId == null ? null : streamer.activeId;
         streamer.switchTo(sectorId, old);
         GameWorld next = streamer.load(sectorId, profile.upgrades);
         if (next == null) {
+            // Revertir el cambio de sector activo si la carga falla.
+            if (previousActive != null) {
+                streamer.activeId = previousActive;
+            }
+            streamer.recomputeLoaded();
             return null;
         }
         next.ship.copyTravelStateFrom(old.ship);

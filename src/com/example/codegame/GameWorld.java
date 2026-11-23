@@ -870,7 +870,7 @@ class GameWorld {
     private void collideShipFuel() {
         for (int i = fuel.size - 1; i >= 0; i--) {
             FuelPickup f = fuel.get(i);
-            if (f.pos.dst(ship.pos) < FuelPickup.RADIUS + Ship.RADIUS + FuelPickup.CAPTURE_PAD) {
+            if (f.pos.dst(ship.pos) <= FuelPickup.RADIUS + Ship.RADIUS + FuelPickup.CAPTURE_PAD) {
                 ship.refuel(FuelPickup.AMOUNT);
                 fx.burst(f.pos.x, f.pos.y, SPARK_GREEN, 14, 170f, Effects.Category.IMPACT);
                 fx.burst(f.pos.x, f.pos.y, SPARK_WHITE, 6, 110f, Effects.Category.IMPACT);

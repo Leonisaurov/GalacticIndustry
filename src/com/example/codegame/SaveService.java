@@ -105,8 +105,8 @@ class SaveService {
             if (old != null && session.restoreLegacy(old)) {
                 if (save(session)) {
                     legacy.putText(GameSession.RUN_KEY, null);
+                    return LoadStatus.MIGRATED;
                 }
-                return LoadStatus.MIGRATED;
             }
         }
         if (primary == LoadStatus.INVALID || backup == LoadStatus.INVALID) {
