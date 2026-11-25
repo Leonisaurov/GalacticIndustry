@@ -48,6 +48,9 @@ const GOLD_TRAIL = new Color(1, 0.78, 0.36, 1);
 const WING_SMOKE = new Color(0.38, 0.38, 0.44, 1);
 const WING_DEBRIS = new Color(0.70, 0.70, 0.75, 1);
 const LEAK_GAS = new Color(0.72, 0.88, 1, 1);
+const SYSTEM_DOWN_BURST = new Color(1, 0.38, 0.25, 1);
+const SYSTEM_DOWN_FLASH = new Color(1, 0.45, 0.20, 1);
+const MUZZLE_FLASH = new Color(1, 0.85, 0.40, 1);
 
 const wrap64 = (x) => {
   let h = x & 0xffffffffffffffffn;
@@ -445,9 +448,9 @@ export class GameWorld {
     }
     if (this.ship.systemDownEvent >= 0) {
       this.ship.systemDownEvent = -1;
-      this.fx.burst(this.ship.pos.x, this.ship.pos.y, new Color(1, 0.38, 0.25, 1), 16, 210,
+      this.fx.burst(this.ship.pos.x, this.ship.pos.y, SYSTEM_DOWN_BURST, 16, 210,
         EFFECT_CATEGORY.IMPACT);
-      this.fx.flash(this.ship.pos.x, this.ship.pos.y, new Color(1, 0.45, 0.2, 1), 12, 0.14);
+      this.fx.flash(this.ship.pos.x, this.ship.pos.y, SYSTEM_DOWN_FLASH, 12, 0.14);
     }
     const tractorPulling = this.ship.tractor.update(dt, this.ship, this.fragments);
     if (!laserMining) {
@@ -461,7 +464,7 @@ export class GameWorld {
       this.missiles.add(this.ship.fire(this.up));
       const mx = this.ship.pos.x + this.ship.dir.x * SHIP_RADIUS;
       const my = this.ship.pos.y + this.ship.dir.y * SHIP_RADIUS;
-      this.fx.flash(mx, my, new Color(1, 0.85, 0.4, 1), 9, 0.10);
+      this.fx.flash(mx, my, MUZZLE_FLASH, 9, 0.10);
       this.fx.burst(mx, my, SPARK_WARM, 4, 130, EFFECT_CATEGORY.IMPACT);
     }
     if (this.ship.thrusting) {
@@ -561,11 +564,12 @@ export class GameWorld {
   }
 
   _updateAsteroids(dt) {
+    const despawn2 = DESPAWN_DIST * DESPAWN_DIST;
     for (let i = this.asteroids.size - 1; i >= 0; i--) {
       const a = this.asteroids.get(i);
       a.update(dt);
       if (a.depleted()) { this.asteroids.removeIndex(i); continue; }
-      if (a.pos.dst(this.ship.pos) > DESPAWN_DIST) this.asteroids.removeIndex(i);
+      if (a.pos.dst2(this.ship.pos) > despawn2) this.asteroids.removeIndex(i);
     }
   }
 
@@ -576,9 +580,10 @@ export class GameWorld {
   }
 
   _updateFragments(dt) {
+    const despawn2 = DESPAWN_DIST * DESPAWN_DIST;
     for (let i = this.fragments.size - 1; i >= 0; i--) {
       const f = this.fragments.get(i);
-      if (!f.update(dt) || f.pos.dst(this.ship.pos) > DESPAWN_DIST) {
+      if (!f.update(dt) || f.pos.dst2(this.ship.pos) > despawn2) {
         this.fragments.removeIndex(i);
       }
     }
@@ -586,9 +591,11 @@ export class GameWorld {
 
   /** Recoge los fragmentos que la nave toca. */
   _collideShipFragments() {
+    const captureR = OreFragment.RADIUS + SHIP_RADIUS + OreFragment.CAPTURE_PAD;
+    const captureR2 = captureR * captureR;
     for (let i = this.fragments.size - 1; i >= 0; i--) {
       const f = this.fragments.get(i);
-      if (f.pos.dst(this.ship.pos) > OreFragment.RADIUS + SHIP_RADIUS + OreFragment.CAPTURE_PAD) continue;
+      if (f.pos.dst2(this.ship.pos) > captureR2) continue;
       if (f.collect(this.ship.cargo)) {
         this.fx.burst(f.pos.x, f.pos.y, OreFragment.colorFor(f.commodity), 8, 120, EFFECT_CATEGORY.IMPACT);
         this.fx.burst(f.pos.x, f.pos.y, SPARK_WHITE, 3, 80, EFFECT_CATEGORY.IMPACT);
@@ -714,9 +721,11 @@ export class GameWorld {
   }
 
   _collideShipFuel() {
+    const captureR = FuelPickup.RADIUS + SHIP_RADIUS + FuelPickup.CAPTURE_PAD;
+    const captureR2 = captureR * captureR;
     for (let i = this.fuel.size - 1; i >= 0; i--) {
       const f = this.fuel.get(i);
-      if (f.pos.dst(this.ship.pos) <= FuelPickup.RADIUS + SHIP_RADIUS + FuelPickup.CAPTURE_PAD) {
+      if (f.pos.dst2(this.ship.pos) <= captureR2) {
         this.ship.refuel(FuelPickup.AMOUNT);
         this.fx.burst(f.pos.x, f.pos.y, SPARK_GREEN, 14, 170, EFFECT_CATEGORY.IMPACT);
         this.fx.burst(f.pos.x, f.pos.y, SPARK_WHITE, 6, 110, EFFECT_CATEGORY.IMPACT);

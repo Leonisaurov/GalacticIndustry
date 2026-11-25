@@ -25,7 +25,7 @@ Notas:
   pide girar el dispositivo; la única opción extra es **pantalla completa**,
   que se activa en **CONFIGURACIONES** (el botón ⛶ del DOM está oculto).
 - Los módulos ES requieren http(s); no se abre por doble clic desde `file://`.
-- Guardado v2: `localStorage` (`galacticindustry.slot1.json[.bak]`) con
+- Guardado v2/v3: `localStorage` (`galacticindustry.slot1.json[.bak]`) con
   esquema compatible con el APK; exportar/importar el save desde
   **CONFIGURACIONES** (menú al que se llega desde PAUSA).
 
@@ -59,7 +59,7 @@ web/
     input/              # puntero multitéctil + teclado (máquina MyGame)
     app/                # GameApp: orquestador, voces del HUD, máquina de estados
     save/               # guardado localStorage/FileStorage/MemoryStorage
-    selftest/           # port de SelfTest.java (node) — 607 aserciones
+    selftest/           # port de SelfTest.java (node) — 610 aserciones
     test/               # suites de humo/integración (node) y referencias
       reference/        # capturas de referencia del APK (paridad visual)
       shots/            # capturas de paridad del port (1080×2400)
@@ -74,15 +74,16 @@ Parámetros de URL (solo desarrollo; no son parte del juego):
 | Parámetro | Efecto |
 |---|---|
 | `?debug=1` | Activa telemetría y atajos T/Y (salto de sector). |
-| `?smoke=1` | Ejecuta el humo en navegador y vuelca el informe en el DOM (detiene el bucle al terminar; no sirve para E2E interactivo). |
+| `?smoke=1` | Ejecuta el humo en navegador y vuelca el informe en el DOM (detiene el bucle al terminar; no sirve para E2E interactivo). Aislado en `MemoryStorage`: no toca el guardado real. |
 | `?richman=1` | «Rico pero mortal»: partida de cero (nodriza → intro → concesionario) con dinero (casi) infinito para revisar compra/venta. Al comprar la primera nave la bodega se carga y el depósito se rellena (en memoria, `MemoryStorage` — no toca tu guardado real). El casco y el O2 no se tocan: **el juego sigue siendo letal**. |
-| `?shot=<nombre>` | Escenarios deterministas de captura para la paridad visual (T35). |
+| `?jump=<pantalla>` | Salto de depuración a una pantalla (`menu`, `intro`, `interior`, `dealer`, `playing`, `docked`, `market`, `map`, `localmap`, `radar`, `equipment`, `death`). Aislado en `MemoryStorage`: no sobrescribe el guardado real. |
+| `?shot=<nombre>` | Escenarios deterministas de captura para la paridad visual (T35). Aislado en `MemoryStorage` y sin limpiar el `localStorage` real. |
 
 ## Pruebas
 
 ```sh
-npm test           # toda la lógica (33 suites + SelfTest), sin red
-npm run selftest   # solo SelfTest (608 aserciones, TODO OK)
+npm test           # toda la lógica (35 suites, incluye SelfTest), sin red
+npm run selftest   # solo SelfTest (610 aserciones, TODO OK)
 npm run smoke      # humo E2E en navegador (autocontenido; autoservidor en :8331)
 npm run zoom       # E2E del zoom del HUD (autocontenido; autoservidor en :8332)
 npm run pwa        # kill-switch PWA (autocontenido; autoservidor en :8333)
@@ -143,7 +144,7 @@ No se publican fuentes de Android, SDKs ni secretos.
 
 ### Checklist de publicación
 
-- [ ] `npm test` en verde (33 suites + SelfTest 608/608).
+- [ ] `npm test` en verde (35 suites, SelfTest 610/610).
 - [ ] Humo en navegador verde (`node web/test/smoke.js`, Chromium).
 - [ ] `node web/test/smoke.js` repetido tras cualquier cambio de `js/`.
 - [ ] `web/README.md` actualizado (qué cambió y por qué).

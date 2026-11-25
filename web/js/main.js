@@ -36,11 +36,15 @@ function fail(message) {
 }
 
 (async () => {
-  const shot = new URL(window.location.href).searchParams.get("shot");
-  if (shot && typeof localStorage !== "undefined") {
-    // Los escenarios son deterministas: siempre desde partida nueva.
-    localStorage.clear();
-  }
+  const params = new URL(window.location.href).searchParams;
+  const shot = params.get("shot");
+  const debug = params.get("debug") === "1";
+  const smoke = params.get("smoke") === "1";
+  const richman = params.get("richman") === "1";
+  const jump = params.get("jump");
+  // Modos de depuración/prueba: nunca tocan el guardado real del jugador.
+  // richman/jump/shot/smoke corren sobre MemoryStorage (aislados del slot).
+  const ephemeral = richman || smoke || Boolean(shot) || Boolean(jump);
   let font;
   try {
     font = await loadFont();
@@ -50,14 +54,9 @@ function fail(message) {
   }
 
   Gdx.init(canvas, { dpr: effectiveDpr(window.devicePixelRatio) });
-  const debug = new URL(window.location.href).searchParams.get("debug") === "1";
-  const smoke = new URL(window.location.href).searchParams.get("smoke") === "1";
-  const richman = new URL(window.location.href).searchParams.get("richman") === "1";
-  const jump = new URL(window.location.href).searchParams.get("jump");
-  // El modo richman juega sobre MemoryStorage: no toca el guardado real.
-  const app = new GameApp({ font, debug: debug || smoke || Boolean(shot) || richman,
-    storage: richman ? new MemoryStorage() : null });
-  if (smoke || shot || richman) {
+  const app = new GameApp({ font, debug: debug || ephemeral,
+    storage: ephemeral ? new MemoryStorage() : null, ephemeral });
+  if (smoke || shot || richman || jump) {
     window.__APP = app;
   }
   function resize() {

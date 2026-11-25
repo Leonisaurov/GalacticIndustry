@@ -9,7 +9,7 @@
 | Documentación | `docs/updates/UPD-015.md` (**plan único del port web**, consolidación S-150), `docs/reports/UPD-015-T35-paridad-visual.md`, `web/README.md`, `docs/sessions/S-121.md` (tablero T40) |
 | Decisiones | D-049 (web prioritaria, back-port fuera de alcance), D-050 (exportar/importar), D-051 (surge.sh, solo con autorización), D-052 (PWA/offline al final), D-055 (PWA retirada en estabilización), D-056 (ATRAQUE AUTO por defecto), D-057 (desviaciones del 1:1: atraque estable y zoom acotado), D-058 («Configuraciones» propia: APLICADA en S-160), D-059 (autosave periódico en el port), D-054 (portrait-only), D-015 (identidad visual industrial) |
 | Tareas | Plan único del port web (`UPD-015`, S-150): **COMPLETADA** (S-153, 2026-11-19); port T01…T41 y lotes del port integrados (UPD-016…020 retirados del tracker en S-151, a petición del usuario); validación del usuario cerrada (antiguas UPD-016-T09/UPD-017-T05). Zooms persistidos en v3: UPD-015-T42/T43 (S-153) |
-| Pruebas | `web/selftest/selftest.js` (608), `web/test/smoke.js`, `npm test` (33 suites), `web/test/autopilot_test.js`, `web/test/reference/` (37 refs), paridad visual `web/test/shots/`, dispositivo Android SM-G781U |
+| Pruebas | `web/selftest/selftest.js` (610), `web/test/smoke.js`, `npm test` (35 suites), `web/test/autopilot_test.js`, `web/test/reference/` (37 refs), paridad visual `web/test/shots/`, dispositivo Android SM-G781U |
 
 ## 1. Descripción
 
@@ -49,7 +49,7 @@ juego.
 | `web/js/ui/` | UiKit, PlayHud, HudView, Button, GameState. |
 | `web/js/audio/` | AudioService sobre elementos `<audio>`: 11 SFX + música explore/tension. |
 | `web/js/input/` | Puntero multitéctil y teclado: `GameInput` (joystick, slider, toques). |
-| `web/js/app/` | `GameApp`: orquestador 16 estados (equivalente a `MyGame`). |
+| `web/js/app/` | `GameApp`: orquestador 18 estados (16 base + `ZOOM_CONFIG`/`CONFIG`; equivalente funcional de `MyGame`). |
 | `web/js/shell/` | Plataforma: tamaño con DPR≤2, letterbox portrait 9:20, pantalla completa. |
 | `docs/dashboard/index.html` (§ «Tablero de propuestas y referencias») | Tablero T40: propuestas SVG votables/exportables, capturas del APK, icono T38, paleta D-015 y tipografía; «Recursos visuales» bajo cada subtarea. |
 | `docs/dashboard/resources.js` | Fuente única de datos del tablero y de «Recursos visuales»: referencias, comparativos, icono, propuestas (+votos), paleta y mapa `GI_RESOURCES` (taskId → recursos). |
@@ -77,12 +77,12 @@ juego.
 
 ## 6. Tareas relacionadas
 
-**Plan único del port web** (`docs/updates/UPD-015.md`, consolidación S-150): **COMPLETADA** (S-153, 2026-11-19). Port T01…T41 (incluye la revisión final T41 y el cierre documental T37). Los lotes del port (estabilización, lote del usuario, atraque/zoom, pruebas web, dos zooms) están integrados en ese plan; sus entradas y tareas se borraron del tracker en S-151 a petición del usuario (historial en git). **Validaciones del usuario cerradas** (2026-11-19, §14/§15.14 del plan único): antiguas UPD-016-T09 y UPD-017-T05. **UPD-015-T40** (tablero de referencias y propuestas) **COMPLETADA** en S-121; **UPD-015-T42/T43** (persistir y verificar los dos zooms en el v3) **COMPLETADAS** en S-153.
+**Plan único del port web** (`docs/updates/UPD-015.md`, consolidación S-150): **COMPLETADA** (S-153, 2026-11-19). Port T01…T41 (incluye la revisión final T41 y el cierre documental T37). Los lotes del port (estabilización, lote del usuario, atraque/zoom, pruebas web, dos zooms) están integrados en ese plan; sus entradas de lote se retiraron del tracker en S-151 (historial en git). Los IDs `UPD-016/017/018` del tracker actual corresponden a actualizaciones posteriores distintas. **Validaciones del usuario cerradas** (2026-11-19, §14/§15.14 del plan único): antiguas UPD-016-T09 y UPD-017-T05. **UPD-015-T40** (tablero de referencias y propuestas) **COMPLETADA** en S-121; **UPD-015-T42/T43** (persistir y verificar los dos zooms en el v3) **COMPLETADAS** en S-153.
 
 ## 7. Pruebas existentes
 
-- `node web/selftest/selftest.js` — 608 aserciones, TODO OK (Random bit-exact vs JVM verificado).
-- `node web/test/run_tests.mjs` (`npm test`) — 34 suites sin red ni navegador. Añadidas en S-160: `accessibility_sync_test.js` (banderas de accesibilidad), `save_export_import_test.js` (D-050 sobre el slot real) y `dom_save_bridge_test.js` (puente DOM con stubs); en S-163: `contracts_ui_test.js` (pestaña CONTRATOS, aceptación/entrega y seguimiento en HUD); en S-165: `pick_mine_test.js` (paridad de `_pickTarget` con Java: toque→`MINE`, prioridad de blancos y tolerancia del bidón); en S-167: `save_limits_test.js` (JSON hostil se rechaza sin lanzar, chunks fuera de entero seguro, campos no finitos y clamp int32 de coins). El timeout del selftest en el runner es 120 s (S-167, antes 60 s: fallo espurio en equipos fríos). `selftest.js` localiza `web/js` a partir de su propia URL (S-167, antes relativo al CWD y fallaba si se lanzaba desde `web/`).
+- `node web/selftest/selftest.js` — 610 aserciones, TODO OK (Random bit-exact vs JVM verificado).
+- `node web/test/run_tests.mjs` (`npm test`) — 35 suites sin red ni navegador. Añadidas en S-160: `accessibility_sync_test.js` (banderas de accesibilidad), `save_export_import_test.js` (D-050 sobre el slot real) y `dom_save_bridge_test.js` (puente DOM con stubs); en S-163: `contracts_ui_test.js` (pestaña CONTRATOS, aceptación/entrega y seguimiento en HUD); en S-165: `pick_mine_test.js` (paridad de `_pickTarget` con Java: toque→`MINE`, prioridad de blancos y tolerancia del bidón); en S-167: `save_limits_test.js` (JSON hostil se rechaza sin lanzar, chunks fuera de entero seguro, campos no finitos y clamp int32 de coins). El timeout del selftest en el runner es 120 s (S-167, antes 60 s: fallo espurio en equipos fríos). `selftest.js` localiza `web/js` a partir de su propia URL (S-167, antes relativo al CWD y fallaba si se lanzaba desde `web/`).
 - `node web/test/smoke.js` — humo E2E en navegador (Chromium headless): menú → intro → interior → compra → vuelo → muerte.
 - `node web/test/random_test.js` — identidad bit a bit con `java.util.Random`.
 - `node web/test/pwa_offline_cdp.mjs` — verifica el kill-switch: sin registro SW ni cachés tras la primera visita (D-055).

@@ -103,7 +103,8 @@ export function encode(session) {
       leak: session.lifeSupport.leak,
       breach: session.lifeSupport.breach,
     },
-    // Zoom del jugador por contexto (v3 aditivo: el APK ignora esta llave).
+    // Zoom del jugador por contexto (v3 aditivo: Java lo lee/escribe/aplica;
+    // en versiones anteriores se ignoraba y se usaba el clamp por defecto).
     zoom: {
       exterior: session.zoomExterior,
       interior: session.zoomInterior,
@@ -283,6 +284,13 @@ function rockNumber(v, fallback) {
   return Number.isFinite(n) ? n : null;
 }
 
+// Entero seguro: rechaza Infinity/NaN/1e309 (JSON.parse los produce) en vez de
+// propagarlos; paridad defensiva con Java getInt/NumberFormatException (R2E-01).
+function safeInt(v, fallback = 0) {
+  const n = Math.trunc(Number(v ?? fallback));
+  return Number.isFinite(n) ? n : fallback;
+}
+
 export function decode(text, session) {
   const d = parse(text);
   return d != null && apply(d, session);
@@ -319,12 +327,12 @@ function parseCore(root) {
   // Rango [0, 2^31-1]: Java satura el entero al cargar (d2i) y luego clampa a
   // >=0 (Upgrades); la web guardaba hasta 2^53 (S-167).
   const INT32_MAX = 2147483647;
-  d.coins = clamp(Math.trunc(Number(profile.coins ?? 0)) || 0, 0, INT32_MAX);
-  d.refills = clamp(Math.trunc(Number(profile.refills ?? 0)) || 0, 0, INT32_MAX);
-  d.debt = clamp(Math.trunc(Number(profile.debt ?? 0)) || 0, 0, INT32_MAX);
+  d.coins = clamp(safeInt(profile.coins, 0), 0, INT32_MAX);
+  d.refills = clamp(safeInt(profile.refills, 0), 0, INT32_MAX);
+  d.debt = clamp(safeInt(profile.debt, 0), 0, INT32_MAX);
   d.hasShip = profile.hasShip !== false; // missing → true (v2)
   d.starterBudgetGranted = profile.starterBudgetGranted !== false;
-  d.starterBudget = Math.trunc(Number(profile.starterBudget ?? 0)) || 0;
+  d.starterBudget = Math.max(0, safeInt(profile.starterBudget, 0));
 
   // Zoom del jugador por contexto (v3): defaults 1/1 si falta el bloque.
   const zoom = root.zoom;
@@ -366,7 +374,7 @@ function parseCore(root) {
   const levels = profile.levels;
   if (!Array.isArray(levels) || levels.length < 5 || levels.length > COUNT) return null;
   d.levels = Array.from({ length: COUNT }, (_, i) =>
-    i < levels.length ? Math.trunc(Number(levels[i]) || 0) : 0);
+    i < levels.length ? safeInt(levels[i], 0) : 0);
 
   // modules
   d.modules = new Array(MODULE_SLOTS).fill(null);
@@ -415,14 +423,14 @@ function parseCore(root) {
   const parts = ship.parts;
   if (!Array.isArray(parts) || parts.length < 7) return null;
   d.parts = Array.from({ length: PART_COUNT }, (_, i) =>
-    i < parts.length ? Number(parts[i]) : PART_MAX);
+    i < parts.length ? strictFinite(parts[i], PART_MAX) : PART_MAX);
 
   d.cargo = [];
   if (Array.isArray(ship.cargo)) {
     for (const entry of ship.cargo) {
       if (!entry) continue;
       const commodity = COMMODITY.byDisplayName(entry.commodity);
-      const amount = Math.trunc(Number(entry.amount ?? 0)) || 0;
+      const amount = safeInt(entry.amount, 0);
       if (commodity && amount > 0) d.cargo.push({ commodity, amount });
     }
   }
@@ -449,7 +457,7 @@ function parseCore(root) {
   d.legacyClass = typeof sector.legacyClass === "string" && sector.legacyClass.length
     ? sector.legacyClass : SHIP_CLASS.MINER.id;
   if (Array.isArray(sector.legacyParts)) {
-    d.legacyParts = sector.legacyParts.map(Number);
+    d.legacyParts = sector.legacyParts.map((v) => strictFinite(v, 0));
   } else {
     d.legacyParts = new Array(PART_COUNT).fill(0);
   }
@@ -500,7 +508,7 @@ function parseCore(root) {
     for (const o of sector.fragments) {
       if (!o) continue;
       const commodity = COMMODITY.byDisplayName(o.commodity);
-      const amount = Math.trunc(Number(o.amount ?? 0)) || 0;
+      const amount = safeInt(o.amount, 0);
       if (!commodity || amount <= 0) continue;
       d.fragments.push({
         x: finiteNum(Number(o.x ?? 0), 0), y: finiteNum(Number(o.y ?? 0), 0),
@@ -521,7 +529,7 @@ function parseCore(root) {
       for (const entry of d.station.storage) {
         if (!entry) continue;
         const commodity = COMMODITY.byDisplayName(entry.commodity);
-        const amount = Math.trunc(Number(entry.amount ?? 0)) || 0;
+        const amount = safeInt(entry.amount, 0);
         if (commodity && amount > 0) d.stationStorage.push({ commodity, amount });
       }
     }
@@ -553,7 +561,7 @@ function parseCore(root) {
           for (const entry of a.cargo) {
             if (!entry) continue;
             const commodity = COMMODITY.byDisplayName(entry.commodity);
-            const amount = Math.trunc(Number(entry.amount ?? 0)) || 0;
+            const amount = safeInt(entry.amount, 0);
             if (commodity && amount > 0) data.cargo.push({ commodity, amount });
           }
         }
@@ -615,9 +623,9 @@ function parseCore(root) {
         const def = ModuleDef.byId(m.def);
         if (!def) continue;
         d.stationModules.push({
-          slot: Math.trunc(Number(m.slot ?? -1)),
+          slot: safeInt(m.slot, -1),
           def,
-          level: Math.max(1, Math.min(3, Math.trunc(Number(m.level ?? 1)) || 1)),
+          level: Math.max(1, Math.min(3, safeInt(m.level, 1))),
         });
       }
     }
@@ -626,9 +634,9 @@ function parseCore(root) {
       d.hasInterior = true;
       d.interiorId = String(d.interior.id ?? "player-station");
       d.interiorKind = String(d.interior.kind ?? "PLAYER_STATION");
-      d.interiorRooms = Math.trunc(Number(d.interior.rooms ?? 0)) || 0;
-      d.interiorDoors = Math.trunc(Number(d.interior.doors ?? 0)) || 0;
-      d.interiorInteractables = Math.trunc(Number(d.interior.interactables ?? 0)) || 0;
+      d.interiorRooms = safeInt(d.interior.rooms, 0);
+      d.interiorDoors = safeInt(d.interior.doors, 0);
+      d.interiorInteractables = safeInt(d.interior.interactables, 0);
       d.interiorAvatarRoom = typeof d.interior.avatarRoom === "string" ? d.interior.avatarRoom : null;
       d.interiorAvatarX = Number(d.interior.avatarX ?? 0);
       d.interiorAvatarY = Number(d.interior.avatarY ?? 0);
@@ -650,7 +658,7 @@ function parseCore(root) {
       for (const entry of d.playerStation.storage) {
         if (!entry) continue;
         const commodity = COMMODITY.byDisplayName(entry.commodity);
-        const amount = Math.trunc(Number(entry.amount ?? 0)) || 0;
+        const amount = safeInt(entry.amount, 0);
         if (commodity && amount > 0) d.playerStationStorage.push({ commodity, amount });
       }
     }
@@ -875,8 +883,14 @@ function apply(d, session) {
     session.interiorX = d.interiorAvatarX;
     session.interiorY = d.interiorAvatarY;
     session.interiorActive = d.interiorAvatarActive;
+  } else {
+    session.interiorRoom = null;
+    session.interiorX = 0;
+    session.interiorY = 0;
+    session.interiorActive = false;
   }
   if (d.hasPlayerStation) {
+    session.playerStation.clear();
     session.playerStation.restore(d.playerStationBuilt, d.playerStationX, d.playerStationY, d.playerStationSector);
     for (const m of d.stationModules) {
       session.playerStation.restoreModule(m.slot, m.def, m.level);
@@ -897,7 +911,11 @@ function apply(d, session) {
         if (d.playerMarketConsumption?.[i] != null) market.setConsumption(commodity, d.playerMarketConsumption[i]);
       }
       session.playerStation.restoreMarket(market);
+    } else {
+      session.playerStation.clearMarket();
     }
+  } else {
+    session.playerStation.clear();
   }
   session.universe.clearSnapshots();
   for (const s of d.snapshots) session.universe.putSnapshot(s);

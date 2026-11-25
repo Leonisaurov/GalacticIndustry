@@ -23,7 +23,7 @@ export class MiningLaser {
     this._level = 0;
   }
 
-  setLevel(level) { this._level = Math.max(0, level | 0); }
+  setLevel(level) { const n = Number(level); this._level = Number.isFinite(n) ? Math.max(0, n) : 0; }
   level() { return this._level; }
 
   aim(asteroid) {

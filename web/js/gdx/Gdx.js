@@ -65,9 +65,7 @@ export class Gdx {
     Gdx.input = input;
     Gdx.gl = gl;
     Gdx.files = files;
-    Gdx.audio = { _warned: false, _warn() {
-      if (!this._warned) { console.warn("audio aún no implementada (T31/T32)"); this._warned = true; }
-    } };
+    Gdx.audio = { _warn() { /* shim: audio real en web/js/audio/AudioService.js */ } };
     Gdx.app = {
       exit() {
         try { window.close(); } catch (e) { console.info("La ventana no se puede cerrar sola."); }

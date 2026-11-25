@@ -238,7 +238,8 @@ class Asteroid {
     }
 
     boolean hit(Vector2 point, float otherRadius) {
-        return pos.dst(point) < radius + otherRadius;
+        float minDist = radius + otherRadius;
+        return pos.dst2(point) < minDist * minDist;
     }
 
     void draw(ShapeRenderer shapes) {

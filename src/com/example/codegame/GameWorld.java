@@ -100,6 +100,14 @@ class GameWorld {
     private static final Color WING_SMOKE = new Color(0.38f, 0.38f, 0.44f, 1f);
     private static final Color WING_DEBRIS = new Color(0.70f, 0.70f, 0.75f, 1f);
     private static final Color LEAK_GAS = new Color(0.72f, 0.88f, 1f, 1f);
+    private static final Color FLASH_AMBER = new Color(1f, 0.72f, 0.25f, 1f);
+    private static final Color BURST_DEEP_RED = new Color(0.95f, 0.20f, 0.12f, 1f);
+    private static final Color BURST_EMBER = new Color(0.75f, 0.35f, 0.18f, 1f);
+    private static final Color BURST_SYSTEM_DOWN = new Color(1f, 0.38f, 0.25f, 1f);
+    private static final Color FLASH_SYSTEM_DOWN = new Color(1f, 0.45f, 0.2f, 1f);
+    private static final Color FLASH_FIRE = new Color(1f, 0.85f, 0.4f, 1f);
+    private static final Color BURST_GREY = new Color(0.8f, 0.8f, 0.8f, 1f);
+    private static final Color BURST_WING_DAMAGE = new Color(1f, 0.32f, 0.42f, 1f);
 
     /** Hit-stop: congela el mundo unos frames tras un impacto fuerte (MyGame escala dt). */
     float hitStop = 0f;
@@ -283,7 +291,7 @@ class GameWorld {
         addShake(28f);
         if (!Visuals.reduceFlash) {
             fx.flash(ship.pos.x, ship.pos.y, Color.WHITE, 34f, 0.16f);
-            fx.flash(ship.pos.x, ship.pos.y, new Color(1f, 0.72f, 0.25f, 1f), 22f, 0.22f);
+            fx.flash(ship.pos.x, ship.pos.y, FLASH_AMBER, 22f, 0.22f);
         }
         for (int i = 0; i < 6; i++) {
             fx.trail(ship.pos.x + MathUtils.random(-9f, 9f),
@@ -295,7 +303,7 @@ class GameWorld {
         fx.shock(ship.pos.x, ship.pos.y, SPARK_WHITE, 150f);
         fx.burst(ship.pos.x, ship.pos.y, SPARK_WHITE, 34, 430f, Effects.Category.DEATH);
         fx.burst(ship.pos.x, ship.pos.y, EXPLOSION_ORANGE, 46, 330f, Effects.Category.DEATH);
-        fx.burst(ship.pos.x, ship.pos.y, new Color(0.95f, 0.20f, 0.12f, 1f), 28, 260f, Effects.Category.DEATH);
+        fx.burst(ship.pos.x, ship.pos.y, BURST_DEEP_RED, 28, 260f, Effects.Category.DEATH);
     }
 
     /** Avanza solo los efectos de la explosión final; el resto del mundo queda congelado. */
@@ -332,7 +340,7 @@ class GameWorld {
         }
         if (deathStage == 3 && deathTimer > 1.35f) {
             deathStage = 4;
-            fx.burst(ship.pos.x, ship.pos.y, new Color(0.75f, 0.35f, 0.18f, 1f), 10, 100f, Effects.Category.DEATH);
+            fx.burst(ship.pos.x, ship.pos.y, BURST_EMBER, 10, 100f, Effects.Category.DEATH);
         }
     }
 
@@ -511,9 +519,9 @@ class GameWorld {
         }
         if (ship.systemDownEvent >= 0) {
             ship.systemDownEvent = -1;
-            fx.burst(ship.pos.x, ship.pos.y, new Color(1f, 0.38f, 0.25f, 1f), 16, 210f,
+            fx.burst(ship.pos.x, ship.pos.y, BURST_SYSTEM_DOWN, 16, 210f,
                     Effects.Category.IMPACT);
-            fx.flash(ship.pos.x, ship.pos.y, new Color(1f, 0.45f, 0.2f, 1f), 12f, 0.14f);
+            fx.flash(ship.pos.x, ship.pos.y, FLASH_SYSTEM_DOWN, 12f, 0.14f);
         }
         boolean tractorPulling = ship.tractor.update(dt, ship, fragments);
         if (!laserMining) {
@@ -532,7 +540,7 @@ class GameWorld {
             missiles.add(ship.fire(up));
             float mx = ship.pos.x + ship.dir.x * Ship.RADIUS;
             float my = ship.pos.y + ship.dir.y * Ship.RADIUS;
-            fx.flash(mx, my, new Color(1f, 0.85f, 0.4f, 1f), 9f, 0.10f);
+            fx.flash(mx, my, FLASH_FIRE, 9f, 0.10f);
             fx.burst(mx, my, SPARK_WARM, 4, 130f, Effects.Category.IMPACT);
         }
         if (ship.thrusting) {
@@ -685,7 +693,7 @@ class GameWorld {
                 asteroids.removeIndex(i);
                 continue;
             }
-            if (a.pos.dst(ship.pos) > DESPAWN_DIST) {
+            if (a.pos.dst2(ship.pos) > DESPAWN_DIST * DESPAWN_DIST) {
                 asteroids.removeIndex(i);
             }
         }
@@ -702,7 +710,7 @@ class GameWorld {
     private void updateFragments(float dt) {
         for (int i = fragments.size - 1; i >= 0; i--) {
             OreFragment f = fragments.get(i);
-            if (!f.update(dt) || f.pos.dst(ship.pos) > DESPAWN_DIST) {
+            if (!f.update(dt) || f.pos.dst2(ship.pos) > DESPAWN_DIST * DESPAWN_DIST) {
                 fragments.removeIndex(i);
             }
         }
@@ -710,9 +718,11 @@ class GameWorld {
 
     /** Recoge los fragmentos que la nave toca; si la bodega está llena, siguen en el espacio. */
     private void collideShipFragments() {
+        float fragMinDist = OreFragment.RADIUS + Ship.RADIUS + OreFragment.CAPTURE_PAD;
+        float fragMinDist2 = fragMinDist * fragMinDist;
         for (int i = fragments.size - 1; i >= 0; i--) {
             OreFragment f = fragments.get(i);
-            if (f.pos.dst(ship.pos) > OreFragment.RADIUS + Ship.RADIUS + OreFragment.CAPTURE_PAD) {
+            if (f.pos.dst2(ship.pos) > fragMinDist2) {
                 continue;
             }
             if (f.collect(ship.cargo)) {
@@ -788,7 +798,7 @@ class GameWorld {
                 fx.burst(ship.pos.x, ship.pos.y, EXPLOSION_ORANGE, 22, 340f, Effects.Category.IMPACT);
                 fx.burst(ship.pos.x, ship.pos.y, SPARK_WHITE, 8, 220f, Effects.Category.IMPACT);
                 fx.shock(ship.pos.x, ship.pos.y, SHOCK_GOLD, 130f);
-                fx.burst(a.pos.x, a.pos.y, new Color(0.8f, 0.8f, 0.8f, 1f), 14, 220f, Effects.Category.IMPACT);
+                fx.burst(a.pos.x, a.pos.y, BURST_GREY, 14, 220f, Effects.Category.IMPACT);
                 hitStop = 0.09f;
                 asteroids.removeIndex(i);
                 return;
@@ -815,7 +825,7 @@ class GameWorld {
                 fx.burst(ship.pos.x, ship.pos.y, WING_DEBRIS, 18, 260f, Effects.Category.IMPACT);
                 fx.burst(ship.pos.x, ship.pos.y, EXPLOSION_ORANGE, 10, 180f, Effects.Category.IMPACT);
             }
-            fx.burst(ship.pos.x, ship.pos.y, new Color(1f, 0.32f, 0.42f, 1f), 16, 240f, Effects.Category.IMPACT);
+            fx.burst(ship.pos.x, ship.pos.y, BURST_WING_DAMAGE, 16, 240f, Effects.Category.IMPACT);
             fx.shock(ship.pos.x, ship.pos.y, SHOCK_GOLD, 90f);
         }
     }
@@ -868,9 +878,11 @@ class GameWorld {
     }
 
     private void collideShipFuel() {
+        float fuelMinDist = FuelPickup.RADIUS + Ship.RADIUS + FuelPickup.CAPTURE_PAD;
+        float fuelMinDist2 = fuelMinDist * fuelMinDist;
         for (int i = fuel.size - 1; i >= 0; i--) {
             FuelPickup f = fuel.get(i);
-            if (f.pos.dst(ship.pos) <= FuelPickup.RADIUS + Ship.RADIUS + FuelPickup.CAPTURE_PAD) {
+            if (f.pos.dst2(ship.pos) <= fuelMinDist2) {
                 ship.refuel(FuelPickup.AMOUNT);
                 fx.burst(f.pos.x, f.pos.y, SPARK_GREEN, 14, 170f, Effects.Category.IMPACT);
                 fx.burst(f.pos.x, f.pos.y, SPARK_WHITE, 6, 110f, Effects.Category.IMPACT);

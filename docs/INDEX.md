@@ -38,7 +38,7 @@ No leas todas las fichas ni todo `MASTER_PLAN.md` para una sola tarea.
 
 | Sistema | Estado | Ficha | Código principal | Documentación | Decisiones | Tareas | Pruebas |
 |---|---|---|---|---|---|---|---|
-| Continuidad y panel | Implementado | [continuity](systems/continuity.md) | `tools/sync-dashboard.py`, `tools/continuity.py`, `tools/continuity_model.py`, `tools/check-docs.py`, `tools/panel_serve.py`, `docs/dashboard/*` | `dashboard/README.md`, `CONCURRENCY.md` | D-013, D-014, D-016, D-017, D-031…D-041 | T-003, T-006, T-007, UPD-001, UPD-002, UPD-005, UPD-006, UPD-008…UPD-014 | `sync-dashboard.py --check`, `check-docs.py`, `continuity_test.py` (31), `dashboard_versions_test.js/.py`, `check_docs_test.py`, `panel_serve_test.py`, `run-tests.sh --tools` |
+| Continuidad y panel | Implementado | [continuity](systems/continuity.md) | `tools/sync-dashboard.py`, `tools/continuity.py`, `tools/continuity_model.py`, `tools/check-docs.py`, `tools/panel_serve.py`, `docs/dashboard/*`, `docs/audits/` | `dashboard/README.md`, `CONCURRENCY.md`, `audits/plantilla.md` | D-013, D-014, D-016, D-017, D-031…D-041 | T-003, T-006, T-007, UPD-001, UPD-002, UPD-005, UPD-006, UPD-008…UPD-018 | `sync-dashboard.py --check`, `check-docs.py`, `continuity_test.py`, `dashboard_versions_test.js/.py`, `run-tests.sh --tools` |
 | Piloto y supervivencia | Implementado | [survival](systems/survival.md) | `Pilot.java`, `LifeSupport.java`, `GameSession.java`, `GameWorld.java` | `MASTER_PLAN.md` §4.1, §4.5, §7, §13.2 | D-001, D-002 | T-102, T-201…T-210 | `01_logic`, `10_survival`, `05_death` |
 | Nave, componentes y carga | Implementado | [ship](systems/ship.md) | `Ship.java`, `ShipLoadout.java`, `ShipModuleDef.java`, `ShipSlotDef.java`, `ShipSpec.java`, `Upgrades.java`, `CargoHold.java` | `MASTER_PLAN.md` §4.2–4.4, §6.4; UPD-006 §9 | D-010, D-025 | T-103, T-301…T-306, T-1101, T-1109, UPD-004, UPD-006 | `01_logic`, `11_cargo`, `23_ship_modules`, `33_equipment` |
 | Movimiento y combustible | Implementado | [flight](systems/flight.md) | `Ship.java`, `MassModel.java`, `FuelPickup.java`, `Controls.java` | `MASTER_PLAN.md` §4.2, §13.1 | — | T-303, T-304, T-404, T-502 | `01_logic`, `02_navigation`, `03_controls` |
@@ -82,7 +82,10 @@ y en el tracker; aquí solo se enlaza el plan de cada actualización.
 | `UPD-012` | 0.13 | Homogeneización del harness y estado operativo único. | [`UPD-012.md`](updates/UPD-012.md) |
 | `UPD-013` | 0.14 | Salud, trazabilidad y acabado del harness. | [`UPD-013.md`](updates/UPD-013.md) |
 | `UPD-014` | 0.15 | Aprobacion final, politicas, contexto, panel y refinamientos. | [`UPD-014.md`](updates/UPD-014.md) |
-| `UPD-015` | 0.16 | **Plan único del port web**: port 1:1, estabilización, lote del usuario, atraque/zoom, pruebas web y dos zooms (consolidados en S-150; los lotes UPD-016…020 se retiraron del tracker en S-151). | [`UPD-015.md`](updates/UPD-015.md) |
+| `UPD-015` | 0.16 | **Plan único del port web**: port 1:1, estabilización, lote del usuario, atraque/zoom, pruebas web y dos zooms (consolidado en S-150). | [`UPD-015.md`](updates/UPD-015.md) |
+| `UPD-016` | 0.22 | Correcciones de calidad post-diagnóstico. | [`UPD-016.md`](updates/UPD-016.md) |
+| `UPD-017` | 0.23 | Limpieza de comentarios T-XXX y dead code. | [`UPD-017.md`](updates/UPD-017.md) |
+| `UPD-018` | 0.24 | Auditorías continuas y cierre asistido. | [`UPD-018.md`](updates/UPD-018.md) |
 
 ## Documentos de referencia
 
@@ -94,6 +97,7 @@ y en el tracker; aquí solo se enlaza el plan de cada actualización.
 | [`DECISIONS.md`](DECISIONS.md) | Contexto y respuesta de cada decisión. |
 | [`IMPLEMENTATION_LOG.md`](IMPLEMENTATION_LOG.md) | Historial narrativo hasta S-092. |
 | [`sessions/`](sessions/) | Sesiones nuevas, una por archivo. |
+| [`audits/plantilla.md`](audits/plantilla.md) | Plantilla de informe detallado para auditorías continuas. |
 | [`updates/README.md`](updates/README.md) | Flujo de actualizaciones `UPD-XXX`. |
 | [`updates/UPD-006.md`](updates/UPD-006.md) | Exploración, navegación, personaje y comienzo de partida (COMPLETADA). |
 | [`updates/UPD-007.md`](updates/UPD-007.md) | Renovación gráfica del mundo (COMPLETADA 2026-11-11, S-119). |
@@ -104,7 +108,10 @@ y en el tracker; aquí solo se enlaza el plan de cada actualización.
 | [`updates/UPD-012.md`](updates/UPD-012.md) | Homogeneización del harness y estado operativo único. |
 | [`updates/UPD-013.md`](updates/UPD-013.md) | Salud, trazabilidad y acabado del harness. |
 | [`updates/UPD-014.md`](updates/UPD-014.md) | Aprobacion final, politicas, contexto, panel y refinamientos. |
-| [`updates/UPD-015.md`](updates/UPD-015.md) | **Plan único del port web**: port 1:1 (COMPLETADA, S-120), estabilización, lote del usuario, atraque/zoom y pruebas web; consolida los retirados UPD-016…020 (S-150, borrados del tracker en S-151). |
+| [`updates/UPD-015.md`](updates/UPD-015.md) | **Plan único del port web**: port 1:1 (COMPLETADA, S-120), estabilización, lote del usuario, atraque/zoom y pruebas web (consolidado en S-150). |
+| [`updates/UPD-016.md`](updates/UPD-016.md) | Correcciones de calidad post-diagnóstico (COMPLETADA). |
+| [`updates/UPD-017.md`](updates/UPD-017.md) | Limpieza de comentarios T-XXX y dead code (COMPLETADA). |
+| [`updates/UPD-018.md`](updates/UPD-018.md) | Auditorías continuas y cierre asistido (EN_PROGRESO). |
 | [`CONCURRENCY.md`](CONCURRENCY.md) | Bloqueos, escrituras atómicas y coordinación. |
 | [`policies/`](policies/) | Reglas permanentes: arranque, continuidad, commits, actualizaciones, refinamiento, documentación, pruebas y juego. |
 | [`start/README.md`](start/README.md) | Recorrido mínimo de 5 minutos. |

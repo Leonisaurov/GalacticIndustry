@@ -25,7 +25,7 @@ import { DockingSystem } from "../core/DockingSystem.js";
 import { RescueService } from "../core/RescueService.js";
 import { Upgrades } from "../core/Upgrades.js";
 import { ShipModuleDef } from "../core/ShipModuleDef.js";
-import { ZOOM_EXTERIOR_MIN, ZOOM_EXTERIOR_MAX } from "../core/ZoomLimits.js";
+import { ZOOM_EXTERIOR_MIN, ZOOM_EXTERIOR_MAX, ZOOM_INTERIOR_MIN, ZOOM_INTERIOR_MAX } from "../core/ZoomLimits.js";
 import { ConstructionService } from "../core/ConstructionService.js";
 import { UiKit } from "../ui/UiKit.js";
 import { PlayHud } from "../ui/PlayHud.js";
@@ -118,10 +118,12 @@ export class GameApp {
    * @param opts.font fuente BitmapFont cargada (lsans-15)
    * @param opts.debug true en el harness de humo: activa telemetría y T/Y
    */
-  constructor({ storage = null, font = null, debug = false } = {}) {
+  constructor({ storage = null, font = null, debug = false, ephemeral = false } = {}) {
     if (!font) {
       throw new Error("GameApp requiere la fuente (lsans-15) cargada");
     }
+    // Modo efímero (debug/jump/richman/shot/smoke): no persiste partidas reales.
+    this.ephemeral = Boolean(ephemeral);
     // --- viewports y cámaras ---
     this.worldCam = new OrthographicCamera();
     this.worldView = new ExtendViewport(MIN_W, MIN_H, this.worldCam);
@@ -227,7 +229,11 @@ export class GameApp {
   /** Depuración: salto directo a una pantalla concreta (ej. ?jump=dealer). */
   debugJump(name) {
     const n = String(name ?? "").trim().toLowerCase();
-    // Arranque fresh cada vez: el harness no toca guardados reales (MemoryStorage).
+    // Salto de depuración: nunca persiste en el slot real del jugador.
+    this.ephemeral = true;
+    if (!(this.saves?.store?.storage instanceof MemoryStorage)) {
+      this.saves = new SaveService(new SaveStore(new MemoryStorage()));
+    }
     this.starterTest = true;
     this.startStarterFlow(true);
 
@@ -445,16 +451,26 @@ export class GameApp {
       // Solo en el camino de éxito; con INVALID/NOT_FOUND manda el valor vivo
       // de la sesión (partida nueva) y no se pisa con el zoom de un load fallido.
       this.userZoom = this.session.zoomExterior;
-    } else if (status === LoadStatus.INVALID) {
+      this.autosaveTimer = 0;
+      return true;
+    }
+    if (status === LoadStatus.INVALID) {
       this.logEvent("{\"event\":\"save_invalid\"}");
     }
     this.autosaveTimer = 0;
+    return false;
   }
 
   /** Guarda la partida en curso (la pausa, la tienda y el cierre la llaman). */
   saveRun() {
+    if (this.ephemeral) return;
     if (this.runActive && !this.world.isOver()) {
       this._syncInteriorState();
+      // Paridad Java MyGame.saveRun: sincronizar zoom antes de persistir.
+      this.session.zoomExterior = MathUtils.clamp(this.userZoom, ZOOM_EXTERIOR_MIN, ZOOM_EXTERIOR_MAX);
+      if (this.interiorScreen != null && typeof this.interiorScreen.userZoom === "number") {
+        this.session.zoomInterior = MathUtils.clamp(this.interiorScreen.userZoom, ZOOM_INTERIOR_MIN, ZOOM_INTERIOR_MAX);
+      }
       this.saves.save(this.session);
     }
   }
@@ -467,11 +483,13 @@ export class GameApp {
   }
 
   /** Autosave periódico en PLAYING (D-059): saveRun() ya filtra
-   *  runActive/partida terminada, así que llamarlo es seguro aquí. */
+   *  runActive/partida terminada, así que llamarlo es seguro aquí.
+   *  Paridad Java MyGame: no autosalvar durante hitStop. */
   _autosave(dt) {
     this.autosaveTimer += dt;
     if (this.autosaveTimer < AUTOSAVE_INTERVAL) return;
     this.autosaveTimer = 0;
+    if (this.world.hitStop > 0) return;
     this.saveRun();
     this.logEvent("{\"event\":\"autosave\"}");
   }
@@ -721,7 +739,7 @@ export class GameApp {
     Visuals.normal(this.batch);
     Visuals.reduceFlash = this.upgrades.reduceFlash();
     this.art.vignette(this.batch, w, h, 0.30);
-    if ((this.state === PLAYING || this.state === PAUSED)
+    if ((this.state === PLAYING || this.state === PAUSED || this.state === CONFIG)
       && this.world.ship.damageFlash > 0 && !Visuals.reduceFlash) {
       const pulse = 0.35 + 0.65 * Math.abs(MathUtils.sin(this.time * 9));
       this.art.vignetteTint(this.batch, w, h, 1, 0.16, 0.22, 0.34 * pulse);
@@ -828,8 +846,13 @@ export class GameApp {
    * D-050: descarga el slot activo como JSON. El puente DOM (Blob + <a>) se
    * inyecta desde main.js como window.__exportSaveText para que GameApp siga
    * siendo puro y testeable en node; sin puente solo registra telemetría.
+   * Paridad Java MyGame: exporta el estado vivo (sincronizado) cuando hay
+   * partida activa, no una copia potencialmente obsoleta del disco.
    */
   exportSave() {
+    if (this.runActive && !this.world.isOver()) {
+      this.saveRun();
+    }
     const raw = this.saveStore.loadRaw(SaveService.DEFAULT_SLOT, validate);
     if (raw.raw == null) {
       this.logEvent("{\"event\":\"save_export\",\"status\":\"NONE\"}");
@@ -867,12 +890,16 @@ export class GameApp {
       this.logEvent("{\"event\":\"save_import\",\"status\":\"" + result.status + "\"}");
       return false;
     }
-    this.loadRun();
+    const loaded = this.loadRun();
     this.resetControls();
-    this.state = PAUSED;
-    this.layout();
-    this.logEvent("{\"event\":\"save_import\",\"status\":\"IMPORTED\"}");
-    return true;
+    if (loaded) {
+      this.state = PAUSED;
+      this.layout();
+      this.logEvent("{\"event\":\"save_import\",\"status\":\"IMPORTED\"}");
+      return true;
+    }
+    this.logEvent("{\"event\":\"save_import\",\"status\":\"LOAD_FAILED\"}");
+    return false;
   }
 
   /** D-050: abre el selector de fichero inyectado por main.js. */
@@ -1823,17 +1850,31 @@ export class GameApp {
   openRadar() { this.radarScreen.enter(); this.state = RADAR; this.layout(); }
   openEquipment() { this.equipmentScreen.enter(); this.state = EQUIPMENT; this.layout(); }
   closeEquipment() {
-    this.state = this.interiorScreen.scene != null ? INTERIOR : DOCKED;
-    if (this.state === DOCKED) this.stationScreen.enter();
+    if (this.world.ship.docked) {
+      this.state = DOCKED;
+      if (this.world.dockedAtPlayer) {
+        this.managementScreen.enter();
+      } else {
+        this.stationScreen.enter();
+      }
+    } else if (this.interiorScreen.scene != null) {
+      this.state = INTERIOR;
+    } else {
+      this.state = PLAYING;
+    }
     this.layout();
   }
   openShipDealer() { this.dealerScreen.enter(); this.state = DEALER; this.layout(); }
   closeShipDealer() {
+    this.logEvent("{\"event\":\"ship_dealer_close\"}");
     if (this.interiorScreen.scene != null) {
+      this.interiorManagement = false;
       this.state = INTERIOR;
-    } else {
+    } else if (this.world.ship.docked) {
       this.state = DOCKED;
       this.stationScreen.enter();
+    } else {
+      this.state = PLAYING;
     }
     this.layout();
   }
