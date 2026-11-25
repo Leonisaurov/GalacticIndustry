@@ -29,13 +29,23 @@ export function installSaveBridges(win, doc) {
     const file = input.files?.[0];
     input.value = "";
     if (!file) return;
+    const cb = win.__importSaveCallback;
+    win.__importSaveCallback = null;
+    if (typeof cb !== "function") return;
+    // Defensa R3E-02: evitar leer archivos enormes en memoria antes del cap.
+    // Si file.size no es numérico (mocks), se delega al cap de GameApp/SaveStore.
+    const MAX_IMPORT_BYTES = 8 * 1024 * 1024;
+    if (typeof file.size === "number" && file.size > MAX_IMPORT_BYTES) {
+      console.warn("importar guardado: archivo demasiado grande", file.size);
+      cb(null);
+      return;
+    }
     try {
       const text = await file.text();
-      const cb = win.__importSaveCallback;
-      win.__importSaveCallback = null;
-      if (typeof cb === "function") cb(text);
+      cb(text);
     } catch (e) {
       console.error("importar guardado falló:", e);
+      cb(null);
     }
   });
   doc.body.appendChild(input);

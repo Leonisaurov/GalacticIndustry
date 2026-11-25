@@ -33,6 +33,7 @@ import { HudView } from "../ui/HudView.js";
 import { GAME_STATE } from "../ui/GameState.js";
 import { Button } from "../ui/Button.js";
 import { OverlayRenderer } from "../render/OverlayRenderer.js";
+import { deathCameraZoom } from "../render/DeathOverlay.js";
 import { IntroSequence } from "../render/IntroSequence.js";
 
 import { InteriorRenderer } from "../render/InteriorRenderer.js";
@@ -878,10 +879,16 @@ export class GameApp {
    * Devuelve true solo si el JSON era un guardado válido y se aplicó.
    */
   importSaveText(text) {
-    // S-167: un JSON arbitrario enorme puede congelar la pestaña en JSON.parse
-    // (los guardados reales rondan cientos de KB); cap generoso y rechazo limpio.
-    if (typeof text !== "string" || text.length > MAX_IMPORT_CHARS
-        || !validate(text)) {
+    // S-167/R3E-02: cap antes de parsear; null indica rechazo temprano por tamaño.
+    if (text == null) {
+      this.logEvent("{\"event\":\"save_import\",\"status\":\"TOO_LARGE\"}");
+      return false;
+    }
+    if (typeof text !== "string" || text.length > MAX_IMPORT_CHARS) {
+      this.logEvent("{\"event\":\"save_import\",\"status\":\"TOO_LARGE\"}");
+      return false;
+    }
+    if (!validate(text)) {
       this.logEvent("{\"event\":\"save_import\",\"status\":\"INVALID\"}");
       return false;
     }
@@ -1831,6 +1838,8 @@ export class GameApp {
   }
 
   logTrade(trade) {
+    if (!trade) return;
+    this.playSfx("TRADE");
     const side = trade.bought ? "buy" : "sell";
     const commodity = trade.commodity?.name ?? "?";
     const amount = trade.amount ?? trade.quantity ?? 0;
@@ -1840,6 +1849,36 @@ export class GameApp {
       + ",\"unitPrice\":" + Number(trade.unitPrice ?? 0).toFixed(2)
       + ",\"total\":" + Number(trade.total ?? 0).toFixed(2)
       + ",\"credits\":" + this.upgrades.coins() + "}");
+  }
+
+  /** Aceptar un contrato de la estación acoplada (paridad Java MyGame.acceptMission). */
+  acceptMission(missionId) {
+    if (this.state !== DOCKED || this.world.dockedAtPlayer || this.world.station == null) {
+      return false;
+    }
+    if (!this.world.station.missions.accept(missionId)) {
+      return false;
+    }
+    this.playSfx("MODULE");
+    this.saveRun();
+    this.logEvent("{\"event\":\"mission_accept\",\"id\":\"" + missionId + "\"}");
+    return true;
+  }
+
+  /** Entregar un contrato activo; devuelve la recompensa o 0 (paridad Java). */
+  completeMission(missionId) {
+    if (this.state !== DOCKED || this.world.dockedAtPlayer || this.world.station == null) {
+      return 0;
+    }
+    const paid = this.world.station.missions.complete(missionId,
+      this.world.ship.cargo, this.upgrades);
+    if (paid > 0) {
+      this.playSfx("TRADE");
+      this.saveRun();
+      this.logEvent("{\"event\":\"mission_complete\",\"id\":\"" + missionId
+        + "\",\"reward\":" + paid + "}");
+    }
+    return paid;
   }
 
   openMap() { this.mapScreen.enter(); this.state = MAP; this.layout(); }
@@ -1936,10 +1975,10 @@ export class GameApp {
     const sy = shake > 0.01 ? MathUtils.cos(time * 91) * shake * 0.7 : 0;
     const camX = world.ship.pos.x + sx;
     const camY = world.ship.pos.y + sy;
-    this.worldCam.zoom = ((this.state === DYING || this.state === OVER)
-      && !this.upgrades.reduceMotion()
-      ? 1 + 0.16 * MathUtils.clamp(this.deathTimer / 1.5, 0, 1)
-      : 1) * this.userZoom;
+    const dying = this.state === DYING || this.state === OVER;
+    this.worldCam.zoom = dying
+      ? deathCameraZoom(this.deathTimer, this.upgrades.reduceMotion())
+      : MathUtils.clamp(this.userZoom, ZOOM_EXTERIOR_MIN, ZOOM_EXTERIOR_MAX);
     this.worldCam.position.set(camX, camY);
     this.worldCam.update();
     const combined = this.worldCam.combined;
@@ -1985,18 +2024,6 @@ export class GameApp {
     this.batch.end();
     Visuals.normal(this.batch);
 
-    // Textos de etiquetas del mundo (nombre de estación, biomas…)
-    this.batch.begin();
-    this.batch.setProjectionMatrix(combined);
-    if (world.station != null) {
-      this.font.setColor(1, 1, 1, 1);
-      this.font.data.setScale(0.8);
-      this.font.draw(this.batch, world.station.def.name,
-        world.station.pos.x - world.station.def.radius * 0.5,
-        world.station.pos.y - world.station.def.radius - 40);
-      this.font.data.setScale(1);
-    }
-    this.batch.end();
   }
 
   _hudCameraCombined(h) {

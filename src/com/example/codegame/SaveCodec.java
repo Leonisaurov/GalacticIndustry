@@ -662,6 +662,15 @@ final class SaveCodec {
                     }
                 }
                 JsonValue agents = sector.get("agents");
+                if (agents == null || !agents.isArray()) {
+                    JsonValue stationObj = sector.get("station");
+                    if (stationObj != null && stationObj.isObject()) {
+                        JsonValue legacyAgents = stationObj.get("agents");
+                        if (legacyAgents != null && legacyAgents.isArray()) {
+                            agents = legacyAgents; // R3B-10: fallback legado web
+                        }
+                    }
+                }
                 if (agents != null && agents.isArray()) {
                     d.hasAgents = true;
                     for (int i = 0; i < agents.size; i++) {

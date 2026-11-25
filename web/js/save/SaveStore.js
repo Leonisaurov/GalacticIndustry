@@ -115,6 +115,9 @@ export class SaveStore {
    * conserva como .bak solo si es válido. Devuelve { ok, status }.
    */
   importSlot(text, slot = DEFAULT_SLOT) {
+    if (typeof text !== "string" || text.length > 8 * 1024 * 1024) {
+      return { ok: false, status: "TOO_LARGE" };
+    }
     let parsed = null;
     try {
       parsed = JSON.parse(text);

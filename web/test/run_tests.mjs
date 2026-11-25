@@ -42,6 +42,7 @@ const SUITES = [
   "autopilot_test.js",
   "pick_mine_test.js",
   "contracts_ui_test.js",
+  "contracts_app_test.js",
   "death_overlay_test.js",
 ];
 
