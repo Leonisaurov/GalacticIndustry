@@ -875,6 +875,7 @@ final class SaveCodec {
             }
             return d;
         } catch (RuntimeException e) {
+            System.err.println("SaveCodec.parse: save rechazado: " + e);
             return null;
         }
     }

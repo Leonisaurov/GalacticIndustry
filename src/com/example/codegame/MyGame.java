@@ -3220,8 +3220,8 @@ public class MyGame implements ApplicationListener {
         if (!upgrades.hasShipModule(ShipModuleDef.DOCKING_AUTOPILOT)) {
             int slot = upgrades.loadout().freeCompatibleSlot(
                     ShipModuleDef.DOCKING_AUTOPILOT, upgrades.shipClass());
-            if (slot >= 0) {
-                upgrades.installShipModule(slot, ShipModuleDef.DOCKING_AUTOPILOT);
+            if (slot >= 0 && upgrades.loadout().module(slot) == null) {
+                upgrades.loadout().installModule(slot, ShipModuleDef.DOCKING_AUTOPILOT.id);
             }
         }
         if (starterTest && interiorAvatar != null) {

@@ -257,7 +257,7 @@ export class Ship {
   }
 
   canFire() {
-    return this.cooldown <= 0 && this.fuel >= FUEL_PER_SHOT * 0.6 && this.part[PART.CANNON] > 0;
+    return !this.docked && this.cooldown <= 0 && this.fuel >= FUEL_PER_SHOT * 0.6 && this.part[PART.CANNON] > 0;
   }
 
   fire(up) {

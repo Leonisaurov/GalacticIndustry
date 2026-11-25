@@ -7,6 +7,9 @@ import { validate as validateSave } from "./SaveCodec.js";
 export const DEFAULT_SLOT = "slot1";
 export const LEGACY_SLOT = "legacy";
 export const RECOVERY_SLOT = "recovery";
+// R4E-01: cap único (misma magnitud; unidades distintas por capa).
+export const MAX_IMPORT_CHARS = 8 * 1024 * 1024;
+export const MAX_IMPORT_BYTES = 8 * 1024 * 1024;
 
 export class SaveStore {
   constructor(storage = new BrowserStorage()) {
@@ -90,6 +93,7 @@ export class SaveStore {
       this.storage.delete(this.backupName(slot));
       return true;
     } catch (e) {
+      console.warn("SaveStore.clear: fallo al borrar", e?.name ?? e);
       return false;
     }
   }
@@ -115,7 +119,7 @@ export class SaveStore {
    * conserva como .bak solo si es válido. Devuelve { ok, status }.
    */
   importSlot(text, slot = DEFAULT_SLOT) {
-    if (typeof text !== "string" || text.length > 8 * 1024 * 1024) {
+    if (typeof text !== "string" || text.length > MAX_IMPORT_CHARS) {
       return { ok: false, status: "TOO_LARGE" };
     }
     let parsed = null;

@@ -49,7 +49,7 @@ import { StationManagementScreen } from "../screens/StationManagementScreen.js";
 import { GameInput } from "../input/GameInput.js";
 import { AudioService, Sfx } from "../audio/AudioService.js";
 import { SaveService, LoadStatus } from "../save/SaveService.js";
-import { SaveStore } from "../save/SaveStore.js";
+import { SaveStore, MAX_IMPORT_CHARS } from "../save/SaveStore.js";
 import { validate } from "../save/SaveCodec.js";
 import { BrowserStorage, MemoryStorage } from "../save/Storage.js";
 import { GlyphLayout } from "../gdx/GlyphLayout.js";
@@ -98,9 +98,8 @@ const MIN_H = 800;
  *  APK solo guarda en transiciones, pero el navegador/WebView puede morir
  *  sin evento. saveRun() medido en ~1.2 ms: imperceptible. */
 const AUTOSAVE_INTERVAL = 45;
-// S-167: cap de la importación D-050 (un JSON de cientos de MB puede congelar
-// la pestaña en JSON.parse). Los guardados reales rondan cientos de KB.
-const MAX_IMPORT_CHARS = 8 * 1024 * 1024;
+// S-167/R4E-01: cap de la importación D-050. Unidad: chars en texto;
+// DomSaveBridge/SaveStore aplican el mismo límite en sus capas.
 
 const smoothstep = (t) => t * t * (3 - 2 * t);
 const lerpAngle = (from, to, alpha) => {
@@ -660,8 +659,17 @@ export class GameApp {
       this.world.fx.flash(0, -220, WHITE_COLOR, 30, 0.30);
       this.world.fx.flash(0, -220, Visuals.INFO, 20, 0.38);
     }
+    this.world.fx.shock(0, -220, Visuals.INFO, 80);
     this.playSfx("WARP");
-    this.logEvent("{\"event\":\"warp_arrived\",\"sector\":\"" + id + "\"}");
+    this.resetControls();
+    this.saveRun();
+    const q = result.quote ?? {};
+    this.logEvent("{\"event\":\"warp\",\"to\":\"" + String(q.toSectorId ?? id)
+      + "\",\"distance\":" + Number(q.distance ?? 0).toFixed(1)
+      + ",\"fuelCost\":" + Math.trunc(Number(q.fuelCost ?? 0))
+      + ",\"energyCost\":" + Math.trunc(Number(q.energyCost ?? 0))
+      + ",\"gate\":" + (q.gateUsed === true ? "true" : "false")
+      + ",\"fuel\":" + Number(this.world.ship.fuel ?? 0).toFixed(1) + "}");
     return true;
   }
 
@@ -2198,8 +2206,9 @@ export class GameApp {
       if (m != null && String(m).toLowerCase() === def.id.toLowerCase()) return;
     }
     const slot = loadout.freeCompatibleSlot(def, cls);
-    if (slot >= 0) {
-      this.upgrades.installShipModule(slot, def);
+    if (slot >= 0 && loadout.module(slot) == null) {
+      // D-056: gratis, sin cobrar creditCost.
+      loadout.installModule(slot, def.id);
     }
   }
 

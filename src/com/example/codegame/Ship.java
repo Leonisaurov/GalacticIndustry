@@ -314,7 +314,7 @@ class Ship {
     }
 
     boolean canFire() {
-        return cooldown <= 0f && fuel >= FUEL_PER_SHOT * 0.6f && part[CANNON] > 0f;
+        return !docked && cooldown <= 0f && fuel >= FUEL_PER_SHOT * 0.6f && part[CANNON] > 0f;
     }
 
     Missile fire(Upgrades up) {

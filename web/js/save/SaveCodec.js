@@ -310,6 +310,7 @@ function parse(text) {
   } catch (e) {
     // Paridad con Java (SaveCodec.catch RuntimeException → INVALID): un JSON
     // sintácticamente válido pero numéricamente hostil se rechaza, no lanza (S-167).
+    console.warn("SaveCodec.parse: save rechazado", e?.name ?? e);
     return null;
   }
 }

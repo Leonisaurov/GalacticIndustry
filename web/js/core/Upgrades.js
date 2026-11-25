@@ -146,6 +146,7 @@ export class Upgrades {
 
   /** Precio actual de la recarga: 1 crédito/unidad, mínimo 5. */
   refillCost(missingFuel) {
+    if (missingFuel === undefined) return this.refillCost(this.maxFuel());
     if (missingFuel < 0.5) return 0;
     return Math.max(Upgrades.FUEL_REFILL_MIN, Math.ceil(missingFuel * Upgrades.FUEL_PRICE_PER_UNIT));
   }

@@ -5,6 +5,12 @@ import { SHIP_MODULE } from "./ShipModuleDef.js";
 import { ShipSpec, SHIP_CATEGORY } from "./ShipSpec.js";
 import { ShipOffer } from "./ShipOffer.js";
 
+const wrap64 = (x) => {
+  let h = x & 0xffffffffffffffffn;
+  if (h >= 1n << 63n) h -= 1n << 64n;
+  return h;
+};
+
 export class ShipMarket {
   static SCRAP_COUNT = 2;
   static USED_COUNT = 2;
@@ -40,7 +46,7 @@ export class ShipMarket {
 
   _generate() {
     this.offers = [];
-    const rnd = new Random(this.seed + BigInt(this.refresh * 7919));
+    const rnd = new Random(wrap64(this.seed + BigInt(this.refresh) * 7919n));
     this._addScrap(rnd, 0);
     this._addScrap(rnd, 1);
     this._addUsed(rnd, 0);

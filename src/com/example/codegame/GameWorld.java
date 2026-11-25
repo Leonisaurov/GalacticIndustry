@@ -490,6 +490,7 @@ class GameWorld {
             shake = 0f;
             return true;
         } catch (RuntimeException e) {
+            System.err.println("GameWorld.restoreSnapshot: " + e);
             return false;
         }
     }

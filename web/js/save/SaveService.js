@@ -66,6 +66,7 @@ export class SaveService {
       this.storage.write(this.saveName(), text);
       return true;
     } catch (e) {
+      console.warn("SaveService.save: fallo al guardar", e?.name ?? e);
       return false;
     }
   }
@@ -75,6 +76,7 @@ export class SaveService {
       this.storage.delete(this.saveName());
       this.storage.delete(this.backupName());
     } catch (e) {
+      console.warn("SaveService.clear: fallo al borrar", e?.name ?? e);
       // Si no se puede borrar, el siguiente guardado lo reemplazará.
     }
     if (this.legacy != null) {

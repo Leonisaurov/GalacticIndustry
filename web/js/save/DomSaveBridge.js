@@ -2,6 +2,8 @@
 // descarga del slot y el selector de fichero JSON. GameApp solo conoce los
 // nombres window.__exportSaveText y window.__importSavePick; todo se inyecta
 // aquí para que el orquestador siga siendo puro y testeable en node.
+import { MAX_IMPORT_BYTES } from "./SaveStore.js";
+
 export function installSaveBridges(win, doc) {
   win.__exportSaveText = (text, filename) => {
     try {
@@ -32,9 +34,8 @@ export function installSaveBridges(win, doc) {
     const cb = win.__importSaveCallback;
     win.__importSaveCallback = null;
     if (typeof cb !== "function") return;
-    // Defensa R3E-02: evitar leer archivos enormes en memoria antes del cap.
-    // Si file.size no es numérico (mocks), se delega al cap de GameApp/SaveStore.
-    const MAX_IMPORT_BYTES = 8 * 1024 * 1024;
+    // Defensa R3E-02/R4E-01: cap compartido (bytes); si file.size no es
+    // numérico (mocks), se delega al cap de GameApp/SaveStore.
     if (typeof file.size === "number" && file.size > MAX_IMPORT_BYTES) {
       console.warn("importar guardado: archivo demasiado grande", file.size);
       cb(null);
