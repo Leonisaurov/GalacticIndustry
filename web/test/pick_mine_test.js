@@ -106,10 +106,18 @@ firePointer("pointerup", { id: 5, x: 0, y: 0 });
 for (let i = 0; i < 200 && app.state !== PLAYING; i++) app.renderFrame(1 / 60);
 ok("la partida llega a PLAYING", app.state === PLAYING);
 
-// Instalar AUTOPILOTO en una ranura libre (la nave de serie trae ATRAQUE AUTO
-// y HERRAMIENTAS ya puestas; suben el saldo para que quepa el coste 150).
+// Instalar AUTOPILOTO en una ranura compatible (la nave de serie trae
+// ATRAQUE AUTO y HERRAMIENTAS; con canInstall puede no haber slot libre
+// compatible, así que se libera uno compatible si hace falta).
 app.upgrades.addCoins(500);
-const freeSlot = [0, 1, 2, 3].find((s) => app.upgrades.loadout.module(s) == null);
+let freeSlot = [0, 1, 2, 3].find((s) =>
+  app.upgrades.loadout.module(s) == null
+  && app.upgrades.loadout.canInstall(s, ShipModuleDef.AUTOPILOT, app.upgrades.shipClass()));
+if (freeSlot == null) {
+  freeSlot = [0, 1, 2, 3].find((s) =>
+    app.upgrades.loadout.canInstall(s, ShipModuleDef.AUTOPILOT, app.upgrades.shipClass()));
+  if (freeSlot != null) app.upgrades.removeShipModule(freeSlot);
+}
 ok("hay ranura libre y AUTOPILOTO instalado",
   freeSlot != null
   && app.upgrades.installShipModule(freeSlot, ShipModuleDef.AUTOPILOT)

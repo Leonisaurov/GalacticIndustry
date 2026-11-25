@@ -366,7 +366,7 @@ class Upgrades {
                 || !spendCoins(module.creditCost)) {
             return false;
         }
-        if (!loadout.installModule(slot, module.id)) {
+        if (!loadout.installModuleChecked(slot, module, shipClass())) {
             putInt("coins", coins() + module.creditCost);
             return false;
         }

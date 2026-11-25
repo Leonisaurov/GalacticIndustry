@@ -244,6 +244,11 @@ final class PlayerStation {
         return tradeMarket;
     }
 
+    /** Mercado existente sin crear uno nuevo (para simulación/persistencia). */
+    Market tradeMarketIfPresent() {
+        return market() ? tradeMarket : null;
+    }
+
     TradeService.Result buy(Upgrades upgrades, CargoHold cargo,
                             Commodity commodity, int amount,
                             TradeService.Listener listener) {

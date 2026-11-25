@@ -4154,11 +4154,11 @@ public class SelfTest {
                         && modUp.coins() == 2000 - ShipModuleDef.AUTOPILOT.creditCost
                         && !modUp.installShipModule(1, ShipModuleDef.AUTOPILOT));
         check("PROPULSION mejora empuje y velocidad",
-                modUp.installShipModule(1, ShipModuleDef.PROPULSION)
+                modUp.installShipModule(2, ShipModuleDef.PROPULSION)
                         && modUp.thrust() > baseThrust
                         && modUp.maxSpeed() > baseSpeed);
         check("MINERIA y HERRAMIENTAS tienen efecto real",
-                modUp.installShipModule(2, ShipModuleDef.MINING)
+                modUp.installShipModule(1, ShipModuleDef.MINING)
                         && modUp.laserLevel() == baseLaser + 1
                         && modUp.installShipModule(3, ShipModuleDef.TOOLS)
                         && modUp.tractorRange() > baseTractor
@@ -4174,7 +4174,7 @@ public class SelfTest {
         Upgrades configUp = new Upgrades(true);
         configUp.setCoins(2000);
         configUp.installShipModule(0, ShipModuleDef.RADAR);
-        configUp.installShipModule(1, ShipModuleDef.PROPULSION);
+        configUp.installShipModule(2, ShipModuleDef.PROPULSION);
         GameSession configSession = new GameSession(
                 new PlayerProfile(configUp));
         configSession.startRun();

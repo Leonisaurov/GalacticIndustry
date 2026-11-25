@@ -125,11 +125,8 @@ export class Autopilot {
       stop = this.kind === MINE
         ? MINE_DIST
         : Math.max(FIRE_DIST, this.rock.radius + SHIP_RADIUS + SAFE_CLEARANCE);
-    } else if (this.kind === STATION) {
-      goal = this.station.pos;
-      this._targetVel.set(0, 0);
-      stop = Math.max(this.station.def.radius + 40, this.station.def.dockRadius - 20);
     } else {
+      // FUEL (STATION retorna antes en steer()).
       goal = this.cell.pos;
       this._targetVel.set(0, 0);
       stop = 0;
@@ -137,24 +134,18 @@ export class Autopilot {
     this._toTarget.set(goal).sub(ship.pos);
     const dist = this._toTarget.len();
     const d = dist > 1e-3 ? this._toTarget.scl(1 / dist) : this._toTarget.set(MathUtils.cosDeg(ship.heading), MathUtils.sinDeg(ship.heading));
-    if (this.kind === STATION && dist <= stop + 30) {
-      this._beginStop();
-      this._steerStop(c, w, dt);
-      return;
-    }
 
-    const brake = (this.kind === ASTEROID || this.kind === MINE || this.kind === STATION) ? accel * BRAKE_MARGIN : accel;
+    const brake = (this.kind === ASTEROID || this.kind === MINE) ? accel * BRAKE_MARGIN : accel;
     const slow = dist - stop;
     let approach = slow > 0
       ? Math.min(vmax, Math.sqrt(2 * brake * slow))
       : -Math.min(vmax * 0.3, Math.sqrt(2 * brake * -slow) * 0.5);
-    if (this.kind === STATION && dist < 700) approach = Math.min(approach, 90);
     if (this.kind === FUEL && dist < FuelPickup.RADIUS + SHIP_RADIUS + FUEL_ARRIVAL_BAND) {
       approach = Math.max(approach, FUEL_MIN_APPROACH);
     }
     this._desired.set(d).scl(approach).add(this._targetVel);
 
-    if (this.kind === ASTEROID || this.kind === MINE || this.kind === STATION) {
+    if (this.kind === ASTEROID || this.kind === MINE) {
       for (let i = 0; i < w.asteroids.size; i++) {
         const a = w.asteroids.get(i);
         if (a !== this.rock) this._avoid(a, ship, vmax);
@@ -165,7 +156,7 @@ export class Autopilot {
     this._relVel.set(ship.vel).sub(this._targetVel);
     this._need.set(this._desired).sub(this._relVel);
     const needLen = this._need.len();
-    const band = this.kind === STATION ? 25 : COAST_BAND;
+    const band = COAST_BAND;
 
     if (needLen > band) {
       const aimDeg = MathUtils.atan2(this._need.y, this._need.x) * MathUtils.radiansToDegrees;

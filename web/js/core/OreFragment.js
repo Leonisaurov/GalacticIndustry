@@ -34,6 +34,8 @@ export class OreFragment {
   }
 
   lifeRemaining() { return this.life; }
+  /** Alias paridad Java OreFragment.life(). */
+  life() { return this.life; }
 
   update(dt) {
     this.pos.mulAdd(this.vel, dt);

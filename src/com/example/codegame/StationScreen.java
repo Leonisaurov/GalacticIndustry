@@ -277,8 +277,11 @@ final class StationScreen {
         }
         if (m.status == Mission.Status.ACTIVE) {
             int paid = game.completeMission(m.id);
-            message = paid > 0 ? "CONTRATO ENTREGADO: +" + paid + " CR"
-                    : "CARGA INSUFICIENTE";
+            if (paid > 0) {
+                message = "CONTRATO ENTREGADO: +" + paid + " CR";
+            } else {
+                message = m.remaining <= 0 ? "PLAZO VENCIDO" : "CARGA INSUFICIENTE";
+            }
         }
     }
 

@@ -153,8 +153,8 @@ export class OverlayRenderer {
     this.ui.textCentered("TOCA EL VACIO PARA DISPARAR  -  TOCA UNA ROCA PARA EL PILOTO",
       w * 0.5, 34 * u, 0.58 * u, HINT_TEXT);
     if (game.exitArmed) {
-      this.ui.textCentered("PULSA ATRAS DE NUEVO PARA SALIR", w * 0.5, 14 * u,
-        0.60 * u, WARN);
+      this.ui.textCentered("PULSA ATRAS DE NUEVO PARA SALIR", w * 0.5, h * 0.83,
+        0.78 * u, WARN);
     }
     this.batch.end();
   }
@@ -202,8 +202,8 @@ export class OverlayRenderer {
     this.shapes.rect(0, 0, w, h);
     this.ui.frame(px, py, pw, ph, 18 * u, PANEL, PANEL_EDGE, ACCENT);
     this.ui.drawButton(game.btnResume, BTN_PRIMARY, true);
-    this.ui.drawButton(game.btnMenu, BTN_SECONDARY, true);
     this.ui.drawButton(game.btnConfig, BTN_SECONDARY, true);
+    this.ui.drawButton(game.btnMenu, BTN_SECONDARY, true);
     this.ui.led(px + 34 * u, py + ph - 34 * u, 3 * u, WARN);
     const iconX = game.btnResume.bounds.x + 24 * u;
     this.ui.drawWarpIcon(iconX, game.btnResume.bounds.y + 28 * u, 8 * u, ACCENT);
@@ -218,8 +218,8 @@ export class OverlayRenderer {
     this.ui.textCenteredMiddle("OLEADA " + game.world.wave + "   -   PUNTOS " + game.world.score,
       w * 0.5, py + ph - 98 * u, 0.82 * u, ACCENT);
     this.ui.drawButtonText(game.btnResume, true);
-    this.ui.drawButtonText(game.btnMenu, true);
     this.ui.drawButtonText(game.btnConfig, true);
+    this.ui.drawButtonText(game.btnMenu, true);
     this.ui.textCenteredMiddle("PARTIDA GUARDADA",
       w * 0.5, py + 18 * u, 0.54 * u, GOLD);
     this.batch.end();

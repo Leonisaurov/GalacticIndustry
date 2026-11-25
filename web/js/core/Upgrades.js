@@ -248,7 +248,7 @@ export class Upgrades {
         || !this.spendCoins(module.creditCost)) {
       return false;
     }
-    if (!this.loadout.installModule(slot, module.id)) {
+    if (!this.loadout.installModuleChecked(slot, module, this.shipClass())) {
       this._putInt("coins", this.coins() + module.creditCost);
       return false;
     }

@@ -40,8 +40,13 @@ final class EconomySim {
         marketTicks = Math.min(marketTicks, 20000);
         if (marketTicks > 0) {
             marketAccumulator -= marketTicks * MARKET_TICK_SECONDS;
+            Market playerMarket = world.playerStation == null
+                    ? null : world.playerStation.tradeMarketIfPresent();
             for (int i = 0; i < marketTicks; i++) {
                 tick(world.station.market);
+                if (playerMarket != null) {
+                    tick(playerMarket);
+                }
             }
         }
     }
@@ -55,9 +60,14 @@ final class EconomySim {
             return;
         }
         int ticks = clock.advanceOffline(Math.min(seconds, MAX_OFFLINE_SECONDS));
+        Market playerMarket = world.playerStation == null
+                ? null : world.playerStation.tradeMarketIfPresent();
         for (int i = 0; i < ticks; i++) {
             tickAgents(world, SimClock.OFFLINE_SECONDS);
             tick(world.station.market);
+            if (playerMarket != null) {
+                tick(playerMarket);
+            }
         }
     }
 

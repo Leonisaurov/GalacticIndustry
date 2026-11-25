@@ -39,8 +39,10 @@ export class EconomySim {
     let marketTicks = Math.min(Math.floor(this.marketAccumulator / MARKET_TICK_SECONDS), 20000);
     if (marketTicks > 0) {
       this.marketAccumulator -= marketTicks * MARKET_TICK_SECONDS;
+      const playerMarket = world.playerStation?.tradeMarketIfPresent?.() ?? null;
       for (let i = 0; i < marketTicks; i++) {
         EconomySim.tick(world.station.market);
+        if (playerMarket) EconomySim.tick(playerMarket);
       }
     }
   }
@@ -49,9 +51,11 @@ export class EconomySim {
   updateOffline(seconds, world) {
     if (!world || seconds <= 0) return;
     const ticks = this.clock.advanceOffline(Math.min(seconds, MAX_OFFLINE_SECONDS));
+    const playerMarket = world.playerStation?.tradeMarketIfPresent?.() ?? null;
     for (let i = 0; i < ticks; i++) {
       EconomySim.tickAgents(world, SimClock.OFFLINE_SECONDS);
       EconomySim.tick(world.station.market);
+      if (playerMarket) EconomySim.tick(playerMarket);
     }
   }
 

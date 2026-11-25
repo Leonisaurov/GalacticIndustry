@@ -229,7 +229,7 @@ final class OverlayRenderer {
         float u = game.u;
         float pad = 16f * u;
         float pw = Math.min(w - 4f * pad, 520f * u);
-        float ph = 620f * u;
+        float ph = 680f * u;
         float px = (w - pw) * 0.5f;
         float py = (h - ph) * 0.5f;
         boolean soundOn = !game.audioMuted();
@@ -250,6 +250,8 @@ final class OverlayRenderer {
         if (game.btnExportSave != null) ui.drawButton(game.btnExportSave, Visuals.BTN_SECONDARY, true);
         if (game.btnImportSave != null) ui.drawButton(game.btnImportSave, Visuals.BTN_SECONDARY, true);
         if (game.btnFullscreen != null) ui.drawButton(game.btnFullscreen, Visuals.BTN_SECONDARY, true);
+        if (game.btnZoomOutInterior != null) ui.drawButton(game.btnZoomOutInterior, Visuals.BTN_SECONDARY, true);
+        if (game.btnZoomInInterior != null) ui.drawButton(game.btnZoomInInterior, Visuals.BTN_SECONDARY, true);
         if (game.btnZoomOut != null) ui.drawButton(game.btnZoomOut, Visuals.BTN_SECONDARY, true);
         if (game.btnZoomIn != null) ui.drawButton(game.btnZoomIn, Visuals.BTN_SECONDARY, true);
         ui.drawButton(game.btnConfigBack, Visuals.BTN_SECONDARY, true);
@@ -262,9 +264,9 @@ final class OverlayRenderer {
         shapes.end();
 
         batch.begin();
-        ui.textLeft("SISTEMA / CONFIGURACION", px + 54f * u, py + ph - 22f * u,
+        ui.textLeft("SISTEMA / CONFIGURACIONES", px + 54f * u, py + ph - 22f * u,
                 0.74f * u, Visuals.TEXT_DIM);
-        ui.textCenteredMiddle("CONFIGURACION", w * 0.5f, py + ph - 58f * u,
+        ui.textCenteredMiddle("CONFIGURACIONES", w * 0.5f, py + ph - 58f * u,
                 1.40f * u, Color.WHITE);
         ui.drawButtonText(game.btnMute, true);
         ui.drawButtonText(game.btnMusic, true);
@@ -273,9 +275,13 @@ final class OverlayRenderer {
         if (game.btnExportSave != null) ui.drawButtonText(game.btnExportSave, true);
         if (game.btnImportSave != null) ui.drawButtonText(game.btnImportSave, true);
         if (game.btnFullscreen != null) ui.drawButtonText(game.btnFullscreen, true);
+        if (game.btnZoomOutInterior != null) ui.drawButtonText(game.btnZoomOutInterior, true);
+        if (game.btnZoomInInterior != null) ui.drawButtonText(game.btnZoomInInterior, true);
         if (game.btnZoomOut != null) ui.drawButtonText(game.btnZoomOut, true);
         if (game.btnZoomIn != null) ui.drawButtonText(game.btnZoomIn, true);
         ui.drawButtonText(game.btnConfigBack, true);
+        ui.textCenteredMiddle("GUARDADO LOCAL · SLOT1.JSON",
+                w * 0.5f, py + 18f * u, 0.54f * u, Visuals.GOLD);
         batch.end();
     }
 

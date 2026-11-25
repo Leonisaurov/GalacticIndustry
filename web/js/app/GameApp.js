@@ -447,10 +447,13 @@ export class GameApp {
         this.logEvent("{\"event\":\"save_recovered\",\"source\":\""
           + String(status).toLowerCase() + "\"}");
       }
-      // Zoom exterior persistido (UPD-015-T42): el guardado manda al cargar.
+      // Zoom exterior/interior persistidos (UPD-015-T42): el guardado manda al cargar.
       // Solo en el camino de éxito; con INVALID/NOT_FOUND manda el valor vivo
       // de la sesión (partida nueva) y no se pisa con el zoom de un load fallido.
       this.userZoom = this.session.zoomExterior;
+      if (this.interiorScreen != null) {
+        this.interiorScreen.userZoom = this.session.zoomInterior;
+      }
       this.autosaveTimer = 0;
       return true;
     }
@@ -1112,10 +1115,8 @@ export class GameApp {
       this.resetControls();
       if (this.world.dockedAtPlayer) {
         this.openManagement();
-      } else if (this.world.station && this.world.station.def && this.world.station.def.isMothership()) {
-        this.enterMothershipInterior();
       } else {
-        this.openStation();
+        this.enterMothershipInterior();
       }
       this.saveRun();
     }
@@ -1188,6 +1189,15 @@ export class GameApp {
       this.saveRun();
       this.logEvent("{\"event\":\"dock\",\"auto\":true}");
       return;
+    }
+    // Paridad Java (MyGame.updatePlaying): acercarse a la boca inicia pull-in.
+    if (!this.world.ship.docked && this.world.station != null && !this.rescue.active()) {
+      const dx = this.world.station.dockPoint.x - this.world.ship.pos.x;
+      const dy = this.world.station.dockPoint.y - this.world.ship.pos.y;
+      if (dx * dx + dy * dy < 130 * 130) {
+        this.startPullIn();
+        return;
+      }
     }
     // Botones contextuales (ACOPLAR / RESCATE / RECUPERAR / BASE) y pausa.
     // Van ANTES del avance del mundo, como updatePlaying() en el APK:
@@ -1293,9 +1303,12 @@ export class GameApp {
     if (this._canDock() && this.tapped(this.btnDock)) {
       if (DockingSystem.canDockPlayer(this.world)) {
         if (DockingSystem.dock(this.world)) {
-          this.state = DOCKED;
           this.resetControls();
+          this.bankCoins();
+          this.state = DOCKED;
           this.openManagement();
+          this.layout();
+          this.playSfx("DOCK");
           this.saveRun();
           this.logEvent("{\"event\":\"dock\",\"manual\":true,\"player\":true}");
         }
@@ -1672,6 +1685,20 @@ export class GameApp {
     this.managementScreen.enter(true);
     this.layout();
     this.logEvent("{\"event\":\"interior_management_open\"}");
+  }
+
+  /** Abre la gestión de estación personal (dockedAtPlayer). */
+  openManagement() {
+    this.state = DOCKED;
+    this.managementScreen.enter();
+    this.layout();
+  }
+
+  /** Abre la pantalla de estación nodriza. */
+  openStation() {
+    this.state = DOCKED;
+    this.stationScreen.enter();
+    this.layout();
   }
 
   openMothershipService(action) {

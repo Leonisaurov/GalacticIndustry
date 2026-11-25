@@ -150,6 +150,11 @@ export class PlayerStation {
     return this._tradeMarket;
   }
 
+  /** Mercado existente sin crear uno nuevo (para simulación/persistencia). */
+  tradeMarketIfPresent() {
+    return this.market() ? this._tradeMarket : null;
+  }
+
   restoreMarket(market) {
     this._tradeMarket = market ?? this._tradeMarket;
   }

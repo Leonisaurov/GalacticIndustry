@@ -129,6 +129,7 @@ class SaveService {
             storage.write(saveName(), text);
             return true;
         } catch (IOException | RuntimeException e) {
+            System.err.println("SaveService.save: " + e);
             return false;
         }
     }
@@ -137,7 +138,8 @@ class SaveService {
         try {
             storage.delete(saveName());
             storage.delete(backupName());
-        } catch (IOException ignored) {
+        } catch (IOException e) {
+            System.err.println("SaveService.clear: " + e);
             // Si no se puede borrar, el siguiente guardado lo reemplazara.
         }
         if (legacy != null) {
@@ -145,9 +147,11 @@ class SaveService {
         }
     }
 
+    private static final int MAX_IMPORT_CHARS = 8 * 1024 * 1024;
+
     /** Importa un guardado validado y lo escribe como slot principal. */
     boolean importText(String text) {
-        if (text == null || !SaveCodec.validate(text)) {
+        if (text == null || text.length() > MAX_IMPORT_CHARS || !SaveCodec.validate(text)) {
             return false;
         }
         try {
@@ -160,6 +164,7 @@ class SaveService {
             storage.write(saveName(), text);
             return true;
         } catch (IOException | RuntimeException e) {
+            System.err.println("SaveService.importText: " + e);
             return false;
         }
     }
@@ -174,6 +179,7 @@ class SaveService {
                 return success;
             }
         } catch (IOException | RuntimeException e) {
+            System.err.println("SaveService.tryLoad: " + e);
             // Se tratara como corrupto y se probara el backup.
         }
         return LoadStatus.INVALID;

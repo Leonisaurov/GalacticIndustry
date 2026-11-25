@@ -4004,11 +4004,11 @@ check("los modulos se instalan y cobran",
     && modUp.coins() === 2000 - ShipModuleDef.AUTOPILOT.creditCost
     && !modUp.installShipModule(1, ShipModuleDef.AUTOPILOT));
 check("PROPULSION mejora empuje y velocidad",
-  modUp.installShipModule(1, ShipModuleDef.PROPULSION)
+  modUp.installShipModule(2, ShipModuleDef.PROPULSION)
     && modUp.thrust() > baseThrust
     && modUp.maxSpeed() > baseSpeed);
 check("MINERIA y HERRAMIENTAS tienen efecto real",
-  modUp.installShipModule(2, ShipModuleDef.MINING)
+  modUp.installShipModule(1, ShipModuleDef.MINING)
     && modUp.laserLevel() === baseLaser + 1
     && modUp.installShipModule(3, ShipModuleDef.TOOLS)
     && modUp.tractorRange() > baseTractor
@@ -4024,7 +4024,7 @@ check("se puede quitar un modulo",
 const configUp = new Upgrades(true);
 configUp.setCoins(2000);
 configUp.installShipModule(0, ShipModuleDef.RADAR);
-configUp.installShipModule(1, ShipModuleDef.PROPULSION);
+configUp.installShipModule(2, ShipModuleDef.PROPULSION);
 const configSession = new GameSession(configUp);
 configSession.startRun();
 const configStore = new MemoryStorage();

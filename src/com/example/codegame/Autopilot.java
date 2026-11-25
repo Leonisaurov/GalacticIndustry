@@ -176,12 +176,8 @@ class Autopilot {
             stop = kind == MINE
                     ? MINE_DIST
                     : Math.max(FIRE_DIST, rock.radius + Ship.RADIUS + SAFE_CLEARANCE);
-        } else if (kind == STATION) {
-            goal = station.pos;
-            targetVel.set(0f, 0f);
-            // Dentro de dockRadius (260) y con holgura sobre el casco (200).
-            stop = Math.max(station.def.radius + 40f, station.def.dockRadius - 20f);
         } else {
+            // FUEL (STATION retorna antes en steer()).
             goal = cell.pos;
             targetVel.set(0f, 0f);
             stop = 0f;
@@ -189,26 +185,16 @@ class Autopilot {
         toTarget.set(goal).sub(ship.pos);
         float dist = toTarget.len();
         Vector2 d = dist > 1e-3f ? toTarget.scl(1f / dist) : toTarget.set(MathUtils.cosDeg(ship.heading), MathUtils.sinDeg(ship.heading));
-        if (kind == STATION && dist <= stop + 30f) {
-            // Ya en la zona de acople: frena del todo en vez de orbitar el casco.
-            beginStop();
-            steerStop(c, w, dt);
-            return;
-        }
 
         // Velocidad de aproximación según la distancia de frenado con la aceleración real.
         // Se frena con la mitad de la aceleración: la nave tarda en girar hacia la dirección de frenado.
         // Solo frente a meteoritos: un bidón no hace daño, así que no hace falta frenar con margen.
-        float brake = (kind == ASTEROID || kind == MINE || kind == STATION)
+        float brake = (kind == ASTEROID || kind == MINE)
                 ? accel * BRAKE_MARGIN : accel;
         float slow = dist - stop;
         float approach = slow > 0f
                 ? Math.min(vmax, (float) Math.sqrt(2f * brake * slow))
                 : -Math.min(vmax * 0.3f, (float) Math.sqrt(2f * brake * -slow) * 0.5f);
-        if (kind == STATION && dist < 700f) {
-            // La estación es enorme: se llega despacio para no sobrepasar el casco.
-            approach = Math.min(approach, 90f);
-        }
         if (kind == FUEL && dist < FuelPickup.RADIUS + Ship.RADIUS + FUEL_ARRIVAL_BAND) {
             // Cerca del bidón no conviene llegar con velocidad casi nula: se pasaría
             // de frenada y el piloto tendría que volver a acelerar. Se fuerza un
@@ -217,7 +203,7 @@ class Autopilot {
         }
         desired.set(d).scl(approach).add(targetVel);
 
-        if (kind == ASTEROID || kind == MINE || kind == STATION) {
+        if (kind == ASTEROID || kind == MINE) {
             for (int i = 0; i < w.asteroids.size; i++) {
                 Asteroid a = w.asteroids.get(i);
                 if (a != rock) {
@@ -232,7 +218,7 @@ class Autopilot {
         relVel.set(ship.vel).sub(targetVel);
         need.set(desired).sub(relVel);
         float needLen = need.len();
-        float band = kind == STATION ? 25f : COAST_BAND;
+        float band = COAST_BAND;
 
         if (needLen > band) {
             // Hay que empujar: se gira hacia la dirección necesaria y solo se empuja si está bastante alineada.

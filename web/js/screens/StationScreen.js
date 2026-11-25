@@ -257,9 +257,11 @@ export class StationScreen {
     }
     if (m.status === MISSION_STATUS.ACTIVE) {
       const paid = this.game.completeMission(m.id);
-      this.message = paid > 0
-        ? "CONTRATO ENTREGADO: +" + paid + " CR"
-        : "CARGA INSUFICIENTE";
+      if (paid > 0) {
+        this.message = "CONTRATO ENTREGADO: +" + paid + " CR";
+      } else {
+        this.message = m.remaining <= 0 ? "PLAZO VENCIDO" : "CARGA INSUFICIENTE";
+      }
     }
   }
 

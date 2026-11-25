@@ -236,7 +236,7 @@ final class RadarScreen {
             NavTarget t = game.navTarget();
             t.sync();
             if (Sensors.inRange(t.pos.x, t.pos.y, world.ship.pos, range)) {
-                contact(t.pos.x, t.pos.y, scale, Visuals.GOLD, 5f, drawn, false);
+                drawn = contact(t.pos.x, t.pos.y, scale, Visuals.GOLD, 5f, drawn, false);
             }
         }
     }

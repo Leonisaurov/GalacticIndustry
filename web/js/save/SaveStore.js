@@ -98,22 +98,6 @@ export class SaveStore {
     }
   }
 
-  /** Dispara la descarga del guardado como fichero .json (D-050). */
-  exportSlot(slot = DEFAULT_SLOT, filename) {
-    const raw = this.storage.read(this.slotName(slot)) ?? this.storage.read(this.backupName(slot));
-    if (!raw) return false;
-    const blob = new Blob([raw], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename ?? `galacticindustry-${sanitizeSlot(slot)}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    return true;
-  }
-
   /**
    * Importa un fichero JSON validado por SaveCodec. El guardado actual se
    * conserva como .bak solo si es válido. Devuelve { ok, status }.

@@ -202,7 +202,8 @@ public class MyGame implements ApplicationListener {
 
     Button btnPlay, btnResume, btnMenu, btnRetry, btnOverMenu, btnMute, btnMusic,
             btnReduceFlash, btnReduceMotion, btnConfig, btnConfigBack,
-            btnExportSave, btnImportSave, btnFullscreen, btnZoomOut, btnZoomIn;
+            btnExportSave, btnImportSave, btnFullscreen, btnZoomOut, btnZoomIn,
+            btnZoomOutInterior, btnZoomInInterior;
     /** Barra de aceleración: su rectángulo es btnThrust.bounds. */
     private Button btnThrust, btnPause;
     /** Recuperar la nave del personaje anterior cuando se está cerca. */
@@ -1079,32 +1080,34 @@ public class MyGame implements ApplicationListener {
         btnMenu = new Button("MENU", cx, pausePy + 58f * u, bw, 52f * u);
 
         // Configuración: ajustes y accesibilidad (mismo panel centrado).
-        float cfgPh = 620f * u;
+        float cfgPh = 680f * u;
         float cfgPy = (h - cfgPh) * 0.5f;
         boolean muted = audio != null && audio.muted();
         btnMute = new Button(muted ? "SONIDO OFF" : "SONIDO ON",
-                cx, cfgPy + 450f * u, bw, 44f * u);
+                cx, cfgPy + 510f * u, bw, 44f * u);
         boolean musicOff = audio != null && audio.musicMuted();
         btnMusic = new Button(musicOff ? "MUSICA OFF" : "MUSICA ON",
-                cx, cfgPy + 394f * u, bw, 44f * u);
+                cx, cfgPy + 454f * u, bw, 44f * u);
         boolean rf = upgrades.reduceFlash();
         boolean rm = upgrades.reduceMotion();
         float half = bw * 0.36f;
         float pairW = half * 2f + 12f * u;
         float pairX = (w - pairW) * 0.5f;
         btnReduceFlash = new Button(rf ? "MENOS FLASH  ON" : "MENOS FLASH  OFF",
-                pairX, cfgPy + 338f * u, half, 36f * u);
+                pairX, cfgPy + 398f * u, half, 36f * u);
         btnReduceMotion = new Button(rm ? "MENOS MOVIM  ON" : "MENOS MOVIM  OFF",
-                pairX + half + 12f * u, cfgPy + 338f * u, half, 36f * u);
-        btnExportSave = new Button("EXPORTAR SAVE", cx, cfgPy + 282f * u, bw, 44f * u);
-        btnImportSave = new Button("IMPORTAR SAVE", cx, cfgPy + 226f * u, bw, 44f * u);
+                pairX + half + 12f * u, cfgPy + 398f * u, half, 36f * u);
+        btnExportSave = new Button("EXPORTAR SAVE", cx, cfgPy + 342f * u, bw, 44f * u);
+        btnImportSave = new Button("IMPORTAR SAVE", cx, cfgPy + 286f * u, bw, 44f * u);
         boolean fs = Gdx.graphics.isFullscreen();
         btnFullscreen = new Button(fs ? "PANTALLA COMPLETA ON" : "PANTALLA COMPLETA OFF",
-                cx, cfgPy + 170f * u, bw, 44f * u);
+                cx, cfgPy + 230f * u, bw, 44f * u);
         float zHalf = bw * 0.48f;
-        btnZoomOut = new Button("ZOOM -", cx, cfgPy + 114f * u, zHalf - 6f * u, 44f * u);
-        btnZoomIn = new Button("ZOOM +", cx + zHalf + 6f * u, cfgPy + 114f * u, zHalf - 6f * u, 44f * u);
-        btnConfigBack = new Button("VOLVER", cx, cfgPy + 58f * u, bw, 52f * u);
+        btnZoomOutInterior = new Button("INT -", cx, cfgPy + 174f * u, zHalf - 6f * u, 44f * u);
+        btnZoomInInterior = new Button("INT +", cx + zHalf + 6f * u, cfgPy + 174f * u, zHalf - 6f * u, 44f * u);
+        btnZoomOut = new Button("EXT -", cx, cfgPy + 118f * u, zHalf - 6f * u, 44f * u);
+        btnZoomIn = new Button("EXT +", cx + zHalf + 6f * u, cfgPy + 118f * u, zHalf - 6f * u, 44f * u);
+        btnConfigBack = new Button("VOLVER", cx, cfgPy + 58f * u, bw, 44f * u);
 
         // Fin de partida: mismo criterio de panel centrado.
         float overPh = 400f * u;
@@ -2468,6 +2471,11 @@ public class MyGame implements ApplicationListener {
         }
         if (tapped(btnImportSave)) {
             String text = Gdx.app.getClipboard().getContents();
+            if (text != null && text.length() > 8 * 1024 * 1024) {
+                logEvent("{\"event\":\"save_import\",\"ok\":false,\"status\":\"TOO_LARGE\"}");
+                resetControls();
+                return;
+            }
             if (text != null && saves.importText(text) && SaveCodec.decode(text, session)) {
                 world = session.sector;
                 upgrades = session.profile.upgrades;
@@ -2495,6 +2503,20 @@ public class MyGame implements ApplicationListener {
             }
             resetControls();
             layoutUi();
+            return;
+        }
+        if (tapped(btnZoomOutInterior)) {
+            userZoomInterior = MathUtils.clamp(userZoomInterior + 0.05f, 0.5f, 1.0f);
+            session.zoomInterior = userZoomInterior;
+            saveRun();
+            resetControls();
+            return;
+        }
+        if (tapped(btnZoomInInterior)) {
+            userZoomInterior = MathUtils.clamp(userZoomInterior - 0.05f, 0.5f, 1.0f);
+            session.zoomInterior = userZoomInterior;
+            saveRun();
+            resetControls();
             return;
         }
         if (tapped(btnZoomOut)) {
@@ -3332,8 +3354,9 @@ public class MyGame implements ApplicationListener {
         // libGDX: zoom > 1 = alejar, zoom < 1 = acercar. fit ES el zoom que encaja la escena exacta.
         boolean wholeScene = fit <= 2.0f;
         float naturalZoom = wholeScene ? Math.max(0.9f, fit) : 1.45f;
+        // D-057/S-143: máximo igualado a la vista normal.
         float zoom = MathUtils.clamp(naturalZoom * userZoomInterior,
-                SaveCodec.ZOOM_INTERIOR_MIN, SaveCodec.ZOOM_INTERIOR_MAX);
+                naturalZoom * 0.5f, naturalZoom);
         // Paridad con el port web (UPD-018): la cámara va siempre pegada al
         // avatar, incluso cuando la escena cabe entera (wholeScene).
         float cx = interiorAvatar == null ? (sceneMinX + sceneMaxX) * 0.5f
