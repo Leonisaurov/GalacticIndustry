@@ -44,58 +44,28 @@ export const TravelService = {
   MIN_ENERGY,
 
   quote(session, targetId, gate = null) {
+    const plan = TravelPlan.quote(session, targetId, TRAVEL_MODE.WARP, gate);
     const quote = new TravelQuote();
-    if (session == null || session.currentSector == null) {
-      quote.error = "Sin sesion";
-      return quote;
+    quote.ok = plan.ok();
+    quote.error = plan.error;
+    if (plan.fromSectorId) quote.fromSectorId = plan.fromSectorId;
+    if (plan.toSectorId) quote.toSectorId = plan.toSectorId;
+    quote.distance = plan.distance;
+    quote.fuelCost = plan.fuelCost;
+    quote.energyCost = plan.energyCost;
+    quote.warpLevel = plan.shipWarpLevel;
+    quote.gateUsed = plan.gateUsed === true;
+    // Compat: preservar campos cuando TravelPlan falla antes de poblarlos.
+    if (quote.warpLevel === 0 && session?.upgrades) {
+      quote.warpLevel = session.upgrades().level(MOTOR);
     }
-    const target = session.universe.sector(targetId);
-    if (target == null) {
-      quote.error = "Destino desconocido";
-      return quote;
+    if (quote.fromSectorId == null && session?.currentSector) {
+      quote.fromSectorId = session.currentSector.id;
     }
-    if (target.id === session.currentSector.id) {
-      quote.error = "Ya estas en ese sector";
-      return quote;
+    if (quote.toSectorId == null && session?.universe) {
+      const target = session.universe.sector(targetId);
+      if (target != null) quote.toSectorId = target.id;
     }
-    if (!session.universe.isDiscovered(target.id)) {
-      quote.error = "Sector no descubierto";
-      return quote;
-    }
-    const warp = session.upgrades().level(MOTOR);
-    quote.warpLevel = warp;
-    quote.fromSectorId = session.currentSector.id;
-    quote.toSectorId = target.id;
-    quote.distance = session.currentSector.distanceTo(target);
-    if (warp < MIN_WARP_LEVEL) {
-      quote.error = "Necesitas motor warp";
-      return quote;
-    }
-    const divisor = 1 + 0.15 * warp;
-    let fuel = Math.max(MIN_FUEL,
-      Math.ceil(quote.distance * FUEL_PER_UNIT / divisor));
-    let energy = Math.max(MIN_ENERGY,
-      Math.ceil(quote.distance * ENERGY_PER_UNIT / divisor));
-    if (gate != null && gate.connects(quote.fromSectorId, quote.toSectorId)) {
-      fuel *= gate.costFactor;
-      energy *= gate.costFactor;
-      quote.gateUsed = true;
-    }
-    quote.fuelCost = Math.max(1, Math.round(fuel));
-    quote.energyCost = Math.max(1, Math.round(energy));
-    if (session.ship().docked) {
-      quote.error = "Despega antes de viajar";
-      return quote;
-    }
-    if (session.sector.ship.fuel < quote.fuelCost) {
-      quote.error = "Sin combustible";
-      return quote;
-    }
-    if (session.sector.ship.capacitor.energy < quote.energyCost) {
-      quote.error = "Sin energia";
-      return quote;
-    }
-    quote.ok = true;
     return quote;
   },
 

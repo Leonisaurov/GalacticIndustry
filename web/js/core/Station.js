@@ -63,6 +63,8 @@ export class Station {
   }
 
   inDockCorridorPoint(point) { return point != null && this.inDockCorridor(point.x, point.y); }
+  /** Alias paridad Java Station.inDockCorridor(Vector2). */
+  inDockCorridorVec(point) { return this.inDockCorridorPoint(point); }
 
   /** Desviación lateral con signo respecto al eje de entrada (u). */
   lateralDeviation(x, y) {
@@ -95,6 +97,9 @@ export class Station {
       && this.headingError(headingDeg) <= this.def.dockMaxAngle
       && this.inDockCorridorPoint(point);
   }
+
+  /** Alias paridad Java Station.canDock(Vector2, speed, headingDeg). */
+  canDock(point, speed, headingDeg) { return this.canDockAngle(point, speed, headingDeg); }
 
   snapToDock(shipPos) {
     if (shipPos != null) shipPos.set(this.dockPoint);

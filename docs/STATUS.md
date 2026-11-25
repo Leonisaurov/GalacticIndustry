@@ -6,12 +6,12 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización | 2026-11-24T17:05:06-06:00 |
+| Última actualización | 2026-11-24T23:59:00-06:00 |
 | Última sesión registrada | S-176 |
 | Etapa actual | `S11` — Expansión y refinamiento (COMPLETADO) |
 | Tarea actual | Ninguna |
 | Próxima tarea disponible | Ninguna |
-| Próxima acción | UPD-018 — Auditorías continuas y cierre asistido (EN_PROGRESO; Actualización en progreso sin tareas de implementación pendientes; revisar cierre.) |
+| Próxima acción | Ninguna. |
 | Progreso del plan base | 82/82 (100 %) |
 | Tareas base completadas | 91 |
 | Tareas base pendientes | 0 |
@@ -27,11 +27,11 @@
 | Hallazgos pendientes de auditoría | 0 |
 | Decisiones pendientes | 0 (ninguna) |
 | Versión inicial | v0.1 — Implementación inicial |
-| Actualización actual | `UPD-018` — Auditorías continuas y cierre asistido (EN_PROGRESO, 4/4) |
+| Actualización actual | `UPD-018` — Auditorías continuas y cierre asistido (COMPLETADA, 4/4) |
 
 ## Sesiones activas
 
-- `S-174` · Limpieza de comentarios T-XXX huérfanos y eliminación de FILTER_LEVEL_BONUS muerto · No documentado · sin tarea activa
+- Ninguna.
 
 ## Auditorías activas
 
@@ -56,7 +56,7 @@
 - `UPD-015` · v0.16 · Port del juego a HTML, JS y CSS (web/) — plan único · COMPLETADA · 40/40 (100 %)
 - `UPD-016` · v0.22 · Correcciones de calidad post-diagnóstico · COMPLETADA · 3/3 (100 %)
 - `UPD-017` · v0.23 · Limpieza de comentarios T-XXX y dead code · COMPLETADA · 4/4 (100 %)
-- `UPD-018` · v0.24 · Auditorías continuas y cierre asistido · EN_PROGRESO · 4/4 (100 %)
+- `UPD-018` · v0.24 · Auditorías continuas y cierre asistido · COMPLETADA · 4/4 (100 %)
 
 ## Últimas sesiones
 

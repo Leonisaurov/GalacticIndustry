@@ -52,58 +52,32 @@ final class TravelService {
     }
 
     static Quote quote(GameSession session, String targetId, JumpGate gate) {
+        TravelPlan plan = TravelPlan.quote(session, targetId, TravelPlan.Mode.WARP, gate);
         Quote quote = new Quote();
-        if (session == null || session.currentSector == null) {
-            quote.error = "Sin sesion";
-            return quote;
+        quote.ok = plan.ok();
+        quote.error = plan.error;
+        if (plan.fromSectorId != null && !plan.fromSectorId.isEmpty()) {
+            quote.fromSectorId = plan.fromSectorId;
         }
-        SectorDef target = session.universe.sector(targetId);
-        if (target == null) {
-            quote.error = "Destino desconocido";
-            return quote;
+        if (plan.toSectorId != null && !plan.toSectorId.isEmpty()) {
+            quote.toSectorId = plan.toSectorId;
         }
-        if (target.id.equals(session.currentSector.id)) {
-            quote.error = "Ya estas en ese sector";
-            return quote;
+        quote.distance = plan.distance;
+        quote.fuelCost = plan.fuelCost;
+        quote.energyCost = plan.energyCost;
+        quote.warpLevel = plan.shipWarpLevel;
+        quote.gateUsed = plan.gateUsed;
+        // Compat: TravelPlan.fail() no porta warpLevel/from/to; rellenar si hay sesión.
+        if (quote.warpLevel == 0 && session != null && session.upgrades() != null) {
+            quote.warpLevel = session.upgrades().level(Upgrades.MOTOR);
         }
-        if (!session.universe.isDiscovered(target.id)) {
-            quote.error = "Sector no descubierto";
-            return quote;
+        if (quote.fromSectorId == null && session != null && session.currentSector != null) {
+            quote.fromSectorId = session.currentSector.id;
         }
-        int warp = session.upgrades().level(Upgrades.MOTOR);
-        quote.warpLevel = warp;
-        quote.fromSectorId = session.currentSector.id;
-        quote.toSectorId = target.id;
-        quote.distance = session.currentSector.distanceTo(target);
-        if (warp < MIN_WARP_LEVEL) {
-            quote.error = "Necesitas motor warp";
-            return quote;
+        if (quote.toSectorId == null && session != null && session.universe != null) {
+            SectorDef target = session.universe.sector(targetId);
+            if (target != null) quote.toSectorId = target.id;
         }
-        float divisor = 1f + 0.15f * warp;
-        float fuel = Math.max(MIN_FUEL,
-                (float) Math.ceil(quote.distance * FUEL_PER_UNIT / divisor));
-        float energy = Math.max(MIN_ENERGY,
-                (float) Math.ceil(quote.distance * ENERGY_PER_UNIT / divisor));
-        if (gate != null && gate.connects(quote.fromSectorId, quote.toSectorId)) {
-            fuel *= gate.costFactor;
-            energy *= gate.costFactor;
-            quote.gateUsed = true;
-        }
-        quote.fuelCost = Math.max(1, Math.round(fuel));
-        quote.energyCost = Math.max(1, Math.round(energy));
-        if (session.ship().docked) {
-            quote.error = "Despega antes de viajar";
-            return quote;
-        }
-        if (session.sector.ship.fuel < quote.fuelCost) {
-            quote.error = "Sin combustible";
-            return quote;
-        }
-        if (session.sector.ship.capacitor.energy < quote.energyCost) {
-            quote.error = "Sin energia";
-            return quote;
-        }
-        quote.ok = true;
         return quote;
     }
 

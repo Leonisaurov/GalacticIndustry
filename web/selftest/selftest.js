@@ -897,6 +897,28 @@ deadPilot.status = PilotStatus.DEAD;
 check("no se pide rescate con el piloto muerto",
   !RescueService.canRequest(rescueWorld, deadPilot));
 
+const nearWorld = new GameWorld(new Upgrades(true));
+nearWorld.start();
+nearWorld.immortal = true;
+nearWorld.asteroids.clear();
+nearWorld.fuel.clear();
+nearWorld.ship.fuel = 0;
+nearWorld.ship.cargo.addExact(COMMODITY.HIERRO, 20);
+const psNear = nearWorld.playerStation;
+psNear.restore(true, 400, 0, nearWorld.sector.id);
+nearWorld.ship.pos.set(400, -200);
+const nearRescue = new RescueService();
+const nearUp = new Upgrades(true);
+nearUp.setCoins(200);
+nearRescue.request(nearWorld, new Pilot());
+nearRescue.update(3.1, nearWorld, nearUp, new Pilot());
+const nearDist = nearWorld.ship.pos.dst(psNear.pos);
+const mainDist = nearWorld.ship.pos.dst(nearWorld.station.pos);
+check("el rescate remolca a la estación válida más cercana",
+  !nearRescue.active()
+    && Math.abs(nearDist - (PlayerStation.DOCK_RADIUS + RescueService.TOW_GAP)) < 0.01
+    && nearDist < mainDist);
+
 // T-507: gate de la etapa 5.
 const s5 = new GameWorld(new Upgrades(true));
 s5.start();

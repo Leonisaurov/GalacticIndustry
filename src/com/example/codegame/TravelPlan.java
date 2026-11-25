@@ -23,10 +23,11 @@ final class TravelPlan {
     final float hours;
     final int requiredWarpLevel;
     final int shipWarpLevel;
+    final boolean gateUsed;
 
     private TravelPlan(Mode mode, String from, String to, String error,
                        float distance, int fuel, int energy, float hours,
-                       int requiredWarp, int shipWarp) {
+                       int requiredWarp, int shipWarp, boolean gateUsed) {
         this.mode = mode;
         this.fromSectorId = from;
         this.toSectorId = to;
@@ -37,6 +38,7 @@ final class TravelPlan {
         this.hours = Math.max(0f, hours);
         this.requiredWarpLevel = requiredWarp;
         this.shipWarpLevel = shipWarp;
+        this.gateUsed = gateUsed;
     }
 
     boolean ok() {
@@ -74,16 +76,18 @@ final class TravelPlan {
             if (warp < TravelService.MIN_WARP_LEVEL) {
                 return new TravelPlan(m, session.currentSector.id, target.id,
                         "Necesitas motor warp", distance, 0, 0, 0f,
-                        TravelService.MIN_WARP_LEVEL, warp);
+                        TravelService.MIN_WARP_LEVEL, warp, false);
             }
             float divisor = 1f + 0.15f * warp;
             float fuel = Math.max(TravelService.MIN_FUEL,
                     (float) Math.ceil(distance * TravelService.FUEL_PER_UNIT / divisor));
             float energy = Math.max(TravelService.MIN_ENERGY,
                     (float) Math.ceil(distance * TravelService.ENERGY_PER_UNIT / divisor));
+            boolean gateUsed = false;
             if (gate != null && gate.connects(session.currentSector.id, target.id)) {
                 fuel *= gate.costFactor;
                 energy *= gate.costFactor;
+                gateUsed = true;
             }
             int fuelCost = Math.max(1, Math.round(fuel));
             int energyCost = Math.max(1, Math.round(energy));
@@ -91,7 +95,7 @@ final class TravelPlan {
                     : ship.capacitor.energy < energyCost ? "Sin energia" : "";
             return new TravelPlan(m, session.currentSector.id, target.id, error,
                     distance, fuelCost, energyCost, 0.5f,
-                    TravelService.MIN_WARP_LEVEL, warp);
+                    TravelService.MIN_WARP_LEVEL, warp, gateUsed);
         }
         // Convencional: sin warp, consumo por distancia, masa y eficiencia.
         float mass = MassModel.fuelFactor(ship.cargo);
@@ -102,11 +106,11 @@ final class TravelPlan {
         String error = ship.fuel < fuelCost ? "Sin combustible" : "";
         float hours = Math.max(0.5f, distance * 0.75f);
         return new TravelPlan(m, session.currentSector.id, target.id, error,
-                distance, fuelCost, 0, hours, 0, warp);
+                distance, fuelCost, 0, hours, 0, warp, false);
     }
 
     private static TravelPlan fail(Mode mode, String error) {
-        return new TravelPlan(mode, "", "", error, 0f, 0, 0, 0f, 0, 0);
+        return new TravelPlan(mode, "", "", error, 0f, 0, 0, 0f, 0, 0, false);
     }
 
     String modeLabel() {

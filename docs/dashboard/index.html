@@ -525,7 +525,7 @@
     "project": "GalacticIndustry",
     "displayName": "GalacticIndustry / Asteroides",
     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-    "lastUpdated": "2026-11-24T17:05:06-06:00",
+    "lastUpdated": "2026-11-24T23:59:00-06:00",
     "lastSessionId": "S-176",
     "lastVerification": {
       "date": "2026-11-10T01:15:00-06:00",
@@ -12497,9 +12497,13 @@
       "tasks": [],
       "files": [],
       "tests": [],
-      "outcome": "EN_PROGRESO",
+      "outcome": "COMPLETADO",
       "notes": "Actualización prevista: UPD-017.",
-      "document": "docs/sessions/S-174.md"
+      "document": "docs/sessions/S-174.md",
+      "commit": "Cerrada por continuidad R5G-02",
+      "evidence": [
+        "Aprobación explícita usuario chat R5: decisión 1=A (cerrar por continuity.py). UPD-017=COMPLETADA."
+      ]
     },
     {
       "id": "S-175",
@@ -26921,11 +26925,11 @@
       "displayVersion": "0.24",
       "name": "Auditorías continuas y cierre asistido",
       "objective": "Registrar auditorías iterativas con hallazgos y ciclos, corregir dentro del alcance autorizado y enlazar trabajo amplio a planes formales.",
-      "status": "EN_PROGRESO",
+      "status": "COMPLETADA",
       "changeType": "MEJORA",
       "priority": "P2",
       "createdAt": "2026-11-24T16:44:18-06:00",
-      "updatedAt": "2026-11-24T17:05:58-06:00",
+      "updatedAt": "2026-11-24T23:43:19-06:00",
       "description": "Agregar un flujo de auditorías de varias sesiones separado de UPD, con hallazgos trazables, autorización de alcance, correcciones acotadas, diagnósticos, panel y cierre asistido.",
       "motivation": "Las revisiones continuas encuentran, explican y resuelven problemas en cadena; modelarlas como planes separados por hallazgo agrega fricción y no refleja el trabajo real.",
       "affectedSystems": [
@@ -27228,7 +27232,10 @@
         "Bloqueo explícito de cierre Git: el árbol contiene modificaciones preexistentes de otras líneas (incluye .junie/** y src/**). No se hizo commit; mantenerlo pendiente hasta que pueda separarse sin atribuir esos cambios a UPD-018."
       ],
       "implementationLog": [],
-      "reviewExports": []
+      "reviewExports": [],
+      "notes": [
+        "R5G-02: cierre continuity aprobado explícitamente por usuario en chat R5 (2026-11-24). T01-T04 completas, verificaciones previas verdes; S-174 cerrada como heredada."
+      ]
     }
   ],
   "reviewCatalog": {
@@ -27883,7 +27890,7 @@
     "POSPUESTO": 2
   },
   "decisionesPendientes": [],
-  "derivadoDe": "2026-11-24T17:05:06-06:00",
+  "derivadoDe": "2026-11-24T23:59:00-06:00",
   "mapaVersiones": {
     "UPD-001": "0.2",
     "UPD-002": "0.3",
@@ -28022,31 +28029,21 @@
       "total": 4
     },
     "UPD-018": {
-      "estado": "EN_PROGRESO",
+      "estado": "COMPLETADA",
       "hechas": 4,
       "porcentaje": 100,
       "total": 4
     }
   },
-  "sesionesAbiertas": [
-    {
-      "agente": "No documentado",
-      "documento": "docs/sessions/S-174.md",
-      "fecha": "2026-11-23T02:23:29-06:00",
-      "id": "S-174",
-      "sinDocumento": false,
-      "sinTarea": true,
-      "titulo": "Limpieza de comentarios T-XXX huérfanos y eliminación de FILTER_LEVEL_BONUS muerto"
-    }
-  ],
+  "sesionesAbiertas": [],
   "siguienteAccion": {
-    "detalle": "Actualización en progreso sin tareas de implementación pendientes; revisar cierre.",
-    "estado": "EN_PROGRESO",
-    "id": "UPD-018",
-    "origen": "UPD-018",
+    "detalle": "No hay trabajo pendiente ni propuestas registradas.",
+    "estado": "",
+    "id": null,
+    "origen": "",
     "sessions": [],
-    "tipo": "aprobacion",
-    "titulo": "Auditorías continuas y cierre asistido"
+    "tipo": "ninguna",
+    "titulo": ""
   },
   "siguienteTarea": null,
   "verificacion": {
@@ -28056,7 +28053,7 @@
       "STATUS.md generado desde el tracker",
       "derived-data generado desde el tracker"
     ],
-    "fecha": "2026-11-24T17:05:06-06:00",
+    "fecha": "2026-11-24T23:59:00-06:00",
     "fuente": "sync-dashboard.py --check",
     "nota": "Se emite solo tras validate() sin errores. --check falla con exit 1 si cualquiera de los bloques diverge del tracker.",
     "resultado": "OK"

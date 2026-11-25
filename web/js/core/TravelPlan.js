@@ -12,7 +12,7 @@ export const TRAVEL_MODE = Object.freeze({ WARP: "WARP", CONVENTIONAL: "CONVENTI
 export class TravelPlan {
   static Mode = TRAVEL_MODE;
 
-  constructor(mode, from, to, error, distance, fuel, energy, hours, requiredWarp, shipWarp) {
+  constructor(mode, from, to, error, distance, fuel, energy, hours, requiredWarp, shipWarp, gateUsed = false) {
     this.mode = mode;
     this.fromSectorId = from;
     this.toSectorId = to;
@@ -23,6 +23,7 @@ export class TravelPlan {
     this.hours = Math.max(0, hours);
     this.requiredWarpLevel = requiredWarp;
     this.shipWarpLevel = shipWarp;
+    this.gateUsed = gateUsed === true;
   }
 
   ok() { return this.error.length === 0; }
@@ -53,16 +54,18 @@ export class TravelPlan {
       if (warp < MIN_WARP_LEVEL) {
         return new TravelPlan(m, session.currentSector.id, target.id,
           "Necesitas motor warp", distance, 0, 0, 0,
-          MIN_WARP_LEVEL, warp);
+          MIN_WARP_LEVEL, warp, false);
       }
       const divisor = 1 + 0.15 * warp;
       let fuel = Math.max(MIN_FUEL,
         Math.ceil(distance * FUEL_PER_UNIT / divisor));
       let energy = Math.max(MIN_ENERGY,
         Math.ceil(distance * ENERGY_PER_UNIT / divisor));
+      let gateUsed = false;
       if (gate != null && gate.connects(session.currentSector.id, target.id)) {
         fuel *= gate.costFactor;
         energy *= gate.costFactor;
+        gateUsed = true;
       }
       const fuelCost = Math.max(1, Math.round(fuel));
       const energyCost = Math.max(1, Math.round(energy));
@@ -70,7 +73,7 @@ export class TravelPlan {
         : ship.capacitor.energy < energyCost ? "Sin energia" : "";
       return new TravelPlan(m, session.currentSector.id, target.id, error,
         distance, fuelCost, energyCost, 0.5,
-        MIN_WARP_LEVEL, warp);
+        MIN_WARP_LEVEL, warp, gateUsed);
     }
     // Convencional: sin warp, consumo por distancia, masa y eficiencia.
     const mass = MassModel.fuelFactor(ship.cargo);
@@ -81,11 +84,11 @@ export class TravelPlan {
     const error = ship.fuel < fuelCost ? "Sin combustible" : "";
     const hours = Math.max(0.5, distance * 0.75);
     return new TravelPlan(m, session.currentSector.id, target.id, error,
-      distance, fuelCost, 0, hours, 0, warp);
+      distance, fuelCost, 0, hours, 0, warp, false);
   }
 
   static _fail(mode, error) {
-    return new TravelPlan(mode, "", "", error, 0, 0, 0, 0, 0, 0);
+    return new TravelPlan(mode, "", "", error, 0, 0, 0, 0, 0, 0, false);
   }
 
   modeLabel() {

@@ -103,7 +103,33 @@ final class RescueService {
     }
 
     private void apply(GameWorld world, Upgrades upgrades) {
-        if (world == null || world.station == null) {
+        if (world == null || world.ship == null) {
+            return;
+        }
+        com.badlogic.gdx.math.Vector2 towPos = null;
+        float towDockRadius = 0f;
+        if (world.station != null) {
+            towPos = world.station.pos;
+            towDockRadius = world.station.def.dockRadius;
+        }
+        PlayerStation ps = world.playerStation;
+        if (ps != null && ps.built() && world.sector != null && ps.inSector(world.sector.id)) {
+            float dx = ps.pos.x - world.ship.pos.x;
+            float dy = ps.pos.y - world.ship.pos.y;
+            float d2Player = dx * dx + dy * dy;
+            if (towPos == null) {
+                towPos = ps.pos;
+                towDockRadius = PlayerStation.DOCK_RADIUS;
+            } else {
+                float sx = towPos.x - world.ship.pos.x;
+                float sy = towPos.y - world.ship.pos.y;
+                if (d2Player < sx * sx + sy * sy) {
+                    towPos = ps.pos;
+                    towDockRadius = PlayerStation.DOCK_RADIUS;
+                }
+            }
+        }
+        if (towPos == null) {
             return;
         }
         int available = upgrades == null ? 0 : upgrades.coins();
@@ -113,8 +139,7 @@ final class RescueService {
             upgrades.spendCoins(paid);
         }
         lost = loseCargo(world.ship.cargo(), fullPayment ? CARGO_LOSS : LATE_CARGO_LOSS);
-        world.ship.pos.set(world.station.pos.x,
-                world.station.pos.y - (world.station.def.dockRadius + TOW_GAP));
+        world.ship.pos.set(towPos.x, towPos.y - (towDockRadius + TOW_GAP));
         world.ship.vel.setZero();
         world.ship.heading = 90f;
         world.ship.dir.set(0f, 1f);

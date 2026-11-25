@@ -307,12 +307,16 @@ export class PlayerStation {
   }
 
   inSafeZone(x, y) {
+    if (x != null && typeof x === "object") {
+      return this.inSafeZone(x.x, x.y);
+    }
     if (!this._built) return false;
     const dx = x - this.pos.x;
     const dy = y - this.pos.y;
     return dx * dx + dy * dy < STATION_SAFE_RADIUS * STATION_SAFE_RADIUS;
   }
 
+  /** Alias paridad Java PlayerStation.inSafeZone(Vector2). */
   inSafeZonePoint(point) { return point != null && this.inSafeZone(point.x, point.y); }
 
   draw(shapes, time) {

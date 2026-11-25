@@ -2251,6 +2251,28 @@ public class SelfTest {
         check("no se pide rescate con el piloto muerto",
                 !RescueService.canRequest(rescueWorld, deadPilot));
 
+        GameWorld nearWorld = new GameWorld(new Upgrades(true));
+        nearWorld.start();
+        nearWorld.immortal = true;
+        nearWorld.asteroids.clear();
+        nearWorld.fuel.clear();
+        nearWorld.ship.fuel = 0f;
+        nearWorld.ship.cargo().addExact(Commodity.HIERRO, 20);
+        PlayerStation psNear = nearWorld.playerStation;
+        psNear.restore(true, 400f, 0f, nearWorld.sector.id);
+        nearWorld.ship.pos.set(400f, -200f);
+        RescueService nearRescue = new RescueService();
+        Upgrades nearUp = new Upgrades(true);
+        nearUp.setCoins(200);
+        nearRescue.request(nearWorld, new Pilot());
+        nearRescue.update(3.1f, nearWorld, nearUp, new Pilot());
+        float nearDist = nearWorld.ship.pos.dst(psNear.pos);
+        float mainDist = nearWorld.ship.pos.dst(nearWorld.station.pos);
+        check("el rescate remolca a la estación válida más cercana",
+                !nearRescue.active()
+                        && Math.abs(nearDist - (PlayerStation.DOCK_RADIUS + RescueService.TOW_GAP)) < 0.01f
+                        && nearDist < mainDist);
+
         // T-507: gate de la etapa 5.
         GameWorld s5 = new GameWorld(new Upgrades(true));
         s5.start();

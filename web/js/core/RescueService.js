@@ -4,6 +4,7 @@
 import { DockingSystem } from "./DockingSystem.js";
 import { MathUtils } from "../gdx/MathUtils.js";
 import { COMMODITIES } from "./Commodity.js";
+import { STATION_DOCK_RADIUS } from "./PlayerStation.js";
 
 export const FUEL_THRESHOLD = 0.5;
 export const DELAY = 3;
@@ -89,7 +90,31 @@ export class RescueService {
   }
 
   _apply(world, upgrades) {
-    if (!world || !world.station) return;
+    if (!world || !world.ship) return;
+    let towPos = null;
+    let towDockRadius = 0;
+    if (world.station != null) {
+      towPos = world.station.pos;
+      towDockRadius = world.station.def.dockRadius;
+    }
+    const ps = world.playerStation;
+    if (ps != null && ps.built() && world.sector != null && ps.inSector(world.sector.id)) {
+      const dx = ps.pos.x - world.ship.pos.x;
+      const dy = ps.pos.y - world.ship.pos.y;
+      const d2Player = dx * dx + dy * dy;
+      if (towPos == null) {
+        towPos = ps.pos;
+        towDockRadius = STATION_DOCK_RADIUS;
+      } else {
+        const sx = towPos.x - world.ship.pos.x;
+        const sy = towPos.y - world.ship.pos.y;
+        if (d2Player < sx * sx + sy * sy) {
+          towPos = ps.pos;
+          towDockRadius = STATION_DOCK_RADIUS;
+        }
+      }
+    }
+    if (towPos == null) return;
     const available = upgrades == null ? 0 : upgrades.coins();
     this._fullPayment = available >= CREDIT_COST;
     this._paid = this._fullPayment ? CREDIT_COST : Math.max(0, available);
@@ -97,8 +122,7 @@ export class RescueService {
       upgrades.spendCoins(this._paid);
     }
     this._lost = RescueService.loseCargo(world.ship.cargo, this._fullPayment ? CARGO_LOSS : LATE_CARGO_LOSS);
-    world.ship.pos.set(world.station.pos.x,
-      world.station.pos.y - (world.station.def.dockRadius + TOW_GAP));
+    world.ship.pos.set(towPos.x, towPos.y - (towDockRadius + TOW_GAP));
     world.ship.vel.setZero();
     world.ship.heading = 90;
     world.ship.dir.set(0, 1);
