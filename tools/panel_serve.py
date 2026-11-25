@@ -96,7 +96,15 @@ def validate_document(doc):
 
 
 def veredictos_path(root: Path) -> Path:
-    return root / VEREDICTOS_REL
+    """Ruta a veredictos.json.
+
+    Normalmente vive en <root>/docs/dashboard/veredictos.json (root = repo).
+    Si el servidor se corre con root = docs/dashboard, cae en <root>/veredictos.json.
+    """
+    candidate = root / VEREDICTOS_REL
+    if candidate.parent.exists():
+        return candidate
+    return root / "veredictos.json"
 
 
 def read_veredictos(root: Path):
