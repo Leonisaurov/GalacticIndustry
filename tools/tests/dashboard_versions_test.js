@@ -542,7 +542,7 @@ if (BASE_DERIVED.sesionesAbiertas.length) {
 
 const accionDerivada = BASE_DERIVED.siguienteAccion;
 check(
-  accionDerivada && ["tarea", "aprobacion", "bloqueo", "ninguna"].indexOf(accionDerivada.tipo) !== -1,
+  accionDerivada && ["tarea", "auditoria", "aprobacion", "bloqueo", "ninguna"].indexOf(accionDerivada.tipo) !== -1,
   "derived-data incluye la próxima acción canónica"
 );
 if (accionDerivada && accionDerivada.tipo === "aprobacion") {
@@ -557,6 +557,49 @@ if (accionDerivada && accionDerivada.tipo === "aprobacion") {
     "el panel muestra la tarea derivada como próximo paso"
   );
 }
+
+// 10a. Auditorías: el panel muestra ciclos, alcance, hallazgos, filtro e informe.
+const auditData = clone(BASE_DATA);
+auditData.audits = [{
+  id: "AUD-900",
+  name: "Auditoría de interfaz",
+  objective: "Buscar problemas y corregir los acotados.",
+  scope: "Panel de continuidad, solo auditoría.",
+  status: "EN_PROGRESO",
+  document: "docs/audits/AUD-900.md",
+  cycles: [{ id: "C-001", sessionId: "S-900", summary: "Primera pasada de revisión." }],
+  findings: [
+    { id: "F-001", title: "Etiqueta ambigua", description: "El control necesita contexto.", status: "DETECTADO", evidence: ["index.html:10"] },
+    { id: "F-002", title: "Foco corregido", description: "La navegación ahora muestra foco.", status: "RESUELTO", evidence: ["dashboard.css:30"] }
+  ]
+}];
+const auditDerived = clone(BASE_DERIVED);
+auditDerived.siguienteAccion = {
+  tipo: "auditoria", id: "AUD-900", titulo: "Auditoría de interfaz",
+  origen: "AUD-900", estado: "EN_PROGRESO", sessions: [],
+  detalle: "Continúa el siguiente ciclo en el alcance autorizado; 1 hallazgo(s) pendiente(s)."
+};
+auditDerived.auditorias = {
+  activas: [{ id: "AUD-900", name: "Auditoría de interfaz", status: "EN_PROGRESO", document: "docs/audits/AUD-900.md", cycles: 1, pendingFindings: 1, totalFindings: 2 }],
+  hallazgosPendientes: 1,
+  total: 1
+};
+const auditEnv = makeEnv(auditData, { derived: auditDerived });
+check(text(auditEnv, "audits-list").indexOf("AUD-900") !== -1, "la sección global lista la auditoría activa");
+check(text(auditEnv, "audits-list").indexOf("Alcance autorizado") !== -1, "la tarjeta comunica el alcance autorizado");
+check(text(auditEnv, "audits-list").indexOf("S-900") !== -1, "el ciclo queda enlazado visualmente a su sesión");
+check(text(auditEnv, "audits-list").indexOf("../audits/AUD-900.md") !== -1, "el informe usa un enlace relativo válido desde file://");
+check(text(auditEnv, "next-main").indexOf("AUD-900") !== -1, "el próximo paso identifica la auditoría activa");
+check(plain(auditEnv, "audit-results-summary").indexOf("Hallazgos pendientes: 1") !== -1, "el resumen usa los conteos de derived-data");
+const auditFilter = auditEnv.document.getElementById("audit-finding-filter");
+auditFilter.value = "RESUELTO";
+(auditFilter.__listeners.change || []).forEach(function (fn) { fn.call(auditFilter); });
+check(text(auditEnv, "audits-list").indexOf("Foco corregido") !== -1 && text(auditEnv, "audits-list").indexOf("Etiqueta ambigua") === -1, "el filtro muestra solo hallazgos del estado seleccionado");
+check(plain(auditEnv, "audit-results-summary").indexOf("Filtro: Resuelto") !== -1, "el filtro anuncia el resultado sin una live region sobre la lista completa");
+const unsafeAuditData = clone(auditData);
+unsafeAuditData.audits[0].document = "docs/audits/../sessions/S-900.md";
+const unsafeAuditEnv = makeEnv(unsafeAuditData, { derived: auditDerived });
+check(text(unsafeAuditEnv, "audits-list").indexOf("href=\"../sessions/S-900.md\"") === -1, "un informe fuera de docs/audits no crea enlace");
 
 // Si los derivados cambian y el tracker no, los KPIs deben cambiar: prueba de
 // que el JS consume DERIVED en vez de recalcular por su cuenta.
@@ -619,7 +662,9 @@ const envVivo = envConFetch({ version: 1, tracker: trackerVivo, derivada: deriva
 check(plain(envVivo, "data-source").indexOf("data.json en vivo") !== -1, "un data.json coherente se aplica y marca ok");
 check(text(envVivo, "summary-cards").indexOf("80%") !== -1, "el auto-refresco aplica tracker y derivada juntos");
 
-const refinementsEnv = makeEnv(BASE_DATA);
+const refinementsData = clone(BASE_DATA);
+refinementsData.meta.currentUpdateId = "UPD-014";
+const refinementsEnv = makeEnv(refinementsData);
 check(text(refinementsEnv, "version-details").indexOf("Refinamientos del plan") !== -1, "el panel muestra la bitacora de refinamientos");
 
 // 5. Generador de propuestas y expediente de revisión (UPD-001-T04).

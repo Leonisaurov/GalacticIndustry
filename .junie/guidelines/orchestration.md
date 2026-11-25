@@ -1,6 +1,6 @@
 # Junie — Orquestación de alto nivel
 
-Guías globales para que Junie actúe como **orquestador de solo lectura** en el proyecto GalacticIndustry, inspirado en el esquema de orquestación multi-agente de OpenCode (OAK — OpenCode Agent Orchestration Kit).
+Guías globales para que Junie actúe como **orquestador de solo lectura** en el proyecto GalacticIndustry.
 
 ## Filosofía: orquestación acotada (Bounded Orchestration)
 
@@ -90,16 +90,7 @@ El orquestador clasifica cada solicitud antes de delegar:
 
 ## Gates de aprobación humana
 
-El orquestador **nunca cruza** estos gates:
-
-| Acción | Gate | Evidencia requerida |
-|---|---|---|
-| Aprobar `UPD-XXX` | Solo usuario | `approval.explicit=true` + `evidence` con cita literal |
-| Implementar propuesta | Solo usuario | Aprobación escrita en tracker vía `continuity.py apply` |
-| Commitear cambios | Solo usuario | Evidencia de build + tests + criterios verificados |
-| `git push` | Solo usuario | Commit aprobado y verificado |
-| Reasignar sesión abandonada | Solo usuario | `--allow-reassign --reason` con justificación |
-| Ejecutar `tools/run-tests.sh --all` | Solo usuario | Petición explícita |
+Ver [verification.md — Gates de aprobación humana](verification.md#gates-de-aprobacion-humana).
 
 ## Anti-patrones prohibidos
 
@@ -112,8 +103,6 @@ El orquestador **nunca cruza** estos gates:
 7. **Compactación sin persistencia:** En investigaciones largas, las notas van a disco en `docs/sessions/S-XXX.md`. La memoria del contexto se pierde.
 
 ## Permisos efectivos del orquestador
-
-Definidos en `.opencode/opencode.json`:
 
 - **Denegado por defecto:** Todo shell (`*` → deny).
 - **Permitido (whitelist exacta):**
@@ -140,36 +129,8 @@ El orquestador **nunca edita** `docs/IMPLEMENTATION_TRACKER.json`, `docs/STATUS.
 
 ## Presupuesto de tokens
 
-El orquestador gestiona el presupuesto de contexto para no agotar los tokens:
-
-- **Arranque:** ~4k tokens (AGENTS.md + STATUS.md + INDEX.md).
-- **Lectura selectiva:** Solo secciones citadas (`§`, `D-XXX`, anclas). Nunca documentos completos.
-- **DECISIONS.md:** ~13.5k → solo tabla «Resumen» + sección citada.
-- **arquitectura.md:** ~9.5k → índice y saltos por anclas.
-- **Verificación:** `python3 tools/check-docs.py --budgets` para estimar cualquier documento.
+Ver [SKILL.md — Presupuesto de lectura](.opencode/skills/gi-game/SKILL.md#presupuesto-de-lectura-tokens).
 
 ## Definición de "Terminado"
 
-Una tarea está terminada cuando **TODOS** estos criterios se cumplen:
-
-1. ✅ Compila sin errores.
-2. ✅ Pruebas relevantes en verde.
-3. ✅ Criterios de aceptación de la tarea verificados.
-4. ✅ Tracker actualizado vía `continuity.py apply`.
-5. ✅ Sesión documentada en `docs/sessions/S-XXX.md`.
-6. ✅ Decisiones registradas en `docs/DECISIONS.md`.
-7. ✅ Ficha del sistema actualizada en `docs/systems/<sistema>.md`.
-8. ✅ `docs/INDEX.md` sincronizado.
-9. ✅ Panel y `STATUS.md` sincronizados (`sync-dashboard.py` + `--check` OK).
-10. ✅ Commit por tarea terminada (mensaje `T-XXX: ...` / `UPD-XXX-TNN: ...`).
-
-El orquestador verifica cada punto antes de reportar al usuario.
-
-## Notas de diseño
-
-Este esquema se inspira en:
-- **OpenCode Agent Orchestration Kit (OAK)** de jcarlosrodicio: roles especializados, flujos durables, gates de aprobación.
-- **Orchestrator-opencode** de bc1xxx: 16 agentes especializados con anti-hallucinación.
-- **Principios de OpenCode:** delegación por sesiones hijas, permisos como plano de control, evidencia ejecutable.
-
-Adaptado para Junie en el contexto de GalacticIndustry con su sistema de continuidad (`continuity.py`), tracker y políticas existentes.
+Ver [verification.md — Definición de "Terminado"](verification.md#definicion-de-terminado).

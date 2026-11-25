@@ -118,6 +118,16 @@ vocabulario canónico del tracker (`En progreso` / `Completado`).
 **Sesiones abiertas** se lee de `derived-data.sesionesAbiertas`: muestra las
 sesiones `EN_PROGRESO` y advierte si alguna no tiene tarea activa o documento.
 
+### Auditorías continuas
+
+La sección **Auditorías** (`#auditorias`) queda separada de las versiones y
+actualizaciones. Presenta estado, ciclos y sesiones vinculadas, conteos de
+hallazgos, filtro por estado y enlace al informe Markdown. El resumen procede
+de `derived-data.auditorias`; el panel solo filtra y representa los datos
+canónicos. Los informes viven bajo `docs/audits/` y se abren en el mismo
+directorio del repositorio. El filtro admite todos los estados de hallazgo y
+«Todos»; si no hay auditorías se muestra el estado vacío.
+
 ### Listas largas con scroll interno
 
 Las listas que crecen con los datos no alargan la página: cada una tiene una

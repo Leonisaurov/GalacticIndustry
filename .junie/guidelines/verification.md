@@ -1,6 +1,6 @@
 # Junie — Verificación y criterios de completado
 
-Reglas para verificar que el trabajo está correctamente terminado, inspirado en el esquema de OpenCode donde la evidencia es ejecutable y los criterios son verificables.
+Reglas para verificar que el trabajo está correctamente terminado. La evidencia es ejecutable y los criterios son verificables.
 
 ## Definición de "Terminado"
 

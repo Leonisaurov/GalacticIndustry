@@ -333,6 +333,21 @@ consumen el mismo modelo.
 mano. Si `docs/INDEX.md` no cubre un sistema nuevo, añade la entrada
 correspondiente y enlázala con las tareas y pruebas reales.
 
+## Auditorías continuas
+
+Una auditoría es una búsqueda iterativa y autorizada de problemas acotados; no
+es una actualización ni sustituye un `UPD-XXX`. Varias sesiones se agrupan como
+ciclos en `audits[]`, mientras cada hallazgo conserva estado y referencias. El
+tracker guarda resumen, autorización, ciclos y hallazgos; el informe enlazado
+bajo `docs/audits/` guarda diagnóstico, contexto y evidencia detallada.
+
+Los hallazgos `RESUELTO` exigen evidencia y sesión de resolución. Los
+`CONVERTIDO_EN_UPD` enlazan una actualización aprobada de acuerdo con D-041.
+Trabajo amplio, dependiente o fuera del alcance explícito se convierte en una
+propuesta/UPD; no se amplía una auditoría mediante inferencia. Antes de cerrar,
+`python3 tools/continuity.py audit-check-close AUD-XXX` enumera hallazgos aún
+abiertos; la comprobación es de solo lectura y no cierra nada.
+
 ## Restricciones
 
 - Sin servidor, backend, base de datos, CDN ni red.

@@ -66,6 +66,7 @@ python3 tools/continuity.py claim T-XXX --session S-094 \
 | `docs/STATUS.md` | Derivado | Lo regenera `sync-dashboard.py`; no editar a mano. |
 | `docs/dashboard/index.html` | Derivado | Bloque `tracker-data` regenerado por el sincronizador. |
 | `docs/updates/UPD-XXX.md` | Plan de actualización | Edición localizada del documento de esa actualización. |
+| `docs/audits/AUD-XXX.md` | Informe de auditoría | Detalle/evidencia; tracker conserva estado, ciclos y referencias. |
 
 No guardes estado canónico en `localStorage`, en el panel ni en archivos
 temporales.

@@ -27,7 +27,8 @@ El plan de `apply` es un JSON con esta forma:
 
 Las operaciones disponibles son: task.update, updateTask.update, update.add,
 update.update, decision.add, decision.update, session.add, session.update,
-catalog.update y meta.update.
+audit.add, audit.update, audit.cycle.add, audit.finding.add,
+audit.finding.update, catalog.update y meta.update.
 
 Reglas:
 - El tracker se relee siempre dentro del bloqueo.
@@ -65,6 +66,9 @@ PROTECTED_TASK_FIELDS = {"id", "stageId", "updateId"}
 PROTECTED_UPDATE_FIELDS = {"id", "tasks"}
 PROTECTED_DECISION_FIELDS = {"id"}
 PROTECTED_SESSION_FIELDS = {"id"}
+PROTECTED_AUDIT_FIELDS = {"id", "cycles", "findings", "createdAt"}
+PROTECTED_AUDIT_CYCLE_FIELDS = {"id", "createdAt"}
+PROTECTED_AUDIT_FINDING_FIELDS = {"id", "createdAt", "detectedInSessionId"}
 
 _TASK_LIST_FIELDS = {
     "dependencies",
@@ -170,6 +174,175 @@ def _find_session(tracker: dict, session_id: str):
         if session.get("id") == session_id:
             return session
     return None
+
+
+def _find_audit(tracker: dict, audit_id: str):
+    for audit in tracker.get("audits", []):
+        if audit.get("id") == audit_id:
+            return audit
+    return None
+
+
+def _check_updated_at(target: dict, op: dict, label: str) -> None:
+    expected = op.get("expectUpdatedAt")
+    if expected is None:
+        raise PlanError(f"{label}: falta expectUpdatedAt para detectar conflictos.")
+    if target.get("updatedAt") != expected:
+        raise ConflictError(
+            f"{label} cambió desde la lectura (esperado {expected!r}, "
+            f"actual {target.get('updatedAt')!r}). Vuelve a leer el tracker y reintenta."
+        )
+
+
+def _require_audit_authorization(audit: dict, audit_id: str) -> None:
+    approval = audit.get("approval")
+    if not isinstance(approval, dict) or approval.get("explicit") is not True:
+        raise PlanError(f"Auditoría {audit_id} no tiene autorización explícita.")
+    if not isinstance(audit.get("scope"), str) or not audit["scope"].strip():
+        raise PlanError(f"Auditoría {audit_id} no declara su alcance autorizado.")
+
+
+def _apply_audit_add(tracker: dict, op: dict) -> None:
+    value = _require_dict(op.get("value"), "audit.add.value")
+    audit_id = value.get("id")
+    if not audit_id:
+        raise PlanError("audit.add sin id.")
+    if _find_audit(tracker, audit_id) is not None:
+        raise PlanError(f"audit.add: ya existe {audit_id}.")
+    _require_audit_authorization(value, audit_id)
+    if value.get("status") != "EN_PROGRESO":
+        raise PlanError("Una auditoría nueva debe comenzar EN_PROGRESO.")
+    tracker.setdefault("audits", []).append(value)
+
+
+def _apply_audit_update(tracker: dict, op: dict) -> None:
+    audit_id = op.get("id")
+    audit = _find_audit(tracker, audit_id) if audit_id else None
+    if audit is None:
+        raise PlanError(f"audit.update: no existe {audit_id}.")
+    _check_updated_at(audit, op, f"Auditoría {audit_id}")
+    _require_audit_authorization(audit, audit_id)
+    values = _require_dict(op.get("set"), f"audit {audit_id}.set")
+    if "status" in values:
+        current = audit.get("status")
+        new_status = values["status"]
+        transitions = {
+            "EN_PROGRESO": {"EN_PROGRESO", "COMPLETADA", "APLAZADA"},
+            "COMPLETADA": {"COMPLETADA"},
+            "APLAZADA": {"APLAZADA"},
+        }
+        if new_status not in transitions.get(current, set()):
+            raise PlanError(f"Transición de auditoría inválida: {current} → {new_status}.")
+        if new_status == "COMPLETADA":
+            open_findings = [
+                item.get("id") for item in audit.get("findings", [])
+                if item.get("status") not in {"RESUELTO", "APLAZADO", "CONVERTIDO_EN_UPD"}
+            ]
+            if open_findings:
+                raise PlanError(
+                    f"Auditoría {audit_id} tiene hallazgos sin resolver: {open_findings}."
+                )
+    _apply_set(audit, values, PROTECTED_AUDIT_FIELDS, f"audit {audit_id}")
+    audit["updatedAt"] = op.get("updatedAt") or now_iso()
+
+
+def _apply_audit_cycle_add(tracker: dict, op: dict) -> None:
+    audit_id = op.get("auditId")
+    audit = _find_audit(tracker, audit_id) if audit_id else None
+    if audit is None:
+        raise PlanError(f"audit.cycle.add: no existe {audit_id}.")
+    _require_audit_authorization(audit, audit_id)
+    if audit.get("status") != "EN_PROGRESO":
+        raise PlanError(f"Auditoría {audit_id} no está EN_PROGRESO.")
+    value = _require_dict(op.get("value"), "audit.cycle.add.value")
+    cycle_id = value.get("id")
+    session_id = value.get("sessionId")
+    if not cycle_id or not session_id:
+        raise PlanError("audit.cycle.add requiere id y sessionId.")
+    if any(c.get("id") == cycle_id for c in audit.get("cycles", [])):
+        raise PlanError(f"Auditoría {audit_id}: ciclo duplicado {cycle_id}.")
+    if _find_session(tracker, session_id) is None:
+        raise PlanError(f"Auditoría {audit_id}: no existe sesión {session_id}.")
+    if any(c.get("sessionId") == session_id for c in audit.get("cycles", [])):
+        raise PlanError(f"Auditoría {audit_id}: la sesión {session_id} ya tiene un ciclo.")
+    if not isinstance(value.get("summary"), str) or not value["summary"].strip():
+        raise PlanError(f"Ciclo {cycle_id} necesita summary.")
+    audit.setdefault("cycles", []).append(value)
+    audit["updatedAt"] = op.get("updatedAt") or now_iso()
+
+
+def _apply_audit_finding_add(tracker: dict, op: dict) -> None:
+    audit_id = op.get("auditId")
+    audit = _find_audit(tracker, audit_id) if audit_id else None
+    if audit is None:
+        raise PlanError(f"audit.finding.add: no existe {audit_id}.")
+    _require_audit_authorization(audit, audit_id)
+    if audit.get("status") != "EN_PROGRESO":
+        raise PlanError(f"Auditoría {audit_id} no está EN_PROGRESO.")
+    value = _require_dict(op.get("value"), "audit.finding.add.value")
+    finding_id = value.get("id")
+    if not finding_id:
+        raise PlanError("audit.finding.add sin id.")
+    if any(f.get("id") == finding_id for f in audit.get("findings", [])):
+        raise PlanError(f"Auditoría {audit_id}: hallazgo duplicado {finding_id}.")
+    if value.get("status") != "DETECTADO":
+        raise PlanError("Un hallazgo nuevo debe comenzar DETECTADO.")
+    if _find_session(tracker, value.get("detectedInSessionId")) is None:
+        raise PlanError(f"Hallazgo {finding_id}: detectedInSessionId no existe.")
+    if not isinstance(value.get("evidence"), list) or not value["evidence"]:
+        raise PlanError(f"Hallazgo {finding_id}: se requiere evidencia.")
+    audit.setdefault("findings", []).append(value)
+    audit["updatedAt"] = op.get("updatedAt") or now_iso()
+
+
+def _apply_audit_finding_update(tracker: dict, op: dict) -> None:
+    audit_id = op.get("auditId")
+    audit = _find_audit(tracker, audit_id) if audit_id else None
+    if audit is None:
+        raise PlanError(f"audit.finding.update: no existe auditoría {audit_id}.")
+    _require_audit_authorization(audit, audit_id)
+    finding_id = op.get("id")
+    finding = next((f for f in audit.get("findings", []) if f.get("id") == finding_id), None)
+    if finding is None:
+        raise PlanError(f"audit.finding.update: no existe hallazgo {finding_id} en {audit_id}.")
+    _check_updated_at(finding, op, f"Hallazgo {audit_id}/{finding_id}")
+    values = _require_dict(op.get("set"), f"finding {finding_id}.set")
+    old_status = finding.get("status")
+    new_status = values.get("status", old_status)
+    allowed = {
+        "DETECTADO": {"DETECTADO", "EN_ANALISIS", "APLAZADO"},
+        "EN_ANALISIS": {"EN_ANALISIS", "RESUELTO", "APLAZADO", "CONVERTIDO_EN_UPD"},
+        "RESUELTO": {"RESUELTO"},
+        "APLAZADO": {"APLAZADO"},
+        "CONVERTIDO_EN_UPD": {"CONVERTIDO_EN_UPD"},
+    }
+    if new_status not in allowed.get(old_status, set()):
+        raise PlanError(f"Transición de hallazgo inválida: {old_status} → {new_status}.")
+    appended = _require_dict(op.get("append"), f"finding {finding_id}.append")
+    combined_evidence = list(finding.get("evidence", []))
+    evidence_update = values.get("evidence", [])
+    if isinstance(evidence_update, list):
+        combined_evidence.extend(evidence_update)
+    elif evidence_update:
+        combined_evidence.append(evidence_update)
+    if isinstance(appended.get("evidence"), list):
+        combined_evidence.extend(appended["evidence"])
+    elif appended.get("evidence"):
+        combined_evidence.append(appended["evidence"])
+    if new_status == "RESUELTO":
+        session_id = values.get("resolvedInSessionId", finding.get("resolvedInSessionId"))
+        if _find_session(tracker, session_id) is None:
+            raise PlanError(f"Hallazgo {finding_id}: RESUELTO requiere resolvedInSessionId válido.")
+        if not combined_evidence:
+            raise PlanError(f"Hallazgo {finding_id}: RESUELTO requiere evidencia.")
+    if new_status == "CONVERTIDO_EN_UPD":
+        update_id = values.get("relatedUpdateId", finding.get("relatedUpdateId"))
+        if _find_update(tracker, update_id) is None:
+            raise PlanError(f"Hallazgo {finding_id}: CONVERTIDO_EN_UPD requiere relatedUpdateId válido.")
+    _apply_set(finding, values, PROTECTED_AUDIT_FINDING_FIELDS, f"finding {finding_id}")
+    _apply_append(finding, appended, f"finding {finding_id}")
+    finding["updatedAt"] = op.get("updatedAt") or now_iso()
+    audit["updatedAt"] = op.get("updatedAt") or now_iso()
 
 
 def _require_dict(value: object, name: str) -> dict:
@@ -372,6 +545,11 @@ OPERATIONS = {
     "decision.update": _apply_decision_update,
     "session.add": _apply_session_add,
     "session.update": _apply_session_update,
+    "audit.add": _apply_audit_add,
+    "audit.update": _apply_audit_update,
+    "audit.cycle.add": _apply_audit_cycle_add,
+    "audit.finding.add": _apply_audit_finding_add,
+    "audit.finding.update": _apply_audit_finding_update,
     "meta.update": _apply_meta_update,
     "catalog.update": _apply_catalog_update,
 }
@@ -730,6 +908,7 @@ def status(base: Path | None = None, as_json: bool = False) -> dict:
         if cm.normalizar_outcome(s.get("outcome")) == cm.SESSION_EN_PROGRESO
     ]
     accion = cm.siguiente_accion(tracker)
+    audits = cm.resumen_auditorias(tracker)
     data = {
         "project": tracker.get("meta", {}).get("displayName"),
         "lastUpdated": tracker.get("meta", {}).get("lastUpdated"),
@@ -748,6 +927,7 @@ def status(base: Path | None = None, as_json: bool = False) -> dict:
             for t in active
         ],
         "activeSessions": [s.get("id") for s in active_sessions],
+        "audits": audits,
         "nextAction": accion,
         "updates": [
             {"id": u.get("id"), "status": u.get("status")}
@@ -771,6 +951,11 @@ def status(base: Path | None = None, as_json: bool = False) -> dict:
             print("EN_PROGRESO: ninguna tarea")
         if data["activeSessions"]:
             print("Sesiones abiertas: " + ", ".join(data["activeSessions"]))
+        if audits["activas"]:
+            print("Auditorías activas: " + ", ".join(a["id"] for a in audits["activas"]))
+            print(f"Hallazgos pendientes: {audits['hallazgosPendientes']}")
+        else:
+            print("Auditorías activas: ninguna")
         if data["updates"]:
             print("Actualizaciones: " + ", ".join(f"{u['id']}={u['status']}" for u in data["updates"]))
     return data
@@ -857,6 +1042,13 @@ def doctor(base: Path | None = None, as_json: bool = False) -> int:
         if u.get("status") in {"PROPUESTA", "EN_REVISION", "PENDIENTE_APROBACION"}
     ]
     action = cm.siguiente_accion(tracker)
+    audits = cm.resumen_auditorias(tracker)
+    for audit in audits["activas"]:
+        if audit["pendingFindings"]:
+            warnings.append(
+                f"Auditoría {audit['id']} abierta con "
+                f"{audit['pendingFindings']} hallazgo(s) pendiente(s)."
+            )
     tasks = tracker.get("tasks", []) + [
         task for update in tracker.get("updates", []) for task in update.get("tasks", [])
     ]
@@ -881,6 +1073,7 @@ def doctor(base: Path | None = None, as_json: bool = False) -> int:
             }
             for u in proposals
         ],
+        "auditorias": audits,
         "siguienteAccion": action,
         "errores": errors,
         "avisos": warnings,
@@ -911,12 +1104,52 @@ def doctor(base: Path | None = None, as_json: bool = False) -> int:
             print("Propuestas pendientes: " + ", ".join(str(u.get("id")) for u in proposals))
         else:
             print("Propuestas pendientes: ninguna")
+        if audits["activas"]:
+            for audit in audits["activas"]:
+                print(
+                    f"Auditoría activa: {audit['id']} · {audit['name']} · "
+                    f"{audit['pendingFindings']} hallazgo(s) pendiente(s) · "
+                    f"{audit['cycles']} ciclo(s)"
+                )
+        else:
+            print("Auditorías activas: ninguna")
         print(f"Proxima accion: {cm.formatear_accion(action)}")
         for warning in warnings:
             print(f"AVISO: {warning}")
         for error in errors:
             print(f"ERROR: {error}", file=sys.stderr)
     return EXIT_ERROR if errors else EXIT_OK
+
+
+def audit_check_close(audit_id: str, base: Path | None = None) -> int:
+    """Explica si una auditoría está lista para cierre; nunca la modifica."""
+    base = Path(base or root()).resolve()
+    with cio.project_lock(base, timeout=10.0, shared=True):
+        tracker = cio.read_json(tracker_path(base))
+    audit = _find_audit(tracker, audit_id)
+    if audit is None:
+        print(f"No existe auditoría {audit_id}.", file=sys.stderr)
+        return EXIT_ERROR
+    blockers = []
+    if audit.get("status") not in {"EN_PROGRESO", "COMPLETADA"}:
+        blockers.append(f"estado actual {audit.get('status')}; se espera EN_PROGRESO")
+    findings = audit.get("findings", [])
+    for finding in findings:
+        status = finding.get("status")
+        if status in {"RESUELTO", "APLAZADO", "CONVERTIDO_EN_UPD"}:
+            continue
+        blockers.append(f"{finding.get('id')}: pendiente ({status})")
+    if blockers:
+        print(f"Auditoría {audit_id}: cierre no listo.")
+        for blocker in blockers:
+            print(f"- {blocker}")
+        return EXIT_ERROR
+    if audit.get("status") == "COMPLETADA":
+        print(f"Auditoría {audit_id}: ya está cerrada ({len(findings)} hallazgos terminales).")
+    else:
+        print(f"Auditoría {audit_id}: lista para cierre ({len(findings)} hallazgos terminales).")
+        print("El cierre requiere audit.update; esta comprobación no modifica el tracker.")
+    return EXIT_OK
 
 
 def main() -> int:
@@ -935,6 +1168,11 @@ def main() -> int:
 
     p_doctor = sub.add_parser("doctor", help="Diagnostico unico del harness.")
     p_doctor.add_argument("--json", action="store_true", help="Salida JSON.")
+
+    p_audit_close = sub.add_parser(
+        "audit-check-close", help="Comprueba bloqueos antes de cerrar una auditoría."
+    )
+    p_audit_close.add_argument("audit_id")
 
     p_lock = sub.add_parser("lock-status", help="Comprueba si el bloqueo está libre.")
 
@@ -986,6 +1224,8 @@ def main() -> int:
             return EXIT_OK
         if args.command == "doctor":
             return doctor(base, args.json)
+        if args.command == "audit-check-close":
+            return audit_check_close(args.audit_id, base)
         if args.command == "lock-status":
             if cio.try_lock(base, shared=False):
                 print("libre")

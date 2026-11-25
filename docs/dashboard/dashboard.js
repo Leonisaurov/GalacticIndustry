@@ -97,6 +97,7 @@
   var decisions;
   var sessions;
   var issues;
+  var audits;
   var updates;
   var updateStatusDefs;
   var updateById;
@@ -155,6 +156,7 @@
     decisions = DATA.decisions || [];
     sessions = DATA.sessions || [];
     issues = DATA.issues || [];
+    audits = DATA.audits || [];
     updates = DATA.updates || [];
     updateStatusDefs = DATA.updateStatusDefinitions || {};
     reviewCatalog = DATA.reviewCatalog || {};
@@ -1007,6 +1009,17 @@
           '<div class="next-box alert"><h4>Aprobación pendiente</h4><p>No se implementa hasta que el usuario la apruebe explícitamente.</p></div>';
         return;
       }
+      if (nextAction && nextAction.tipo === "auditoria") {
+        var activeAudit = audits.find(function (audit) { return audit.id === nextAction.id; });
+        nextEl.innerHTML = '<h3 style="margin:0 0 6px">Próximo paso</h3>' +
+          '<div class="task-id">' + esc(nextAction.id) + '</div>' +
+          '<h3 style="margin:4px 0 6px">' + esc(activeAudit ? activeAudit.name : "Continuar auditoría") + '</h3>' +
+          '<p style="color:var(--muted);margin:0 0 10px">' + esc(nextAction.detalle || "Continúa el siguiente ciclo de inspección.") + '</p>' +
+          '<div class="chips" style="margin-bottom:10px"><span class="audit-status audit-EN_PROGRESO">En curso</span>' +
+          (activeAudit ? '<span class="chip">' + (activeAudit.cycles || []).length + ' ciclo(s)</span>' : "") + '</div>' +
+          '<a class="btn ghost small" href="#auditorias">Ver auditorías</a>';
+        return;
+      }
       var actionLabel = nextAction && nextAction.tipo === "ninguna"
         ? "No hay trabajo pendiente ni propuestas registradas."
         : "No hay tarea siguiente registrada.";
@@ -1552,12 +1565,93 @@
     refreshScrollAreas();
   }
 
+  function auditFindingLabel(status) {
+    return ({
+      DETECTADO: "Detectado",
+      EN_ANALISIS: "En análisis",
+      RESUELTO: "Resuelto",
+      APLAZADO: "Aplazado",
+      CONVERTIDO_EN_UPD: "Convertido en UPD"
+    })[status] || status || "—";
+  }
+
+  function auditDocHref(path) {
+    var value = String(path || "");
+    if (value.indexOf("docs/audits/") !== 0 || value.split("/").indexOf("..") !== -1) return "";
+    return "../" + value.slice(5);
+  }
+
+  function renderAudits() {
+    var el = document.getElementById("audits-list");
+    if (!el) return;
+    var summaryEl = document.getElementById("audit-results-summary");
+    var filterEl = document.getElementById("audit-finding-filter");
+    var filter = filterEl ? filterEl.value : "ALL";
+    var ordered = audits.slice().sort(function (a, b) {
+      return String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || ""));
+    });
+    if (!ordered.length) {
+      el.innerHTML = '<div class="empty">No hay auditorías registradas.</div>';
+      if (summaryEl) summaryEl.textContent = "No hay auditorías registradas.";
+      refreshScrollAreas();
+      return;
+    }
+    var summary = DERIVED && DERIVED.auditorias;
+    var activeCount = summary && Array.isArray(summary.activas)
+      ? summary.activas.length
+      : ordered.filter(function (audit) { return audit.status === "EN_PROGRESO"; }).length;
+    var pendingCount = summary && typeof summary.hallazgosPendientes === "number"
+      ? summary.hallazgosPendientes
+      : ordered.reduce(function (sum, audit) {
+        return sum + (audit.findings || []).filter(function (finding) {
+          return finding.status === "DETECTADO" || finding.status === "EN_ANALISIS";
+        }).length;
+      }, 0);
+    if (summaryEl) {
+      summaryEl.textContent = "Auditorías en curso: " + activeCount +
+        " · Hallazgos pendientes: " + pendingCount +
+        " · Informes: " + ordered.length +
+        (filter === "ALL" ? "" : " · Filtro: " + auditFindingLabel(filter));
+    }
+    el.innerHTML = ordered.map(function (audit) {
+      var findings = audit.findings || [];
+      if (filter !== "ALL") findings = findings.filter(function (finding) { return finding.status === filter; });
+      var cycles = (audit.cycles || []).slice().reverse().slice(0, 3);
+      var cycleMarkup = cycles.length
+        ? '<ul class="audit-cycles">' + cycles.map(function (cycle) {
+          return '<li><span class="mono">' + esc(cycle.id || "Ciclo") + '</span> · ' + esc(cycle.summary || "") +
+            (cycle.sessionId ? ' <small>Sesión ' + esc(cycle.sessionId) + '</small>' : "") + '</li>';
+        }).join("") + "</ul>"
+        : '<p class="audit-muted">Todavía no hay ciclos registrados.</p>';
+      var findingsMarkup = findings.length
+        ? '<ul class="audit-findings">' + findings.map(function (finding) {
+          var evidence = (finding.evidence || []).slice(-1)[0] || "";
+          return '<li><div class="audit-finding-head"><strong>' + esc(finding.title || finding.id) +
+            '</strong><span class="audit-finding-state state-' + esc(finding.status || "unknown") + '">' +
+            esc(auditFindingLabel(finding.status)) + '</span></div><p>' + esc(finding.description || "") +
+            (evidence ? '<small> Evidencia: ' + esc(evidence) + '</small>' : "") + '</p></li>';
+        }).join("") + "</ul>"
+        : '<div class="empty compact">' + (filter === "ALL" ? "Sin hallazgos registrados." : "No hay hallazgos con este filtro.") + "</div>";
+      var href = auditDocHref(audit.document);
+      var report = href ? '<a class="audit-report" href="' + esc(href) + '">Abrir informe <span aria-hidden="true">↗</span></a>' : "";
+      return '<article class="audit-card"><header class="audit-card-head"><div><span class="mono audit-id">' +
+        esc(audit.id) + '</span><h3>' + esc(audit.name || "Auditoría") + '</h3></div><span class="audit-status audit-' +
+        esc(audit.status || "unknown") + '">' + esc(audit.status === "EN_PROGRESO" ? "En curso" : audit.status === "COMPLETADA" ? "Completada" : "Aplazada") +
+        '</span></header><p class="audit-objective">' + esc(audit.objective || "") + '</p><p class="audit-scope"><strong>Alcance autorizado:</strong> ' +
+        esc(audit.scope || "") + '</p><div class="audit-meta"><span>' + (audit.cycles || []).length + ' ciclo(s)</span><span>' +
+        findings.length + ' hallazgo(s) visibles</span>' + report + '</div><h4>Ciclos recientes</h4>' + cycleMarkup +
+        '<h4>Hallazgos</h4>' + findingsMarkup + '</article>';
+    }).join("");
+    refreshScrollAreas();
+  }
+
   function renderGlobalSections() {
     renderSummary();
     renderDistribution();
     renderCurrent();
     renderVerification();
     renderPendingApprovals();
+    renderAudits();
     renderDecisions();
     renderGlobalHistory();
     renderRules();
@@ -3808,6 +3902,9 @@
       renderDecisions();
       saveUiState();
     });
+
+    var auditFilter = document.getElementById("audit-finding-filter");
+    if (auditFilter) auditFilter.addEventListener("change", renderAudits);
 
     var modeBtn = document.getElementById("version-mode-btn");
     if (modeBtn) modeBtn.addEventListener("click", function () {

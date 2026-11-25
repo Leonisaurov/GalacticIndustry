@@ -138,17 +138,48 @@ def _update_action(update: dict, motivo: str) -> dict:
     }
 
 
+def resumen_auditorias(tracker: dict) -> dict:
+    """Resume auditorías abiertas y hallazgos sin duplicar estado canónico."""
+    active = []
+    pending_total = 0
+    for audit in tracker.get("audits", []):
+        findings = audit.get("findings", [])
+        pending = sum(
+            1 for finding in findings
+            if finding.get("status") in {"DETECTADO", "EN_ANALISIS"}
+        )
+        pending_total += pending
+        if audit.get("status") == "EN_PROGRESO":
+            active.append({
+                "id": audit.get("id"),
+                "name": audit.get("name") or "",
+                "objective": audit.get("objective") or "",
+                "scope": audit.get("scope") or "",
+                "status": audit.get("status"),
+                "document": audit.get("document") or "",
+                "cycles": len(audit.get("cycles", [])),
+                "pendingFindings": pending,
+                "totalFindings": len(findings),
+            })
+    return {
+        "activas": active,
+        "hallazgosPendientes": pending_total,
+        "total": len(tracker.get("audits", [])),
+    }
+
+
 def siguiente_accion(tracker: dict) -> dict:
     """Estado operativo unico: que deberia ocurrir a continuacion.
 
     Prioridad:
     1. tarea EN_PROGRESO (recuperarla antes de empezar otra);
-    2. meta.nextTaskId si sigue ejecutable;
-    3. tarea del plan base con dependencias completas;
-    4. tarea ejecutable de una actualizacion aprobada o en progreso;
-    5. actualizacion pendiente de aprobacion (la mas reciente registrada);
-    6. tarea bloqueada o con decision pendiente;
-    7. ninguna.
+    2. auditoría autorizada en progreso, para continuar su siguiente ciclo;
+    3. meta.nextTaskId si sigue ejecutable;
+    4. tarea del plan base con dependencias completas;
+    5. tarea ejecutable de una actualizacion aprobada o en progreso;
+    6. actualizacion pendiente de aprobacion (la mas reciente registrada);
+    7. tarea bloqueada o con decision pendiente;
+    8. ninguna.
     """
     by_id = _task_index(tracker)
     base_tasks = tracker.get("tasks", [])
@@ -164,6 +195,22 @@ def siguiente_accion(tracker: dict) -> dict:
                     task, update.get("id") or "", tracker,
                     "Recuperala antes de empezar otra.",
                 )
+
+    auditorias = resumen_auditorias(tracker)["activas"]
+    if auditorias:
+        audit = auditorias[-1]
+        return {
+            "tipo": "auditoria",
+            "id": audit["id"],
+            "titulo": audit["name"],
+            "origen": audit["id"],
+            "estado": audit["status"],
+            "sessions": [],
+            "detalle": (
+                f"Continúa el siguiente ciclo en el alcance autorizado; "
+                f"{audit['pendingFindings']} hallazgo(s) pendiente(s)."
+            ),
+        }
 
     next_id = tracker.get("meta", {}).get("nextTaskId")
     next_task = by_id.get(next_id) if next_id else None
@@ -204,6 +251,19 @@ def siguiente_accion(tracker: dict) -> dict:
                     "Tarea bloqueada o pendiente de decision.",
                 )
 
+    for update in updates:
+        if update.get("status") == "EN_PROGRESO":
+            impl = [
+                task for task in update.get("tasks", [])
+                if task.get("category") == "implementation"
+                and task.get("countsForProgress") is True
+            ]
+            if impl and all(task.get("status") in {"COMPLETADO", "POSPUESTO"} for task in impl):
+                return _update_action(
+                    update,
+                    "Actualización en progreso sin tareas de implementación pendientes; revisar cierre.",
+                )
+
     return {
         "tipo": "ninguna",
         "id": None,
@@ -225,6 +285,8 @@ def formatear_accion(accion: dict) -> str:
     base = f"{ident} — {title}" if title else str(ident)
     if kind == "aprobacion":
         return f"{base} ({accion.get('estado')}; {accion.get('detalle')})"
+    if kind == "auditoria":
+        return f"{base} (auditoría {accion.get('estado')}; {accion.get('detalle')})"
     if kind == "tarea":
         bits = [str(accion.get("estado") or "")]
         if accion.get("origen") and accion.get("origen") != "BASE":

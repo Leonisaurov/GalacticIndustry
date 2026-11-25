@@ -20,6 +20,17 @@
 
 ## Reserva de tareas
 
+## Auditorías continuas
+
+Las auditorías viven en `audits[]`, separadas de las actualizaciones. Cada una
+requiere autorización explícita y alcance escrito; puede agrupar ciclos de
+varias sesiones. Registra cada ciclo y hallazgo con `continuity.py apply` y
+mantén diagnóstico/evidencia extensa en el informe Markdown bajo
+`docs/audits/`. Usa `continuity.py audit-check-close AUD-XXX` para revisar
+pendientes antes del cierre. Es un chequeo de solo lectura; no cierra sesiones
+ni auditorías. Los hallazgos resueltos requieren evidencia y sesión; los
+convertidos enlazan una UPD aprobada.
+
 - `python3 tools/continuity.py claim T-XXX --session S-XXX --agent "..."`.
 - No reclames una tarea `EN_PROGRESO` de otra sesión sin inspeccionarla y sin
   autorización.

@@ -33,6 +33,11 @@ interrumpida se puede detectar. Al terminar, envía un plan con
 `session.update` (o `closeSession: true`) para cerrarla; el resultado canónico
 es `COMPLETADO`.
 
+Una sesión puede ser un ciclo de una auditoría continua. En ese caso, enlaza la
+auditoría y el hallazgo trabajado en el registro; el tracker conserva la
+relación estructurada y el informe en `docs/audits/` conserva detalle y
+evidencia. No reutilices una sesión cerrada para otro ciclo.
+
 Los únicos resultados válidos son `EN_PROGRESO` y `COMPLETADO`. El validador
 rechaza cualquier otro valor, y los históricos `Completado`/`En progreso` se
 normalizan al migrarlos.

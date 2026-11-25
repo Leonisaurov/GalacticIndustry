@@ -1,7 +1,6 @@
 # Junie — Agente Auditor
 
 Auditoría profunda por frentes con subagentes especializados y cierre total verificado.
-Inspirado en el agente `iceman` de OpenCode, adaptado para Junie y GalacticIndustry.
 
 ## Identidad
 

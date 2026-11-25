@@ -1,6 +1,6 @@
 # Junie — Delegación a subagentes
 
-Reglas para delegar trabajo a subagentes especializados, inspirado en el esquema de OpenCode donde la delegación ocurre mediante **sesiones hijas** con alcance acotado y evidencia verificable.
+Reglas para delegar trabajo a subagentes especializados mediante **sesiones hijas** con alcance acotado y evidencia verificable.
 
 ## Principios de delegación
 
@@ -155,23 +155,7 @@ Evidencia: `docs/systems/combate.md:45-50` mostrando la actualización.
 
 ## Validación del informe del subagente
 
-El orquestador valida cada informe contra estos criterios:
-
-### ✅ Informe aceptable
-
-1. **Resultado claro:** El subagente declara qué hizo y qué quedó.
-2. **Evidencia ejecutable:** Al menos un comando ejecutado con salida literal, o citas `archivo:línea`.
-3. **Incertidumbre declarada:** Si hay dudas, se declaran explícitamente.
-4. **## Done cumplido:** Los archivos exactos están tocados y el comando de verificación pasa.
-
-### ❌ Informe rechazado
-
-1. **Sin evidencia:** No hay comando ejecutado ni citas `archivo:línea`.
-2. **Alcance excedido:** El subagente tocó archivos no autorizados.
-3. **## Done incompleto:** Faltan archivos o el comando de verificación no pasa.
-4. **Sin skill cargada:** El subagente no cargó `gi-game`.
-
-**Acción:** Devolver el informe sin evaluar su contenido. Re-delegar con declaración escrita de qué falló.
+Ver [verification.md — Validación del informe del subagente](verification.md#validacion-del-informe-del-subagente).
 
 ## Re-delegación
 

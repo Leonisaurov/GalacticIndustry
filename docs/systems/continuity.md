@@ -6,7 +6,7 @@
 |---|---|
 | Estado | **Implementado** |
 | Código | `tools/sync-dashboard.py`, `tools/continuity.py`, `tools/continuity_model.py`, `tools/continuity_io.py`, `tools/check-docs.py`, `tools/panel_serve.py`, `docs/dashboard/index.html`, `dashboard.css`, `dashboard.js`, `resources.js`, `veredictos.json` |
-| Documentación | `docs/dashboard/README.md`, `docs/updates/README.md`, `docs/CONCURRENCY.md`, `docs/sessions/README.md`, `docs/MASTER_PLAN.md` §18 |
+| Documentación | `docs/dashboard/README.md`, `docs/updates/README.md`, `docs/audits/plantilla.md`, `docs/CONCURRENCY.md`, `docs/sessions/README.md`, `docs/MASTER_PLAN.md` §18 |
 | Decisiones | D-013 (actualizaciones y revisiones), D-014 (coordinación concurrente), D-016 (versiones de presentación y dashboard dinámico), D-017 (contraste obligatorio), D-031…D-039 (dashboard), D-040 (commit por tarea o plan aprobado), D-041 (aprobación final explícita) |
 | Tareas | T-003, T-006, T-007, UPD-001-T01…T06, UPD-002-T01…T06, UPD-005-T01, UPD-006, UPD-008…UPD-014 |
 | Pruebas | `python3 tools/sync-dashboard.py --check`, `python3 tools/check-docs.py`, `python3 tools/tests/continuity_test.py` (31), `node tools/tests/dashboard_versions_test.js`, `python3 tools/tests/dashboard_versions_test.py`, `python3 tools/tests/check_docs_test.py`, `python3 tools/tests/panel_serve_test.py`, apertura del panel con `file://` |
@@ -37,6 +37,8 @@ tracker JSON es la fuente canónica; el panel y `STATUS.md` son derivados.
 | Modelo de estado | Implementado | `tools/continuity_model.py` concentra la próxima acción y la normalización de sesiones; lo consumen `continuity.py`, `STATUS.md` y los derivados del panel. |
 | Sesiones por archivo | Implementado | `docs/sessions/S-XXX.md`; la sesión se registra al abrirse con `outcome: EN_PROGRESO` y se cierra con `session.update` o `closeSession`. |
 | Catálogo de revisión | Implementado | `catalog.update` vincula una actualización nueva a sus sistemas y funcionalidades. |
+| Auditorías continuas | Implementado | `audits[]` reúne ciclos y sesiones; hallazgos con estados validados enlazan evidencia, sesiones, UPD e informe Markdown. `audit-check-close` enumera bloqueos de cierre. |
+| Panel de auditorías | Implementado | Sección aparte de versiones/planes; filtro de estado, sesiones/ciclos, hallazgos y enlaces de informe, usando `derived-data.auditorias`. |
 | Contraste obligatorio | Implementado (documentación) | `AGENTS.md` y `docs/updates/README.md` exigen auditar el código real y clasificar la brecha antes de crear tareas. |
 
 ## 3. Componentes y responsabilidades
@@ -45,12 +47,12 @@ tracker JSON es la fuente canónica; el panel y `STATUS.md` son derivados.
 |---|---|
 | `tools/continuity_io.py` | Bloqueo `flock`, escritura atómica, lectura JSON, raíz configurable. |
 | `tools/continuity_model.py` | Modelo único de estado: `siguiente_accion()`, `normalizar_outcome()` y etiquetas; sin estado propio. |
-| `tools/continuity.py` | `status`, `doctor`, `new-session`, `claim`, `apply`, `append`, `replace`, `lock-status`. |
+| `tools/continuity.py` | `status`, `doctor`, `new-session`, `claim`, `apply`, `audit-check-close`, `append`, `replace`, `lock-status`. |
 | `tools/check-docs.py` | Valida enlaces locales de `AGENTS.md` y `docs/**/*.md`, y que cada ficha de sistema esté referenciada en `docs/INDEX.md`. |
 | `tools/sync-dashboard.py` | Valida el tracker, calcula `vista_derivada()`, regenera `STATUS.md` y los bloques `tracker-data` / `derived-data` del panel bajo bloqueo. |
 | `tools/panel_serve.py` | Servidor opcional del panel (http sin caché) con `/api/veredictos` (GET/PUT/POST/DELETE); escribe `docs/dashboard/veredictos.json` de forma atómica. El panel por `file://` no lo necesita (votos en `localStorage`). |
 | `docs/dashboard/veredictos.json` | Estado de ejecución de los votos del tablero (legible por el agente). No es fuente canónica. |
-| `docs/dashboard/dashboard.js` | Modelo de versiones, selector compacto/descriptivo, línea de tiempo, plantilla dinámica, filtros, búsqueda, propuestas, expedientes, refinamientos y scroll interno. Consume `derived-data` con respaldo local y `data.json` por HTTP. |
+| `docs/dashboard/dashboard.js` | Modelo de versiones, selector compacto/descriptivo, línea de tiempo, plantilla dinámica, sección de auditorías, filtros, búsqueda, propuestas, expedientes, refinamientos y scroll interno. Consume `derived-data` con respaldo local y `data.json` por HTTP. |
 | `docs/dashboard/data.json` | Artefacto generado con `tracker` y `derivada`; se descarga completo para no mezclar versiones. |
 | `docs/IMPLEMENTATION_TRACKER.json` | Estado operativo canónico. |
 | `docs/STATUS.md` | Resumen derivado; nunca se edita a mano. |

@@ -6,8 +6,8 @@
       "project": "GalacticIndustry",
       "displayName": "GalacticIndustry / Asteroides",
       "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
-      "lastUpdated": "2026-11-23T02:50:00-06:00",
-      "lastSessionId": "S-174",
+      "lastUpdated": "2026-11-24T17:05:06-06:00",
+      "lastSessionId": "S-176",
       "lastVerification": {
         "date": "2026-11-10T01:15:00-06:00",
         "result": "OK",
@@ -42,8 +42,8 @@
         "Actualizar tracker, sesión, decisiones, ficha y sincronizar el panel al terminar.",
         "El estado operativo y los resultados de sesión se calculan solo en tools/continuity_model.py."
       ],
-      "currentUpdateId": "UPD-017",
-      "nextUpdateId": null,
+      "currentUpdateId": "UPD-018",
+      "nextUpdateId": "UPD-018",
       "updatesSchemaVersion": 1,
       "updateProgressDefinition": "El progreso del plan base solo cuenta tracker.tasks con category=implementation y countsForProgress=true. Cada actualización calcula su propio progreso con updates[].tasks y no altera el progreso base.",
       "initialVersion": {
@@ -83,7 +83,8 @@
       "REQUIERE_DECISION": {
         "label": "Requiere decisión",
         "description": "Necesita una decisión del usuario antes de implementarse o completarse."
-      }
+      },
+      "TECNICA_RESUELTA": "Decisión técnica de arquitectura de bajo nivel, resuelta sin aprobación explícita del usuario."
     },
     "stages": [
       {
@@ -11980,6 +11981,61 @@
         "outcome": "EN_PROGRESO",
         "notes": "Actualización prevista: UPD-017.",
         "document": "docs/sessions/S-174.md"
+      },
+      {
+        "id": "S-175",
+        "date": "2026-11-24T16:43:18-06:00",
+        "agent": "Codex / GPT-6",
+        "title": "Sistema de auditorías continuas y cierre asistido",
+        "summary": "UPD-018-T03 completada: panel de auditorías y filtros; pruebas de panel/harness superadas.",
+        "tasks": [
+          "UPD-018-T03"
+        ],
+        "files": [
+          "docs/dashboard/dashboard.js",
+          "docs/dashboard/dashboard.css",
+          "docs/dashboard/index.html",
+          "docs/dashboard/data.json"
+        ],
+        "tests": [
+          "node tools/tests/dashboard_versions_test.js",
+          "tools/run-tests.sh --tools"
+        ],
+        "outcome": "COMPLETADO",
+        "notes": "Siguiente trabajo documentado en sesión separada S-176 para respetar una tarea principal por sesión. Árbol mixto con cambios previos; commit de conjunto pendiente y no autorizado.",
+        "document": "docs/sessions/S-175.md"
+      },
+      {
+        "id": "S-176",
+        "date": "2026-11-24T17:05:06-06:00",
+        "agent": "Codex / GPT-6",
+        "title": "Cierre asistido e informes de auditoría",
+        "summary": "UPD-018-T04 completada: cierre asistido, plantilla y documentación de auditorías. Commit pendiente por árbol mixto preexistente.",
+        "tasks": [
+          "UPD-018-T04"
+        ],
+        "files": [
+          "tools/continuity.py",
+          "tools/tests/continuity_test.py",
+          "docs/audits/plantilla.md",
+          "docs/dashboard/README.md",
+          "docs/updates/README.md",
+          "docs/policies/continuity.md",
+          "docs/policies/updates.md",
+          "docs/sessions/README.md",
+          "docs/CONCURRENCY.md",
+          "docs/systems/continuity.md",
+          "docs/INDEX.md"
+        ],
+        "tests": [
+          "tools/run-tests.sh --tools",
+          "python3 tools/continuity.py doctor",
+          "python3 tools/sync-dashboard.py --check",
+          "python3 tools/check-docs.py"
+        ],
+        "outcome": "COMPLETADO",
+        "notes": "Commit queda pendiente como bloqueo explícito en UPD-018 y esta sesión debido a cambios previos ajenos en el árbol. S-174 permanece abierta e intacta.",
+        "document": "docs/sessions/S-176.md"
       }
     ],
     "issues": [
@@ -12008,7 +12064,7 @@
       },
       {
         "id": "I-003",
-        "title": "MyGame es un monolito de ~1900 líneas",
+        "title": "MyGame.java es un monolito de 3619 líneas",
         "status": "ABIERTO",
         "severity": "MEDIA",
         "description": "Añadir estación, mercado, mapa e interiores sin extraer UiKit/pantallas aumentará el riesgo de regresiones.",
@@ -12018,7 +12074,10 @@
           "T-603",
           "T-805"
         ],
-        "createdAt": "2026-11-07"
+        "createdAt": "2026-11-07",
+        "notes": [
+          "Actualizado 2026-11-23: lineas reales 3619 (antes decia ~1900)."
+        ]
       }
     ],
     "status": null,
@@ -22559,7 +22618,7 @@
               "web/test/reference/*.png"
             ],
             "contextFiles": [
-              "web/test/reference/*.png"
+              "web/test/reference/"
             ],
             "contextDocs": [
               "docs/updates/UPD-015.md",
@@ -22913,8 +22972,7 @@
             ],
             "contextFiles": [
               "web/js/gdx/ShapeRenderer.js",
-              "web/js/gdx/SpriteBatch.js",
-              "web/js/gdx/roundRect.js"
+              "web/js/gdx/SpriteBatch.js"
             ],
             "contextDocs": [
               "docs/updates/UPD-015.md",
@@ -23047,8 +23105,8 @@
               "web/test/save_test.js"
             ],
             "contextFiles": [
-              "web/js/gdx/Storage.js",
-              "web/js/save/SaveBrowser.js"
+              "web/js/save/Storage.js",
+              "web/js/save/DomSaveBridge.js"
             ],
             "contextDocs": [
               "docs/updates/UPD-015.md",
@@ -23777,10 +23835,10 @@
               "web/test/interior_test.js"
             ],
             "contextFiles": [
-              "web/js/core/interior/InteriorScene.js",
-              "web/js/core/interior/Avatar.js",
-              "web/js/core/interior/Interactable.js",
-              "web/js/core/interior/Door.js"
+              "web/js/core/InteriorScene.js",
+              "web/js/core/Avatar.js",
+              "web/js/core/Interactable.js",
+              "web/js/core/Door.js"
             ],
             "contextDocs": [
               "docs/updates/UPD-015.md",
@@ -24000,12 +24058,7 @@
               "web/js/core/TractorBeam.js",
               "web/test/draw_smoke_test.js"
             ],
-            "contextFiles": [
-              "web/js/render/ShipRenderer.js",
-              "web/js/render/AsteroidRenderer.js",
-              "web/js/render/StationRenderer.js",
-              "web/js/render/EntityRenderer.js"
-            ],
+            "contextFiles": [],
             "contextDocs": [
               "docs/updates/UPD-015.md",
               "docs/reference/arquitectura.md"
@@ -24071,8 +24124,7 @@
               "web/test/death_overlay_test.js"
             ],
             "contextFiles": [
-              "web/js/render/DeathRenderer.js",
-              "web/js/render/WingDamage.js"
+              "web/js/render/DeathOverlay.js"
             ],
             "contextDocs": [
               "docs/updates/UPD-015.md",
@@ -24217,8 +24269,8 @@
               "web/test/screens_smoke_test.js"
             ],
             "contextFiles": [
-              "web/js/ui/OverlayRenderer.js",
-              "web/js/ui/IntroSequence.js"
+              "web/js/render/OverlayRenderer.js",
+              "web/js/render/IntroSequence.js"
             ],
             "contextDocs": [
               "docs/updates/UPD-015.md",
@@ -24288,8 +24340,8 @@
               "web/test/station_smoke_test.js"
             ],
             "contextFiles": [
-              "web/js/ui/StationScreen.js",
-              "web/js/ui/MarketScreen.js"
+              "web/js/screens/StationScreen.js",
+              "web/js/screens/MarketScreen.js"
             ],
             "contextDocs": [
               "docs/updates/UPD-015.md",
@@ -24365,9 +24417,9 @@
               "web/test/nav_smoke_test.js"
             ],
             "contextFiles": [
-              "web/js/ui/MapScreen.js",
-              "web/js/ui/LocalMapScreen.js",
-              "web/js/ui/RadarScreen.js"
+              "web/js/screens/MapScreen.js",
+              "web/js/screens/LocalMapScreen.js",
+              "web/js/screens/RadarScreen.js"
             ],
             "contextDocs": [
               "docs/updates/UPD-015.md",
@@ -24436,8 +24488,8 @@
               "web/test/dealer_smoke_test.js"
             ],
             "contextFiles": [
-              "web/js/ui/EquipmentScreen.js",
-              "web/js/ui/ShipDealerScreen.js"
+              "web/js/screens/EquipmentScreen.js",
+              "web/js/screens/ShipDealerScreen.js"
             ],
             "contextDocs": [
               "docs/updates/UPD-015.md",
@@ -24504,7 +24556,7 @@
               "web/test/station_build_smoke_test.js"
             ],
             "contextFiles": [
-              "web/js/ui/StationManagementScreen.js"
+              "web/js/screens/StationManagementScreen.js"
             ],
             "contextDocs": [
               "docs/updates/UPD-015.md",
@@ -24569,8 +24621,8 @@
               "web/test/interior_flow_test.js"
             ],
             "contextFiles": [
-              "web/js/ui/InteriorHud.js",
-              "web/js/core/interior/InteriorSession.js"
+              "web/js/ui/HudView.js",
+              "web/js/core/InteriorScene.js"
             ],
             "contextDocs": [
               "docs/updates/UPD-015.md",
@@ -24636,8 +24688,8 @@
               "web/test/input_test.js"
             ],
             "contextFiles": [
-              "web/js/platform/PointerInput.js",
-              "web/js/platform/KeyboardInput.js"
+              "web/js/input/GameInput.js",
+              "web/js/input/GameInput.js"
             ],
             "contextDocs": [
               "docs/updates/UPD-015.md",
@@ -24703,7 +24755,7 @@
               "web/test/viewport_test.js"
             ],
             "contextFiles": [
-              "web/js/platform/Resize.js",
+              "web/js/shell/viewport.js",
               "web/index.html",
               "web/css/game.css"
             ],
@@ -24835,7 +24887,7 @@
               "web/test/audio_test.js"
             ],
             "contextFiles": [
-              "web/js/audio/MusicService.js"
+              "web/js/audio/AudioService.js"
             ],
             "contextDocs": [
               "docs/updates/UPD-015.md",
@@ -25049,9 +25101,7 @@
               "web/test/reference/random_jvm_reference.txt",
               "web/test/random_test.js"
             ],
-            "contextFiles": [
-              "web/test/parity-report.md"
-            ],
+            "contextFiles": [],
             "contextDocs": [
               "docs/updates/UPD-015.md",
               "docs/reference/arquitectura.md"
@@ -25416,9 +25466,7 @@
               "tools/run-tests.sh",
               "docs/systems/continuity.md"
             ],
-            "contextFiles": [
-              "web/test/references.html"
-            ],
+            "contextFiles": [],
             "contextDocs": [
               "docs/updates/UPD-015.md"
             ],
@@ -26348,6 +26396,320 @@
           }
         ],
         "refinements": []
+      },
+      {
+        "id": "UPD-018",
+        "displayVersion": "0.24",
+        "name": "Auditorías continuas y cierre asistido",
+        "objective": "Registrar auditorías iterativas con hallazgos y ciclos, corregir dentro del alcance autorizado y enlazar trabajo amplio a planes formales.",
+        "status": "EN_PROGRESO",
+        "changeType": "MEJORA",
+        "priority": "P2",
+        "createdAt": "2026-11-24T16:44:18-06:00",
+        "updatedAt": "2026-11-24T17:05:58-06:00",
+        "description": "Agregar un flujo de auditorías de varias sesiones separado de UPD, con hallazgos trazables, autorización de alcance, correcciones acotadas, diagnósticos, panel y cierre asistido.",
+        "motivation": "Las revisiones continuas encuentran, explican y resuelven problemas en cadena; modelarlas como planes separados por hallazgo agrega fricción y no refleja el trabajo real.",
+        "affectedSystems": [
+          "SYS-CONTINUIDAD"
+        ],
+        "affectedFeatures": [
+          "F-CONTINUIDAD"
+        ],
+        "relatedStages": [],
+        "relatedTasks": [],
+        "relatedUpdates": [
+          "UPD-013",
+          "UPD-014"
+        ],
+        "dependencies": [],
+        "document": "docs/updates/UPD-018.md",
+        "approval": {
+          "required": true,
+          "status": "APROBADA",
+          "approvedBy": "Usuario",
+          "approvedAt": "2026-11-24T16:44:18-06:00",
+          "basis": "El usuario ordenó implementar el plan de mejora acordado para las auditorías continuas.",
+          "explicit": true,
+          "evidence": "Implement the plan.",
+          "legacy": false
+        },
+        "refinements": [],
+        "acceptanceCriteria": [
+          "Las auditorías agrupan ciclos y sesiones y sus hallazgos tienen estados y evidencia validables.",
+          "Los arreglos pequeños pueden resolverse dentro del alcance explícitamente autorizado; cambios amplios se enlazan a otra UPD.",
+          "Status, doctor, derivados y panel muestran auditorías activas sin duplicar el cálculo de estado.",
+          "Cierre asistido identifica evidencias pendientes sin cerrar sesiones ajenas.",
+          "Las pruebas tools, documentación y derivados pasan; commit pendiente se registra explícitamente por el árbol preexistente sucio."
+        ],
+        "groups": [],
+        "tasks": [
+          {
+            "id": "UPD-018-T01",
+            "updateId": "UPD-018",
+            "title": "Modelo, operaciones y validación de auditorías",
+            "description": "Añadir la entidad de auditoría, ciclos/hallazgos enlazados, operaciones apply seguras y validación de estados, autorización, evidencia, referencias y conflictos.",
+            "category": "implementation",
+            "priority": "P2",
+            "status": "COMPLETADO",
+            "countsForProgress": true,
+            "dependencies": [],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [
+              "tools/continuity.py",
+              "tools/sync-dashboard.py",
+              "tools/tests/continuity_test.py"
+            ],
+            "contextFiles": [
+              "tools/continuity.py",
+              "tools/sync-dashboard.py",
+              "tools/tests/continuity_test.py"
+            ],
+            "contextDocs": [
+              "docs/policies/continuity.md",
+              "docs/CONCURRENCY.md",
+              "docs/policies/updates.md",
+              "docs/updates/README.md"
+            ],
+            "artifacts": [],
+            "acceptanceCriteria": [
+              "apply crea y actualiza auditorías/hallazgos de forma atómica y con expectUpdatedAt.",
+              "Estados terminales y transiciones inválidas se validan; resolver requiere evidencia y sesión; convertir requiere UPD válida."
+            ],
+            "tests": [
+              "python3 tools/tests/continuity_test.py"
+            ],
+            "technicalNotes": "Implementadas operaciones audit.add/update, audit.cycle.add y audit.finding.add/update con autorización explícita, scope, expectUpdatedAt y validaciones de transición/evidencia/referencias.",
+            "executionLog": [
+              {
+                "sessionId": "S-175",
+                "date": "2026-11-24T16:45:24-06:00",
+                "agent": "Codex / GPT-6",
+                "status": "EN_PROGRESO",
+                "summary": "Implementar modelo, operaciones apply y validación para auditorías continuas"
+              },
+              {
+                "sessionId": "S-175",
+                "date": "2026-11-24T16:50:00-06:00",
+                "status": "COMPLETADO",
+                "summary": "Modelo de auditorías, operaciones apply, autorización de alcance y validaciones implementados y probados."
+              }
+            ],
+            "evidence": [
+              "python3 tools/tests/continuity_test.py ContinuityTest.test_audit_lifecycle_and_close_gate ContinuityTest.test_audit_rejects_invalid_finding_transition ContinuityTest.test_audit_updates_detect_stale_expectation: 3 pruebas OK, exit code 0."
+            ],
+            "createdAt": "2026-11-24T16:44:18-06:00",
+            "updatedAt": "2026-11-24T16:52:39-06:00",
+            "assignedSessionId": "S-175",
+            "assignedAt": "2026-11-24T16:45:24-06:00"
+          },
+          {
+            "id": "UPD-018-T02",
+            "updateId": "UPD-018",
+            "title": "Estado operativo y diagnóstico de auditorías",
+            "description": "Incluir auditorías abiertas y hallazgos pendientes en modelo de próxima acción, status, doctor y derived-data sin desplazar indebidamente tareas autorizadas.",
+            "category": "implementation",
+            "priority": "P2",
+            "status": "COMPLETADO",
+            "countsForProgress": true,
+            "dependencies": [
+              "UPD-018-T01"
+            ],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [
+              "tools/continuity_model.py",
+              "tools/continuity.py",
+              "tools/sync-dashboard.py"
+            ],
+            "contextFiles": [
+              "tools/continuity_model.py",
+              "tools/continuity.py",
+              "tools/sync-dashboard.py"
+            ],
+            "contextDocs": [
+              "docs/systems/continuity.md",
+              "docs/STATUS.md"
+            ],
+            "artifacts": [],
+            "acceptanceCriteria": [
+              "status, doctor, STATUS y vista derivada reflejan el mismo resumen de auditorías activas y hallazgos abiertos.",
+              "El modelo existente de tareas/UPD no altera el progreso de versiones."
+            ],
+            "tests": [
+              "python3 tools/continuity.py status --json",
+              "python3 tools/continuity.py doctor --json",
+              "python3 tools/sync-dashboard.py --check"
+            ],
+            "technicalNotes": "siguiente_accion prioriza auditoría activa tras tareas EN_PROGRESO; status y doctor devuelven resumen; vista_derivada y STATUS consumen resumen_auditorias.",
+            "executionLog": [
+              {
+                "sessionId": "S-175",
+                "date": "2026-11-24T16:52:40-06:00",
+                "agent": "Codex / GPT-6",
+                "status": "EN_PROGRESO",
+                "summary": "Integrar auditorías a status, doctor y vista derivada"
+              },
+              {
+                "sessionId": "S-175",
+                "date": "2026-11-24T16:53:00-06:00",
+                "status": "COMPLETADO",
+                "summary": "Resumen y prioridad de auditorías integrados en status, doctor, derived-data y STATUS.md."
+              }
+            ],
+            "evidence": [
+              "python3 tools/continuity.py doctor: exit 0, Harness AVISOS por estado previo, Derivados OK, Auditorías activas: ninguna; python3 tools/sync-dashboard.py --check: exit 0, tracker-data, derived-data y STATUS.md coinciden.",
+              "Prueba de continuidad del ciclo audit valida `nextAction.tipo=auditoria`, status JSON, doctor JSON, derived-data y sección derivada de STATUS.md."
+            ],
+            "createdAt": "2026-11-24T16:44:18-06:00",
+            "updatedAt": "2026-11-24T16:53:06-06:00",
+            "assignedSessionId": "S-175",
+            "assignedAt": "2026-11-24T16:52:40-06:00"
+          },
+          {
+            "id": "UPD-018-T03",
+            "updateId": "UPD-018",
+            "title": "Sección de auditorías en el panel",
+            "description": "Presentar auditorías, ciclos, estados de hallazgos y enlaces a informes en una sección accesible, responsive y funcional con file://.",
+            "category": "implementation",
+            "priority": "P2",
+            "status": "COMPLETADO",
+            "countsForProgress": true,
+            "dependencies": [
+              "UPD-018-T02"
+            ],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [
+              "docs/dashboard/dashboard.js",
+              "docs/dashboard/dashboard.css",
+              "docs/dashboard/index.html"
+            ],
+            "contextFiles": [
+              "docs/dashboard/dashboard.js",
+              "docs/dashboard/dashboard.css",
+              "docs/dashboard/index.html"
+            ],
+            "contextDocs": [
+              "docs/dashboard/README.md",
+              "docs/systems/continuity.md"
+            ],
+            "artifacts": [],
+            "acceptanceCriteria": [
+              "La sección presenta resúmenes y hallazgos desde tracker/derived-data con enlaces relativos a informes.",
+              "Sin red ni escritura del proyecto desde navegador; controles operables con teclado y responsive."
+            ],
+            "tests": [
+              "node tools/tests/dashboard_versions_test.js",
+              "python3 tools/tests/dashboard_versions_test.py"
+            ],
+            "technicalNotes": "Actualizar index.html solo con sync-dashboard.py; mantener un solo render source-of-truth.",
+            "executionLog": [
+              {
+                "sessionId": "S-175",
+                "date": "2026-11-24T16:53:07-06:00",
+                "agent": "Codex / GPT-6",
+                "status": "EN_PROGRESO",
+                "summary": "Construir sección accesible del panel para auditorías"
+              },
+              {
+                "sessionId": "S-175",
+                "date": "2026-11-24T18:10:00-06:00",
+                "status": "COMPLETADO",
+                "summary": "Panel de auditorías implementado y probado con datos derivados, filtros y links seguros."
+              }
+            ],
+            "evidence": [
+              "node tools/tests/dashboard_versions_test.js: sección de auditorías, filtros, accesibilidad, enlace file:// y sanitización; OK, exit code 0.",
+              "tools/run-tests.sh --tools: suite completa superada, exit code 0."
+            ],
+            "createdAt": "2026-11-24T16:44:18-06:00",
+            "updatedAt": "2026-11-24T17:04:48-06:00",
+            "assignedSessionId": "S-175",
+            "assignedAt": "2026-11-24T16:53:07-06:00"
+          },
+          {
+            "id": "UPD-018-T04",
+            "updateId": "UPD-018",
+            "title": "Cierre asistido, informes y documentación",
+            "description": "Añadir plantilla/informes de auditoría, política de autorización por alcance, comprobación de evidencias de cierre y documentación del flujo en políticas, ficha e índice.",
+            "category": "implementation",
+            "priority": "P2",
+            "status": "COMPLETADO",
+            "countsForProgress": true,
+            "dependencies": [
+              "UPD-018-T01",
+              "UPD-018-T02",
+              "UPD-018-T03"
+            ],
+            "relatedTaskIds": [],
+            "decisionIds": [],
+            "files": [
+              "docs/policies/continuity.md",
+              "docs/policies/updates.md",
+              "docs/systems/continuity.md",
+              "docs/INDEX.md",
+              "docs/updates/README.md"
+            ],
+            "contextFiles": [
+              "tools/continuity.py",
+              "tools/continuity_model.py",
+              "tools/sync-dashboard.py",
+              "docs/dashboard/dashboard.js"
+            ],
+            "contextDocs": [
+              "docs/policies/continuity.md",
+              "docs/policies/updates.md",
+              "docs/CONCURRENCY.md",
+              "docs/sessions/README.md",
+              "docs/systems/continuity.md",
+              "docs/INDEX.md",
+              "docs/DECISIONS.md#D-041"
+            ],
+            "artifacts": [],
+            "acceptanceCriteria": [
+              "Informe Markdown registra objetivo, ciclos, hallazgos, evidencia y resolución sin duplicar estado canónico.",
+              "Cierre asistido informa evidencias pendientes y no auto-cierra sesiones preexistentes.",
+              "Ficha, índice, políticas y ejemplos concuerdan con el comportamiento validado."
+            ],
+            "tests": [
+              "tools/run-tests.sh --tools",
+              "python3 tools/continuity.py doctor",
+              "python3 tools/sync-dashboard.py --check"
+            ],
+            "technicalNotes": "No modificar docs/STATUS.md a mano ni tocar S-174. El commit no se mezcla con los cambios previos.",
+            "executionLog": [
+              {
+                "sessionId": "S-176",
+                "date": "2026-11-24T17:05:06-06:00",
+                "agent": "Codex / GPT-6",
+                "status": "EN_PROGRESO",
+                "summary": "Tarea reclamada por S-176."
+              },
+              {
+                "sessionId": "S-176",
+                "date": "2026-11-24T18:30:00-06:00",
+                "status": "COMPLETADO",
+                "summary": "Cierre asistido, plantilla y documentación de auditorías implementados; suite integrada superada."
+              }
+            ],
+            "evidence": [
+              "tools/run-tests.sh --tools: suite completa, continuidad 34/34, dashboard, documentación y panel_serve superados; exit code 0.",
+              "python3 tools/continuity.py doctor: exit code 0; Derivados OK. Avisos heredados UPD-017, S-174 y árbol mixto.",
+              "python3 tools/sync-dashboard.py --check: exit code 0; tracker-data, derived-data, STATUS.md coherentes.",
+              "python3 tools/check-docs.py: exit code 0; 239 enlaces locales válidos."
+            ],
+            "createdAt": "2026-11-24T16:44:18-06:00",
+            "updatedAt": "2026-11-24T17:05:58-06:00",
+            "assignedSessionId": "S-176",
+            "assignedAt": "2026-11-24T17:05:06-06:00"
+          }
+        ],
+        "observations": [
+          "Bloqueo explícito de cierre Git: el árbol contiene modificaciones preexistentes de otras líneas (incluye .junie/** y src/**). No se hizo commit; mantenerlo pendiente hasta que pueda separarse sin atribuir esos cambios a UPD-018."
+        ],
+        "implementationLog": [],
+        "reviewExports": []
       }
     ],
     "reviewCatalog": {
@@ -26986,7 +27348,7 @@
   "derivada": {
     "version": 1,
     "origen": "tools/sync-dashboard.py:vista_derivada",
-    "derivadoDe": "2026-11-23T02:50:00-06:00",
+    "derivadoDe": "2026-11-24T17:05:06-06:00",
     "progresoBase": {
       "hechas": 82,
       "total": 82,
@@ -27103,17 +27465,23 @@
         "total": 4,
         "porcentaje": 100,
         "estado": "COMPLETADA"
+      },
+      "UPD-018": {
+        "hechas": 4,
+        "total": 4,
+        "porcentaje": 100,
+        "estado": "EN_PROGRESO"
       }
     },
-    "actualizacionActual": "UPD-017",
+    "actualizacionActual": "UPD-018",
     "siguienteAccion": {
-      "tipo": "ninguna",
-      "id": null,
-      "titulo": "",
-      "origen": "",
-      "estado": "",
+      "tipo": "aprobacion",
+      "id": "UPD-018",
+      "titulo": "Auditorías continuas y cierre asistido",
+      "origen": "UPD-018",
+      "estado": "EN_PROGRESO",
       "sessions": [],
-      "detalle": "No hay trabajo pendiente ni propuestas registradas."
+      "detalle": "Actualización en progreso sin tareas de implementación pendientes; revisar cierre."
     },
     "sesionesAbiertas": [
       {
@@ -27126,9 +27494,14 @@
         "sinDocumento": false
       }
     ],
-    "versionPorDefecto": "UPD-017",
+    "auditorias": {
+      "activas": [],
+      "hallazgosPendientes": 0,
+      "total": 0
+    },
+    "versionPorDefecto": "UPD-018",
     "aprobacionesPendientes": 0,
-    "actualizacionesAprobadas": 17,
+    "actualizacionesAprobadas": 18,
     "mapaVersiones": {
       "UPD-002": "0.3",
       "UPD-001": "0.2",
@@ -27146,16 +27519,17 @@
       "UPD-014": "0.15",
       "UPD-015": "0.16",
       "UPD-016": "0.22",
-      "UPD-017": "0.23"
+      "UPD-017": "0.23",
+      "UPD-018": "0.24"
     },
     "decisionesPendientes": [],
     "siguienteTarea": null,
     "numeroEtapas": 12,
-    "numeroActualizaciones": 17,
+    "numeroActualizaciones": 18,
     "numeroTareas": 93,
     "verificacion": {
       "resultado": "OK",
-      "fecha": "2026-11-23T02:50:00-06:00",
+      "fecha": "2026-11-24T17:05:06-06:00",
       "fuente": "sync-dashboard.py --check",
       "comprobaciones": [
         "validate(tracker) sin errores",

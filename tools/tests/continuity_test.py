@@ -50,6 +50,7 @@ class ContinuityTest(unittest.TestCase):
                 self._copy(str(path.relative_to(PROJECT)))
         (self.root / "docs" / "sessions").mkdir(parents=True, exist_ok=True)
         (self.root / "docs" / "systems").mkdir(parents=True, exist_ok=True)
+        (self.root / "docs" / "audits").mkdir(parents=True, exist_ok=True)
         self.env = dict(os.environ)
         self.env["GI_PROJECT_ROOT"] = str(self.root)
         self.env["GI_LOCK_TIMEOUT"] = "10"
@@ -103,6 +104,60 @@ class ContinuityTest(unittest.TestCase):
         path = self.root / name
         path.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
         return str(path)
+
+    def new_test_session(self, title: str = "auditoría de prueba") -> str:
+        created = self.run_continuity(
+            "new-session", "--agent", "test", "--title", title
+        )
+        self.assertEqual(created.returncode, 0, created.stderr)
+        return created.stdout.splitlines()[0].strip()
+
+    def create_test_audit(self, session_id: str = "") -> tuple[str, str]:
+        if not session_id:
+            session_id = self.new_test_session()
+        (self.root / "docs" / "audits" / "AUD-001.md").write_text(
+            "# Auditoría AUD-001\n\nInforme de prueba.\n", encoding="utf-8"
+        )
+        now = "2026-11-24T12:00:00-06:00"
+        audit = {
+            "id": "AUD-001",
+            "name": "Auditoría de prueba",
+            "objective": "Probar el ciclo de auditoría.",
+            "scope": "Solo el harness de continuidad de prueba.",
+            "status": "EN_PROGRESO",
+            "document": "docs/audits/AUD-001.md",
+            "approval": {
+                "explicit": True,
+                "approvedBy": "Usuario",
+                "approvedAt": now,
+                "evidence": "Autorizo esta auditoría de prueba.",
+            },
+            "cycles": [],
+            "findings": [],
+            "createdAt": now,
+            "updatedAt": now,
+        }
+        plan = self.write_plan(
+            "audit-add.json",
+            {"sessionId": session_id, "operations": [{"op": "audit.add", "value": audit}]},
+        )
+        added = self.run_continuity("apply", plan, "--no-sync")
+        self.assertEqual(added.returncode, 0, added.stderr + added.stdout)
+        current = self.tracker()
+        audit = next(a for a in current["audits"] if a["id"] == "AUD-001")
+        cycle = {
+            "id": "C-001",
+            "sessionId": session_id,
+            "date": now,
+            "summary": "Revisé el flujo en el sandbox.",
+        }
+        plan = self.write_plan(
+            "audit-cycle.json",
+            {"sessionId": session_id, "operations": [{"op": "audit.cycle.add", "auditId": "AUD-001", "value": cycle}]},
+        )
+        added = self.run_continuity("apply", plan, "--no-sync")
+        self.assertEqual(added.returncode, 0, added.stderr + added.stdout)
+        return session_id, "AUD-001"
 
     def start_apply(self, plan_path: str, *extra: str):
         return subprocess.Popen(
@@ -464,7 +519,7 @@ class ContinuityTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         data = json.loads(result.stdout)
         accion = data["nextAction"]
-        self.assertIn(accion["tipo"], {"tarea", "aprobacion", "bloqueo", "ninguna"})
+        self.assertIn(accion["tipo"], {"tarea", "auditoria", "aprobacion", "bloqueo", "ninguna"})
         status = (self.root / "docs" / "STATUS.md").read_text(encoding="utf-8")
         self.assertIn("| Próxima acción |", status)
         if accion.get("id"):
@@ -1016,6 +1071,153 @@ class ContinuityTest(unittest.TestCase):
         data = json.loads(result.stdout)
         self.assertEqual(data["estado"], "ERRORES")
         self.assertEqual(data["derivados"], "ERROR")
+
+    # AUD. Auditoría: ciclos, hallazgos, resolución y cierre ----------------
+    def test_audit_lifecycle_and_close_gate(self) -> None:
+        tracker = self.tracker()
+        for task in tracker.get("tasks", []) + [
+            task for update in tracker.get("updates", []) for task in update.get("tasks", [])
+        ]:
+            if task.get("status") == "EN_PROGRESO":
+                task["status"] = "PENDIENTE"
+                task.pop("assignedSessionId", None)
+                task.pop("assignedAt", None)
+        (self.root / "docs" / "IMPLEMENTATION_TRACKER.json").write_text(
+            json.dumps(tracker, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        session_id, audit_id = self.create_test_audit()
+        status_result = self.run_continuity("status", "--json")
+        self.assertEqual(status_result.returncode, 0, status_result.stderr)
+        status_data = json.loads(status_result.stdout)
+        self.assertEqual(status_data["nextAction"]["tipo"], "auditoria")
+        self.assertEqual(status_data["audits"]["activas"][0]["id"], audit_id)
+        self.assertEqual(self.run_tool("sync-dashboard.py", "--quiet").returncode, 0)
+        doctor_result = self.run_continuity("doctor", "--json")
+        self.assertEqual(doctor_result.returncode, 0, doctor_result.stderr)
+        doctor_data = json.loads(doctor_result.stdout)
+        self.assertEqual(doctor_data["auditorias"]["activas"][0]["id"], audit_id)
+        derived = (self.root / "docs" / "dashboard" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('"auditorias"', derived)
+        status_md = (self.root / "docs" / "STATUS.md").read_text(encoding="utf-8")
+        self.assertIn("## Auditorías activas", status_md)
+        self.assertIn(audit_id, status_md)
+        now = "2026-11-24T12:30:00-06:00"
+        finding = {
+            "id": "F-001",
+            "title": "Hallazgo de prueba",
+            "description": "Un problema pequeño dentro del alcance.",
+            "status": "DETECTADO",
+            "detectedInSessionId": session_id,
+            "evidence": ["tools/test.py:10 reproduce el caso"],
+            "createdAt": now,
+            "updatedAt": now,
+        }
+        plan = self.write_plan(
+            "audit-finding.json",
+            {"sessionId": session_id, "operations": [{"op": "audit.finding.add", "auditId": audit_id, "value": finding}]},
+        )
+        self.assertEqual(self.run_continuity("apply", plan, "--no-sync").returncode, 0)
+
+        tracker = self.tracker()
+        audit = next(a for a in tracker["audits"] if a["id"] == audit_id)
+        item = audit["findings"][0]
+        close_plan = self.write_plan(
+            "audit-close-open.json",
+            {"operations": [{"op": "audit.update", "id": audit_id, "expectUpdatedAt": audit["updatedAt"], "set": {"status": "COMPLETADA"}}]},
+        )
+        blocked = self.run_continuity("apply", close_plan, "--no-sync")
+        self.assertEqual(blocked.returncode, 1)
+        self.assertIn("hallazgos sin resolver", blocked.stderr)
+        close_check = self.run_continuity("audit-check-close", audit_id)
+        self.assertEqual(close_check.returncode, 1)
+        self.assertIn("cierre no listo", close_check.stdout)
+        self.assertIn("F-001", close_check.stdout)
+
+        analyzing = self.write_plan(
+            "audit-analyze.json",
+            {"operations": [{"op": "audit.finding.update", "auditId": audit_id, "id": item["id"], "expectUpdatedAt": item["updatedAt"], "set": {"status": "EN_ANALISIS"}}]},
+        )
+        result = self.run_continuity("apply", analyzing, "--no-sync")
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        tracker = self.tracker()
+        audit = next(a for a in tracker["audits"] if a["id"] == audit_id)
+        item = audit["findings"][0]
+        resolved = self.write_plan(
+            "audit-resolve.json",
+            {
+                "sessionId": session_id,
+                "operations": [{
+                    "op": "audit.finding.update",
+                    "auditId": audit_id,
+                    "id": item["id"],
+                    "expectUpdatedAt": item["updatedAt"],
+                    "set": {"status": "RESUELTO", "resolvedInSessionId": session_id},
+                    "append": {"evidence": ["Corrección aplicada y reproducida en el mismo ciclo"]},
+                }],
+            },
+        )
+        result = self.run_continuity("apply", resolved, "--no-sync")
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        tracker = self.tracker()
+        audit = next(a for a in tracker["audits"] if a["id"] == audit_id)
+        close = self.write_plan(
+            "audit-close.json",
+            {"operations": [{"op": "audit.update", "id": audit_id, "expectUpdatedAt": audit["updatedAt"], "set": {"status": "COMPLETADA"}}]},
+        )
+        result = self.run_continuity("apply", close, "--no-sync")
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        audit = next(a for a in self.tracker()["audits"] if a["id"] == audit_id)
+        self.assertEqual(audit["status"], "COMPLETADA")
+        self.assertEqual(audit["cycles"][0]["sessionId"], session_id)
+        self.assertEqual(audit["findings"][0]["status"], "RESUELTO")
+        close_check = self.run_continuity("audit-check-close", audit_id)
+        self.assertEqual(close_check.returncode, 0, close_check.stderr + close_check.stdout)
+        self.assertIn("ya está cerrada", close_check.stdout)
+
+    def test_audit_rejects_invalid_finding_transition(self) -> None:
+        session_id, audit_id = self.create_test_audit()
+        now = "2026-11-24T12:30:00-06:00"
+        finding = {
+            "id": "F-001", "title": "Hallazgo", "description": "Caso",
+            "status": "DETECTADO", "detectedInSessionId": session_id,
+            "evidence": ["evidencia"], "createdAt": now, "updatedAt": now,
+        }
+        add = self.write_plan(
+            "audit-finding.json",
+            {"operations": [{"op": "audit.finding.add", "auditId": audit_id, "value": finding}]},
+        )
+        self.assertEqual(self.run_continuity("apply", add, "--no-sync").returncode, 0)
+        before = self.tracker()
+        item = before["audits"][0]["findings"][0]
+        bad = self.write_plan(
+            "audit-bad-transition.json",
+            {"operations": [{
+                "op": "audit.finding.update", "auditId": audit_id,
+                "id": item["id"], "expectUpdatedAt": item["updatedAt"],
+                "set": {"status": "RESUELTO", "resolvedInSessionId": session_id},
+            }]},
+        )
+        result = self.run_continuity("apply", bad, "--no-sync")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Transición de hallazgo inválida", result.stderr)
+        self.assertEqual(self.tracker(), before)
+
+    def test_audit_updates_detect_stale_expectation(self) -> None:
+        _, audit_id = self.create_test_audit()
+        audit = next(a for a in self.tracker()["audits"] if a["id"] == audit_id)
+        plan = self.write_plan(
+            "audit-stale.json",
+            {"operations": [{
+                "op": "audit.update", "id": audit_id,
+                "expectUpdatedAt": "2000-01-01T00:00:00Z",
+                "set": {"name": "No debe aplicarse"},
+            }]},
+        )
+        result = self.run_continuity("apply", plan, "--no-sync")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("cambió desde la lectura", result.stderr)
+        current = next(a for a in self.tracker()["audits"] if a["id"] == audit_id)
+        self.assertEqual(current["name"], audit["name"])
 
 
 if __name__ == "__main__":

@@ -739,6 +739,132 @@ def validate(tracker: dict) -> None:
                 if not doc_path.exists():
                     warn(f"Sesión {sid}: no existe el documento {document}")
 
+    # Auditorías iterativas. El tracker guarda solo resumen y estados; cada
+    # documento enlazado conserva la inspección detallada y su evidencia.
+    audits = tracker.get("audits", [])
+    if not isinstance(audits, list):
+        err("audits debe ser una lista.")
+        audits = []
+    audit_ids: set[str] = set()
+    audit_statuses = {"EN_PROGRESO", "COMPLETADA", "APLAZADA"}
+    finding_statuses = {
+        "DETECTADO", "EN_ANALISIS", "RESUELTO", "APLAZADO", "CONVERTIDO_EN_UPD"
+    }
+    terminal_findings = {"RESUELTO", "APLAZADO", "CONVERTIDO_EN_UPD"}
+    for audit in audits:
+        if not isinstance(audit, dict):
+            err("Auditoría inválida: se esperaba un objeto.")
+            continue
+        aid = audit.get("id")
+        if not aid:
+            err("Auditoría sin id.")
+            continue
+        if not re.fullmatch(r"AUD-\d{3}", str(aid)):
+            err(f"Auditoría con id inválido: {aid}")
+        if aid in audit_ids:
+            err(f"Auditoría duplicada: {aid}")
+        audit_ids.add(aid)
+        for field in ("name", "objective", "scope", "createdAt", "updatedAt"):
+            if not isinstance(audit.get(field), str) or not audit[field].strip():
+                err(f"Auditoría {aid} sin {field} textual.")
+        if audit.get("status") not in audit_statuses:
+            err(f"Auditoría {aid} con estado inválido: {audit.get('status')!r}")
+        approval = audit.get("approval")
+        if not isinstance(approval, dict):
+            err(f"Auditoría {aid} sin objeto approval.")
+            approval = {}
+        if approval.get("explicit") is not True:
+            err(f"Auditoría {aid} sin autorización explícita.")
+        for field in ("approvedBy", "approvedAt", "evidence"):
+            if not isinstance(approval.get(field), str) or not approval[field].strip():
+                err(f"Auditoría {aid}: approval.{field} debe ser texto no vacío.")
+        document = audit.get("document")
+        if not isinstance(document, str) or not document.startswith("docs/audits/"):
+            err(f"Auditoría {aid}: document debe apuntar a docs/audits/.")
+        else:
+            doc_path = (ROOT / document).resolve()
+            try:
+                doc_path.relative_to(ROOT)
+            except ValueError:
+                err(f"Auditoría {aid}: document apunta fuera del proyecto: {document}")
+            else:
+                if not doc_path.exists():
+                    err(f"Auditoría {aid}: no existe {document}.")
+
+        cycles = audit.get("cycles", [])
+        findings = audit.get("findings", [])
+        if not isinstance(cycles, list):
+            err(f"Auditoría {aid}: cycles debe ser una lista.")
+            cycles = []
+        if not isinstance(findings, list):
+            err(f"Auditoría {aid}: findings debe ser una lista.")
+            findings = []
+        cycle_ids: set[str] = set()
+        audit_session_ids: set[str] = set()
+        for cycle in cycles:
+            if not isinstance(cycle, dict):
+                err(f"Auditoría {aid}: ciclo inválido.")
+                continue
+            cid = cycle.get("id")
+            sid = cycle.get("sessionId")
+            if not cid:
+                err(f"Auditoría {aid}: ciclo sin id.")
+            elif cid in cycle_ids:
+                err(f"Auditoría {aid}: ciclo duplicado {cid}.")
+            cycle_ids.add(cid)
+            if sid not in session_ids:
+                err(f"Auditoría {aid}, ciclo {cid}: sesión inexistente {sid}.")
+            if sid in audit_session_ids:
+                err(f"Auditoría {aid}: sesión repetida en ciclos {sid}.")
+            audit_session_ids.add(sid)
+            if not isinstance(cycle.get("summary"), str) or not cycle["summary"].strip():
+                err(f"Auditoría {aid}, ciclo {cid}: falta summary.")
+        finding_ids: set[str] = set()
+        for finding in findings:
+            if not isinstance(finding, dict):
+                err(f"Auditoría {aid}: hallazgo inválido.")
+                continue
+            fid = finding.get("id")
+            if not fid:
+                err(f"Auditoría {aid}: hallazgo sin id.")
+                continue
+            if fid in finding_ids:
+                err(f"Auditoría {aid}: hallazgo duplicado {fid}.")
+            finding_ids.add(fid)
+            for field in ("title", "description", "createdAt", "updatedAt"):
+                if not isinstance(finding.get(field), str) or not finding[field].strip():
+                    err(f"Hallazgo {aid}/{fid} sin {field} textual.")
+            state = finding.get("status")
+            if state not in finding_statuses:
+                err(f"Hallazgo {aid}/{fid} con estado inválido: {state!r}")
+            detected = finding.get("detectedInSessionId")
+            if detected not in session_ids:
+                err(f"Hallazgo {aid}/{fid}: sesión de detección inexistente {detected}.")
+            elif detected not in audit_session_ids:
+                err(f"Hallazgo {aid}/{fid}: sesión de detección no está enlazada a un ciclo.")
+            evidence = finding.get("evidence")
+            if not isinstance(evidence, list) or not evidence or any(
+                not isinstance(item, str) or not item.strip() for item in evidence
+            ):
+                err(f"Hallazgo {aid}/{fid}: evidence debe incluir texto no vacío.")
+            if state == "RESUELTO":
+                resolved = finding.get("resolvedInSessionId")
+                if resolved not in session_ids:
+                    err(f"Hallazgo {aid}/{fid}: RESUELTO requiere sesión de resolución válida.")
+                elif resolved not in audit_session_ids:
+                    err(f"Hallazgo {aid}/{fid}: sesión de resolución no está enlazada a un ciclo.")
+            if state == "CONVERTIDO_EN_UPD":
+                related = finding.get("relatedUpdateId")
+                if related not in update_ids:
+                    err(f"Hallazgo {aid}/{fid}: CONVERTIDO_EN_UPD requiere UPD válida.")
+        if audit.get("status") == "COMPLETADA":
+            open_findings = [
+                item.get("id") for item in findings
+                if isinstance(item, dict) and item.get("status") not in terminal_findings
+            ]
+            if open_findings:
+                err(f"Auditoría {aid} COMPLETADA con hallazgos abiertos: {open_findings}.")
+
     # Issues
     issue_ids: set[str] = set()
     for issue in issues:
@@ -1027,6 +1153,7 @@ def vista_derivada(tracker: dict) -> dict:
         "actualizacionActual": actual,
         "siguienteAccion": cm.siguiente_accion(tracker),
         "sesionesAbiertas": _open_sessions(tracker),
+        "auditorias": cm.resumen_auditorias(tracker),
         "versionPorDefecto": _version_por_defecto(tracker, mapa),
         "aprobacionesPendientes": sum(1 for u in updates if u.get("status") in ESTADOS_PROPUESTA),
         "actualizacionesAprobadas": sum(
@@ -1178,6 +1305,14 @@ def status_markdown(tracker: dict) -> str:
         session_lines = "- No hay sesiones registradas."
 
     active_sessions = _open_sessions(tracker)
+    audit_summary = cm.resumen_auditorias(tracker)
+    audit_lines = "\n".join(
+        f"- `{_md(audit.get('id'))}` · {_md(audit.get('name'))} · "
+        f"{audit.get('cycles', 0)} ciclo(s) · "
+        f"{audit.get('pendingFindings', 0)} hallazgo(s) pendiente(s) · "
+        f"[informe]({_doc_href(audit.get('document'))})"
+        for audit in audit_summary["activas"]
+    ) or "- Ninguna."
     if active_sessions:
         def session_flags(session: dict) -> str:
             flags = []
@@ -1254,6 +1389,8 @@ def status_markdown(tracker: dict) -> str:
 | Tareas de actualización completadas | {update_done}/{len(update_impl)} |
 | Tareas de actualización pendientes | {len(update_impl) - update_done} |
 | Actualizaciones pendientes de aprobación | {len(pending_updates)} ({pending_update_ids}) |
+| Auditorías activas | {len(audit_summary['activas'])} |
+| Hallazgos pendientes de auditoría | {audit_summary['hallazgosPendientes']} |
 | Decisiones pendientes | {len(pending_decisions)} ({pending_ids}) |
 | Versión inicial | v{_md((meta.get('initialVersion') or {}).get('displayVersion', '0.1'))} — {_md((meta.get('initialVersion') or {}).get('name', 'Implementación inicial'))} |
 | Actualización actual | {update_text} |
@@ -1261,6 +1398,10 @@ def status_markdown(tracker: dict) -> str:
 ## Sesiones activas
 
 {active_lines}
+
+## Auditorías activas
+
+{audit_lines}
 
 ## Actualizaciones registradas
 
