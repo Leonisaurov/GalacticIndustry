@@ -74,6 +74,19 @@ export class PlayerStation {
     this._sectorId = sectorId ?? GameData.START_SECTOR_ID;
   }
 
+  /** Limpia el estado para carga de save o sesión reutilizada. */
+  clear() {
+    this._built = false;
+    this.pos.set(0, 0);
+    this._sectorId = GameData.START_SECTOR_ID;
+    for (let i = 0; i < STATION_SLOTS; i++) {
+      this._slots[i] = null;
+    }
+    this._tradeMarket = null;
+    this._stationStorage.hold.clear();
+    this.refreshStorageCapacity();
+  }
+
   /** Interior cenital de la plataforma personal; derivado de los módulos. */
   buildInterior() { return InteriorScene.fromPlayerStation(this); }
 
@@ -139,6 +152,11 @@ export class PlayerStation {
 
   restoreMarket(market) {
     this._tradeMarket = market ?? this._tradeMarket;
+  }
+
+  /** Limpia el mercado propio (save sin bloque playerMarket). */
+  clearMarket() {
+    this._tradeMarket = null;
   }
 
   /** 200 UM por nivel de ALMACEN; 0 si no existe. */

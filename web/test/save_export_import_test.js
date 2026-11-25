@@ -82,7 +82,11 @@ console.log("== Exportar (D-050) ==");
 let exported = null;
 window.__exportSaveText = (text, filename) => { exported = { text, filename }; return true; };
 ok("exportSave devuelve true con puente", app.exportSave() === true);
-ok("exporta el texto del slot real", exported?.text === original);
+// R1D-01: exportSave persiste el estado vivo antes de exportar (paridad Java),
+// así que el slot en disco puede reescribirse; el texto exportado debe ser el
+// slot real actual.
+const slotAfterExport = store.read(SaveService.SAVE_NAME);
+ok("exporta el texto del slot real", exported?.text === slotAfterExport);
 ok("exporta con nombre de fichero slot1", exported?.filename === "galacticindustry-slot1.json");
 ok("telemetría save_export OK", window.__TELEMETRY.events.some(
   (e) => e.includes('"save_export"') && e.includes('"OK"')));
@@ -103,11 +107,12 @@ console.log("== Importar guardado válido ==");
 const incomingObj = JSON.parse(original);
 incomingObj.profile.name = "IMPORTADO";
 const incoming = JSON.stringify(incomingObj);
+const slotBeforeImport = store.read(SaveService.SAVE_NAME);
 ok("el guardado entrante es válido", validate(incoming));
 ok("importSaveText aplica el guardado", app.importSaveText(incoming) === true);
 ok("import escribió en el slot real", store.read(SaveService.SAVE_NAME) === incoming);
 ok("import conservó el slot anterior como .bak",
-  store.read(SaveService.BACKUP_NAME) === original);
+  store.read(SaveService.BACKUP_NAME) === slotBeforeImport);
 ok("la sesión cargó el personaje importado", app.session.profile.name === "IMPORTADO");
 ok("el import deja la partida en PAUSA", app.state === PAUSED);
 ok("telemetría save_import IMPORTED", window.__TELEMETRY.events.some(

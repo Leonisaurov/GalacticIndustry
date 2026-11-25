@@ -2472,6 +2472,7 @@ public class MyGame implements ApplicationListener {
                 world = session.sector;
                 upgrades = session.profile.upgrades;
                 runActive = true;
+                autosaveTimer = 0f;
                 userZoomExterior = MathUtils.clamp(session.zoomExterior,
                         SaveCodec.ZOOM_EXTERIOR_MIN, SaveCodec.ZOOM_EXTERIOR_MAX);
                 userZoomInterior = MathUtils.clamp(session.zoomInterior,

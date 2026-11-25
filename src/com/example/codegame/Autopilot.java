@@ -126,8 +126,18 @@ class Autopilot {
         dockPhase = APPROACH;
     }
 
+    /** Alias de paridad con el port web (Autopilot.stationTarget). */
+    void stationTarget(Station s) {
+        station(s);
+    }
+
     /** Fase actual del atraque automático, para telemetría. */
     int dockPhase() {
+        return dockPhase;
+    }
+
+    /** Alias de paridad con el port web (Autopilot.dockPhaseValue). */
+    int dockPhaseValue() {
         return dockPhase;
     }
 

@@ -192,7 +192,10 @@ export class Asteroid {
     if (this.flash > 0) this.flash -= dt;
   }
 
-  hit(point, otherRadius) { return this.pos.dst(point) < this.radius + otherRadius; }
+  hit(point, otherRadius) {
+    const r = this.radius + otherRadius;
+    return this.pos.dst2(point) < r * r;
+  }
 
   draw(shapes) {
     for (let i = 0; i < SIDES; i++) {

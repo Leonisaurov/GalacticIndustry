@@ -57,6 +57,19 @@ final class PlayerStation {
         this.sectorId = sectorId == null ? GameData.START_SECTOR_ID : sectorId;
     }
 
+    /** Limpia el estado de la plataforma para una carga de save o sesión nueva. */
+    void clear() {
+        built = false;
+        pos.setZero();
+        sectorId = GameData.START_SECTOR_ID;
+        for (int i = 0; i < SLOTS; i++) {
+            slots[i] = null;
+        }
+        tradeMarket = null;
+        stationStorage.hold.clear();
+        refreshStorageCapacity();
+    }
+
     String sectorId() {
         return sectorId;
     }
@@ -255,6 +268,11 @@ final class PlayerStation {
 
     void restoreMarket(Market market) {
         tradeMarket = market != null ? market : tradeMarket;
+    }
+
+    /** Limpia el mercado propio (save sin bloque playerMarket). */
+    void clearMarket() {
+        tradeMarket = null;
     }
 
     /** 200 UM por nivel de ALMACEN; 0 si no existe. */

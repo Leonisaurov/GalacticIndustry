@@ -1112,8 +1112,14 @@ final class SaveCodec {
             session.interiorX = d.interiorAvatarX;
             session.interiorY = d.interiorAvatarY;
             session.interiorActive = d.interiorAvatarActive;
+        } else {
+            session.interiorRoom = null;
+            session.interiorX = 0f;
+            session.interiorY = 0f;
+            session.interiorActive = false;
         }
         if (d.hasPlayerStation) {
+            session.playerStation.clear();
             session.playerStation.restore(d.playerStationBuilt,
                     d.playerStationX, d.playerStationY, d.playerStationSector);
             for (int i = 0; i < d.stationModules.size(); i++) {
@@ -1153,7 +1159,11 @@ final class SaveCodec {
                     }
                 }
                 session.playerStation.restoreMarket(market);
+            } else {
+                session.playerStation.clearMarket();
             }
+        } else {
+            session.playerStation.clear();
         }
         session.universe.clearSnapshots();
         for (int i = 0; i < d.snapshots.size(); i++) {

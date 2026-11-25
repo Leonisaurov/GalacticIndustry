@@ -7,7 +7,7 @@ import { MathUtils } from "../gdx/MathUtils.js";
 import { Button } from "../ui/Button.js";
 import { SHIP_CATEGORY } from "../core/ShipSpec.js";
 import { ShipClassDef } from "../core/ShipClassDef.js";
-import { MODULE_DEF } from "../core/ModuleDef.js";
+import { ShipModuleDef } from "../core/ShipModuleDef.js";
 import { Upgrades } from "../core/Upgrades.js";
 import { Ship } from "../core/Ship.js";
 import { Mission, MISSION_STATUS } from "../core/Mission.js";
@@ -23,7 +23,7 @@ const PANEL_C = new Color(0.030, 0.042, 0.058, 0.95);
 const CARD_C = new Color(0.060, 0.080, 0.100, 0.94);
 const CARD_EDGE_C = new Color(0.24, 0.33, 0.40, 0.50);
 
-const MODULE_VALUES = [MODULE_DEF.STORAGE, MODULE_DEF.REPAIR, MODULE_DEF.REFINERY, MODULE_DEF.MARKET];
+const MODULE_VALUES = ShipModuleDef.values();
 
 export class StationScreen {
   constructor(game, ui, batch, shapes, space) {

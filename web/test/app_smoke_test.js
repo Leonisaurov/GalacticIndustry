@@ -289,6 +289,39 @@ console.log("== autosave periódico en PLAYING (D-059) ==");
   ok("el temporizador se reinicia tras guardar", appC.autosaveTimer === 0);
 }
 
+console.log("== autosave no guarda durante hitStop (R2E-02) ==");
+{
+  const storeH = new MemoryStorage();
+  const appH = new GameApp({ storage: storeH, font, debug: true });
+  appH.resize(540, 960);
+  appH.state = PLAYING;
+  appH.runActive = true;
+  appH.world.ship.pos.set(appH.world.station.pos.x, appH.world.station.pos.y + 2000);
+  appH.world.hitStop = 0.5;
+  for (let i = 0; i < 45; i++) appH._autosave(1);
+  ok("hitStop activo: no guarda aunque cruce el intervalo", !storeH.exists("slot1.json"));
+  appH.world.hitStop = 0;
+  for (let i = 0; i < 45; i++) appH._autosave(1);
+  ok("sin hitStop: guarda al cruzar el intervalo", storeH.exists("slot1.json"));
+}
+
+console.log("== saveRun sincroniza zoom vivo (R2E-03) ==");
+{
+  const storeZ = new MemoryStorage();
+  const appZ = new GameApp({ storage: storeZ, font, debug: true });
+  appZ.resize(540, 960);
+  appZ.state = PLAYING;
+  appZ.runActive = true;
+  appZ.world.ship.pos.set(appZ.world.station.pos.x, appZ.world.station.pos.y + 2000);
+  appZ.userZoom = 0.77;
+  appZ.session.zoomExterior = 1;
+  appZ.saveRun();
+  const raw = storeZ.read("slot1.json");
+  ok("saveRun escribió slot", raw != null);
+  const parsed = JSON.parse(raw);
+  ok("saveRun persiste zoomExterior vivo", Math.abs((parsed.zoom?.exterior ?? 0) - 0.77) < 0.001);
+}
+
 console.log("== HUD de navegación: objetivo publicado y vivo (S-156) ==");
 {
   const appN = new GameApp({ storage: new MemoryStorage(), font, debug: true });
