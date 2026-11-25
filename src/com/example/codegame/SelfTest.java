@@ -990,6 +990,40 @@ public class SelfTest {
         check("la nave legado se recupera al acercarse",
                 salvage >= 10 && !rebornLoaded.sector.legacyWreck);
 
+        // R3B-10: compat legado sector.station.agents (web lo leía; Java debe aceptarlo).
+        GameSession legacyAgentsSource = new GameSession(new PlayerProfile(new Upgrades(true)));
+        legacyAgentsSource.startRun();
+        SaveService.MemoryStorage legacyAgentsStorage = new SaveService.MemoryStorage();
+        SaveService legacyAgentsService = new SaveService(
+                legacyAgentsStorage, null, SaveService.LEGACY_SLOT);
+        check("save fuente para agentes legacy", legacyAgentsService.save(legacyAgentsSource));
+        String legacyAgentsText = legacyAgentsStorage.read(legacyAgentsService.saveName());
+        com.badlogic.gdx.utils.JsonValue legacyRoot =
+                new com.badlogic.gdx.utils.JsonReader().parse(legacyAgentsText);
+        com.badlogic.gdx.utils.JsonValue legacySector = legacyRoot.get("sector");
+        com.badlogic.gdx.utils.JsonValue legacyAgents = legacySector == null ? null : legacySector.get("agents");
+        boolean legacyAgentsMoved = false;
+        if (legacyAgents != null && legacyAgents.isArray()) {
+            com.badlogic.gdx.utils.JsonValue stationObj = legacySector.get("station");
+            if (stationObj == null || !stationObj.isObject()) {
+                stationObj = new com.badlogic.gdx.utils.JsonValue(com.badlogic.gdx.utils.JsonValue.ValueType.object);
+                legacySector.addChild("station", stationObj);
+            }
+            stationObj.remove("agents");
+            stationObj.addChild("agents", legacyAgents);
+            legacySector.remove("agents");
+            legacyAgentsMoved = true;
+        }
+        String legacyAgentsMovedText = legacyRoot.toJson(com.badlogic.gdx.utils.JsonWriter.OutputType.json);
+        legacyAgentsStorage.write(legacyAgentsService.saveName(), legacyAgentsMovedText);
+        GameSession legacyAgentsLoaded = new GameSession(new PlayerProfile(new Upgrades(true)));
+        check("carga save con sector.station.agents legado",
+                legacyAgentsService.load(legacyAgentsLoaded) == SaveService.LoadStatus.V2);
+        check("fallback sector.station.agents preserva agentes",
+                !legacyAgentsMoved
+                        || legacyAgentsLoaded.sector.agents.size()
+                        == legacyAgentsSource.sector.agents.size());
+
         // T-301: minerales, carga y bodega.
         check("existen seis minerales", Commodity.values().length == 6);
         check("Hielo tiene masa y precio",

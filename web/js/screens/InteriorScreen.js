@@ -373,6 +373,8 @@ export class InteriorScreen {
         42 * u, h - 34 * u, 0.86 * u, TEXT);
       ui.textLeft("MOVIMIENTO CON JOYSTICK O FLECHAS",
         42 * u, h - 60 * u, 0.60 * u, TEXT_DIM);
+      ui.textRight("SISTEMA DE A BORDO", w - 24 * u, h - 34 * u,
+        0.60 * u, TEXT_OFF);
       this.ui.drawButtonText(this.btnZoomMenu, true);
     }
     batch.end();
