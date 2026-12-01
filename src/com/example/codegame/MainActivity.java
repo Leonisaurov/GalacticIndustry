@@ -1,12 +1,29 @@
 package com.example.codegame;
 
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
 import android.os.Bundle;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.android.AndroidApplication;
 import com.badlogic.gdx.backends.android.AndroidApplicationConfiguration;
 
 public class MainActivity extends AndroidApplication {
 
     private MyGame game;
+    private AudioManager audioManager;
+    private AudioFocusRequest focusRequest;
+
+    /** Foco de audio perdido (otro app suena): silenciar música hasta recuperarlo. */
+    private final AudioManager.OnAudioFocusChangeListener focusListener = change -> {
+        if (game == null) {
+            return;
+        }
+        boolean lost = change == AudioManager.AUDIOFOCUS_LOSS
+                || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT
+                || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK;
+        Gdx.app.postRunnable(() -> game.onAudioFocusLost(lost));
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -123,6 +140,52 @@ public class MainActivity extends AndroidApplication {
             game.enableReduceMotionTest();
         }
         initialize(game, cfg);
+        requestAudioFocus();
+    }
+
+    /** Pide el foco de audio (AUDIOFOCUS_GAIN, uso juego). Sin foco, la música
+     * compite con la del otro app. Por verificar en dispositivo. */
+    private void requestAudioFocus() {
+        try {
+            audioManager = (AudioManager) getSystemService(AUDIO_SERVICE);
+            if (audioManager == null) {
+                return;
+            }
+            AudioAttributes attrs = new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_GAME)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build();
+            focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                    .setAudioAttributes(attrs)
+                    .setOnAudioFocusChangeListener(focusListener)
+                    .build();
+            audioManager.requestAudioFocus(focusRequest);
+        } catch (RuntimeException e) {
+            Gdx.app.error("MainActivity", "audio focus request failed", e);
+        }
+    }
+
+    /** Suelta el foco al ir a segundo plano para que el otro app reanude. */
+    private void abandonAudioFocus() {
+        try {
+            if (audioManager != null && focusRequest != null) {
+                audioManager.abandonAudioFocusRequest(focusRequest);
+            }
+        } catch (RuntimeException e) {
+            Gdx.app.error("MainActivity", "audio focus abandon failed", e);
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        requestAudioFocus();
+    }
+
+    @Override
+    public void onPause() {
+        abandonAudioFocus();
+        super.onPause();
     }
 
     @Override

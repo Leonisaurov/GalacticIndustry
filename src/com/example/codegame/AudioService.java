@@ -41,6 +41,7 @@ final class AudioService {
     private boolean musicStarted;
     private float tensionWeight;
     private boolean tension;
+    private boolean focusLost;
 
     AudioService(Upgrades upgrades) {
         this.upgrades = upgrades;
@@ -124,12 +125,41 @@ final class AudioService {
         return tension ? "TENSION" : "EXPLORE";
     }
 
+    /**
+     * Foco de audio de Android: con otro app sonando la música se pausa y no
+     * se inicia; al recuperar el foco updateMusic la reanuda. Hilado desde
+     * MainActivity por el hilo GL.
+     */
+    void setFocusLost(boolean lost) {
+        focusLost = lost;
+        if (lost) {
+            if (exploreMusic != null && exploreMusic.isPlaying()) {
+                exploreMusic.pause();
+            }
+            if (tensionMusic != null && tensionMusic.isPlaying()) {
+                tensionMusic.pause();
+            }
+            stopEngine();
+        }
+    }
+
     /** Mezcla suave entre exploración y tensión. */
     void updateMusic(float dt, boolean dangerous) {
         tension = dangerous;
+        if (focusLost) {
+            // Otro app tiene el foco: no iniciar ni subir volumen. Al
+            // recuperarlo, la música pausada se reanuda más abajo.
+            return;
+        }
         if (musicMuted || exploreMusic == null || tensionMusic == null) {
             stopMusic();
             return;
+        }
+        if (musicStarted && !exploreMusic.isPlaying()
+                && !tensionMusic.isPlaying()) {
+            // Reanudación tras recuperar el foco (Music.pause no resetea).
+            exploreMusic.play();
+            tensionMusic.play();
         }
         if (!musicStarted) {
             exploreMusic.setVolume(0f);
