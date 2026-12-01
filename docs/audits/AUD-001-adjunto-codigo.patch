@@ -1,0 +1,595 @@
+diff --git a/docs/IMPLEMENTATION_TRACKER.json b/docs/IMPLEMENTATION_TRACKER.json
+index 5177d29..0085c1f 100644
+--- a/docs/IMPLEMENTATION_TRACKER.json
++++ b/docs/IMPLEMENTATION_TRACKER.json
+@@ -7,2 +7,2 @@
+-    "lastUpdated": "2026-11-24T23:59:00-06:00",
+-    "lastSessionId": "S-176",
++    "lastUpdated": "2026-12-01T00:25:31+00:00",
++    "lastSessionId": "S-178",
+@@ -44 +44 @@
+-    "nextUpdateId": "UPD-018",
++    "nextUpdateId": null,
+@@ -7632,0 +7633,124 @@
++    },
++    {
++      "id": "D-025",
++      "title": "Evolución de motores modulares",
++      "status": "APROBADA",
++      "context": "Se documentó la evolución futura de motores modulares al cerrar UPD-006.",
++      "options": [],
++      "recommendation": "",
++      "impact": "",
++      "affectedTasks": [],
++      "affectedUpdates": [
++        "UPD-006"
++      ],
++      "decidedBy": "Usuario",
++      "decision": "Se documenta la evolución futura de motores modulares sin implementar catálogos ni compatibilidades: potencia, consumo, eficiencia, propulsión, masa y compatibilidad quedan como puntos de extensión (Upgrades.thrust(), Ship.FUEL_PER_SEC_THRUST, MassModel, ShipSlotDef, ShipModuleDef.mountType). No se cambia el balance actual ni se añaden catálogos de motores. Registro espejo de docs/DECISIONS.md §D-025 (no existía en tracker.decisions). Tareas afectadas históricas: UPD-006-T40 (COMPLETADO).",
++      "createdAt": "2026-11-08T18:10:00-06:00",
++      "updatedAt": "2026-12-01T00:00:00-06:00",
++      "decidedAt": "2026-11-08T18:10:00-06:00"
++    },
++    {
++      "id": "D-041",
++      "title": "Aprobación final explícita y evidencia",
++      "status": "APROBADA",
++      "context": "Ningún plan debe implementarse sin aprobación explícita verificable.",
++      "options": [],
++      "recommendation": "",
++      "impact": "",
++      "affectedTasks": [],
++      "affectedUpdates": [],
++      "decidedBy": "Usuario",
++      "decision": "Ningún plan se implementa sin approval.explicit=true y approval.evidence con la cita literal del usuario. Las propuestas nacen con explicit=false; las actualizaciones anteriores quedan como legado (legacy=true, explicit=false, COMPLETADA) sin falsear su historial. claim y doctor aplican el gate. Registro espejo de docs/DECISIONS.md §D-041 (no existía en tracker.decisions).",
++      "createdAt": "2026-11-10T00:00:00-06:00",
++      "updatedAt": "2026-12-01T00:00:00-06:00",
++      "decidedAt": "2026-11-10T00:00:00-06:00"
++    },
++    {
++      "id": "D-055",
++      "title": "PWA/service worker retirada durante la estabilización",
++      "status": "APLICADA",
++      "context": "El service worker cache-first servía código antiguo y complicaba la estabilización.",
++      "options": [],
++      "recommendation": "",
++      "impact": "",
++      "affectedTasks": [],
++      "affectedUpdates": [
++        "UPD-015"
++      ],
++      "decidedBy": "Usuario",
++      "decision": "sw.js queda como kill-switch (purga cachés y se desregistra); index.html sin manifest ni registro; reintroducirla solo al cerrar la estabilización. Decisión del usuario en S-125. Registro espejo de docs/DECISIONS.md §D-055 (no existía en tracker.decisions).",
++      "createdAt": "2026-11-13T00:00:00-06:00",
++      "updatedAt": "2026-12-01T00:00:00-06:00",
++      "decidedAt": "2026-11-13T00:00:00-06:00"
++    },
++    {
++      "id": "D-056",
++      "title": "Autopilot de atraque por defecto",
++      "status": "APLICADA",
++      "context": "El atraque manual resultó exigente para el arranque del juego.",
++      "options": [],
++      "recommendation": "",
++      "impact": "",
++      "affectedTasks": [],
++      "affectedUpdates": [
++        "UPD-015"
++      ],
++      "decidedBy": "Usuario",
++      "decision": "Toda compra de nave instala DOCKING_AUTOPILOT (ATRAQUE AUTO) gratuitamente en la primera ranura NAV compatible; desviación del 1:1 pedida explícitamente por el usuario en S-127. Registro espejo de docs/DECISIONS.md §D-056 (no existía en tracker.decisions).",
++      "createdAt": "2026-11-13T00:00:00-06:00",
++      "updatedAt": "2026-12-01T00:00:00-06:00",
++      "decidedAt": "2026-11-13T00:00:00-06:00"
++    },
++    {
++      "id": "D-057",
++      "title": "Autopilot de atraque anti-oscilación y zoom en el HUD",
++      "status": "APLICADA",
++      "context": "El autopilot de atraque oscilaba y el zoom no alcanzaba para leer el HUD.",
++      "options": [],
++      "recommendation": "",
++      "impact": "",
++      "affectedTasks": [],
++      "affectedUpdates": [
++        "UPD-015"
++      ],
++      "decidedBy": "Usuario",
++      "decision": "Retrofrenada anticipada al atraque (APPROACH y ALIGN/FINAL reestructurados a guiado por el eje del muelle) y botones de zoom limitado (+/−) en exteriores e interiores. Desviación del 1:1 pedida explícitamente por el usuario en S-133. Registro espejo de docs/DECISIONS.md §D-057 (no existía en tracker.decisions).",
++      "createdAt": "2026-11-13T00:00:00-06:00",
++      "updatedAt": "2026-12-01T00:00:00-06:00",
++      "decidedAt": "2026-11-13T00:00:00-06:00"
++    },
++    {
++      "id": "D-058",
++      "title": "Sección/pantalla propia de Configuraciones",
++      "status": "APLICADA",
++      "context": "Propuesta anotada en S-149 y activada después por el usuario.",
++      "options": [],
++      "recommendation": "",
++      "impact": "",
++      "affectedTasks": [],
++      "affectedUpdates": [
++        "UPD-015"
++      ],
++      "decidedBy": "Usuario",
++      "decision": "Pantalla propia CONFIG accesible desde PAUSA (CONTINUAR / MENU / CONFIGURACION); en CONFIG viven SONIDO, MUSICA, MENOS FLASH, MENOS MOVIM, PANTALLA COMPLETA, ZOOM, EXPORTAR/IMPORTAR SAVE y VOLVER. Aplicada en S-160 por petición explícita del usuario. Registro espejo de docs/DECISIONS.md §D-058 (no existía en tracker.decisions).",
++      "createdAt": "2026-11-13T00:00:00-06:00",
++      "updatedAt": "2026-12-01T00:00:00-06:00",
++      "decidedAt": "2026-11-13T00:00:00-06:00"
++    },
++    {
++      "id": "D-059",
++      "title": "Autosave periódico en el port web",
++      "status": "APLICADA",
++      "context": "El navegador/WebView podía morir sin evento y perder el progreso del juego.",
++      "options": [],
++      "recommendation": "",
++      "impact": "",
++      "affectedTasks": [],
++      "affectedUpdates": [
++        "UPD-015"
++      ],
++      "decidedBy": "Usuario",
++      "decision": "El port web guarda automáticamente cada 45 s en PLAYING (el APK solo guarda en transiciones). Desviación del 1:1 aprobada por el usuario en S-155; coste medido saveRun ~1.2 ms. Registro espejo de docs/DECISIONS.md §D-059 (no existía en tracker.decisions).",
++      "createdAt": "2026-11-13T00:00:00-06:00",
++      "updatedAt": "2026-12-01T00:00:00-06:00",
++      "decidedAt": "2026-11-13T00:00:00-06:00"
+@@ -12040,0 +12165,81 @@
++    },
++    {
++      "id": "S-177",
++      "date": "2026-11-30T22:49:24+00:00",
++      "agent": "Z.ai (GLM) — auditor externo",
++      "title": "Auditoría técnica, funcional y de producto del repositorio completo",
++      "summary": "Auditoría integral AUD-001 (ciclo C-001): 12 hallazgos, 12 RESUELTOS con evidencia; 3 frentes de investigación y verificación global en verde. Commit bloqueado deliberadamente por instrucción del encargo; integrado en el push autorizado de S-178.",
++      "tasks": [],
++      "files": [
++        "tools/tests/continuity_test.py",
++        "web/js/save/SaveCodec.js",
++        "web/selftest/selftest.js",
++        "web/test/save_limits_test.js",
++        "src/com/example/codegame/SelfTest.java",
++        "docs/systems/stations.md",
++        "docs/reference/arquitectura.md",
++        "docs/reference/pruebas.md",
++        "docs/systems/web.md",
++        "docs/systems/continuity.md",
++        "docs/sessions/S-171.md",
++        "docs/sessions/S-172.md",
++        "docs/sessions/S-173.md",
++        "docs/sessions/S-177.md",
++        "docs/PENDING_DECISIONS.md",
++        "docs/INDEX.md",
++        "docs/updates/UPD-015.md",
++        "docs/audits/AUD-001-informe.md",
++        "docs/IMPLEMENTATION_TRACKER.json"
++      ],
++      "tests": [
++        "SelfTest Java 614 PASS (TODO OK)",
++        "node web/selftest/selftest.js TODO OK 611 aserciones",
++        "cd web && npm test 36 suites ok",
++        "python3 tools/tests/continuity_test.py 34/34",
++        "bash tools/run-tests.sh --tools OK",
++        "python3 tools/check-docs.py OK",
++        "python3 tools/sync-dashboard.py --check OK",
++        "python3 tools/continuity.py doctor OK"
++      ],
++      "outcome": "COMPLETADO",
++      "notes": "Actualización prevista: ninguna.",
++      "document": "docs/sessions/S-177.md"
++    },
++    {
++      "id": "S-178",
++      "date": "2026-12-01T00:16:14+00:00",
++      "agent": "Z.ai (GLM)",
++      "title": "Cierre de AUD-001: riesgos residuales, commit/push y build de APK",
++      "summary": "Cierre de AUD-001: riesgos 1/3/6/7 resueltos (configChanges, foco de audio POR VERIFICAR en dispositivo, recursos sin uso, paridad de aserciones 614/614); cifra de enlaces corregida (245); commit por bloques con paths explícitos y push a origin/main autorizado por el usuario; APK construido con apkc (fork apkc-web 8e7b014162d1, JDK 21, build-tools 36.0.0, android-36) tras replicar apkc-deps sync desde deps.lock.json; apkc verify v1/v2/v4 ok.",
++      "tasks": [],
++      "files": [
++        "AndroidManifest.xml",
++        "src/com/example/codegame/MainActivity.java",
++        "src/com/example/codegame/MyGame.java",
++        "src/com/example/codegame/AudioService.java",
++        "res/values/strings.xml",
++        "res/values/colors.xml",
++        "harness/res/values/strings.xml",
++        "web/selftest/selftest.js",
++        "docs/systems/web.md",
++        "docs/systems/audio.md",
++        "docs/audits/AUD-001-informe.md",
++        "docs/sessions/S-178.md",
++        "docs/IMPLEMENTATION_TRACKER.json"
++      ],
++      "tests": [
++        "SelfTest Java 614 PASS (TODO OK) tras cambios MyGame/AudioService",
++        "node web/selftest/selftest.js TODO OK 614 aserciones",
++        "cd web && npm test 36 suites ok",
++        "python3 tools/tests/continuity_test.py 34/34 OK",
++        "bash tools/run-tests.sh --tools OK",
++        "python3 tools/check-docs.py OK (245 enlaces)",
++        "python3 tools/sync-dashboard.py --check OK",
++        "apkc build → build/app.apk 3.61 MB firmado (debug)",
++        "apkc verify build/app.apk → v1 ok, v2 ok, v4 ok",
++        "aapt2 dump badging → minSdk 26, targetSdk 36, label Asteroides",
++        "aapt2 dump xmltree → configChanges=0x1ff4 en .MainActivity"
++      ],
++      "outcome": "COMPLETADO",
++      "notes": "Actualización prevista: ninguna.",
++      "document": "docs/sessions/S-178.md"
+@@ -26184 +26389 @@
+-      "updatedAt": "2026-11-23T02:50:00-06:00",
++      "updatedAt": "2026-11-30T23:29:04+00:00",
+@@ -26248,2 +26453,18 @@
+-          "contextFiles": [],
+-          "contextDocs": [],
++          "contextFiles": [
++            "src/com/example/codegame/AsteroidType.java",
++            "src/com/example/codegame/GameData.java",
++            "src/com/example/codegame/GameSession.java",
++            "src/com/example/codegame/GameWorld.java",
++            "src/com/example/codegame/Market.java",
++            "src/com/example/codegame/MiningLaser.java",
++            "src/com/example/codegame/MyGame.java",
++            "src/com/example/codegame/Pilot.java",
++            "src/com/example/codegame/PilotAgent.java",
++            "src/com/example/codegame/PlayerStation.java",
++            "src/com/example/codegame/SaveCodec.java",
++            "src/com/example/codegame/StationScreen.java"
++          ],
++          "contextDocs": [
++            "docs/updates/UPD-017.md",
++            "docs/policies/documentation.md"
++          ],
+@@ -26273 +26494,3 @@
+-          "evidence": [],
++          "evidence": [
++            "commit 623f9d2 (UPD-017: limpieza de comentarios T-XXX); verificación: rg 'T-\\d{3}' sobre los 12 archivos Java sin restos de tareas completadas"
++          ],
+@@ -26275 +26498 @@
+-          "updatedAt": "2026-11-23T02:50:00-06:00",
++      "updatedAt": "2026-11-30T23:29:04+00:00",
+@@ -26296,2 +26519,9 @@
+-          "contextFiles": [],
+-          "contextDocs": [],
++          "contextFiles": [
++            "src/com/example/codegame/GameData.java",
++            "src/com/example/codegame/GameSession.java",
++            "src/com/example/codegame/PlayerStation.java"
++          ],
++          "contextDocs": [
++            "docs/updates/UPD-017.md",
++            "docs/policies/documentation.md"
++          ],
+@@ -26314 +26544,3 @@
+-          "evidence": [],
++          "evidence": [
++            "commit 623f9d2 (referencias futuras eliminadas); verificación: rg 'T-\\d{3}' sin IDs no existentes en los 4 archivos Java"
++          ],
+@@ -26316 +26548 @@
+-          "updatedAt": "2026-11-23T02:50:00-06:00"
++          "updatedAt": "2026-11-30T23:29:04+00:00"
+@@ -26334,2 +26566,8 @@
+-          "contextFiles": [],
+-          "contextDocs": [],
++          "contextFiles": [
++            "web/js/core/GameData.js",
++            "web/js/core/PlayerStation.js"
++          ],
++          "contextDocs": [
++            "docs/updates/UPD-017.md",
++            "docs/systems/web.md"
++          ],
+@@ -26352 +26590,3 @@
+-          "evidence": [],
++          "evidence": [
++            "commit 623f9d2 (referencias T-XXX retiradas en web); verificación: rg 'T-\\d{3}' web/js sin restos"
++          ],
+@@ -26354 +26594 @@
+-          "updatedAt": "2026-11-23T02:50:00-06:00"
++          "updatedAt": "2026-11-30T23:29:04+00:00"
+@@ -26373 +26613,2 @@
+-            "src/com/example/codegame/LifeSupport.java"
++            "src/com/example/codegame/LifeSupport.java",
++            "web/js/core/LifeSupport.js"
+@@ -26375,0 +26617 @@
++            "docs/updates/UPD-017.md",
+@@ -26395 +26637,3 @@
+-          "evidence": [],
++          "evidence": [
++            "commit 623f9d2 (FILTER_LEVEL_BONUS eliminado); verificación: rg FILTER_LEVEL_BONUS src/ web/ sin resultados"
++          ],
+@@ -26397 +26641 @@
+-          "updatedAt": "2026-11-23T02:50:00-06:00"
++          "updatedAt": "2026-11-30T23:29:04+00:00"
+@@ -27351 +27595,224 @@
+-  }
++  },
++  "audits": [
++    {
++      "id": "AUD-001",
++      "name": "Auditoría integral externa (técnica/funcional/producto)",
++      "objective": "Auditar el repositorio completo con evidencia, corregir defectos comprobables dentro del alcance aprobado y documentar lo no verificable.",
++      "scope": "Auditoría integral (técnica, funcional y de producto) del repositorio completo encargada por el usuario: mapa verificable de sistemas; verificación de falsa implementación y falsas premisas; arquitectura; funcionalidad de juego; integridad de datos; Android/libGDX; calidad y seguridad; UI/accesibilidad/localización; build, pruebas y herramientas; documentación y plan. Corrección acotada de defectos comprobables dentro de las decisiones aprobadas (D-001..D-059) sin cambiar mecánicas, balance, alcance ni formatos de guardado. Sin commit ni push salvo petición expresa del usuario; sin servidores/backends nuevos; sin reintroducir PWA (D-055); sin tutorial/campaña (D-024) ni facciones/online (D-012).",
++      "status": "COMPLETADA",
++      "createdAt": "2026-12-01T00:00:00-06:00",
++      "updatedAt": "2026-11-30T23:42:12+00:00",
++      "document": "docs/audits/AUD-001-informe.md",
++      "approval": {
++        "explicit": true,
++        "approvedBy": "Usuario",
++        "approvedAt": "2026-12-01T00:00:00-06:00",
++        "evidence": "«Quiero que realices una auditoría técnica, funcional y de producto, profunda, sistemática e iterativa, del repositorio completo» (encargo del usuario, 2026-12-01)."
++      },
++      "cycles": [
++        {
++          "id": "C-001",
++          "sessionId": "S-177",
++          "date": "2026-12-01T00:00:00-06:00",
++          "summary": "Ciclo 1: auditoría integral externa (núcleo Java, port web, Android/libGDX, herramientas y documentación) con línea base de pruebas, tres frentes de investigación en paralelo y correcciones acotadas en curso."
++        }
++      ],
++      "findings": [
++        {
++          "id": "AUD-001-F01",
++          "severity": "ALTA",
++          "title": "continuity_test.py rompe el sandbox con auditorías reales registradas",
++          "description": "El sandbox de continuity_test.py copia docs/audits/ sin su contenido (COPY_GLOBS sin docs/audits/*.md) y sus pruebas de ciclo de vida fijan el id AUD-001: con cualquier auditoría real registrada en el tracker, las 34 pruebas fallan en setUp (sync-dashboard exige que el document exista) o por id duplicado.",
++          "status": "RESUELTO",
++          "detectedInSessionId": "S-177",
++          "evidence": [
++            "Fallo reproducido: python3 tools/tests/continuity_test.py → FAILED (failures=34), 'Auditoría AUD-001: no existe docs/audits/AUD-001-informe.md'",
++            "tools/tests/continuity_test.py:25-38 (COPY_FILES/COPY_GLOBS) y :137-168 (create_test_audit con AUD-001 fijo)",
++            "tools/sync-dashboard.py:782-783 (exige document bajo docs/audits/ existente)",
++            "Worktree limpio en HEAD d6ba4a4: 34/34 OK (sin auditorías registradas)",
++            "tools/tests/continuity_test.py: sandbox copia docs/audits/*.md y create_test_audit elige id libre (AUD-901+). Verificación: python3 tools/tests/continuity_test.py → 34/34 OK con AUD-001 real registrada; worktree HEAD d6ba4a4 → 34/34 OK."
++          ],
++          "createdAt": "2026-12-01T00:00:00-06:00",
++          "updatedAt": "2026-11-30T23:40:02+00:00",
++          "resolvedInSessionId": "S-177"
++        },
++        {
++          "id": "AUD-001-F02",
++          "severity": "BAJA",
++          "title": "Paridad de guardado: zoom v3 no numérico se acepta en web y se rechaza en Java",
++          "description": "SaveCodec.js convertía un zoom exterior/interior no numérico a NaN y aplicaba fallback 1 (save cargaba); Java lanza NumberFormatException en JsonValue.getFloat y rechaza el save completo. Divergencia D-044 en manejo de JSON hostil.",
++          "status": "RESUELTO",
++          "detectedInSessionId": "S-177",
++          "evidence": [
++            "web/js/save/SaveCodec.js:338-343 (fallback !Number.isFinite → 1) vs src/com/example/codegame/SaveCodec.java:549-556",
++            "Comportamiento gdx 1.14.2 verificado empíricamente con el jar oficial: getFloat con 'abc' lanza NumberFormatException; null/objeto/array → default; booleano → 1/0",
++            "web/js/save/SaveCodec.js: zoomRaw replica JsonValue.getFloat (null/objeto/array→1, booleano→1/0, string→Number, no finito→lanza→save rechazado). Regresión: web/test/save_limits_test.js +7 aserciones; suite web 36/36 en verde."
++          ],
++          "createdAt": "2026-12-01T00:00:00-06:00",
++          "updatedAt": "2026-11-30T23:40:02+00:00",
++          "resolvedInSessionId": "S-177"
++        },
++        {
++          "id": "AUD-001-F03",
++          "severity": "ALTA",
++          "title": "stations.md niega el comportamiento real de refillOxygen (contradice survival.md y código)",
++          "description": "stations.md §8 dice que la recarga de O2 'no repone la gracia ni el estado HYPOXIC', pero Pilot.refillOxygen() restaura oxygenGrace y saca de HYPOXIC desde UPD-016-T02, y survival.md lo documenta correctamente.",
++          "status": "RESUELTO",
++          "detectedInSessionId": "S-177",
++          "evidence": [
++            "docs/systems/stations.md:72-74 vs docs/systems/survival.md:35 vs src/com/example/codegame/Pilot.java:114-120",
++            "docs/systems/stations.md §8 corregido: refillOxygen repone gracia y saca de HYPOXIC (UPD-016-T02), alineado con survival.md y Pilot.java:114-120."
++          ],
++          "createdAt": "2026-12-01T00:00:00-06:00",
++          "updatedAt": "2026-11-30T23:40:02+00:00",
++          "resolvedInSessionId": "S-177"
++        },
++        {
++          "id": "AUD-001-F04",
++          "severity": "ALTA",
++          "title": "Registro canónico de decisiones incompleto: D-025, D-041 y D-055..D-059 ausentes de tracker.decisions",
++          "description": "El tracker (fuente canónica) tiene 52 decisiones (D-001..D-054 sin D-025/D-041) y nunca registró D-041 ni D-055..D-059; DECISIONS.md, INDEX.md y fichas las citan como decisiones reales. Hoy ninguna tarea las referencia (validation OK), pero el registro no puede validarlas ni derivarlas.",
++          "status": "RESUELTO",
++          "detectedInSessionId": "S-177",
++          "evidence": [
++            "python sobre docs/IMPLEMENTATION_TRACKER.json: decisions=52, huecos D-025/D-041, D-055..D-059 ausentes",
++            "docs/DECISIONS.md:54 (D-041), :66-72 (D-055..D-059 resumen), :1175-1218 (D-025), :1351-1360 (D-058)",
++            "Histórico verificado: tracker.decisions nunca contuvo D-041/D-025/D-055+ (commits 2e99e45, b2f03eb, 34c22c3, 9d4477b)",
++            "7 decision.add (D-025, D-041, D-055..D-059) registradas vía continuity.py apply como espejo fiel de docs/DECISIONS.md; tracker.decisions pasa de 52 a 59; sync-dashboard --check OK."
++          ],
++          "createdAt": "2026-12-01T00:00:00-06:00",
++          "updatedAt": "2026-11-30T23:40:02+00:00",
++          "resolvedInSessionId": "S-177"
++        },
++        {
++          "id": "AUD-001-F05",
++          "severity": "MEDIA",
++          "title": "arquitectura.md mantiene afirmaciones obsoletas en futuro (SHOP, O2, T-202/T-208/T-602/T-604/T-605)",
++          "description": "La referencia de arquitectura describe estados inexistentes y tareas ya completadas como pendientes: 'SHOP' no existe (17 estados actuales), 'Pilot todavía no consume O2 ni tiene HUD' es falso, y la muerte permanente, el filtro modularado, producción/consumo y la persistencia del mercado ya están implementados.",
++          "status": "RESUELTO",
++          "detectedInSessionId": "S-177",
++          "evidence": [
++            "docs/reference/arquitectura.md:41 (SHOP) vs src/com/example/codegame/MyGame.java:25-42",
++            "arquitectura.md:60-63 vs LifeSupport.java:46-51 y PlayHud.java:205",
++            "arquitectura.md:69-72 vs MyGame.java triggerPilotDeath",
++            "arquitectura.md:784-785 vs EconomySim.java:87-103 y AgentRoster.java",
++            "arquitectura.md:802 vs SaveCodec.java (market persistido) y arquitectura.md:161 (T-505/T-605 ya en guardado)",
++            "docs/reference/arquitectura.md: 8 secciones actualizadas (17 estados sin SHOP, Pilot/LifeSupport actuales, muerte permanente conectada, LIFE_SUPPORT ya modula filtro, T-502..T-505/T-802/T-803/T-604/T-605 COMPLETADOS, mercado persistido). check-docs.py OK."
++          ],
++          "createdAt": "2026-12-01T00:00:00-06:00",
++          "updatedAt": "2026-11-30T23:40:02+00:00",
++          "resolvedInSessionId": "S-177"
++        },
++        {
++          "id": "AUD-001-F06",
++          "severity": "MEDIA",
++          "title": "Cabeceras de S-171/S-172/S-173 contradicen el tracker",
++          "description": "Las cabeceras de los .md dicen EN_PROGRESO (S-171, S-173) y CERRADO (S-172, valor no canónico) mientras el tracker registra outcome COMPLETADO para las tres sesiones.",
++          "status": "RESUELTO",
++          "detectedInSessionId": "S-177",
++          "evidence": [
++            "docs/sessions/S-171.md:3 y S-173.md:3 (EN_PROGRESO) y S-172.md:3 (CERRADO) vs tracker sessions[].outcome=COMPLETADO",
++            "docs/systems/continuity.md:181-184 (estados canónicos)",
++            "docs/sessions/S-171.md/S-172.md/S-173.md: cabeceras alineadas al tracker (COMPLETADO; CERRADO no es estado canónico)."
++          ],
++          "createdAt": "2026-12-01T00:00:00-06:00",
++          "updatedAt": "2026-11-30T23:40:02+00:00",
++          "resolvedInSessionId": "S-177"
++        },
++        {
++          "id": "AUD-001-F07",
++          "severity": "MEDIA",
++          "title": "PENDING_DECISIONS.md bloque 'Ahora mismo' obsoleto",
++          "description": "Mantiene como abiertas UPD-016-T09, UPD-017-T05 y UPD-020-T01/T02 (resueltas en S-153 según UPD-015.md y tracker UPD-015-T42 COMPLETADO) y describe D-058 como APLAZADA cuando DECISIONS.md y el código la marcan APLICADA (S-160; estado CONFIG=17 en MyGame).",
++          "status": "RESUELTO",
++          "detectedInSessionId": "S-177",
++          "evidence": [
++            "docs/PENDING_DECISIONS.md:14-17 y :26 vs docs/updates/UPD-015.md:243,261,359,459-468 vs docs/DECISIONS.md:71",
++            "src/com/example/codegame/MyGame.java:42 (CONFIG = 17)",
++            "docs/PENDING_DECISIONS.md bloque 'Ahora mismo' reescrito: sin pendientes; UPD-016-T09/UPD-017-T05 cerradas en S-153, zooms = UPD-015-T42/T43 COMPLETADO, D-058 APLICADA (S-160)."
++          ],
++          "createdAt": "2026-12-01T00:00:00-06:00",
++          "updatedAt": "2026-11-30T23:40:02+00:00",
++          "resolvedInSessionId": "S-177"
++        },
++        {
++          "id": "AUD-001-F08",
++          "severity": "BAJA",
++          "title": "INDEX.md marca UPD-018 como EN_PROGRESO",
++          "description": "La tabla de actualizaciones del índice dice 'EN_PROGRESO' para UPD-018; tracker y STATUS.md la tienen COMPLETADA.",
++          "status": "RESUELTO",
++          "detectedInSessionId": "S-177",
++          "evidence": [
++            "docs/INDEX.md:114 vs docs/STATUS.md:30 y tracker updates[UPD-018].status",
++            "docs/INDEX.md: UPD-018 marcada COMPLETADA (coincide con tracker y STATUS.md)."
++          ],
++          "createdAt": "2026-12-01T00:00:00-06:00",
++          "updatedAt": "2026-11-30T23:40:02+00:00",
++          "resolvedInSessionId": "S-177"
++        },
++        {
++          "id": "AUD-001-F09",
++          "severity": "MEDIA",
++          "title": "pruebas.md cita 120 mensajes de log; el harness usa 200",
++          "description": "docs/reference/pruebas.md dice 'últimos 120 mensajes'; harness/src/com/example/harness/MainActivity.java define MAX_LINES = 200 y harness/README.md dice 200.",
++          "status": "RESUELTO",
++          "detectedInSessionId": "S-177",
++          "evidence": [
++            "docs/reference/pruebas.md:399-401 vs harness/src/com/example/harness/MainActivity.java:64 vs harness/README.md:49",
++            "docs/reference/pruebas.md: 'últimos 200 mensajes (MainActivity.MAX_LINES)', alineado con harness/src/com/example/harness/MainActivity.java:64 y harness/README.md."
++          ],
++          "createdAt": "2026-12-01T00:00:00-06:00",
++          "updatedAt": "2026-11-30T23:40:02+00:00",
++          "resolvedInSessionId": "S-177"
++        },
++        {
++          "id": "AUD-001-F10",
++          "severity": "BAJA",
++          "title": "Cifras desfasadas de pruebas en fichas web y continuity",
++          "description": "web.md cita selftest de 610 aserciones (real 611) y 35 suites en npm test (el runner informa 36 = 35 + selftest); continuity.md cita continuity_test.py (31) (real 34 tras S-175/S-176) y 'AGENTS.md es un router de 111 líneas' (real 139).",
++          "status": "RESUELTO",
++          "detectedInSessionId": "S-177",
++          "evidence": [
++            "docs/systems/web.md:12,84-85 vs salida real '36 suite(s) ok' y '611 aserciones'",
++            "docs/systems/continuity.md:12,140 vs rg -c 'def test_' = 34 y wc -l AGENTS.md = 139",
++            "docs/systems/web.md: 611 aserciones y 36 suites (=35+selftest); docs/systems/continuity.md: continuity_test.py (34) y AGENTS.md 139 líneas."
++          ],
++          "createdAt": "2026-12-01T00:00:00-06:00",
++          "updatedAt": "2026-11-30T23:40:02+00:00",
++          "resolvedInSessionId": "S-177"
++        },
++        {
++          "id": "AUD-001-F11",
++          "severity": "BAJA",
++          "title": "Higiene del tracker: UPD-017 sin evidencias/contexto y meta.nextUpdateId obsoleto",
++          "description": "El validador emite AVISOs preexistentes: UPD-017-T01..T04 COMPLETADO sin evidencias ni contexto declarado, y meta.nextUpdateId apunta a UPD-018 que ya está COMPLETADA.",
++          "status": "RESUELTO",
++          "detectedInSessionId": "S-177",
++          "evidence": [
++            "Salida de continuity.py apply/doctor (AVISOs UPD-017-T01..T04 y meta.nextUpdateId)",
++            "Commit real del trabajo UPD-017: 623f9d2 en el historial",
++            "UPD-017-T01..T04 con evidencia (commit 623f9d2) y contexto declarado vía updateTask.update; meta.nextUpdateId=null. doctor ya no emite esos AVISOs."
++          ],
++          "createdAt": "2026-12-01T00:00:00-06:00",
++          "updatedAt": "2026-11-30T23:40:02+00:00",
++          "resolvedInSessionId": "S-177"
++        },
++        {
++          "id": "AUD-001-F12",
++          "severity": "BAJA",
++          "title": "Fallo intermitente no reproducido en selftest web",
++          "description": "En una ejecución de npm test durante el ciclo 1, selftest.js reportó '1 prueba(s) fallida(s)' (exit 1); el runner solo muestra las últimas 8 líneas y la aserción no quedó identificada. 14 ejecuciones posteriores (8 selftest + 6 suites completas) en verde; sin reprodución.",
++          "status": "RESUELTO",
++          "detectedInSessionId": "S-177",
++          "evidence": [
++            "Salida de npm test (ciclo 1): '1 prueba(s) fallida(s)' + 'resultado: 35 suite(s) ok, 1 fallida(s)'",
++            "Stress posterior: 8x node web/selftest/selftest.js sin FAIL; 6x npm test en verde",
++            "Causa raíz localizada con barrido de semillas (34/64 fallan de 80): la aserción NPC observaba 120 frames (2 s) y la pausa en waypoint llega a 2.0 s. Ventana ampliada a 600 frames en SelfTest.java y selftest.js (misma aserción). Barrido de 150 semillas: 0 fallos; suites Java (TODO OK) y web (36/36) en verde."
++          ],
++          "createdAt": "2026-12-01T00:00:00-06:00",
++          "updatedAt": "2026-11-30T23:40:02+00:00",
++          "resolvedInSessionId": "S-177"
++        }
++      ]
++    }
++  ]
+diff --git a/src/com/example/codegame/MyGame.java b/src/com/example/codegame/MyGame.java
+index 9d77063..af00bff 100644
+--- a/src/com/example/codegame/MyGame.java
++++ b/src/com/example/codegame/MyGame.java
+@@ -3008,0 +3009,9 @@ public class MyGame implements ApplicationListener {
++    }
++
++    /** Foco de audio de Android (MainActivity): true cuando otro app está
++     * sonando; la música se pausa y se reanuda al recuperar el foco. Llega
++     * siempre por el hilo GL vía Gdx.app.postRunnable. */
++    public void onAudioFocusLost(boolean lost) {
++        if (audio != null) {
++            audio.setFocusLost(lost);
++        }
+diff --git a/src/com/example/codegame/SelfTest.java b/src/com/example/codegame/SelfTest.java
+index 4cf6371..d4e4243 100644
+--- a/src/com/example/codegame/SelfTest.java
++++ b/src/com/example/codegame/SelfTest.java
+@@ -4580 +4580,4 @@ public class SelfTest {
+-        for (int i = 0; i < 120; i++) {
++        // 600 frames (10 s): la pausa en waypoint es 0.4+random()*1.6 s; con
++        // 120 frames (2 s) una tirada alta dejaba al NPC quieto toda la
++        // ventana y la asercion fallaba esporadicamente (AUD-001-F12).
++        for (int i = 0; i < 600; i++) {
+diff --git a/web/selftest/selftest.js b/web/selftest/selftest.js
+index 4b9393f..d707da2 100644
+--- a/web/selftest/selftest.js
++++ b/web/selftest/selftest.js
+@@ -1360,0 +1361,30 @@ check("la nave legado se recupera al acercarse",
++
++// R3B-10: compat legado sector.station.agents (Java lo acepta; el port debe leerlo).
++const legacyAgentsSource = new GameSession(new Upgrades(true));
++legacyAgentsSource.startRun();
++const legacyAgentsStorage = new MemoryStorage();
++const legacyAgentsService = new SaveService(legacyAgentsStorage, null, LEGACY_SLOT);
++check("save fuente para agentes legacy",
++  legacyAgentsService.save(legacyAgentsSource));
++const legacyAgentsText = legacyAgentsStorage.read(legacyAgentsService.saveName());
++const legacyRoot = JSON.parse(legacyAgentsText);
++const legacySector = legacyRoot.sector;
++const legacyAgents = legacySector && Array.isArray(legacySector.agents)
++  ? legacySector.agents : null;
++let legacyAgentsMoved = false;
++if (legacyAgents) {
++  if (!legacySector.station || typeof legacySector.station !== "object") {
++    legacySector.station = {};
++  }
++  legacySector.station.agents = legacyAgents;
++  delete legacySector.agents;
++  legacyAgentsMoved = true;
++}
++legacyAgentsStorage.write(legacyAgentsService.saveName(), JSON.stringify(legacyRoot));
++const legacyAgentsLoaded = new GameSession(new Upgrades(true));
++check("carga save con sector.station.agents legado",
++  legacyAgentsService.load(legacyAgentsLoaded) === LoadStatus.V2);
++check("fallback sector.station.agents preserva agentes",
++  !legacyAgentsMoved
++    || legacyAgentsLoaded.sector.agents.size()
++      === legacyAgentsSource.sector.agents.size());
+@@ -4413 +4443,4 @@ const npcY = npc.y;
+-for (let i = 0; i < 120; i++) {
++// 600 frames (10 s): la pausa en waypoint es 0.4+random()*1.6 s (NpcActor);
++// con 120 frames (2 s) una tirada alta dejaba al NPC quieto toda la ventana
++// y la asercion fallaba ~2.5% de las secuencias (AUD-001-F12, semilla 34/64).
++for (let i = 0; i < 600; i++) {
