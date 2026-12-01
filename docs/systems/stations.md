@@ -16,7 +16,7 @@
 Estaciones físicas con radio, zona segura, servicios y almacén. El jugador se
 acopla si está cerca y a baja velocidad. Los servicios incluyen combustible,
 oxígeno, reparaciones, mejoras, mercado y almacén. El rescate por combustible
-evita quedar varado.
+avoid quedar varado.
 
 ## 2. Estado real
 
@@ -69,8 +69,8 @@ tienda de pausa), T-505 (almacén), T-506 (rescate), T-507 (tráfico).
 
 ## 8. Problemas conocidos
 
-- La recarga de O2 no repone la gracia ni el estado `HYPOXIC`; ver
-  [`survival.md`](survival.md).
+- La recarga de O2 (`Pilot.refillOxygen()`) repone la gracia y saca de
+  `HYPOXIC` desde UPD-016-T02; ver [`survival.md`](survival.md).
 - El rescate puede perder carga; el jugador debe poder pagar o aceptar la pérdida.
 - No hay estaciones de otros jugadores ni online.
 

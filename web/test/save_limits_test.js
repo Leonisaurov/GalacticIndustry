@@ -54,6 +54,26 @@ console.log("== coins fuera de int32 se clampa (paridad Java d2i) ==");
   ok("coins negativo clamped a 0", s3.upgrades().coins() === 0);
 }
 
+console.log("== zoom v3: paridad con JsonValue.getFloat de Java (gdx 1.14.2) ==");
+// Java: string no numérico → NumberFormatException → save rechazado entero.
+// Web (antes de la corrección) lo silenciaba con fallback 1: divergencia D-044.
+ok("zoom.exterior \"abc\" rechaza el save", validate(patched((p) => { p.zoom = { exterior: "abc", interior: 1 }; })) === false);
+ok("zoom.interior \"hola\" rechaza el save", validate(patched((p) => { p.zoom = { exterior: 1, interior: "hola" }; })) === false);
+{
+  const s4 = new GameSession(new Upgrades(true));
+  const nullZoom = patched((p) => { p.zoom = { exterior: null, interior: null }; });
+  ok("zoom null → defaults 1/1 (paridad Java)", decode(nullZoom, s4) === true && s4.zoomExterior === 1 && s4.zoomInterior === 1);
+  const s5 = new GameSession(new Upgrades(true));
+  const numStr = patched((p) => { p.zoom = { exterior: "0.8", interior: 1 }; });
+  ok("zoom \"0.8\" como string se acepta (paridad Java asFloat)", decode(numStr, s5) === true);
+  const s6 = new GameSession(new Upgrades(true));
+  const boolZoom = patched((p) => { p.zoom = { exterior: true, interior: false }; });
+  ok("zoom booleano → 1/0 (paridad Java)", decode(boolZoom, s6) === true && s6.zoomExterior === 1 && s6.zoomInterior === 0.4);
+  const s7 = new GameSession(new Upgrades(true));
+  const objZoom = patched((p) => { p.zoom = { exterior: {}, interior: [] }; });
+  ok("zoom objeto/array → default 1 (paridad Java)", decode(objZoom, s7) === true && s7.zoomExterior === 1 && s7.zoomInterior === 1);
+}
+
 console.log("== un save normal sigue intacto ==");
 {
   const s2 = new GameSession(new Upgrades(true));
