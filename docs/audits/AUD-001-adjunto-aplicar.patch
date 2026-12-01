@@ -1,0 +1,155 @@
+diff --git a/docs/IMPLEMENTATION_TRACKER.json b/docs/IMPLEMENTATION_TRACKER.json
+index 5177d29..0085c1f 100644
+--- a/docs/IMPLEMENTATION_TRACKER.json
++++ b/docs/IMPLEMENTATION_TRACKER.json
+@@ -4,8 +4,8 @@
+     "project": "GalacticIndustry",
+     "displayName": "GalacticIndustry / Asteroides",
+     "description": "Sistema persistente de continuidad para transformar el arcade 2D en un universo de minería, supervivencia, comercio y estaciones.",
+-    "lastUpdated": "2026-11-24T23:59:00-06:00",
+-    "lastSessionId": "S-176",
++    "lastUpdated": "2026-12-01T00:25:31+00:00",
++    "lastSessionId": "S-178",
+     "lastVerification": {
+       "date": "2026-11-10T01:15:00-06:00",
+       "result": "OK",
+@@ -41,7 +41,7 @@
+       "El estado operativo y los resultados de sesión se calculan solo en tools/continuity_model.py."
+     ],
+     "currentUpdateId": "UPD-018",
+-    "nextUpdateId": "UPD-018",
++    "nextUpdateId": null,
+     "updatesSchemaVersion": 1,
+     "updateProgressDefinition": "El progreso del plan base solo cuenta tracker.tasks con category=implementation y countsForProgress=true. Cada actualización calcula su propio progreso con updates[].tasks y no altera el progreso base.",
+     "initialVersion": {
+@@ -7630,6 +7630,130 @@
+       "decidedBy": "Usuario",
+       "decision": "El juego se mantiene en vertical tambien en la web, como su version nativa; solo opcion de pantalla completa. Cita literal del usuario (S-120): \"El juego se juega de manera nativa en vertical, mantenlo en vertical en la web, solo con opcion de pantalla completa.\"",
+       "decidedAt": "2026-11-11"
++    },
++    {
++      "id": "D-025",
++      "title": "Evolución de motores modulares",
++      "status": "APROBADA",
++      "context": "Se documentó la evolución futura de motores modulares al cerrar UPD-006.",
++      "options": [],
++      "recommendation": "",
++      "impact": "",
++      "affectedTasks": [],
++      "affectedUpdates": [
++        "UPD-006"
++      ],
++      "decidedBy": "Usuario",
++      "decision": "Se documenta la evolución futura de motores modulares sin implementar catálogos ni compatibilidades: potencia, consumo, eficiencia, propulsión, masa y compatibilidad quedan como puntos de extensión (Upgrades.thrust(), Ship.FUEL_PER_SEC_THRUST, MassModel, ShipSlotDef, ShipModuleDef.mountType). No se cambia el balance actual ni se añaden catálogos de motores. Registro espejo de docs/DECISIONS.md §D-025 (no existía en tracker.decisions). Tareas afectadas históricas: UPD-006-T40 (COMPLETADO).",
++      "createdAt": "2026-11-08T18:10:00-06:00",
++      "updatedAt": "2026-12-01T00:00:00-06:00",
++      "decidedAt": "2026-11-08T18:10:00-06:00"
++    },
++    {
++      "id": "D-041",
++      "title": "Aprobación final explícita y evidencia",
++      "status": "APROBADA",
++      "context": "Ningún plan debe implementarse sin aprobación explícita verificable.",
++      "options": [],
++      "recommendation": "",
++      "impact": "",
++      "affectedTasks": [],
++      "affectedUpdates": [],
++      "decidedBy": "Usuario",
++      "decision": "Ningún plan se implementa sin approval.explicit=true y approval.evidence con la cita literal del usuario. Las propuestas nacen con explicit=false; las actualizaciones anteriores quedan como legado (legacy=true, explicit=false, COMPLETADA) sin falsear su historial. claim y doctor aplican el gate. Registro espejo de docs/DECISIONS.md §D-041 (no existía en tracker.decisions).",
++      "createdAt": "2026-11-10T00:00:00-06:00",
++      "updatedAt": "2026-12-01T00:00:00-06:00",
++      "decidedAt": "2026-11-10T00:00:00-06:00"
++    },
++    {
++      "id": "D-055",
++      "title": "PWA/service worker retirada durante la estabilización",
++      "status": "APLICADA",
++      "context": "El service worker cache-first servía código antiguo y complicaba la estabilización.",
++      "options": [],
++      "recommendation": "",
++      "impact": "",
++      "affectedTasks": [],
++      "affectedUpdates": [
++        "UPD-015"
++      ],
++      "decidedBy": "Usuario",
++      "decision": "sw.js queda como kill-switch (purga cachés y se desregistra); index.html sin manifest ni registro; reintroducirla solo al cerrar la estabilización. Decisión del usuario en S-125. Registro espejo de docs/DECISIONS.md §D-055 (no existía en tracker.decisions).",
++      "createdAt": "2026-11-13T00:00:00-06:00",
++      "updatedAt": "2026-12-01T00:00:00-06:00",
++      "decidedAt": "2026-11-13T00:00:00-06:00"
++    },
++    {
++      "id": "D-056",
++      "title": "Autopilot de atraque por defecto",
++      "status": "APLICADA",
++      "context": "El atraque manual resultó exigente para el arranque del juego.",
++      "options": [],
++      "recommendation": "",
++      "impact": "",
++      "affectedTasks": [],
++      "affectedUpdates": [
++        "UPD-015"
++      ],
++      "decidedBy": "Usuario",
++      "decision": "Toda compra de nave instala DOCKING_AUTOPILOT (ATRAQUE AUTO) gratuitamente en la primera ranura NAV compatible; desviación del 1:1 pedida explícitamente por el usuario en S-127. Registro espejo de docs/DECISIONS.md §D-056 (no existía en tracker.decisions).",
++      "createdAt": "2026-11-13T00:00:00-06:00",
++      "updatedAt": "2026-12-01T00:00:00-06:00",
++      "decidedAt": "2026-11-13T00:00:00-06:00"
++    },
++    {
++      "id": "D-057",
++      "title": "Autopilot de atraque anti-oscilación y zoom en el HUD",
++      "status": "APLICADA",
++      "context": "El autopilot de atraque oscilaba y el zoom no alcanzaba para leer el HUD.",
++      "options": [],
++      "recommendation": "",
++      "impact": "",
++      "affectedTasks": [],
++      "affectedUpdates": [
++        "UPD-015"
++      ],
++      "decidedBy": "Usuario",
++      "decision": "Retrofrenada anticipada al atraque (APPROACH y ALIGN/FINAL reestructurados a guiado por el eje del muelle) y botones de zoom limitado (+/−) en exteriores e interiores. Desviación del 1:1 pedida explícitamente por el usuario en S-133. Registro espejo de docs/DECISIONS.md §D-057 (no existía en tracker.decisions).",
++      "createdAt": "2026-11-13T00:00:00-06:00",
++      "updatedAt": "2026-12-01T00:00:00-06:00",
++      "decidedAt": "2026-11-13T00:00:00-06:00"
++    },
++    {
++      "id": "D-058",
++      "title": "Sección/pantalla propia de Configuraciones",
++      "status": "APLICADA",
++      "context": "Propuesta anotada en S-149 y activada después por el usuario.",
++      "options": [],
++      "recommendation": "",
++      "impact": "",
++      "affectedTasks": [],
++      "affectedUpdates": [
++        "UPD-015"
++      ],
++      "decidedBy": "Usuario",
++      "decision": "Pantalla propia CONFIG accesible desde PAUSA (CONTINUAR / MENU / CONFIGURACION); en CONFIG viven SONIDO, MUSICA, MENOS FLASH, MENOS MOVIM, PANTALLA COMPLETA, ZOOM, EXPORTAR/IMPORTAR SAVE y VOLVER. Aplicada en S-160 por petición explícita del usuario. Registro espejo de docs/DECISIONS.md §D-058 (no existía en tracker.decisions).",
++      "createdAt": "2026-11-13T00:00:00-06:00",
++      "updatedAt": "2026-12-01T00:00:00-06:00",
++      "decidedAt": "2026-11-13T00:00:00-06:00"
++    },
++    {
++      "id": "D-059",
++      "title": "Autosave periódico en el port web",
++      "status": "APLICADA",
++      "context": "El navegador/WebView podía morir sin evento y perder el progreso del juego.",
++      "options": [],
++      "recommendation": "",
++      "impact": "",
++      "affectedTasks": [],
++      "affectedUpdates": [
++        "UPD-015"
++      ],
++      "decidedBy": "Usuario",
++      "decision": "El port web guarda automáticamente cada 45 s en PLAYING (el APK solo guarda en transiciones). Desviación del 1:1 aprobada por el usuario en S-155; coste medido saveRun ~1.2 ms. Registro espejo de docs/DECISIONS.md §D-059 (no existía en tracker.decisions).",
++      "createdAt": "2026-11-13T00:00:00-06:00",
++      "updatedAt": "2026-12-01T00:00:00-06:00",
++      "decidedAt": "2026-11-13T00:00:00-06:00"
++    }
++  ],
++  "sessions": [
