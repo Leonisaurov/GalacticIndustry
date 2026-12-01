@@ -23,6 +23,7 @@ hay streaming ni audio online. El jugador puede silenciar sonido y música.
 | Efectos | Implementado | Disparo, impacto, explosión, recogida, etc. |
 | Motor | Implementado | Bucle ligado al empuje. |
 | Música | Implementado | Pistas locales y cambios de ambiente. |
+| Foco de audio Android | Implementado (POR VERIFICAR en dispositivo) | `MainActivity` pide foco (`AudioFocusRequest`, `USAGE_GAME`) y lo suelta en `onPause`; con otro app sonando `AudioService.setFocusLost` pausa música y motor y los reanuda al recuperar el foco (S-178). |
 | Ambientes | Parcial | Exploración y tensión (mezcla dinámica por peligro: casco < 40 %, O2 bajo, rescate). Ambiente de estación: **no implementado** — la música no cambia al acoplar (Auditado en S-164: `AudioService.java:115-150`, `MyGame.java:2712-2716`). |
 | Silencio | Implementado | Opciones de sonido y música. |
 | Audio online | No implementado | Sin red. |
@@ -61,6 +62,8 @@ T-1104 (infraestructura de audio), T-1108 (música y ambientes).
 - No hay streaming; los recursos deben estar en `assets/audio/`.
 - No meter recursos de jars en el APK.
 - Los cambios de audio no deben bloquear el hilo de render.
+- El foco de audio (S-178) no se ha podido verificar en dispositivo: requiere
+  reproducción simultánea con otro app (Spotify, etc.).
 
 ## 9. Dependencias
 
