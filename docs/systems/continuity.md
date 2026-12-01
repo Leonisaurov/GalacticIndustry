@@ -9,7 +9,7 @@
 | Documentación | `docs/dashboard/README.md`, `docs/updates/README.md`, `docs/audits/plantilla.md`, `docs/CONCURRENCY.md`, `docs/sessions/README.md`, `docs/MASTER_PLAN.md` §18 |
 | Decisiones | D-013 (actualizaciones y revisiones), D-014 (coordinación concurrente), D-016 (versiones de presentación y dashboard dinámico), D-017 (contraste obligatorio), D-031…D-039 (dashboard), D-040 (commit por tarea o plan aprobado), D-041 (aprobación final explícita) |
 | Tareas | T-003, T-006, T-007, UPD-001-T01…T06, UPD-002-T01…T06, UPD-005-T01, UPD-006, UPD-008…UPD-014 |
-| Pruebas | `python3 tools/sync-dashboard.py --check`, `python3 tools/check-docs.py`, `python3 tools/tests/continuity_test.py` (31), `node tools/tests/dashboard_versions_test.js`, `python3 tools/tests/dashboard_versions_test.py`, `python3 tools/tests/check_docs_test.py`, `python3 tools/tests/panel_serve_test.py`, apertura del panel con `file://` |
+| Pruebas | `python3 tools/sync-dashboard.py --check`, `python3 tools/check-docs.py`, `python3 tools/tests/continuity_test.py` (34), `node tools/tests/dashboard_versions_test.js`, `python3 tools/tests/dashboard_versions_test.py`, `python3 tools/tests/check_docs_test.py`, `python3 tools/tests/panel_serve_test.py`, apertura del panel con `file://` |
 
 ## 1. Descripción
 
@@ -137,7 +137,7 @@ cifras completas y sesiones abiertas).
 - `approval.explicit=true` y `approval.evidence` son obligatorios para aprobar;
   `claim` aplica el mismo gate. El legado histórico ya `COMPLETADA` conserva
   `explicit=false` y `legacy=true`.
-- `AGENTS.md` es un router de 111 líneas; las reglas viven en ocho políticas de
+- `AGENTS.md` es un router de 139 líneas; las reglas viven en ocho políticas de
   `docs/policies/` y `check-docs.py` exige que existan y estén enlazadas.
 - Los documentos de referencia están en `docs/reference/`; el recorrido mínimo,
   en `docs/start/README.md`.
